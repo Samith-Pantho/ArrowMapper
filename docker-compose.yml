@@ -1,0 +1,158 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: arrow_mapper_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-arrow_mapper_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-arrow_mapper_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-arrow_mapper_db}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-arrow_mapper_user} -d ${POSTGRES_DB:-arrow_mapper_db} -h localhost -p 5432"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - arrow_mapper_network
+
+  # GraphDB (Triple Store for Ontologies)
+  graphdb:
+    image: ontotext/graphdb:10.5.0
+    container_name: arrow_mapper_graphdb
+    environment:
+      GDB_JAVA_OPTS: "-Xmx1g -Xms1g"
+    volumes:
+      - graphdb_data:/opt/graphdb/data
+    ports:
+      - "${GRAPHDB_PORT:-7200}:7200"
+    healthcheck:
+      test: ["CMD", "sh", "-c", "nc -z localhost 7200"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    networks:
+      - arrow_mapper_network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: arrow_mapper_redis
+    volumes:
+      - redis_data:/data
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - arrow_mapper_network
+
+  # FastAPI Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: arrow_mapper_backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      graphdb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # Server Configuration
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8000
+      ENVIRONMENT: development
+      
+      # Database Configuration
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-arrow_mapper_user}:${POSTGRES_PASSWORD:-arrow_mapper_pass}@postgres:5432/${POSTGRES_DB:-arrow_mapper_db}"
+      
+      # GraphDB Configuration
+      GRAPHDB_URL: "http://graphdb:7200"
+      GRAPHDB_USERNAME: ${GRAPHDB_USERNAME:-admin}
+      GRAPHDB_PASSWORD: ${GRAPHDB_PASSWORD:-admin}
+      IDO_REPOSITORY: ${IDO_REPOSITORY:-ido}
+      PCA_RDL_REPOSITORY: ${PCA_RDL_REPOSITORY:-pca_rdl}
+      
+      # Redis Configuration
+      REDIS_URL: "redis://redis:6379"
+      
+      # Security Configuration
+      SECRET_KEY: ${SECRET_KEY:-your-secret-key-change-in-production}
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 480
+      REFRESH_TOKEN_EXPIRE_DAYS: 7
+      
+      # Rate Limiting
+      RATE_LIMIT_ENABLED: "true"
+      RATE_LIMIT_REQUESTS: 5
+      RATE_LIMIT_WINDOW_SECONDS: 900
+      
+      # CORS
+      CORS_ORIGINS: http://localhost:5000,http://frontend:5000,http://localhost:8080
+      
+      # Logging
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+    volumes:
+      - ./backend/app:/app/app
+      - backend_logs:/app/logs
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - arrow_mapper_network
+    command: >
+      sh -c "uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend-react
+      dockerfile: Dockerfile
+    container_name: arrow_mapper_frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      REACT_APP_API_URL: http://backend:8000/api/v1
+      REACT_APP_ENV: development
+    ports:
+      - "${FRONTEND_PORT:-5000}:5000"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5000"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - arrow_mapper_network
+
+volumes:
+  postgres_data:
+    driver: local
+  graphdb_data:
+    driver: local
+  redis_data:
+    driver: local
+  backend_logs:
+    driver: local
+
+networks:
+  arrow_mapper_network:
+    driver: bridge

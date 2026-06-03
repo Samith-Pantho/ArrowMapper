@@ -1,0 +1,209 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Box, Typography, Paper, Button, Chip,
+  MenuItem, Select, FormControl, InputLabel,
+  TextField, InputAdornment, Alert, CircularProgress,
+} from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import {
+  FilterAlt as FilterIcon,
+  CalendarToday as CalIcon,
+} from '@mui/icons-material';
+import { auditAPI } from '../api/client';
+import { useAuthStore } from '../store';
+import toast from 'react-hot-toast';
+
+const TYPE_COLORS = { success: 'success', error: 'error', info: 'info' };
+
+const PAGE_SIZE = 50;
+
+export const UserAuditLog = () => {
+  const user = useAuthStore((state) => state.user);
+
+  const [actionFilter, setActionFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const [fromDate, setFromDate] = useState('2026-01-01');
+  const [toDate, setToDate] = useState(new Date().toISOString().split('T')[0]);
+
+  const [applied, setApplied] = useState({
+    action: '', type: '',
+    from: '2026-01-01', to: new Date().toISOString().split('T')[0],
+  });
+
+  const [rows, setRows] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const [actionOptions, setActionOptions] = useState([]);
+  const [typeOptions, setTypeOptions] = useState([]);
+
+  useEffect(() => {
+    auditAPI.getActions().then((res) => setActionOptions(res.data.actions || [])).catch(() => {});
+    auditAPI.getTypes().then((res) => setTypeOptions(res.data.types || [])).catch(() => {});
+  }, []);
+
+  const fetchLogs = useCallback(async (filters, pageIndex) => {
+    if (!user?.user_id) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const params = {
+        user_id: user.user_id,
+        skip: pageIndex * PAGE_SIZE,
+        limit: PAGE_SIZE,
+      };
+      if (filters.action) params.action_type = filters.action;
+      if (filters.type) params.log_type = filters.type;
+      if (filters.from) params.from_date = filters.from;
+      if (filters.to) params.to_date = filters.to;
+
+      const res = await auditAPI.getLogs(params);
+      setRows(res.data.logs || []);
+      setTotal(res.data.total || 0);
+    } catch (err) {
+      setError('Failed to load audit logs.');
+      toast.error(err?.response?.data?.detail || 'Unable to load audit logs.');
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.user_id]);
+
+  useEffect(() => { fetchLogs(applied, 0); }, [fetchLogs]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleApply = () => {
+    const next = { action: actionFilter, type: typeFilter, from: fromDate, to: toDate };
+    setApplied(next);
+    setPage(0);
+    fetchLogs(next, 0);
+  };
+
+  const handlePageChange = (newPage) => {
+    setPage(newPage);
+    fetchLogs(applied, newPage);
+  };
+
+  const columns = [
+    {
+      field: 'timestamp',
+      headerName: 'Timestamp',
+      width: 180,
+      renderCell: (p) => p.value ? new Date(p.value).toLocaleString() : '—',
+    },
+    {
+      field: 'logType',
+      headerName: 'Type',
+      width: 100,
+      renderCell: (p) => (
+        <Chip
+          label={p.value || 'info'}
+          color={TYPE_COLORS[p.value] || 'default'}
+          size="small"
+          sx={{ fontWeight: 600, textTransform: 'capitalize' }}
+        />
+      ),
+    },
+    {
+      field: 'actionType',
+      headerName: 'Action',
+      width: 180,
+      renderCell: (p) => (
+        <Typography variant="body2" sx={{ fontWeight: 500 }}>{p.value}</Typography>
+      ),
+    },
+    {
+      field: 'message',
+      headerName: 'Details',
+      flex: 1,
+      sortable: false,
+      renderCell: (p) => (
+        <Typography variant="body2" color="text.secondary" noWrap title={p.value}>
+          {p.value || '—'}
+        </Typography>
+      ),
+    },
+    { field: 'ipAddress', headerName: 'IP Address', width: 140, align: 'right', headerAlign: 'right' },
+  ];
+
+  return (
+    <Box>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4" component="h1" fontWeight={700}>
+          Audit Logs
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          {total} total entries
+        </Typography>
+      </Box>
+
+      <Paper sx={{ p: 2, mb: 3, display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <FormControl size="small" sx={{ minWidth: 180 }}>
+          <InputLabel>Action</InputLabel>
+          <Select label="Action" value={actionFilter} onChange={(e) => setActionFilter(e.target.value)}>
+            <MenuItem value="">All Actions</MenuItem>
+            {actionOptions.map((a) => <MenuItem key={a} value={a}>{a}</MenuItem>)}
+          </Select>
+        </FormControl>
+
+        <FormControl size="small" sx={{ minWidth: 120 }}>
+          <InputLabel>Type</InputLabel>
+          <Select label="Type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+            <MenuItem value="">All Types</MenuItem>
+            {typeOptions.map((t) => (
+              <MenuItem key={t} value={t}>
+                <Chip
+                  label={t}
+                  color={TYPE_COLORS[t] || 'default'}
+                  size="small"
+                  sx={{ fontWeight: 600, textTransform: 'capitalize' }}
+                />
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <TextField
+          label="From" type="date" size="small" value={fromDate}
+          onChange={(e) => setFromDate(e.target.value)}
+          InputProps={{ startAdornment: <InputAdornment position="start"><CalIcon fontSize="small" /></InputAdornment> }}
+          InputLabelProps={{ shrink: true }}
+        />
+        <TextField
+          label="To" type="date" size="small" value={toDate}
+          onChange={(e) => setToDate(e.target.value)}
+          InputProps={{ startAdornment: <InputAdornment position="start"><CalIcon fontSize="small" /></InputAdornment> }}
+          InputLabelProps={{ shrink: true }}
+        />
+
+        <Button
+          variant="contained"
+          startIcon={loading ? <CircularProgress size={14} color="inherit" /> : <FilterIcon />}
+          size="small" sx={{ height: 40 }} onClick={handleApply} disabled={loading}
+        >
+          Apply
+        </Button>
+      </Paper>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>
+      )}
+
+      <Paper sx={{ height: 540, width: '100%' }}>
+        <DataGrid
+          rows={rows}
+          columns={columns}
+          loading={loading}
+          getRowId={(row) => row.audit_log_id}
+          rowCount={total}
+          paginationMode="server"
+          paginationModel={{ page, pageSize: PAGE_SIZE }}
+          onPaginationModelChange={(model) => handlePageChange(model.page)}
+          pageSizeOptions={[PAGE_SIZE]}
+          disableRowSelectionOnClick
+          sx={{ border: 'none' }}
+        />
+      </Paper>
+    </Box>
+  );
+};
