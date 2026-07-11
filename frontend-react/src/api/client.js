@@ -113,15 +113,6 @@ export const versionsAPI = {
   exportVersion: (docId, verId) => apiClient.get(`/documents/${docId}/versions/${verId}/export`, { responseType: 'blob' }),
 };
 
-// Document Sections API
-export const sectionsAPI = {
-  getSections: (docId) => apiClient.get(`/documents/${docId}/sections`),
-  createSection: (docId, data) => apiClient.post(`/documents/${docId}/sections`, data),
-  updateSection: (docId, secId, data) => apiClient.put(`/documents/${docId}/sections/${secId}`, data),
-  deleteSection: (docId, secId) => apiClient.delete(`/documents/${docId}/sections/${secId}`),
-  reorderSections: (docId, data) => apiClient.patch(`/documents/${docId}/sections/reorder`, data),
-};
-
 // Ontology API
 export const ontologyAPI = {
   loadOntology: (data, config) => apiClient.post('/ontology/load', data, {
@@ -145,14 +136,6 @@ export const ontologyAPI = {
   getClassMappings: (classUri) => apiClient.get('/ontology/class-mappings', { params: { class_uri: classUri } }),
   listFiles: (skip, limit) => apiClient.get('/ontology/files', { params: { skip, limit } }),
   getPcaRdlVersion: () => apiClient.get('/ontology/pca-rdl/version'),
-};
-
-// Mappings API
-export const mappingsAPI = {
-  getMappings: (docId) => apiClient.get(`/documents/${docId}/mappings`),
-  saveMappings: (docId, data) => apiClient.put(`/documents/${docId}/mappings`, data),
-  addCustomRow: (docId, data) => apiClient.post(`/documents/${docId}/mappings/custom`, data),
-  removeCustomRow: (docId, mapId) => apiClient.delete(`/documents/${docId}/mappings/custom/${mapId}`),
 };
 
 // Validation API
@@ -185,12 +168,6 @@ export const comparisonAPI = {
     apiClient.get('/comparison/class-versions', { params: { class_uri: classUri, company_id: companyId } }),
   getVersionClassData: (versionId, classUri) =>
     apiClient.get('/comparison/version-class-data', { params: { version_id: versionId, class_uri: classUri } }),
-};
-
-// Review Queue API
-export const reviewQueueAPI = {
-  getQueue: (docId) => apiClient.get(`/documents/${docId}/review-queue`),
-  submitDecision: (docId, reviewId, data) => apiClient.put(`/documents/${docId}/review-queue/${reviewId}`, data),
 };
 
 // Audit Logs API

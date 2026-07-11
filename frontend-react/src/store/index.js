@@ -88,7 +88,7 @@ export const useAuthStore = create((set, get) => ({
     try {
       const response = await authAPI.login(email, password);
       const { access_token, refresh_token, user } = response.data;
-      
+
       // Store in sessionStorage to balance security and UX
       sessionStorage.setItem('refresh_token', refresh_token);
       sessionStorage.setItem('user', JSON.stringify(user));
@@ -149,7 +149,7 @@ export const useAuthStore = create((set, get) => ({
     }
     set({ isRestoring: false });
   },
-  
+
   setAccessToken: (token) => set({ accessToken: token, isAuthenticated: !!token }),
 
   // Used by signup to hydrate state directly after registration
@@ -168,35 +168,18 @@ export const useAuthStore = create((set, get) => ({
 }));
 
 export const useDocumentStore = create((set, get) => ({
-  document: null,
-  currentVersion: null,
-  versions: [],
   sections: [],
-  mappings: [],
   validationResults: null,
-  isDirty: false,
-  lastAutoSave: null,
-  autoSaveIntervalId: null,
 
-  setDocumentData: (doc, currentVersion, versions) => set({ document: doc, currentVersion, versions, isDirty: false }),
-  setSections: (sections) => set({ sections, isDirty: true }),
-  addSection: (section) => set((state) => ({ sections: [...state.sections, section], isDirty: true })),
+  setSections: (sections) => set({ sections }),
+  addSection: (section) => set((state) => ({ sections: [...state.sections, section] })),
   updateSection: (id, updates) => set((state) => ({
     sections: state.sections.map(s => s.id === id ? { ...s, ...updates } : s),
-    isDirty: true
   })),
   removeSection: (id) => set((state) => ({
     sections: state.sections.filter(s => s.id !== id),
-    isDirty: true
-  })),
-  
-  setMappings: (mappings) => set({ mappings, isDirty: true }),
-  updateMapping: (id, updates) => set((state) => ({
-    mappings: state.mappings.map(m => m.id === id ? { ...m, ...updates } : m),
-    isDirty: true
   })),
 
-  setValidationResults: (results) => set({ validationResults: results }),
   applyValidationResults: (results) => set((state) => {
     const sectionCounts = deriveSectionCountsFromValidation(results, state.sections);
 
@@ -238,43 +221,13 @@ export const useDocumentStore = create((set, get) => ({
         activities: applyRowStatus(section.activities, section.id),
       })),
       validationResults: results,
-      isDirty: true,
     };
   }),
-
-  startAutoSave: (docId) => {
-    const currentInterval = get().autoSaveIntervalId;
-    if (currentInterval) clearInterval(currentInterval);
-    
-    const id = setInterval(() => {
-      const state = get();
-      if (state.isDirty) {
-        localStorage.setItem(`autosave_${docId}`, JSON.stringify({
-          sections: state.sections,
-          mappings: state.mappings,
-          timestamp: new Date().toISOString()
-        }));
-        set({ lastAutoSave: new Date().toISOString(), isDirty: false });
-      }
-    }, 60000);
-    set({ autoSaveIntervalId: id });
-  },
-
-  stopAutoSave: () => {
-    const id = get().autoSaveIntervalId;
-    if (id) clearInterval(id);
-    set({ autoSaveIntervalId: null });
-  },
-  
-  clearAutoSave: (docId) => {
-    localStorage.removeItem(`autosave_${docId}`);
-    set({ isDirty: false });
-  }
 }));
 
 export const useOntologyCache = create((set, get) => ({
   cache: new Map(),
-  
+
   getOrFetch: async (key, fetcher) => {
     const { cache } = get();
     if (cache.has(key)) {
@@ -291,15 +244,4 @@ export const useOntologyCache = create((set, get) => ({
       throw e;
     }
   },
-  
-  clearCache: () => set({ cache: new Map() })
-}));
-
-export const useAdminStore = create((set) => ({
-  ontologyStatus: null,
-  auditLogs: [],
-  companies: [],
-  setOntologyStatus: (status) => set({ ontologyStatus: status }),
-  setAuditLogs: (logs) => set({ auditLogs: logs }),
-  setCompanies: (companies) => set({ companies }),
 }));

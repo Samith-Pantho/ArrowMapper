@@ -14,5 +14,4 @@ rdflib==6.3.2
 owlready2==0.42
 pySHACL==0.24.0
 python-dotenv==1.0.0
-rapidfuzz==3.5.2
 pydantic[email]

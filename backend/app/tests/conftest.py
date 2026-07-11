@@ -3,14 +3,13 @@ import asyncio
 from sqlalchemy import create_engine, StaticPool
 from sqlalchemy.orm import sessionmaker, Session
 from fastapi.testclient import TestClient
-from typing import Generator
 
 from app.main import app
 from app.infrastructure.database import get_db
 from app.models.base import BaseModel
 from app.models.models import Company, User
 from app.shared.auth_utils import hash_password
-from datetime import datetime, timedelta
+from datetime import datetime
 
 
 # Use in-memory SQLite for testing

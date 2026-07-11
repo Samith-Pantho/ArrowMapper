@@ -48,23 +48,23 @@ async def save_mappings(
         potential_count = 0
         errors = []
         
-        if request.quality:
+        if request.quality_mappings:
             success, message = MappingService.save_quality_mappings(
-                db, document_version_id, current_user.company_id, 
-                request.quality, current_user.user_id, ip_address
+                db, document_version_id, current_user.company_id,
+                request.quality_mappings, current_user.user_id, ip_address
             )
             if success:
-                quality_count = len(request.quality)
+                quality_count = len(request.quality_mappings)
             else:
                 errors.append(message)
-        
-        if request.potential:
+
+        if request.potential_mappings:
             success, message = MappingService.save_potential_mappings(
                 db, document_version_id, current_user.company_id,
-                request.potential, current_user.user_id, ip_address
+                request.potential_mappings, current_user.user_id, ip_address
             )
             if success:
-                potential_count = len(request.potential)
+                potential_count = len(request.potential_mappings)
             else:
                 errors.append(message)
         

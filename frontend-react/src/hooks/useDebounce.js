@@ -1,17 +1,2 @@
-import { useState, useEffect } from 'react';
-
-export function useDebounce(value, delay) {
-  const [debouncedValue, setDebouncedValue] = useState(value);
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
-
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [value, delay]);
-
-  return debouncedValue;
-}
+// This file has been intentionally emptied — useDebounce was unused.
+// Delete this file and the hooks/ directory when convenient.
