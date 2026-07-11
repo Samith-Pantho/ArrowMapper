@@ -1,114 +1,117 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
-  Accordion, AccordionDetails, AccordionSummary, Alert, Autocomplete,
-  Box, Button, Chip, CircularProgress, IconButton, InputAdornment,
-  Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+  Accordion, AccordionDetails, AccordionSummary,
+  Alert, Autocomplete, Box, Button, Chip, CircularProgress,
+  IconButton, InputAdornment, MenuItem, Select,
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   TextField, Tooltip, Typography,
 } from '@mui/material';
 import {
-  Add as AddIcon, Delete as DeleteIcon, Download as DownloadIcon,
-  ExpandMore as ExpandMoreIcon, Search as SearchIcon,
+  Add as AddIcon,
+  Delete as DeleteIcon,
+  Download as DownloadIcon,
+  ExpandMore as ExpandMoreIcon,
+  Search as SearchIcon,
 } from '@mui/icons-material';
-import { authAPI, versionsAPI } from '../api/client';
+import { format } from 'date-fns';
+import { authAPI, comparisonAPI } from '../api/client';
+import { useAuthStore } from '../store';
 
-// ─── helpers ─────────────────────────────────────────────────────────────────
+// ─── Constants ────────────────────────────────────────────────────────────────
+
+const CELL = { fontSize: '0.8rem', py: 0.75, px: 1, border: '1px solid #e2e8f0' };
+const HDR  = { ...CELL, fontWeight: 700, bgcolor: '#f8fafc', whiteSpace: 'nowrap' };
+const OWN_BORDER  = { borderLeft: '2px solid #3b82f6' };
+const SLOT_BORDER = { borderLeft: '2px solid #94a3b8' };
+const NAME_W = 180;
+const URI_W  = 140;
+
+const Q_COLS = [
+  { key: 'internal_name', label: 'Internal Name' },
+  { key: 'internal_uri',  label: 'Internal URI'  },
+  { key: 'data_type',     label: 'Data Type'     },
+  { key: 'internal_unit', label: 'Unit'           },
+];
+const A_COLS = [
+  { key: 'internal_name', label: 'Internal Name' },
+  { key: 'internal_uri',  label: 'Internal URI'  },
+  { key: 'return_type',   label: 'Return Type'   },
+];
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const makeSlot = () => ({
   id: `slot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
   company: null,
+  versions: [],
+  selectedVersionId: null,
+  data: null,
+  loadingData: false,
+  loadingVersions: false,
 });
 
 const truncUri = (uri) => {
-  if (!uri) return '';
+  if (!uri || uri === '-') return '';
   if (uri.length <= 35) return uri;
   const parts = uri.split(/[/#]/);
   return '…/' + parts.slice(-2).join('/');
 };
 
-/**
- * Extract one company's quality/activity mappings from a canonical content_json.
- * Returns an array of classes, each with .qualities[] and .activities[].
- */
-const extractSlotData = (contentJson, companyId) => {
-  const classes = [];
-  for (const item of (contentJson?.Ontologydata || [])) {
-    const classUri = item.PCA_RDL_Class_URI;
-    const classLabel = item.PCA_RDL_Class;
-    if (!classUri) continue;
-
-    const qualities = (item.Mapped_Data?.Quality || [])
-      .filter((q) => q.pca_rdl_quality_uri && q.pca_rdl_quality_uri !== '-')
-      .flatMap((q) => {
-        const m = (q.company_mapping_quality || []).find((x) => x.company_id === companyId);
-        if (!m?.company_mapping_quality_name) return [];
-        return [{
-          pcaName: q.pca_rdl_quality_name,
-          pcaUri: q.pca_rdl_quality_uri,
-          internalName: m.company_mapping_quality_name,
-          internalUri: m.company_mapping_quality_uri || '',
-          dataType: m.company_mapping_quality_data_type || '',
-          internalUnit: m.company_mapping_quality_unit || '',
-        }];
-      });
-
-    const activities = (item.Mapped_Data?.Activities || item.Mapped_Data?.Potential || [])
-      .filter((a) => a.pca_rdl_function_uri && a.pca_rdl_function_uri !== '-')
-      .flatMap((a) => {
-        const m = (a.company_mapping_potential || []).find((x) => x.company_id === companyId);
-        if (!m?.company_mapping_potential_name) return [];
-        return [{
-          pcaName: a.pca_rdl_function_name,
-          pcaUri: a.pca_rdl_function_uri,
-          internalName: m.company_mapping_potential_name,
-          internalUri: m.company_mapping_potential_uri || '',
-          returnType: m.company_mapping_potential_return_type || '',
-        }];
-      });
-
-    if (qualities.length || activities.length) {
-      classes.push({ classUri, classLabel, qualities, activities });
-    }
-  }
-  return classes;
-};
-
-// ─── Compound-header table ─────────────────────────────────────────────────
-
-const CELL = { fontSize: '0.8rem', py: 0.75, px: 1, border: '1px solid #e2e8f0' };
-const HDR  = { ...CELL, fontWeight: 700, bgcolor: '#f8fafc', whiteSpace: 'nowrap' };
-const SLOT_BORDER = { borderLeft: '2px solid #94a3b8' };
-
-const NAME_W = 180;
-const URI_W  = 140;
-
-const Q_COLS = [
-  { key: 'internalName', label: 'Internal Name' },
-  { key: 'internalUri',  label: 'Internal URI'  },
-  { key: 'dataType',     label: 'Data Type'     },
-  { key: 'internalUnit', label: 'Unit'           },
-];
-const A_COLS = [
-  { key: 'internalName', label: 'Internal Name' },
-  { key: 'internalUri',  label: 'Internal URI'  },
-  { key: 'returnType',   label: 'Return Type'   },
-];
-
 const uriLabel = (uri) => {
-  if (!uri) return '';
+  if (!uri || uri === '-') return null;
   const parts = uri.split(/[/#]/);
   return parts[parts.length - 1] || uri;
 };
 
-const PropTable = ({ properties, slots, type }) => {
+const fmtDate = (dt) => {
+  if (!dt) return '';
+  try { return format(new Date(dt), 'dd MMM yyyy'); } catch { return String(dt); }
+};
+
+/**
+ * Merges own-company data and all comparison slot data into a flat property
+ * list keyed by PCA URI, suitable for PropTable rendering.
+ */
+const buildProperties = (ownData, slots, type) => {
+  const propMap = new Map();
+
+  const addItems = (items, mapKey) => {
+    for (const item of items || []) {
+      if (!item.pca_uri || item.pca_uri === '-') continue;
+      if (!propMap.has(item.pca_uri)) {
+        propMap.set(item.pca_uri, { pcaName: item.pca_name, pcaUri: item.pca_uri, own: null, slots: {} });
+      }
+      const entry = propMap.get(item.pca_uri);
+      if (mapKey === '__own__') entry.own = item;
+      else entry.slots[mapKey] = item;
+    }
+  };
+
+  const ownList = type === 'quality' ? ownData?.qualities : ownData?.activities;
+  addItems(ownList, '__own__');
+
+  for (const slot of slots) {
+    const slotList = type === 'quality' ? slot.data?.qualities : slot.data?.activities;
+    addItems(slotList, slot.id);
+  }
+
+  return Array.from(propMap.values());
+};
+
+// ─── PropTable ────────────────────────────────────────────────────────────────
+
+const PropTable = ({ properties, ownLabel, slots, type }) => {
   if (!properties.length) return null;
   const cols = type === 'quality' ? Q_COLS : A_COLS;
   const n = cols.length;
+  const loadedSlots = slots.filter((s) => s.company && s.data);
+  const minWidth = NAME_W + URI_W + n * 130 + loadedSlots.length * n * 130;
 
   return (
     <TableContainer sx={{ overflowX: 'auto' }}>
-      <Table size="small" sx={{ tableLayout: 'fixed', minWidth: NAME_W + URI_W + slots.length * n * 130 }}>
+      <Table size="small" sx={{ tableLayout: 'fixed', minWidth }}>
         <TableHead>
-          {/* Row 1 — "PCA RDL Property" group header (spans Name + URI) + slot group headers */}
+          {/* Row 1 — group headers */}
           <TableRow>
             <TableCell
               colSpan={2}
@@ -117,23 +120,30 @@ const PropTable = ({ properties, slots, type }) => {
             >
               PCA RDL Property
             </TableCell>
-            {slots.map((slot) => (
+            <TableCell colSpan={n} align="center" sx={{ ...HDR, ...OWN_BORDER }}>
+              <Typography variant="caption" fontWeight={700} color="primary.main" noWrap>
+                {ownLabel}
+              </Typography>
+            </TableCell>
+            {loadedSlots.map((slot) => (
               <TableCell key={slot.id} colSpan={n} align="center" sx={{ ...HDR, ...SLOT_BORDER }}>
-                <Typography variant="caption" fontWeight={700} display="block" noWrap>
-                  {slot.company?.company_name}
+                <Typography variant="caption" fontWeight={700} noWrap>
+                  {slot.company.company_name}
                 </Typography>
               </TableCell>
             ))}
           </TableRow>
-          {/* Row 2 — Name | URI sub-headers + per-slot sub-column headers */}
+
+          {/* Row 2 — sub-column headers */}
           <TableRow>
-            <TableCell sx={{ ...HDR, position: 'sticky', left: 0, zIndex: 3, width: NAME_W }}>
-              Name
-            </TableCell>
-            <TableCell sx={{ ...HDR, position: 'sticky', left: (NAME_W-25), zIndex: 3, width: URI_W }}>
-              URI
-            </TableCell>
-            {slots.map((slot) =>
+            <TableCell sx={{ ...HDR, position: 'sticky', left: 0, zIndex: 3, width: NAME_W }}>Name</TableCell>
+            <TableCell sx={{ ...HDR, position: 'sticky', left: NAME_W - 25, zIndex: 3, width: URI_W }}>URI</TableCell>
+            {cols.map((col, ci) => (
+              <TableCell key={`own-${col.key}`} sx={{ ...HDR, ...(ci === 0 ? OWN_BORDER : {}), width: 130 }}>
+                {col.label}
+              </TableCell>
+            ))}
+            {loadedSlots.map((slot) =>
               cols.map((col, ci) => (
                 <TableCell
                   key={`${slot.id}-${col.key}`}
@@ -149,13 +159,18 @@ const PropTable = ({ properties, slots, type }) => {
         <TableBody>
           {properties.map((prop) => (
             <TableRow key={prop.pcaUri} hover>
-              {/* PCA Name — sticky left col */}
-              <TableCell sx={{ ...CELL, position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper', width: NAME_W }}>
-                <Typography variant="body2" noWrap>{prop.pcaName}</Typography>
+              {/* PCA Name — sticky */}
+              <TableCell
+                sx={{ ...CELL, position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper', width: NAME_W }}
+              >
+                <Typography variant="body2">{prop.pcaName}</Typography>
               </TableCell>
-              {/* PCA URI — sticky second col, shows short ID as clickable link */}
-              <TableCell sx={{ ...CELL, position: 'sticky', left: (NAME_W-25), zIndex: 1, bgcolor: 'background.paper', width: URI_W }}>
-                {prop.pcaUri ? (
+
+              {/* PCA URI — sticky */}
+              <TableCell
+                sx={{ ...CELL, position: 'sticky', left: NAME_W - 25, zIndex: 1, bgcolor: 'background.paper', width: URI_W }}
+              >
+                {prop.pcaUri && prop.pcaUri !== '-' ? (
                   <Tooltip title={prop.pcaUri} placement="right" arrow>
                     <Typography
                       component="a"
@@ -163,8 +178,7 @@ const PropTable = ({ properties, slots, type }) => {
                       target="_blank"
                       rel="noopener noreferrer"
                       variant="body2"
-                      noWrap
-                      sx={{ color: 'primary.main', textDecoration: 'none', cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+                      sx={{ color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' }, wordBreak: 'break-all' }}
                     >
                       {uriLabel(prop.pcaUri)}
                     </Typography>
@@ -173,30 +187,56 @@ const PropTable = ({ properties, slots, type }) => {
                   <Typography variant="body2" color="text.disabled">—</Typography>
                 )}
               </TableCell>
-              {/* Per-slot data cells */}
-              {slots.map((slot) => {
-                const d = prop.slots[slot.id];
-                return cols.map((col, ci) => {
+
+              {/* Own company data cells */}
+              {cols.map((col, ci) => {
+                const val = prop.own?.[col.key] || '';
+                return (
+                  <TableCell key={`own-${col.key}`} sx={{ ...CELL, ...(ci === 0 ? OWN_BORDER : {}), width: 130 }}>
+                    {!prop.own ? (
+                      <Typography variant="body2" color="text.disabled" sx={{ fontStyle: 'italic' }}>N/A</Typography>
+                    ) : col.key === 'internal_uri' ? (
+                      <Tooltip title={val} placement="top" arrow>
+                        <Typography variant="body2" color={val ? 'text.primary' : 'text.disabled'} sx={{ wordBreak: 'break-all' }}>
+                          {val ? truncUri(val) : '—'}
+                        </Typography>
+                      </Tooltip>
+                    ) : (
+                      <Typography variant="body2" color={val ? 'text.primary' : 'text.disabled'} sx={{ wordBreak: 'break-word' }}>
+                        {val || '—'}
+                      </Typography>
+                    )}
+                  </TableCell>
+                );
+              })}
+
+              {/* Comparison slot data cells */}
+              {loadedSlots.map((slot) =>
+                cols.map((col, ci) => {
+                  const d = prop.slots[slot.id];
                   const val = d?.[col.key] || '';
                   return (
-                    <TableCell key={`${slot.id}-${col.key}`} sx={{ ...CELL, ...(ci === 0 ? SLOT_BORDER : {}), width: 130 }}>
+                    <TableCell
+                      key={`${slot.id}-${col.key}`}
+                      sx={{ ...CELL, ...(ci === 0 ? SLOT_BORDER : {}), width: 130 }}
+                    >
                       {!d ? (
                         <Typography variant="body2" color="text.disabled" sx={{ fontStyle: 'italic' }}>N/A</Typography>
-                      ) : col.key === 'internalUri' ? (
+                      ) : col.key === 'internal_uri' ? (
                         <Tooltip title={val} placement="top" arrow>
-                          <Typography variant="body2" noWrap color={val ? 'text.primary' : 'text.disabled'}>
+                          <Typography variant="body2" color={val ? 'text.primary' : 'text.disabled'} sx={{ wordBreak: 'break-all' }}>
                             {val ? truncUri(val) : '—'}
                           </Typography>
                         </Tooltip>
                       ) : (
-                        <Typography variant="body2" color={val ? 'text.primary' : 'text.disabled'} noWrap>
+                        <Typography variant="body2" color={val ? 'text.primary' : 'text.disabled'} sx={{ wordBreak: 'break-word' }}>
                           {val || '—'}
                         </Typography>
                       )}
                     </TableCell>
                   );
-                });
-              })}
+                })
+              )}
             </TableRow>
           ))}
         </TableBody>
@@ -205,16 +245,48 @@ const PropTable = ({ properties, slots, type }) => {
   );
 };
 
-// ─── Slot card (company picker only) ─────────────────────────────────────────
+// ─── VersionSelect ────────────────────────────────────────────────────────────
 
-const SlotCard = ({ slot, availableCompanies, onCompanyChange, onRemove, canRemove }) => (
-  <Paper sx={{ p: 2, width: 200, flexShrink: 0, position: 'relative' }} elevation={2}>
-    {canRemove && (
-      <IconButton size="small" onClick={onRemove} sx={{ position: 'absolute', top: 4, right: 4 }}>
-        <DeleteIcon fontSize="small" />
-      </IconButton>
-    )}
-    <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5, pr: 3 }}>Company</Typography>
+const VersionSelect = ({ versions, value, onChange, loading, placeholder, noDataMsg }) => {
+  if (loading) return <CircularProgress size={20} sx={{ ml: 1 }} />;
+
+  if (!versions.length) {
+    return (
+      <Typography variant="caption" color="text.disabled" sx={{ fontStyle: 'italic', ml: 1 }}>
+        {noDataMsg}
+      </Typography>
+    );
+  }
+
+  return (
+    <Select
+      size="small"
+      value={value || ''}
+      onChange={(e) => onChange(e.target.value)}
+      displayEmpty
+      sx={{ minWidth: 230 }}
+      renderValue={(v) => {
+        if (!v) return <em style={{ color: '#999' }}>{placeholder}</em>;
+        const ver = versions.find((x) => x.version_id === v);
+        return ver ? `${ver.doc_name}: v${ver.version}` : v;
+      }}
+    >
+      {versions.map((v) => (
+        <MenuItem key={v.version_id} value={v.version_id}>
+          <Box>
+            <Typography variant="body2">{v.doc_name}: v{v.version}</Typography>
+            <Typography variant="caption" color="text.secondary">{fmtDate(v.create_dt)}</Typography>
+          </Box>
+        </MenuItem>
+      ))}
+    </Select>
+  );
+};
+
+// ─── ComparisonSlot ───────────────────────────────────────────────────────────
+
+const ComparisonSlot = ({ slot, availableCompanies, onCompanyChange, onVersionChange, onRemove, canRemove }) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 0.75 }}>
     <Autocomplete
       options={availableCompanies}
       getOptionLabel={(o) => o.company_name}
@@ -222,316 +294,451 @@ const SlotCard = ({ slot, availableCompanies, onCompanyChange, onRemove, canRemo
       value={slot.company}
       onChange={(_, v) => onCompanyChange(v)}
       size="small"
-      renderInput={(params) => <TextField {...params} label="Select company" />}
+      sx={{ width: 200 }}
+      renderInput={(params) => <TextField {...params} label="Compare with" />}
     />
-  </Paper>
+    {slot.company && (
+      <VersionSelect
+        versions={slot.versions}
+        value={slot.selectedVersionId}
+        onChange={onVersionChange}
+        loading={slot.loadingVersions}
+        placeholder="Select version"
+        noDataMsg="No related data found"
+      />
+    )}
+    {slot.loadingData && <CircularProgress size={18} />}
+    {canRemove && (
+      <IconButton size="small" onClick={onRemove} color="error" sx={{ ml: 'auto' }}>
+        <DeleteIcon fontSize="small" />
+      </IconButton>
+    )}
+  </Box>
 );
 
-// ─── Main page ────────────────────────────────────────────────────────────────
+// ─── Main Page ────────────────────────────────────────────────────────────────
 
-export const CrossCompanyComparison = ({ documentId, documentName }) => {
+export const CrossCompanyComparison = () => {
+  const user = useAuthStore((s) => s.user);
+  const myCompanyId = user?.company_id;
+  const myCompanyName = user?.company_name || 'My Company';
+
   const [companies, setCompanies] = useState([]);
-  const [slots, setSlots] = useState(() => [makeSlot()]);
-  const [contentJson, setContentJson] = useState(null);
-  const [latestVersion, setLatestVersion] = useState(null);
-  const [loadingContent, setLoadingContent] = useState(false);
+  const [myClasses, setMyClasses] = useState([]);
+  const [loadingClasses, setLoadingClasses] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedClass, setExpandedClass] = useState(null);
+  const [classState, setClassState] = useState({});
 
-  // Load all companies once
-  useEffect(() => {
-    authAPI.getCompaniesPublic()
-      .then((res) => setCompanies(res.data || []))
-      .catch(() => {});
-  }, []);
+  // Ref so accordion callbacks always read fresh classState without deps churn
+  const classStateRef = useRef(classState);
+  classStateRef.current = classState;
 
-  // Load latest version of the currently open document
+  // Load companies + own classes on mount
   useEffect(() => {
-    if (!documentId) {
-      setContentJson(null);
-      setLatestVersion(null);
-      return;
-    }
-    setLoadingContent(true);
-    setContentJson(null);
-    setLatestVersion(null);
-    versionsAPI.getLatestVersion(documentId)
+    authAPI.getCompaniesPublic().then((res) => setCompanies(res.data || [])).catch(() => {});
+
+    setLoadingClasses(true);
+    comparisonAPI.getMyClasses()
       .then((res) => {
-        setLatestVersion(res.data);
-        setContentJson(res.data?.content_json || null);
+        const classes = res.data || [];
+        setMyClasses(classes);
+        const init = {};
+        for (const cls of classes) {
+          init[cls.class_uri] = {
+            ownVersionId: cls.versions[0]?.version_id || null,
+            ownData: null,
+            loadingOwn: false,
+            slots: [makeSlot()],
+          };
+        }
+        setClassState(init);
       })
       .catch(() => {})
-      .finally(() => setLoadingContent(false));
-  }, [documentId]);
-
-  const updateSlot = useCallback((slotId, updates) => {
-    setSlots((prev) => prev.map((s) => (s.id === slotId ? { ...s, ...updates } : s)));
+      .finally(() => setLoadingClasses(false));
   }, []);
 
-  const handleCompanyChange = useCallback((slotId, company) => {
-    updateSlot(slotId, { company });
+  // ── State updaters ─────────────────────────────────────────────────────────
+
+  const updateClass = useCallback((classUri, updates) => {
+    setClassState((prev) => ({
+      ...prev,
+      [classUri]: { ...prev[classUri], ...updates },
+    }));
+  }, []);
+
+  const updateSlot = useCallback((classUri, slotId, updates) => {
+    setClassState((prev) => ({
+      ...prev,
+      [classUri]: {
+        ...prev[classUri],
+        slots: prev[classUri].slots.map((s) => (s.id === slotId ? { ...s, ...updates } : s)),
+      },
+    }));
+  }, []);
+
+  // ── Data loaders ───────────────────────────────────────────────────────────
+
+  const loadOwnData = useCallback(async (classUri, versionId) => {
+    if (!versionId) return;
+    updateClass(classUri, { loadingOwn: true, ownData: null });
+    try {
+      const res = await comparisonAPI.getVersionClassData(versionId, classUri);
+      updateClass(classUri, { ownData: res.data, loadingOwn: false });
+    } catch {
+      updateClass(classUri, { ownData: null, loadingOwn: false });
+    }
+  }, [updateClass]);
+
+  const loadSlotData = useCallback(async (classUri, slotId, versionId) => {
+    if (!versionId) return;
+    updateSlot(classUri, slotId, { loadingData: true, data: null });
+    try {
+      const res = await comparisonAPI.getVersionClassData(versionId, classUri);
+      updateSlot(classUri, slotId, { data: res.data, loadingData: false });
+    } catch {
+      updateSlot(classUri, slotId, { data: null, loadingData: false });
+    }
   }, [updateSlot]);
 
-  const handleAddSlot = useCallback(() => {
-    setSlots((prev) => [...prev, makeSlot()]);
-  }, []);
+  // ── Interaction handlers ───────────────────────────────────────────────────
 
-  const handleRemoveSlot = useCallback((slotId) => {
-    setSlots((prev) => prev.filter((s) => s.id !== slotId));
-  }, []);
+  const handleAccordionChange = useCallback((classUri) => async (_, isExpanded) => {
+    setExpandedClass(isExpanded ? classUri : null);
+    if (!isExpanded) return;
+    const state = classStateRef.current[classUri];
+    if (!state?.ownData && state?.ownVersionId && !state?.loadingOwn) {
+      await loadOwnData(classUri, state.ownVersionId);
+    }
+  }, [loadOwnData]);
 
-  // Set of company IDs already selected across all slots
-  const selectedCompanyIds = useMemo(
-    () => new Set(slots.map((s) => s.company?.company_id).filter(Boolean)),
-    [slots],
-  );
+  const handleOwnVersionChange = useCallback(async (classUri, versionId) => {
+    updateClass(classUri, { ownVersionId: versionId });
+    await loadOwnData(classUri, versionId);
+  }, [updateClass, loadOwnData]);
 
-  // Available companies per slot — exclude companies picked in other slots
-  const availableCompaniesFor = useCallback(
-    (slot) => companies.filter(
-      (c) => !selectedCompanyIds.has(c.company_id) || c.company_id === slot.company?.company_id,
-    ),
-    [companies, selectedCompanyIds],
-  );
-
-  // Extract each slot's data from the shared content_json
-  const slotDataMap = useMemo(() => {
-    if (!contentJson) return {};
-    const map = {};
-    slots.forEach((slot) => {
-      if (slot.company) {
-        map[slot.id] = extractSlotData(contentJson, slot.company.company_id);
+  const handleCompanyChange = useCallback(async (classUri, slotId, company) => {
+    if (!company) {
+      updateSlot(classUri, slotId, { company: null, versions: [], selectedVersionId: null, data: null });
+      return;
+    }
+    updateSlot(classUri, slotId, {
+      company, versions: [], selectedVersionId: null, data: null, loadingVersions: true,
+    });
+    try {
+      const res = await comparisonAPI.getClassVersions(classUri, company.company_id);
+      const versions = res.data || [];
+      updateSlot(classUri, slotId, { versions, loadingVersions: false });
+      if (versions.length > 0) {
+        updateSlot(classUri, slotId, { selectedVersionId: versions[0].version_id });
+        await loadSlotData(classUri, slotId, versions[0].version_id);
       }
-    });
-    return map;
-  }, [contentJson, slots]);
+    } catch {
+      updateSlot(classUri, slotId, { versions: [], loadingVersions: false });
+    }
+  }, [updateSlot, loadSlotData]);
 
-  // Build comparison matrix from all slots that have data
-  const matrix = useMemo(() => {
-    const loaded = slots.filter((s) => s.company && slotDataMap[s.id]?.length);
-    if (!loaded.length) return [];
-    const classMap = {};
-    loaded.forEach((slot) => {
-      (slotDataMap[slot.id] || []).forEach((cls) => {
-        if (!classMap[cls.classUri]) {
-          classMap[cls.classUri] = { classUri: cls.classUri, classLabel: cls.classLabel, qualities: {}, activities: {} };
-        }
-        const entry = classMap[cls.classUri];
-        cls.qualities.forEach((q) => {
-          if (!entry.qualities[q.pcaUri]) entry.qualities[q.pcaUri] = { pcaName: q.pcaName, pcaUri: q.pcaUri, slots: {} };
-          entry.qualities[q.pcaUri].slots[slot.id] = { internalName: q.internalName, internalUri: q.internalUri, dataType: q.dataType, internalUnit: q.internalUnit };
-        });
-        cls.activities.forEach((a) => {
-          if (!entry.activities[a.pcaUri]) entry.activities[a.pcaUri] = { pcaName: a.pcaName, pcaUri: a.pcaUri, slots: {} };
-          entry.activities[a.pcaUri].slots[slot.id] = { internalName: a.internalName, internalUri: a.internalUri, returnType: a.returnType };
-        });
-      });
-    });
-    return Object.values(classMap);
-  }, [slots, slotDataMap]);
+  const handleSlotVersionChange = useCallback(async (classUri, slotId, versionId) => {
+    updateSlot(classUri, slotId, { selectedVersionId: versionId });
+    await loadSlotData(classUri, slotId, versionId);
+  }, [updateSlot, loadSlotData]);
 
-  // Apply search filter
-  const filteredMatrix = useMemo(() => {
+  const handleAddSlot = useCallback((classUri) => {
+    setClassState((prev) => ({
+      ...prev,
+      [classUri]: { ...prev[classUri], slots: [...prev[classUri].slots, makeSlot()] },
+    }));
+  }, []);
+
+  const handleRemoveSlot = useCallback((classUri, slotId) => {
+    setClassState((prev) => ({
+      ...prev,
+      [classUri]: {
+        ...prev[classUri],
+        slots: prev[classUri].slots.filter((s) => s.id !== slotId),
+      },
+    }));
+  }, []);
+
+  // Available companies for a slot (exclude own company + already-selected companies)
+  const availableCompaniesFor = useCallback((classUri, slotId) => {
+    const state = classStateRef.current[classUri];
+    if (!state) return [];
+    const taken = new Set(
+      state.slots.filter((s) => s.id !== slotId && s.company).map((s) => s.company.company_id)
+    );
+    return companies.filter((c) => c.company_id !== myCompanyId && !taken.has(c.company_id));
+  }, [companies, myCompanyId]);
+
+  // ── Search filter ──────────────────────────────────────────────────────────
+
+  const filteredClasses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const withArrays = (cls) => ({
-      ...cls,
-      _qualities: Object.values(cls.qualities),
-      _activities: Object.values(cls.activities),
-    });
-    if (!q) return matrix.map(withArrays);
+    if (!q) return myClasses;
+    return myClasses.filter(
+      (c) => c.class_label.toLowerCase().includes(q) || c.class_uri.toLowerCase().includes(q)
+    );
+  }, [myClasses, searchQuery]);
 
-    return matrix.flatMap((cls) => {
-      const classMatches = cls.classLabel.toLowerCase().includes(q) || cls.classUri.toLowerCase().includes(q);
-      const filterProps = (map) => {
-        const all = Object.values(map);
-        if (classMatches) return all;
-        return all.filter((p) =>
-          p.pcaName.toLowerCase().includes(q) ||
-          (p.pcaUri || '').toLowerCase().includes(q) ||
-          Object.values(p.slots).some((d) =>
-            (d.internalName || '').toLowerCase().includes(q) ||
-            (d.internalUri || '').toLowerCase().includes(q),
-          ),
-        );
-      };
-      const _qualities = filterProps(cls.qualities);
-      const _activities = filterProps(cls.activities);
-      if (!_qualities.length && !_activities.length) return [];
-      return [{ ...cls, _qualities, _activities }];
-    });
-  }, [matrix, searchQuery]);
-
-  // Slots to pass to PropTable (only those with a company + data)
-  const loadedSlots = useMemo(
-    () => slots.filter((s) => s.company && slotDataMap[s.id]),
-    [slots, slotDataMap],
-  );
-
-  const hasData = filteredMatrix.length > 0;
+  // ── CSV export ─────────────────────────────────────────────────────────────
 
   const handleExport = useCallback(() => {
-    if (!hasData) return;
-    const slotCols = loadedSlots.flatMap((s) => [
-      `${s.company?.company_name} — Name`,
-      `${s.company?.company_name} — URI`,
-      `${s.company?.company_name} — Data Type`,
-      `${s.company?.company_name} — Unit/Return`,
-    ]);
-    const rows = [['Class', 'PCA Property', 'PCA URI', 'Type', ...slotCols]];
-    filteredMatrix.forEach((cls) => {
-      cls._qualities.forEach((q) => {
-        rows.push([cls.classLabel, q.pcaName, q.pcaUri, 'Quality',
-          ...loadedSlots.flatMap((s) => { const d = q.slots[s.id]; return [d?.internalName || '', d?.internalUri || '', d?.dataType || '', d?.internalUnit || '']; })]);
-      });
-      cls._activities.forEach((a) => {
-        rows.push([cls.classLabel, a.pcaName, a.pcaUri, 'Activity',
-          ...loadedSlots.flatMap((s) => { const d = a.slots[s.id]; return [d?.internalName || '', d?.internalUri || '', '', d?.returnType || '']; })]);
-      });
-    });
+    const rows = [['Class', 'PCA Property', 'PCA URI', 'Type', 'Company', 'Internal Name', 'Internal URI', 'Data Type / Return Type', 'Unit']];
+    for (const cls of filteredClasses) {
+      const state = classState[cls.class_uri];
+      if (!state?.ownData) continue;
+      const addRows = (items, propType) => {
+        for (const item of items || []) {
+          if (!item.pca_uri || item.pca_uri === '-') continue;
+          rows.push([
+            cls.class_label, item.pca_name, item.pca_uri, propType, myCompanyName,
+            item.internal_name || '', item.internal_uri || '',
+            propType === 'Quality' ? (item.data_type || '') : (item.return_type || ''),
+            item.internal_unit || '',
+          ]);
+          for (const slot of state.slots) {
+            if (!slot.data || !slot.company) continue;
+            const match = propType === 'Quality'
+              ? slot.data.qualities?.find((q) => q.pca_uri === item.pca_uri)
+              : slot.data.activities?.find((a) => a.pca_uri === item.pca_uri);
+            if (match) {
+              rows.push([
+                cls.class_label, item.pca_name, item.pca_uri, propType,
+                slot.company.company_name,
+                match.internal_name || '', match.internal_uri || '',
+                propType === 'Quality' ? (match.data_type || '') : (match.return_type || ''),
+                match.internal_unit || '',
+              ]);
+            }
+          }
+        }
+      };
+      addRows(state.ownData.qualities, 'Quality');
+      addRows(state.ownData.activities, 'Activity');
+    }
     const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    const link = window.document.createElement('a');
-    link.href = url;
-    link.download = 'cross_company_comparison.csv';
-    window.document.body.appendChild(link);
-    link.click();
-    link.remove();
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cross_company_comparison.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
     URL.revokeObjectURL(url);
-  }, [filteredMatrix, loadedSlots, hasData]);
+  }, [filteredClasses, classState, myCompanyName]);
+
+  // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
     <Box sx={{ height: 'calc(100vh - 120px)', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
         <Box>
           <Typography variant="h4" fontWeight="bold">Cross-Company Comparison</Typography>
-          {documentId && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              {documentName}
-              {latestVersion && (
-                <> &nbsp;·&nbsp; <strong>v{latestVersion.version}</strong> (latest)</>
-              )}
-              {loadingContent && (
-                <> &nbsp;<CircularProgress size={12} sx={{ verticalAlign: 'middle' }} /></>
-              )}
-            </Typography>
-          )}
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+            Compare your PCA RDL mappings with other companies, class by class.
+          </Typography>
         </Box>
-        <Button variant="outlined" startIcon={<DownloadIcon />} disabled={!hasData} onClick={handleExport}>
+        <Button
+          variant="outlined"
+          startIcon={<DownloadIcon />}
+          onClick={handleExport}
+          disabled={myClasses.length === 0}
+        >
           Export CSV
         </Button>
       </Box>
 
-      {/* No document open */}
-      {!documentId && (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          Open a document in the editor first — comparison uses the latest saved version of the active document.
-        </Alert>
-      )}
+      {/* Search */}
+      <TextField
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder="Filter by class name or URI…"
+        size="small"
+        fullWidth
+        sx={{ mb: 2 }}
+        InputProps={{
+          startAdornment: (
+            <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>
+          ),
+        }}
+      />
 
-      {/* Slot cards + Add button */}
-      {documentId && (
-        <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-          {slots.map((slot) => (
-            <SlotCard
-              key={slot.id}
-              slot={slot}
-              availableCompanies={availableCompaniesFor(slot)}
-              onCompanyChange={(company) => handleCompanyChange(slot.id, company)}
-              onRemove={() => handleRemoveSlot(slot.id)}
-              canRemove={slots.length > 1}
-            />
-          ))}
-          {slots.length < 5 && (
-            <Button
-              variant="outlined"
-              startIcon={<AddIcon />}
-              onClick={handleAddSlot}
-              sx={{ alignSelf: 'center' }}
-            >
-              Add Company
-            </Button>
-          )}
+      {/* Loading */}
+      {loadingClasses && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', pt: 6 }}>
+          <CircularProgress />
         </Box>
       )}
 
-      {/* Search */}
-      {documentId && (
-        <TextField
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Filter by class, quality/activity name (PCA RDL or internal), or URI…"
-          size="small"
-          fullWidth
-          sx={{ mb: 2 }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>
-            ),
-          }}
-        />
-      )}
-
-      {/* Empty states */}
-      {documentId && !loadingContent && !hasData && loadedSlots.length === 0 && (
+      {/* Empty state */}
+      {!loadingClasses && myClasses.length === 0 && (
         <Alert severity="info">
-          Select companies above — comparison updates automatically.
-        </Alert>
-      )}
-      {documentId && !loadingContent && !hasData && loadedSlots.length > 0 && (
-        <Alert severity="info">
-          No mapped properties found{searchQuery ? ' matching the search' : ' for the selected companies'}.
+          No mapped classes found for your company. Save a document with PCA RDL class mappings first.
         </Alert>
       )}
 
-      {/* Comparison results */}
-      {hasData && (
+      {/* Class sections */}
+      {!loadingClasses && filteredClasses.length > 0 && (
         <Box sx={{ flex: 1, overflowY: 'auto' }}>
-          {filteredMatrix.map((cls) => (
-            <Accordion
-              key={cls.classUri}
-              expanded={expandedClass === cls.classUri}
-              onChange={(_, open) => setExpandedClass(open ? cls.classUri : null)}
-              sx={{ mb: 1, '&:before': { display: 'none' } }}
-            >
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ bgcolor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <Tooltip title={cls.classUri} placement="right" arrow>
-                    <Typography fontWeight="bold">{cls.classLabel}</Typography>
-                  </Tooltip>
-                  {cls._qualities.length > 0 && (
-                    <Chip label={`${cls._qualities.length} Q`} size="small" color="primary" variant="outlined" />
-                  )}
-                  {cls._activities.length > 0 && (
-                    <Chip label={`${cls._activities.length} A`} size="small" color="secondary" variant="outlined" />
-                  )}
-                </Box>
-              </AccordionSummary>
+          {filteredClasses.map((cls) => {
+            const state = classState[cls.class_uri] ?? {
+              ownVersionId: cls.versions[0]?.version_id || null,
+              ownData: null,
+              loadingOwn: false,
+              slots: [],
+            };
+            const ownVersions = cls.versions || [];
+            const qualities   = buildProperties(state.ownData, state.slots, 'quality');
+            const activities  = buildProperties(state.ownData, state.slots, 'activity');
+            const hasTable    = qualities.length > 0 || activities.length > 0;
 
-              <AccordionDetails sx={{ p: 0 }}>
-                {cls._qualities.length > 0 && (
-                  <>
-                    <Box sx={{ px: 2, py: 0.75, bgcolor: '#eff6ff', borderBottom: '1px solid #e2e8f0' }}>
-                      <Typography variant="caption" fontWeight={700} color="primary.main">
-                        Quality Properties
+            return (
+              <Accordion
+                key={cls.class_uri}
+                expanded={expandedClass === cls.class_uri}
+                onChange={handleAccordionChange(cls.class_uri)}
+                sx={{ mb: 1, '&:before': { display: 'none' } }}
+              >
+                <AccordionSummary
+                  expandIcon={<ExpandMoreIcon />}
+                  sx={{ bgcolor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <Tooltip title={cls.class_uri} placement="right" arrow>
+                      <Typography fontWeight="bold">{cls.class_label}</Typography>
+                    </Tooltip>
+                    <Chip
+                      label={`${ownVersions.length} version${ownVersions.length !== 1 ? 's' : ''}`}
+                      size="small"
+                      variant="outlined"
+                    />
+                  </Box>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ p: 0 }}>
+                  {/* Own company version selector */}
+                  <Box
+                    sx={{
+                      px: 2, py: 1.5,
+                      bgcolor: '#eff6ff',
+                      borderBottom: '1px solid #dbeafe',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 2,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <Typography variant="body2" fontWeight={700} color="primary.main" sx={{ minWidth: 90 }}>
+                      {myCompanyName}
+                    </Typography>
+                    <VersionSelect
+                      versions={ownVersions}
+                      value={state.ownVersionId}
+                      onChange={(verId) => handleOwnVersionChange(cls.class_uri, verId)}
+                      loading={false}
+                      placeholder="Select your version"
+                      noDataMsg="No versions available"
+                    />
+                    {state.loadingOwn && <CircularProgress size={18} />}
+                  </Box>
+
+                  {/* Comparison slots */}
+                  <Box
+                    sx={{
+                      px: 2, py: 1.25,
+                      bgcolor: '#fafafa',
+                      borderBottom: '1px solid #e2e8f0',
+                    }}
+                  >
+                    <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+                      COMPARE WITH
+                    </Typography>
+                    {(state.slots || []).map((slot) => (
+                      <ComparisonSlot
+                        key={slot.id}
+                        slot={slot}
+                        availableCompanies={availableCompaniesFor(cls.class_uri, slot.id)}
+                        onCompanyChange={(company) => handleCompanyChange(cls.class_uri, slot.id, company)}
+                        onVersionChange={(verId) => handleSlotVersionChange(cls.class_uri, slot.id, verId)}
+                        onRemove={() => handleRemoveSlot(cls.class_uri, slot.id)}
+                        canRemove={(state.slots || []).length > 1}
+                      />
+                    ))}
+                    {(state.slots || []).length < 4 && (
+                      <Button
+                        size="small"
+                        startIcon={<AddIcon />}
+                        onClick={() => handleAddSlot(cls.class_uri)}
+                        sx={{ mt: 0.5, color: 'text.secondary' }}
+                      >
+                        Add Company
+                      </Button>
+                    )}
+                  </Box>
+
+                  {/* Table loading */}
+                  {state.loadingOwn && (
+                    <Box sx={{ p: 3, display: 'flex', justifyContent: 'center' }}>
+                      <CircularProgress size={24} />
+                    </Box>
+                  )}
+
+                  {/* No own version selected */}
+                  {!state.loadingOwn && !state.ownVersionId && (
+                    <Box sx={{ px: 2, py: 2 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        Select a version above to load mapping data.
                       </Typography>
                     </Box>
-                    <PropTable properties={cls._qualities} slots={loadedSlots} type="quality" />
-                  </>
-                )}
-                {cls._activities.length > 0 && (
-                  <>
-                    <Box sx={{ px: 2, py: 0.75, bgcolor: '#faf5ff', borderBottom: '1px solid #e2e8f0' }}>
-                      <Typography variant="caption" fontWeight={700} color="secondary.main">
-                        Activities
+                  )}
+
+                  {/* Own version selected but no mapped data in it */}
+                  {!state.loadingOwn && state.ownData && !hasTable && (
+                    <Box sx={{ px: 2, py: 2 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        No mapped properties found in the selected version.
                       </Typography>
                     </Box>
-                    <PropTable properties={cls._activities} slots={loadedSlots} type="activity" />
-                  </>
-                )}
-              </AccordionDetails>
-            </Accordion>
-          ))}
+                  )}
+
+                  {/* Quality table */}
+                  {!state.loadingOwn && qualities.length > 0 && (
+                    <>
+                      <Box sx={{ px: 2, py: 0.75, bgcolor: '#eff6ff', borderBottom: '1px solid #e2e8f0' }}>
+                        <Typography variant="caption" fontWeight={700} color="primary.main">
+                          Quality Properties
+                        </Typography>
+                      </Box>
+                      <PropTable
+                        properties={qualities}
+                        ownLabel={myCompanyName}
+                        slots={state.slots || []}
+                        type="quality"
+                      />
+                    </>
+                  )}
+
+                  {/* Activity table */}
+                  {!state.loadingOwn && activities.length > 0 && (
+                    <>
+                      <Box sx={{ px: 2, py: 0.75, bgcolor: '#faf5ff', borderBottom: '1px solid #e2e8f0' }}>
+                        <Typography variant="caption" fontWeight={700} color="secondary.main">
+                          Activities
+                        </Typography>
+                      </Box>
+                      <PropTable
+                        properties={activities}
+                        ownLabel={myCompanyName}
+                        slots={state.slots || []}
+                        type="activity"
+                      />
+                    </>
+                  )}
+                </AccordionDetails>
+              </Accordion>
+            );
+          })}
         </Box>
       )}
     </Box>

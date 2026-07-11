@@ -12,6 +12,7 @@ import {
   LoginPage,
   DocumentDashboard,
   DocumentWorkspace,
+  CrossCompanyComparison,
   UserAuditLog,
 } from './pages';
 import { OntologyManagement, OntologyBuilder, AuditLogViewer, CompanyManagement } from './pages/admin';
@@ -37,6 +38,7 @@ function App() {
             <Route element={<UserRoute />}>
               <Route path="/dashboard" element={<DocumentDashboard />} />
               <Route path="/documents/:documentId" element={<DocumentWorkspace />} />
+              <Route path="/comparison" element={<CrossCompanyComparison />} />
               <Route path="/audit-logs" element={<UserAuditLog />} />
             </Route>
 

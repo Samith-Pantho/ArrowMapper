@@ -9,15 +9,10 @@ python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
 bcrypt<4
 python-multipart==0.0.6
-requests==2.31.0
 httpx==0.25.2
-aioredis==2.0.1
 rdflib==6.3.2
 owlready2==0.42
 pySHACL==0.24.0
-redis==5.0.1
 python-dotenv==1.0.0
-pytz==2023.3
-pydantic-extra-types==2.3.0
 rapidfuzz==3.5.2
 pydantic[email]

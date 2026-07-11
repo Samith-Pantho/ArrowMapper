@@ -92,8 +92,3 @@ def setup_logging():
     logging.getLogger("rdflib").setLevel(logging.WARNING)
     
     root_logger.info(f"{settings.APP_NAME} v{settings.APP_VERSION} logging initialized")
-
-
-def get_logger(name: str) -> logging.Logger:
-    """Get a logger instance."""
-    return logging.getLogger(name)

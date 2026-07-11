@@ -1,6 +1,6 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import Field, field_validator
-from typing import List
+
+
 
 
 class Settings(BaseSettings):
@@ -18,28 +18,6 @@ class Settings(BaseSettings):
     server_port: int = 8000
     environment: str = "development"
 
-    cors_origins: str | List[str] = ["http://localhost:5000", "http://localhost:8080"]
-
-    @field_validator("cors_origins", mode="before")
-    @classmethod
-    def parse_cors(cls, v):
-        if v is None:
-            return []
-
-        if isinstance(v, str):
-            # handle JSON string OR comma-separated string
-            v = v.strip()
-
-            # JSON format
-            if v.startswith("["):
-                import json
-                return json.loads(v)
-
-            # CSV format
-            return [x.strip() for x in v.split(",") if x.strip()]
-
-        return v
-
     # Database
     database_url: str = "postgresql://arrow_mapper_user:arrow_mapper_pass@postgres:5432/arrow_mapper_db"
     database_pool_size: int = 5
@@ -55,9 +33,6 @@ class Settings(BaseSettings):
     bcrypt_rounds: int = 12
     ontology_version: str = "1.0"
 
-    # Rate Limiting
-    rate_limit_enabled: bool = True
-
     # GraphDB
     graphdb_url: str = "http://graphdb:7200"
     graphdb_repository: str = "arrow_mapper"
@@ -67,9 +42,6 @@ class Settings(BaseSettings):
 
     # File Storage
     ontology_files_dir: str = "/app/storage/ontology_files"
-
-    # Redis
-    redis_url: str = "redis://redis:6379"
 
     # Logging
     log_level: str = "INFO"

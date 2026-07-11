@@ -1,13 +1,10 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import func
 import logging
 from datetime import datetime
 from typing import Optional, Tuple
 
 from app.models.models import User, Company, AuditLog
 from app.shared.auth_utils import hash_password, verify_password, generate_tokens
-from app.services.audit_service import log_audit
-from app.infrastructure.settings import settings
 
 logger = logging.getLogger(__name__)
 

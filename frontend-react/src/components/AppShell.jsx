@@ -13,14 +13,16 @@ import {
   BusinessOutlined as CompanyIcon,
   LogoutOutlined as LogoutIcon,
   HubOutlined as LogoIcon,
+  CompareArrowsOutlined as CompareIcon,
 } from '@mui/icons-material';
 
 const DRAWER_WIDTH = 220;
 
 // Nav items per role
 const USER_NAV = [
-  { label: 'Documents', path: '/dashboard', icon: <DocumentsIcon /> },
-  { label: 'Audit Logs', path: '/audit-logs', icon: <AuditIcon /> },
+  { label: 'Documents',   path: '/dashboard',  icon: <DocumentsIcon /> },
+  { label: 'Comparison',  path: '/comparison', icon: <CompareIcon /> },
+  { label: 'Audit Logs',  path: '/audit-logs', icon: <AuditIcon /> },
 ];
 
 const ADMIN_NAV = [

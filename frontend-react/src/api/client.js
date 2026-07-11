@@ -180,6 +180,11 @@ export const comparisonAPI = {
     (companyIds || []).forEach((id) => params.append('company_ids', id));
     return apiClient.get(`/comparison/export?${params.toString()}`, { responseType: 'blob' });
   },
+  getMyClasses: () => apiClient.get('/comparison/my-classes'),
+  getClassVersions: (classUri, companyId) =>
+    apiClient.get('/comparison/class-versions', { params: { class_uri: classUri, company_id: companyId } }),
+  getVersionClassData: (versionId, classUri) =>
+    apiClient.get('/comparison/version-class-data', { params: { version_id: versionId, class_uri: classUri } }),
 };
 
 // Review Queue API

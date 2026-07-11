@@ -5,7 +5,6 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException, status
 from typing import Optional, List, Dict, Any
 import logging
-import json
 
 from app.models.models import (
     Document, DocumentHistory, User, Company,
@@ -13,8 +12,6 @@ from app.models.models import (
     CompanyMappingQuality, CompanyMappingPotential,
 )
 from app.services.audit_service import log_audit
-from app.services.ontology_service import OntologyService
-from app.infrastructure.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -471,11 +468,6 @@ class DocumentService:
         if not doc:
             return None
         return DocumentService._build_document_response(db, doc)
-
-    @staticmethod
-    def get_document_by_id(db: Session, document_id: str) -> Optional[Document]:
-        """Get a document by ID (no company scoping — for internal use only)."""
-        return db.query(Document).filter(Document.document_id == document_id).first()
 
     @staticmethod
     def get_document_versions(db: Session, document_id: str) -> List[Dict[str, Any]]:

@@ -3,7 +3,6 @@ from fastapi.security import OAuth2PasswordBearer
 from jose import jwt, JWTError
 from sqlalchemy.orm import Session
 from typing import Generator
-import redis.asyncio as redis
 
 from app.infrastructure.settings import settings
 from app.infrastructure.database import SessionLocal
@@ -17,13 +16,6 @@ def get_db() -> Generator:
         yield db
     finally:
         db.close()
-
-async def get_redis():
-    redis_client = redis.from_url(settings.redis_url)
-    try:
-        yield redis_client
-    finally:
-        await redis_client.aclose()
 
 async def get_current_user(
     db: Session = Depends(get_db),

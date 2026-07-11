@@ -90,3 +90,9 @@ coverage.xml
 *.bak
 *.tmp
 *.orig
+
+# ── Thesis review working files ──────────────────────────────────────────────
+CLAUDE.md
+*.docx
+*.endpointdlp
+thesis_introduction_evaluation.md
