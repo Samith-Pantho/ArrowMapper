@@ -22,6 +22,7 @@ import {
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { ontologyAPI } from '../../api/client';
+import { maskName } from '../../utils/maskName';
 
 const STORAGE_KEY = 'arrowmapper_ontology_builder';
 const AUTOSAVE_MS = 30000;
@@ -457,6 +458,7 @@ const PreviousOntologiesDialog = ({ open, onClose }) => {
       field: 'created_by_name',
       headerName: 'Created By',
       width: 150,
+      renderCell: (p) => maskName(p.value),
     },
     {
       field: 'created_at',

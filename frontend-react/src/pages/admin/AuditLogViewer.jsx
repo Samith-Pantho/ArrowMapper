@@ -10,6 +10,7 @@ import {
   CalendarToday as CalIcon,
 } from '@mui/icons-material';
 import { auditAPI } from '../../api/client';
+import { maskName } from '../../utils/maskName';
 import toast from 'react-hot-toast';
 
 const TYPE_COLORS = { success: 'success', error: 'error', info: 'info' };
@@ -91,7 +92,7 @@ export const AuditLogViewer = () => {
       field: 'user_name',
       headerName: 'User',
       width: 160,
-      renderCell: (p) => <strong>{p.value || '—'}</strong>,
+      renderCell: (p) => <strong>{p.value ? maskName(p.value) : '—'}</strong>,
     },
     {
       field: 'logType',
@@ -145,7 +146,7 @@ export const AuditLogViewer = () => {
           <Select label="User" value={userFilter} onChange={(e) => setUserFilter(e.target.value)}>
             <MenuItem value="">All Users</MenuItem>
             {userOptions.map((u) => (
-              <MenuItem key={u.user_id} value={u.user_id}>{u.full_name}</MenuItem>
+              <MenuItem key={u.user_id} value={u.user_id}>{maskName(u.full_name)}</MenuItem>
             ))}
           </Select>
         </FormControl>

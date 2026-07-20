@@ -9,6 +9,7 @@ import {
   ContentCopy as CopyIcon,
   CompareArrows as CompareIcon,
 } from '@mui/icons-material';
+import { maskName } from '../../utils/maskName';
 
 export const VersionHistorySidebar = ({
   versions = [],
@@ -70,7 +71,7 @@ export const VersionHistorySidebar = ({
                 secondary={
                   <Box sx={{ mt: 0.5 }}>
                     <Typography variant="caption" display="block">
-                      {version.author_name} • {version.company_name}
+                      {maskName(version.author_name)} • {version.company_name}
                     </Typography>
                     <Box sx={{ mt: 0.5, display: 'flex', gap: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
                       {version.ido_version && (

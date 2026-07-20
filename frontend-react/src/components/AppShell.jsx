@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuthStore } from '../store';
+import { maskName } from '../utils/maskName';
 import {
   Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText,
-  AppBar, Toolbar, Typography, Avatar, Chip, Divider, Tooltip
+  AppBar, Toolbar, Typography, Avatar, Chip, Divider, Tooltip, IconButton
 } from '@mui/material';
 import {
   DescriptionOutlined as DocumentsIcon,
@@ -14,9 +15,13 @@ import {
   LogoutOutlined as LogoutIcon,
   HubOutlined as LogoIcon,
   CompareArrowsOutlined as CompareIcon,
+  ChevronLeftOutlined as CollapseIcon,
+  ChevronRightOutlined as ExpandIcon,
 } from '@mui/icons-material';
 
 const DRAWER_WIDTH = 220;
+const COLLAPSED_WIDTH = 68;
+const SIDEBAR_COLLAPSED_KEY = 'arrowmapper_sidebar_collapsed';
 
 // Nav items per role
 const USER_NAV = [
@@ -41,6 +46,26 @@ export const AppShell = () => {
 
   const navItems = isAdmin ? ADMIN_NAV : USER_NAV;
 
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
   const handleLogout = async () => {
     await logout();
     navigate('/login');
@@ -48,43 +73,65 @@ export const AppShell = () => {
 
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
 
+  const drawerWidth = collapsed ? COLLAPSED_WIDTH : DRAWER_WIDTH;
+
   return (
     <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
       {/* ── Sidebar ── */}
       <Drawer
         variant="permanent"
         sx={{
-          width: DRAWER_WIDTH,
+          width: drawerWidth,
           flexShrink: 0,
+          transition: (theme) => theme.transitions.create('width', {
+            easing: theme.transitions.easing.sharp,
+            duration: theme.transitions.duration.enteringScreen,
+          }),
           '& .MuiDrawer-paper': {
-            width: DRAWER_WIDTH,
+            width: drawerWidth,
+            overflowX: 'hidden',
             boxSizing: 'border-box',
             borderRight: '1px solid',
             borderColor: 'divider',
             display: 'flex',
             flexDirection: 'column',
             bgcolor: 'background.paper',
+            transition: (theme) => theme.transitions.create('width', {
+              easing: theme.transitions.easing.sharp,
+              duration: theme.transitions.duration.enteringScreen,
+            }),
           },
         }}
       >
         {/* Sidebar Header */}
         <Box sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-          <Box sx={{ width: 32, height: 32, bgcolor: 'primary.main', borderRadius: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Box sx={{ width: 32, height: 32, flexShrink: 0, bgcolor: 'primary.main', borderRadius: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <LogoIcon sx={{ fontSize: 20, color: 'white' }} />
           </Box>
-          <Box sx={{ overflow: 'hidden' }}>
-            <Typography variant="body2" fontWeight={700} noWrap>ArrowMapper</Typography>
-            <Typography variant="caption" color="text.secondary" noWrap>
-              {isAdmin ? 'Admin Panel' : 'Document Manager'}
-            </Typography>
-          </Box>
+          {!collapsed && (
+            <Box sx={{ overflow: 'hidden', flex: 1 }}>
+              <Typography variant="body2" fontWeight={700} noWrap>ArrowMapper</Typography>
+              <Typography variant="caption" color="text.secondary" noWrap>
+                {isAdmin ? 'Admin Panel' : 'Document Manager'}
+              </Typography>
+            </Box>
+          )}
+        </Box>
+
+        {/* Collapse / Expand Toggle */}
+        <Box sx={{ display: 'flex', justifyContent: collapsed ? 'center' : 'flex-end', px: 1, py: 0.5, borderBottom: '1px solid', borderColor: 'divider' }}>
+          <Tooltip title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} placement="right">
+            <IconButton size="small" onClick={toggleCollapsed}>
+              {collapsed ? <ExpandIcon fontSize="small" /> : <CollapseIcon fontSize="small" />}
+            </IconButton>
+          </Tooltip>
         </Box>
 
         {/* Nav Items */}
         <List sx={{ flex: 1, pt: 1, px: 1 }}>
           {navItems.map((item) => {
             const active = isActive(item.path);
-            return (
+            const button = (
               <ListItemButton
                 key={item.path}
                 onClick={() => navigate(item.path)}
@@ -92,6 +139,8 @@ export const AppShell = () => {
                 sx={{
                   borderRadius: 1.5,
                   mb: 0.5,
+                  justifyContent: collapsed ? 'center' : 'flex-start',
+                  px: collapsed ? 1.5 : 2,
                   '&.Mui-selected': {
                     bgcolor: 'primary.main',
                     color: 'white',
@@ -100,41 +149,63 @@ export const AppShell = () => {
                   },
                 }}
               >
-                <ListItemIcon sx={{ minWidth: 36, color: active ? 'inherit' : 'text.secondary' }}>
+                <ListItemIcon sx={{ minWidth: collapsed ? 0 : 36, color: active ? 'inherit' : 'text.secondary', justifyContent: 'center' }}>
                   {item.icon}
                 </ListItemIcon>
-                <ListItemText
-                  primary={item.label}
-                  primaryTypographyProps={{ variant: 'body2', fontWeight: active ? 700 : 400 }}
-                />
+                {!collapsed && (
+                  <ListItemText
+                    primary={item.label}
+                    primaryTypographyProps={{ variant: 'body2', fontWeight: active ? 700 : 400 }}
+                  />
+                )}
               </ListItemButton>
             );
+            return collapsed ? (
+              <Tooltip key={item.path} title={item.label} placement="right">
+                {button}
+              </Tooltip>
+            ) : button;
           })}
         </List>
 
         {/* Sidebar Footer — Logout */}
         <Divider />
         <Box sx={{ p: 1 }}>
-          <Tooltip title={user?.email || ''} placement="right">
-            <Box sx={{ px: 1, py: 0.75, display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-              <Avatar sx={{ width: 28, height: 28, fontSize: 13, bgcolor: 'primary.light' }}>
+          <Tooltip title={collapsed ? maskName(user?.full_name || user?.email) || '' : maskName(user?.email) || ''} placement="right">
+            <Box sx={{ px: 1, py: 0.75, display: 'flex', alignItems: 'center', gap: 1, mb: 0.5, justifyContent: collapsed ? 'center' : 'flex-start' }}>
+              <Avatar sx={{ width: 28, height: 28, fontSize: 13, bgcolor: 'primary.light', flexShrink: 0 }}>
                 {(user?.full_name || user?.email || 'U')[0].toUpperCase()}
               </Avatar>
-              <Box sx={{ overflow: 'hidden', flex: 1 }}>
-                <Typography variant="body2" fontWeight={600} noWrap>{user?.full_name || user?.email}</Typography>
-                {isAdmin && <Chip label="Admin" size="small" color="primary" sx={{ height: 16, fontSize: 10 }} />}
-              </Box>
+              {!collapsed && (
+                <Box sx={{ overflow: 'hidden', flex: 1 }}>
+                  <Typography variant="body2" fontWeight={600} noWrap>{maskName(user?.full_name || user?.email)}</Typography>
+                  {isAdmin && <Chip label="Admin" size="small" color="primary" sx={{ height: 16, fontSize: 10 }} />}
+                </Box>
+              )}
             </Box>
           </Tooltip>
-          <ListItemButton
-            onClick={handleLogout}
-            sx={{ borderRadius: 1.5, color: 'text.secondary', '&:hover': { color: 'error.main' } }}
-          >
-            <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>
-              <LogoutIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText primary="Logout" primaryTypographyProps={{ variant: 'body2' }} />
-          </ListItemButton>
+          {collapsed ? (
+            <Tooltip title="Logout" placement="right">
+              <ListItemButton
+                onClick={handleLogout}
+                sx={{ borderRadius: 1.5, color: 'text.secondary', justifyContent: 'center', px: 1.5, '&:hover': { color: 'error.main' } }}
+              >
+                <ListItemIcon sx={{ minWidth: 0, color: 'inherit', justifyContent: 'center' }}>
+                  <LogoutIcon fontSize="small" />
+                </ListItemIcon>
+              </ListItemButton>
+            </Tooltip>
+          ) : (
+            <ListItemButton
+              onClick={handleLogout}
+              sx={{ borderRadius: 1.5, color: 'text.secondary', '&:hover': { color: 'error.main' } }}
+            >
+              <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>
+                <LogoutIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText primary="Logout" primaryTypographyProps={{ variant: 'body2' }} />
+            </ListItemButton>
+          )}
         </Box>
       </Drawer>
 
@@ -160,7 +231,7 @@ export const AppShell = () => {
                 {user?.company_name || 'Company'}
               </Typography>
               <Typography variant="caption" color="rgba(255,255,255,0.65)">
-                {user?.full_name || user?.email}
+                {maskName(user?.full_name || user?.email)}
               </Typography>
             </Box>
             <Chip

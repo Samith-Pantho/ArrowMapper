@@ -550,12 +550,33 @@ class GraphDBClient:
                 "activities_count": 0,
             }
 
+    @staticmethod
+    def _uri_variants(uri: str) -> List[str]:
+        """Scheme (http/https) and trailing-slash variants of a URI, for tolerant matching."""
+        stripped = uri[:-1] if uri.endswith('/') else uri
+        bases = {stripped, stripped + '/'}
+        variants = set()
+        for base in bases:
+            variants.add(base)
+            if base.startswith('http://'):
+                variants.add('https://' + base[len('http://'):])
+            elif base.startswith('https://'):
+                variants.add('http://' + base[len('https://'):])
+        return list(variants)
+
     async def verify_uri_exists(self, uris: List[str]) -> Dict[str, bool]:
-        """Verify if URIs exist in the PCA RDL repository as subject or object."""
+        """Verify if URIs exist in the PCA RDL repository as subject or object.
+
+        Tolerant of http/https scheme and trailing-slash differences: each input
+        URI is checked against all such variants before being reported as missing.
+        """
         if not uris:
             return {}
 
-        uri_list = " ".join([f"<{uri}>" for uri in uris])
+        variant_map: Dict[str, List[str]] = {uri: self._uri_variants(uri) for uri in uris}
+        all_variants = sorted({v for variants in variant_map.values() for v in variants})
+
+        uri_list = " ".join([f"<{v}>" for v in all_variants])
         # Check both subject and object positions — many PCA RDL URIs (e.g. UoM,
         # quality superclasses) appear only as objects in rdfs:subClassOf triples.
         query = f"""
@@ -572,7 +593,10 @@ class GraphDBClient:
                 binding["uri"]["value"]
                 for binding in result.get("results", {}).get("bindings", [])
             )
-            return {uri: uri in existing for uri in uris}
+            return {
+                uri: any(v in existing for v in variants)
+                for uri, variants in variant_map.items()
+            }
         except Exception as e:
             logger.error(f"Failed to verify URIs: {e}")
             raise

@@ -17,6 +17,7 @@ import {
 } from '@mui/icons-material';
 import { useAuthStore } from '../store';
 import { documentsAPI } from '../api/client';
+import { maskName } from '../utils/maskName';
 
 const STATUS_COLORS = { active: 'success', draft: 'primary', archived: 'warning' };
 const STATUS_VARIANT = { active: 'filled', draft: 'outlined', archived: 'outlined' };
@@ -156,7 +157,7 @@ export const DocumentDashboard = () => {
     { field: 'current_version', headerName: 'Version', width: 90 },
     { field: 'last_modified', headerName: 'Last Modified', width: 150, valueGetter: (params) => new Date(params.value).toLocaleDateString() },
     { field: 'company_name', headerName: 'Company', flex: 1 },
-    { field: 'author_name', headerName: 'Author', flex: 1 },
+    { field: 'author_name', headerName: 'Author', flex: 1, renderCell: (p) => maskName(p.value) },
     {
       field: 'actions',
       headerName: '',
