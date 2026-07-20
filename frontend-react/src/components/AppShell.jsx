@@ -17,6 +17,7 @@ import {
   CompareArrowsOutlined as CompareIcon,
   ChevronLeftOutlined as CollapseIcon,
   ChevronRightOutlined as ExpandIcon,
+  GroupOutlined as UsersIcon,
 } from '@mui/icons-material';
 
 const DRAWER_WIDTH = 220;
@@ -37,14 +38,19 @@ const ADMIN_NAV = [
   { label: 'Companies', path: '/admin/companies', icon: <CompanyIcon /> },
 ];
 
+const SYSTEM_ADMIN_NAV_ITEM = { label: 'User Management', path: '/admin/users', icon: <UsersIcon /> };
+
 export const AppShell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const user = useAuthStore(s => s.user);
   const isAdmin = useAuthStore(s => s.isAdmin);
+  const isSystemAdmin = useAuthStore(s => s.isSystemAdmin);
   const logout = useAuthStore(s => s.logout);
 
-  const navItems = isAdmin ? ADMIN_NAV : USER_NAV;
+  const navItems = isAdmin
+    ? (isSystemAdmin ? [...ADMIN_NAV, SYSTEM_ADMIN_NAV_ITEM] : ADMIN_NAV)
+    : USER_NAV;
 
   const [collapsed, setCollapsed] = useState(() => {
     try {

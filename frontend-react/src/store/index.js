@@ -79,6 +79,7 @@ export const useAuthStore = create((set, get) => ({
   accessToken: null, // kept in memory, not sessionStorage
   isAuthenticated: false,
   isAdmin: false,
+  isSystemAdmin: false, // admin AND belongs to the "System" company — required for User Management
   isRestoring: true, // true until restoreAuth() finishes on first render
   isLoading: false,
   error: null,
@@ -98,6 +99,7 @@ export const useAuthStore = create((set, get) => ({
         accessToken: access_token,
         isAuthenticated: true,
         isAdmin: user?.role === 'admin',
+        isSystemAdmin: user?.role === 'admin' && user?.company_name === 'System',
         isLoading: false,
       });
 
@@ -122,7 +124,7 @@ export const useAuthStore = create((set, get) => ({
     }
     sessionStorage.removeItem('refresh_token');
     sessionStorage.removeItem('user');
-    set({ user: null, accessToken: null, isAuthenticated: false, isAdmin: false });
+    set({ user: null, accessToken: null, isAuthenticated: false, isAdmin: false, isSystemAdmin: false });
   },
 
   restoreAuth: async () => {
@@ -133,7 +135,12 @@ export const useAuthStore = create((set, get) => ({
       try {
         const user = JSON.parse(userStr);
         // Optimistically mark as authenticated while we get a fresh token
-        set({ user, isAuthenticated: true, isAdmin: user?.role === 'admin' });
+        set({
+          user,
+          isAuthenticated: true,
+          isAdmin: user?.role === 'admin',
+          isSystemAdmin: user?.role === 'admin' && user?.company_name === 'System',
+        });
 
         const response = await authAPI.refresh(refreshToken);
         const { access_token, refresh_token: newRefreshToken } = response.data;
@@ -143,7 +150,7 @@ export const useAuthStore = create((set, get) => ({
       } catch {
         sessionStorage.removeItem('refresh_token');
         sessionStorage.removeItem('user');
-        set({ user: null, accessToken: null, isAuthenticated: false, isAdmin: false, isRestoring: false });
+        set({ user: null, accessToken: null, isAuthenticated: false, isAdmin: false, isSystemAdmin: false, isRestoring: false });
         return;
       }
     }
@@ -161,6 +168,7 @@ export const useAuthStore = create((set, get) => ({
       accessToken,
       isAuthenticated: true,
       isAdmin: user?.role === 'admin',
+      isSystemAdmin: user?.role === 'admin' && user?.company_name === 'System',
       isLoading: false,
       error: null,
     });

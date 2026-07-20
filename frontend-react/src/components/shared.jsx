@@ -36,6 +36,22 @@ export const AdminRoute = () => {
   return <Outlet />;
 };
 
+export const SystemAdminRoute = () => {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isSystemAdmin = useAuthStore((state) => state.isSystemAdmin);
+  const isRestoring = useAuthStore((state) => state.isRestoring);
+
+  if (isRestoring) return <AuthLoader />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+
+  if (!isSystemAdmin) {
+    toast.error('System company administrator access required to view this page.');
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <Outlet />;
+};
+
 export const UserRoute = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isAdmin = useAuthStore((state) => state.isAdmin);

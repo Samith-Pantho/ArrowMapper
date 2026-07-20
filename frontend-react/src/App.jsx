@@ -5,7 +5,7 @@ import { ThemeProvider, CssBaseline } from '@mui/material';
 import { useAuthStore } from './store';
 import theme from './theme';
 
-import { PrivateRoute, UserRoute, AdminRoute } from './components/shared';
+import { PrivateRoute, UserRoute, AdminRoute, SystemAdminRoute } from './components/shared';
 import { AppShell } from './components/AppShell';
 
 import {
@@ -15,7 +15,7 @@ import {
   CrossCompanyComparison,
   UserAuditLog,
 } from './pages';
-import { OntologyManagement, OntologyBuilder, AuditLogViewer, CompanyManagement } from './pages/admin';
+import { OntologyManagement, OntologyBuilder, AuditLogViewer, CompanyManagement, UserManagement } from './pages/admin';
 
 function App() {
   const restoreAuth = useAuthStore((state) => state.restoreAuth);
@@ -48,6 +48,11 @@ function App() {
               <Route path="/admin/ontology-builder" element={<OntologyBuilder />} />
               <Route path="/admin/audit" element={<AuditLogViewer />} />
               <Route path="/admin/companies" element={<CompanyManagement />} />
+            </Route>
+
+            {/* System company admin-only routes */}
+            <Route element={<SystemAdminRoute />}>
+              <Route path="/admin/users" element={<UserManagement />} />
             </Route>
 
             {/* Default redirect */}

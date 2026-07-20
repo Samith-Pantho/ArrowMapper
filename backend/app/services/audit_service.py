@@ -5,6 +5,7 @@ AUDIT_ACTIONS = [
     "USER_LOGIN",
     "USER_LOGOUT",
     "USER_CREATE",
+    "USER_ROLE_UPDATE",
     "COMPANY_CREATE",
     "COMPANY_UPDATE",
     "COMPANY_DELETE",
@@ -44,6 +45,13 @@ def format_audit_message(action_type: str, details: dict, user_name: str = None,
         if log_type == "error":
             return f"New user registration failed: {email}" if email else "New user registration failed" + ", reason: " + error if error else ""
         return f"New user registered: {email}" if email else "New user registered"
+
+    elif action_type == "USER_ROLE_UPDATE":
+        email = d.get("target_email", "")
+        new_role = d.get("new_role", "")
+        if log_type == "error":
+            return f'Failed to update role for {email}' if email else "Failed to update user role" + ", reason: " + error if error else ""
+        return f'Changed role for {email} to "{new_role}"' if email else f'Changed a user\'s role to "{new_role}"'
 
     elif action_type == "COMPANY_CREATE":
         name = d.get("company_name", "")

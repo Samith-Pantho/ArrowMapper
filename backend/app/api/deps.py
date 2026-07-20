@@ -45,3 +45,11 @@ async def get_admin_user(current_user: User = Depends(get_current_user)) -> User
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="The user doesn't have enough privileges")
     return current_user
+
+SYSTEM_COMPANY_NAME = "System"
+
+async def get_system_admin_user(current_user: User = Depends(get_admin_user)) -> User:
+    """Admin AND belongs to the System company — required for platform-wide user management."""
+    if not current_user.company or current_user.company.company_name != SYSTEM_COMPANY_NAME:
+        raise HTTPException(status_code=403, detail="Only System company administrators can access this resource")
+    return current_user

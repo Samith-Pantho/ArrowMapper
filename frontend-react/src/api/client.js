@@ -80,6 +80,12 @@ export const companiesAPI = {
   deleteCompany: (id) => apiClient.delete(`/companies/${id}`),
 };
 
+// Users API
+export const usersAPI = {
+  getUsers: (params) => apiClient.get('/users', { params }),
+  updateRole: (userId, role) => apiClient.patch(`/users/${userId}/role`, { role }),
+};
+
 // Documents API
 export const documentsAPI = {
   getDocuments: (page = 0, limit = 20, status, search, fromDate, toDate, companyId) => {
