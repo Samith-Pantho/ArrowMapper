@@ -10,3 +10,15 @@
 | Cross-Company Comparison | ✓ Responsive | ✓ Responsive | ✓ Responsive | ✓ Responsive |
 | Ontology Management | ✓ Responsive | ✓ Responsive | ✓ Responsive | ✓ Responsive |
 | Ontology Builder | ✓ Responsive | ✓ Responsive | ✓ Responsive | ✓ Responsive |
+
+## Screenshots
+
+![Document Workspace across breakpoints](document_workspace_responsive_panel.png)
+
+### Document Workspace
+
+- 640px (Mobile): `screenshots/document_workspace_640px.png`
+- 1024px (Tablet): `screenshots/document_workspace_1024px.png`
+- 1440px (Laptop): `screenshots/document_workspace_1440px.png`
+- 1920px (Desktop): `screenshots/document_workspace_1920px.png`
+

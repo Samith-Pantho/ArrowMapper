@@ -25,6 +25,9 @@ Prereqs: each script has its own prereqs (see its docstring). In particular:
   - logging_evaluation_test.py needs `docker` on PATH (tails the backend container's logs)
   - run_backend_tests.sh needs backend/app/tests/.venvTest set up
   - run_frontend_tests.sh needs frontend-react/node_modules installed
+  - coverage_evaluation_test.py and module_coverage_test.py just parse the
+    coverage/test-result JSON files written by the two suites above
+    (Evaluation/Test_coverage/) and need matplotlib
 """
 
 import os
@@ -37,6 +40,8 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 TESTS = [
     ("Backend Test Suite", "run_backend_tests.sh", "bash"),
     ("Frontend Test Suite", "run_frontend_tests.sh", "bash"),
+    ("NFR7 Test Coverage", "coverage_evaluation_test.py", "python"),
+    ("Test Suite Results — Per-Module Coverage", "module_coverage_test.py", "python"),
     ("NFR4 Single-Command Deployment", "deployment_test.py", "python"),
     ("NFR1 API Response Time", "performance_test.py", "python"),
     ("NFR2 Concurrency (30 users)", "concurrent_users_test.py", "python"),

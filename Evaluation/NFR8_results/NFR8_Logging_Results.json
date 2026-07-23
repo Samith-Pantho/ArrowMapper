@@ -2,17 +2,17 @@
   "log_evidence_file": "docker_log_sample.txt",
   "audit_evidence_file": "audit_log_sample.json",
   "log_evaluation": {
-    "total_lines_searched": 1000,
-    "json_lines_found_in_search_window": 81,
-    "non_json_lines_in_search_window": 919,
+    "total_lines_searched": 632,
+    "json_lines_found_in_search_window": 40,
+    "non_json_lines_in_search_window": 592,
     "malformed_json_lines_in_search_window": 0,
     "json_lines_in_sample": 30,
     "sample_lines_missing_required_fields": 0,
     "sample_json_line": {
-      "timestamp": "2026-07-23T01:46:49.939947",
+      "timestamp": "2026-07-23T09:51:20.983062",
       "level": "INFO",
       "logger": "app.services.document_service",
-      "message": "Document archived: 64f71a46-50d9-44d8-8044-476eb33d5e5c",
+      "message": "Document archived: d0bcf7e7-33e9-4661-9786-f78edc6d4364",
       "module": "document_service",
       "function": "archive_document",
       "line": 1000
@@ -22,8 +22,8 @@
     "rows_returned": 10,
     "rows_missing_required_fields": 0,
     "sample_row": {
-      "audit_log_id": "4e1e310d-7966-4b55-ac58-e6d9e2326aa2",
-      "timestamp": "2026-07-23T02:18:16.719680",
+      "audit_log_id": "5585f204-1d47-46eb-a4ab-dc854ee7a651",
+      "timestamp": "2026-07-23T11:47:59.274013",
       "user_id": "a1b5a320-bf27-45f4-871e-647a4e721e18",
       "user_name": "Admin User",
       "actionType": "USER_LOGIN",
@@ -36,12 +36,12 @@
     {
       "name": "docker logs captured successfully",
       "pass": true,
-      "evidence": "docker exit code 0; 1000 raw line(s) searched"
+      "evidence": "docker exit code 0; 632 raw line(s) searched"
     },
     {
       "name": "backend emits structured JSON application logs",
       "pass": true,
-      "evidence": "81 JSON line(s) found in the last 1000 raw lines"
+      "evidence": "40 JSON line(s) found in the last 1000 raw lines"
     },
     {
       "name": "structured log lines contain all required JSONFormatter fields",

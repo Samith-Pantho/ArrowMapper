@@ -1,21 +1,21 @@
 # Frontend Test & Coverage Results
 
 ```text
-PASS src/tests/CascadingDropdowns.test.jsx (5.4 s)
+PASS src/tests/CascadingDropdowns.test.jsx (5.533 s)
 PASS src/tests/App.test.jsx
 PASS src/tests/shared.test.jsx
 PASS src/tests/apiClient.test.js
 PASS src/tests/store.test.js
 PASS src/tests/maskName.test.js
-PASS src/tests/MappingTable.test.jsx (10.068 s)
-PASS src/tests/SaveConfirmationDialog.test.jsx (10.99 s)
-PASS src/tests/pagesIndex.test.js (10.947 s)
-PASS src/tests/ValidationPanel.test.jsx (11.212 s)
-PASS src/tests/VersionHistorySidebar.test.jsx (12.251 s)
-PASS src/tests/AppShell.test.jsx (16.948 s)
-PASS src/tests/VersionComparisonDialog.test.jsx (16.198 s)
-PASS src/tests/UserAuditLog.test.jsx (17.107 s)
-PASS src/tests/OntologySection.test.jsx (18.174 s)
+PASS src/tests/MappingTable.test.jsx (10.76 s)
+PASS src/tests/SaveConfirmationDialog.test.jsx (12.242 s)
+PASS src/tests/pagesIndex.test.js (12.228 s)
+PASS src/tests/ValidationPanel.test.jsx (12.398 s)
+PASS src/tests/VersionHistorySidebar.test.jsx (13.937 s)
+PASS src/tests/AppShell.test.jsx (20.818 s)
+PASS src/tests/VersionComparisonDialog.test.jsx (21.11 s)
+PASS src/tests/UserAuditLog.test.jsx (22.014 s)
+PASS src/tests/OntologySection.test.jsx (22.63 s)
   ● Console
 
     console.error
@@ -46,11 +46,11 @@ PASS src/tests/OntologySection.test.jsx (18.174 s)
       at setLoadingMappings (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
       at src/components/editor/OntologySection.jsx:169:9
 
-PASS src/tests/OntologyManagement.test.jsx (18.911 s)
-PASS src/tests/AuditLogViewer.test.jsx (19.127 s)
-PASS src/tests/Login.test.jsx (21.204 s)
-PASS src/tests/UserManagement.test.jsx (21.158 s)
-PASS src/tests/DocumentDashboard.test.jsx (26.619 s)
+PASS src/tests/AuditLogViewer.test.jsx (23.239 s)
+PASS src/tests/OntologyManagement.test.jsx (24.078 s)
+PASS src/tests/UserManagement.test.jsx (26.903 s)
+PASS src/tests/Login.test.jsx (27.032 s)
+PASS src/tests/DocumentDashboard.test.jsx (33.557 s)
   ● Console
 
     console.error
@@ -80,7 +80,7 @@ PASS src/tests/DocumentDashboard.test.jsx (26.619 s)
 
       at fetchDocuments (src/pages/DocumentDashboard.jsx:99:15)
 
-PASS src/tests/DocumentWorkspace.test.jsx (30.27 s)
+PASS src/tests/DocumentWorkspace.test.jsx (37.03 s)
   ● Console
 
     console.error
@@ -204,9 +204,9 @@ PASS src/tests/DocumentWorkspace.test.jsx (30.27 s)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
       at Object.<anonymous> (src/tests/DocumentWorkspace.test.jsx:948:5)
 
-PASS src/tests/CrossCompanyComparison.test.jsx (32.646 s)
-PASS src/tests/CompanyManagement.test.jsx (39.239 s)
-PASS src/tests/OntologyBuilder.test.jsx (42.082 s)
+PASS src/tests/CrossCompanyComparison.test.jsx (39.848 s)
+PASS src/tests/CompanyManagement.test.jsx (50.777 s)
+PASS src/tests/OntologyBuilder.test.jsx (51.074 s)
   ● Console
 
     console.error
@@ -224,49 +224,11 @@ PASS src/tests/OntologyBuilder.test.jsx (42.082 s)
       at exports.navigate (node_modules/jsdom/lib/jsdom/living/window/navigation.js:54:3)
       at Timeout._onTimeout (node_modules/jsdom/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js:81:7)
 
-------------------------------|---------|----------|---------|---------|---------------------------------------------------------------------------------------------------------------
-File                          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                                                             
-------------------------------|---------|----------|---------|---------|---------------------------------------------------------------------------------------------------------------
-All files                     |   95.51 |    85.96 |      97 |   97.64 |                                                                                                               
- src                          |     100 |      100 |     100 |     100 |                                                                                                               
-  App.jsx                     |     100 |      100 |     100 |     100 |                                                                                                               
-  theme.js                    |     100 |      100 |     100 |     100 |                                                                                                               
- src/api                      |     100 |      100 |     100 |     100 |                                                                                                               
-  client.js                   |     100 |      100 |     100 |     100 |                                                                                                               
- src/components               |     100 |      100 |     100 |     100 |                                                                                                               
-  AppShell.jsx                |     100 |      100 |     100 |     100 |                                                                                                               
-  shared.jsx                  |     100 |      100 |     100 |     100 |                                                                                                               
- src/components/editor        |    96.7 |    91.62 |   99.31 |     100 |                                                                                                               
-  CascadingDropdowns.jsx      |     100 |    82.35 |     100 |     100 | 33-36                                                                                                         
-  MappingTable.jsx            |   98.59 |       98 |     100 |     100 | 11-12                                                                                                         
-  OntologySection.jsx         |   97.27 |    98.66 |   96.66 |     100 | 62,184                                                                                                        
-  SaveConfirmationDialog.jsx  |     100 |      100 |     100 |     100 |                                                                                                               
-  ValidationPanel.jsx         |     100 |    95.94 |     100 |     100 | 55-56                                                                                                         
-  VersionComparisonDialog.jsx |   94.93 |    84.74 |     100 |     100 | 57,64-70,81,89-99,108-109,113-119,122,136,149-151,170-172,300,306-307,311-314,361,388-466,504-506,570,636-638 
-  VersionHistorySidebar.jsx   |     100 |      100 |     100 |     100 |                                                                                                               
- src/pages                    |   93.39 |    79.42 |   94.26 |   95.79 |                                                                                                               
-  CrossCompanyComparison.jsx  |   94.29 |    81.94 |   97.18 |   99.48 | 503                                                                                                           
-  DocumentDashboard.jsx       |   79.43 |     81.7 |    75.6 |   80.74 | 52-60,64-69,74-78,158-180,430,476-477                                                                         
-  DocumentWorkspace.jsx       |   95.67 |     76.8 |   97.47 |   98.19 | 327-333,478                                                                                                   
-  Login.jsx                   |     100 |      100 |     100 |     100 |                                                                                                               
-  UserAuditLog.jsx            |   98.52 |    73.52 |   95.83 |    98.3 | 121                                                                                                           
-  index.js                    |       0 |        0 |       0 |       0 |                                                                                                               
- src/pages/admin              |   95.82 |       90 |   97.16 |   97.39 |                                                                                                               
-  AuditLogViewer.jsx          |   97.26 |    71.05 |   92.85 |   96.87 | 115-124                                                                                                       
-  CompanyManagement.jsx       |   98.82 |    98.14 |     100 |     100 | 137                                                                                                           
-  OntologyBuilder.jsx         |    93.7 |    86.48 |   95.83 |   94.73 | 430-442,475-484                                                                                               
-  OntologyManagement.jsx      |    95.8 |    94.04 |     100 |     100 | 184-185,299-313,440                                                                                           
-  UserManagement.jsx          |   98.66 |    98.21 |     100 |     100 | 22                                                                                                            
-  index.js                    |       0 |        0 |       0 |       0 |                                                                                                               
- src/store                    |   96.94 |    70.87 |     100 |     100 |                                                                                                               
-  index.js                    |   96.94 |    70.87 |     100 |     100 | 4-9,23-29,40-44,58,112,142,205-209,219-227                                                                    
- src/utils                    |     100 |      100 |     100 |     100 |                                                                                                               
-  maskName.js                 |     100 |      100 |     100 |     100 |                                                                                                               
-------------------------------|---------|----------|---------|---------|---------------------------------------------------------------------------------------------------------------
 
 Test Suites: 24 passed, 24 total
-Tests:       533 passed, 533 total
+Tests:       535 passed, 535 total
 Snapshots:   0 total
-Time:        43.544 s
+Time:        52.687 s
 Ran all test suites.
+Test results written to: ../Evaluation/Test_coverage/frontend_test_results.json
 ```

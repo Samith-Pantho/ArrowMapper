@@ -28,6 +28,10 @@ const AUTH_INITIAL_STATE = {
 beforeEach(() => {
   jest.clearAllMocks();
   localStorage.clear();
+  // Most tests here care about nav items, not the collapse behavior itself —
+  // start expanded so they don't need to interact with the toggle first.
+  // The "sidebar collapse" describe block below overrides this per-test.
+  localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'false');
   authAPI.logout.mockResolvedValue({});
   useAuthStore.setState(AUTH_INITIAL_STATE);
 });
@@ -164,14 +168,30 @@ describe('AppShell — sidebar collapse', () => {
     expect(screen.getByRole('button', { name: /expand sidebar/i })).toBeInTheDocument();
   });
 
-  test('falls back to expanded when reading localStorage throws', () => {
+  test('initializes as collapsed by default when no preference has been stored yet', () => {
+    localStorage.removeItem(SIDEBAR_COLLAPSED_KEY);
+    renderAppShell({ isAdmin: false, isSystemAdmin: false, user: { email: 'user@example.com', role: 'user' } });
+
+    expect(screen.queryByText('Documents')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /expand sidebar/i })).toBeInTheDocument();
+  });
+
+  test('remembers an explicit "expanded" choice across visits', () => {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'false');
+    renderAppShell({ isAdmin: false, isSystemAdmin: false, user: { email: 'user@example.com', role: 'user' } });
+
+    expect(screen.getByText('Documents')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /collapse sidebar/i })).toBeInTheDocument();
+  });
+
+  test('falls back to collapsed when reading localStorage throws', () => {
     const getItemSpy = jest.spyOn(window.localStorage.__proto__, 'getItem').mockImplementation(() => {
       throw new Error('boom');
     });
 
     renderAppShell({ isAdmin: false, isSystemAdmin: false, user: { email: 'user@example.com', role: 'user' } });
 
-    expect(screen.getByText('Documents')).toBeInTheDocument();
+    expect(screen.queryByText('Documents')).not.toBeInTheDocument();
 
     getItemSpy.mockRestore();
   });

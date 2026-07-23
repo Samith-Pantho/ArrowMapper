@@ -588,6 +588,7 @@ app/tests/test_validation_service.py::TestValidateInlineMappings::test_validate_
 app/tests/test_validation_service.py::TestValidateInlineMappings::test_validate_inline_mappings_all_valid PASSED [ 99%]
 app/tests/test_validation_service.py::TestValidateInlineMappings::test_validate_inline_mappings_empty PASSED [100%]
 
+- generated xml file: /home/xsh897/Development/ArrowMapper/ArrowMapper/Evaluation/Test_coverage/backend_junit.xml -
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.12.3-final-0 ________________
 
@@ -674,5 +675,6 @@ app/tests/test_user_service.py                  81      0   100%
 app/tests/test_validation_service.py           122      0   100%
 --------------------------------------------------------------------------
 TOTAL                                         6811      0   100%
-======================= 576 passed in 417.74s (0:06:57) ========================
+Coverage JSON written to file /home/xsh897/Development/ArrowMapper/ArrowMapper/Evaluation/Test_coverage/backend_coverage.json
+======================= 576 passed in 422.09s (0:07:02) ========================
 ```

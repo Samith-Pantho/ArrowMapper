@@ -1,0 +1,64 @@
+
+
+| Activity | PCA ID | Rationale |
+|---|---|---|
+| **Containing** | PCA_100000008 | The pump casing contains and confines the process fluid. |
+| **Conducting** | PCA_100004155 | The pump conducts fluid from suction to discharge. |
+| **Controlling** | PCA_100004140 | Pumps participate in flow/pressure control loops (VFD-driven pumps, recirculation control). |
+| **Compression** | PCA_100000010 | Centrifugal pumps impart a pressure rise to the fluid — a form of compression, especially relevant for high-pressure applications. |
+| **Enthalpy Change** | PCA_100000005 | Pumping adds energy to the fluid, increasing its enthalpy. |
+| **Entropy Change** | PCA_100000004 | Irreversibilities (friction, turbulence, recirculation) produce entropy in the fluid. |
+| **Heating** | PCA_100000012 | Friction, recirculation, and inefficiency cause fluid temperature rise — critical in low-flow/deadhead scenarios. |
+| **Guiding** | PCA_100004149 | Impeller vanes and volute guide fluid flow path. |
+| **Fixing** | PCA_100004148 | Baseplate, anchor bolts — the pump is fixed/mounted in position. |
+| **Connecting** | PCA_100004136 | Suction and discharge nozzles connect to piping. |
+| **Receiving** | PCA_100004154 | The pump receives fluid at its suction. |
+| **Sending** | PCA_100004150 | The pump sends (delivers) fluid at its discharge. |
+| **Sensing** | PCA_100004133 | Associated sensors for vibration, temperature, pressure, flow. |
+| **Measuring** | PCA_100004135 | Instrumentation for performance monitoring. |
+| **Unit Operation** | PCA_100000003 | A centrifugal pump constitutes a unit operation in a process. |
+| **Process Step** | PCA_100000002 | Pumping as a step in a broader plant process. |
+| **Closing / Opening** | PCA_100004141 / PCA_100004142 | Relevant if the pump has integrated isolation or check valves. |
+| **Gas Liquid Separation** | PCA_100000018 | Relevant for self-priming pumps or pumps handling two-phase flow. |
+| **Separating** | PCA_100000007 | Centrifugal action can separate entrained gas from liquid. |
+| **Deflecting** | PCA_100004156 | Impeller/volute deflect fluid direction. |
+
+---
+
+
+| Quality | PCA ID | Rationale |
+|---|---|---|
+| **acceleration** | PCA_100003561 | Vibration monitoring (measured in m/s²) — one of the most critical condition-monitoring parameters. |
+| **energy** | PCA_100003578 | Total energy consumed or transferred to fluid. |
+| **dimensionless property** | PCA_100003641 | Covers pump efficiency (η), specific speed (Ns), cavitation number, and other dimensionless performance figures. |
+| **length** | PCA_100003585 | Impeller diameter, shaft length, overall dimensions, clearances. |
+| **area** | PCA_100003566 | Impeller eye area, nozzle cross-sectional area, volute throat area. |
+| **volume** | PCA_100003605 | Internal casing volume, clearance volumes. |
+| **velocity** | PCA_100003604 | Fluid velocity at impeller tip, eye, volute throat. |
+| **kinematic viscosity** | PCA_100003584 | Key fluid property for performance correction (per HI/API standards). |
+| **specific energy** | PCA_100003875 | Head expressed as J/kg — fundamental to pump selection. |
+| **time** | PCA_100003603 | Run hours, start-up time, MTBF. |
+| **number** | PCA_100003593 | Number of stages, number of vanes, number of starts. |
+| **ratio** | PCA_100003597 | Compression ratio, recirculation ratio, speed ratio. |
+| **electric current** | PCA_100003574 | Motor current draw — a key operational and protection parameter. |
+| **electric potential** | PCA_100003575 | Motor supply voltage. |
+| **electrical resistance** | PCA_100003576 | Motor winding insulation resistance (maintenance parameter). |
+| **apparent power** | PCA_100003821 | Motor apparent power (kVA). |
+| **reactive power** | PCA_100003870 | Motor reactive power (var). |
+| **angular velocity** | PCA_100003565 | Closely related to angular speed; captures the vector quantity for rotor dynamics. |
+| **mass moment of inertia** | PCA_100003854 | Impeller + shaft inertia — critical for start-up transient analysis and coupling selection. |
+| **specific heat capacity** | PCA_100003876 | Fluid property needed for temperature rise calculations. |
+| **surface tension** | PCA_100003600 | Relevant to cavitation inception (NPSH calculations). |
+| **entropy** | PCA_100003840 | Thermodynamic analysis of pump efficiency. |
+| **heat capacity** | PCA_100003581 | Fluid thermal property for minimum-flow and temperature rise. |
+| **thermal conductivity** | PCA_100003602 | Relevant for casing heat loss or high-temperature services. |
+| **specific volume** | PCA_100003878 | Reciprocal of density — used in thermodynamic pump calculations. |
+| **fouling resistance** | PCA_100003843 | Relevant for pumps in fouling services (cooling water, slurries). |
+| **specific weight** | PCA_100003879 | Alternative to density for hydraulic head calculations. |
+| **hardness** | PCA_100005185 | Material hardness of impeller/wear rings — relevant for erosion resistance. |
+| **pressure rate change** | PCA_100003865 | Relevant for surge/water hammer analysis. |
+| **angular acceleration** | PCA_100003817 | Start-up and transient rotor dynamics. |
+| **concentration** | PCA_100003827 | For pumps handling chemical solutions or slurries. |
+| **mass proportion** | PCA_100003855 | Solids content in slurry pumping (ppm). |
+| **turbidity** | PCA_100005200 | Water quality parameter for water/wastewater pumps. |
+| **acidity** | PCA_100005190 | pH of pumped fluid — drives material selection. |

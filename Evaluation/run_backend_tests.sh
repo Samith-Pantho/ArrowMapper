@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the full backend pytest suite (with coverage) and writes the complete,
-# unabridged output to Evaluation/backend_test_results.md
+# unabridged output plus machine-readable coverage/test-result JSON files to
+# Evaluation/Test_coverage/.
 #
 # Usage:
 #   ./run_backend_tests.sh
@@ -13,7 +14,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 BACKEND_DIR="$REPO_ROOT/backend"
 PYTHON_BIN="$BACKEND_DIR/app/tests/.venvTest/bin/python"
-OUTPUT_FILE="$SCRIPT_DIR/backend_test_results.md"
+OUT_DIR="$SCRIPT_DIR/Test_coverage"
+OUTPUT_FILE="$OUT_DIR/backend_test_results.md"
+COVERAGE_JSON="$OUT_DIR/backend_coverage.json"
+JUNIT_XML="$OUT_DIR/backend_junit.xml"
+RESULTS_JSON="$OUT_DIR/backend_test_results.json"
 
 if [ ! -x "$PYTHON_BIN" ]; then
   echo "Test venv not found at $PYTHON_BIN" >&2
@@ -23,15 +28,25 @@ if [ ! -x "$PYTHON_BIN" ]; then
   exit 1
 fi
 
+mkdir -p "$OUT_DIR"
+
 echo "Running backend test suite with coverage..."
 {
   echo '# Backend Test & Coverage Results'
   echo
   echo '```text'
-  cd "$BACKEND_DIR" && "$PYTHON_BIN" -m pytest --cov=app --cov-report=term-missing -v 2>&1
+  cd "$BACKEND_DIR" && "$PYTHON_BIN" -m pytest \
+    --cov=app --cov-report=term-missing --cov-report="json:$COVERAGE_JSON" \
+    --junit-xml="$JUNIT_XML" -v 2>&1
   test_status=$?
   echo '```'
 } > "$OUTPUT_FILE"
 
+if [ -f "$JUNIT_XML" ]; then
+  "$PYTHON_BIN" "$SCRIPT_DIR/junit_to_json.py" "$JUNIT_XML" "$RESULTS_JSON"
+fi
+
 echo "Results saved to $OUTPUT_FILE"
+echo "Coverage JSON saved to $COVERAGE_JSON"
+echo "Test results JSON saved to $RESULTS_JSON"
 exit ${test_status:-1}

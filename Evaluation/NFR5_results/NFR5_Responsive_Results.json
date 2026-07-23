@@ -33,7 +33,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.91
+          "load_time_s": 0.83,
+          "screenshot": null
         },
         {
           "label": "Tablet",
@@ -41,7 +42,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.54
+          "load_time_s": 0.54,
+          "screenshot": null
         },
         {
           "label": "Laptop",
@@ -49,7 +51,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.52
+          "load_time_s": 0.53,
+          "screenshot": null
         },
         {
           "label": "Desktop",
@@ -57,7 +60,8 @@
           "height": 1080,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.52
+          "load_time_s": 0.52,
+          "screenshot": null
         }
       ]
     },
@@ -72,7 +76,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.64
+          "load_time_s": 0.62,
+          "screenshot": null
         },
         {
           "label": "Tablet",
@@ -80,7 +85,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.57
+          "load_time_s": 0.58,
+          "screenshot": null
         },
         {
           "label": "Laptop",
@@ -88,7 +94,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.58
+          "load_time_s": 0.58,
+          "screenshot": null
         },
         {
           "label": "Desktop",
@@ -96,13 +103,14 @@
           "height": 1080,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.59
+          "load_time_s": 0.58,
+          "screenshot": null
         }
       ]
     },
     {
       "name": "Document Workspace",
-      "path": "/documents/325a5b66-b479-4a51-860a-3b5fb0a62209",
+      "path": "/documents/d0bcf7e7-33e9-4661-9786-f78edc6d4364",
       "group": "user",
       "breakpoints": [
         {
@@ -111,7 +119,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.68
+          "load_time_s": 0.79,
+          "screenshot": "screenshots/document_workspace_640px.png"
         },
         {
           "label": "Tablet",
@@ -119,7 +128,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.66
+          "load_time_s": 0.78,
+          "screenshot": "screenshots/document_workspace_1024px.png"
         },
         {
           "label": "Laptop",
@@ -127,7 +137,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.64
+          "load_time_s": 0.76,
+          "screenshot": "screenshots/document_workspace_1440px.png"
         },
         {
           "label": "Desktop",
@@ -135,7 +146,8 @@
           "height": 1080,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.65
+          "load_time_s": 0.76,
+          "screenshot": "screenshots/document_workspace_1920px.png"
         }
       ]
     },
@@ -150,7 +162,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.57
+          "load_time_s": 0.59,
+          "screenshot": null
         },
         {
           "label": "Tablet",
@@ -158,7 +171,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.58
+          "load_time_s": -0.46,
+          "screenshot": null
         },
         {
           "label": "Laptop",
@@ -166,7 +180,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.59
+          "load_time_s": 0.58,
+          "screenshot": null
         },
         {
           "label": "Desktop",
@@ -174,7 +189,8 @@
           "height": 1080,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.57
+          "load_time_s": 0.6,
+          "screenshot": null
         }
       ]
     },
@@ -189,7 +205,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.71
+          "load_time_s": 1.17,
+          "screenshot": null
         },
         {
           "label": "Tablet",
@@ -197,7 +214,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.64
+          "load_time_s": 1.1,
+          "screenshot": null
         },
         {
           "label": "Laptop",
@@ -205,7 +223,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.64
+          "load_time_s": 1.17,
+          "screenshot": null
         },
         {
           "label": "Desktop",
@@ -213,7 +232,8 @@
           "height": 1080,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.64
+          "load_time_s": 1.08,
+          "screenshot": null
         }
       ]
     },
@@ -228,7 +248,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.79
+          "load_time_s": 0.81,
+          "screenshot": null
         },
         {
           "label": "Tablet",
@@ -236,7 +257,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.72
+          "load_time_s": 0.8,
+          "screenshot": null
         },
         {
           "label": "Laptop",
@@ -244,7 +266,8 @@
           "height": 900,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.67
+          "load_time_s": 0.8,
+          "screenshot": null
         },
         {
           "label": "Desktop",
@@ -252,7 +275,8 @@
           "height": 1080,
           "horizontal_overflow": false,
           "pass": true,
-          "load_time_s": 0.68
+          "load_time_s": 0.8,
+          "screenshot": null
         }
       ]
     }
