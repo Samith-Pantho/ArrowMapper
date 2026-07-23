@@ -1,0 +1,634 @@
+{
+  "timestamp": "2026-07-23T03:08:13.910665",
+  "ttl_file": "Centrifugal_pump_20260721_125134.ttl",
+  "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064",
+  "class_label": "Centrifugal Pump",
+  "custom_graph": "http://arrowmapper/custom-mappings/centrifugal-pump",
+  "expected_qualities": 48,
+  "stored_qualities": 48,
+  "expected_activities": 21,
+  "stored_activities": 21,
+  "api_qualities": 48,
+  "api_activities": 21,
+  "total_restrictions": 69,
+  "fully_verified": 69,
+  "missing_in_graphdb": 0,
+  "extra_in_graphdb": 0,
+  "uris_not_in_core": 0,
+  "verification_rate": "100%",
+  "graph_triple_counts": {
+    "http://rds.posccaesar.org/ontology/plm/ont/core": 26056,
+    "http://arrowmapper/custom-mappings/centrifugal-pump": 276
+  },
+  "checks": [
+    {
+      "check": "Restrictions stored in exactly one graph",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "check": "All TTL restrictions stored in GraphDB",
+      "expected": 69,
+      "actual": 69,
+      "pass": true
+    },
+    {
+      "check": "All URIs exist in PCA RDL core",
+      "expected": 69,
+      "actual": 69,
+      "pass": true
+    },
+    {
+      "check": "Custom graph listed by API",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "check": "API quality count matches TTL & SPARQL",
+      "expected": "48/48",
+      "actual": 48,
+      "pass": true
+    },
+    {
+      "check": "API activity count matches TTL & SPARQL",
+      "expected": "21/21",
+      "actual": 21,
+      "pass": true
+    },
+    {
+      "check": "No restriction leakage into core graphs",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "check": "Custom graph triple count plausible",
+      "expected": ">=276",
+      "actual": 276,
+      "pass": true
+    }
+  ],
+  "checks_passed": 8,
+  "checks_total": 8,
+  "rows": [
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561",
+      "label": "acceleration",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
+      "label": "angular speed",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565",
+      "label": "angular velocity",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003566",
+      "label": "area",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003570",
+      "label": "density",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003572",
+      "label": "dynamic viscosity",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003574",
+      "label": "electric current",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003575",
+      "label": "electric potential",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003576",
+      "label": "electrical resistance",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003578",
+      "label": "energy",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003579",
+      "label": "force",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003580",
+      "label": "frequency",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003581",
+      "label": "heat capacity",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003584",
+      "label": "kinematic viscosity",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003585",
+      "label": "length",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003589",
+      "label": "mass",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590",
+      "label": "mass flow",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003593",
+      "label": "number",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003595",
+      "label": "power",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
+      "label": "pressure",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003597",
+      "label": "ratio",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003598",
+      "label": "sound pressure level",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003599",
+      "label": "speed",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003600",
+      "label": "surface tension",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601",
+      "label": "thermodynamic temperature",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003602",
+      "label": "thermal conductivity",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003603",
+      "label": "time",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003604",
+      "label": "velocity",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003605",
+      "label": "volume",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003606",
+      "label": "volumetric flow rate",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003641",
+      "label": "dimensionless property",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817",
+      "label": "angular acceleration",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003821",
+      "label": "apparent power",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003827",
+      "label": "concentration",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003840",
+      "label": "entropy",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003843",
+      "label": "fouling resistance",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003854",
+      "label": "mass moment of inertia",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003855",
+      "label": "mass proportion",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003865",
+      "label": "pressure rate change",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003870",
+      "label": "reactive power",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003875",
+      "label": "specific energy",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003876",
+      "label": "specific heat capacity",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003878",
+      "label": "specific volume",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003879",
+      "label": "specific weight",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005185",
+      "label": "hardness",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190",
+      "label": "acidity",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005198",
+      "label": "torque",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005200",
+      "label": "turbidity",
+      "type": "Quality",
+      "predicate": "ido:hasQuality",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000002",
+      "label": "Process Step",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000003",
+      "label": "Unit Operation",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000004",
+      "label": "Entropy Change",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000005",
+      "label": "Enthalpy Change",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000008",
+      "label": "Containing",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000009",
+      "label": "Transporting",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000010",
+      "label": "Compression",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000011",
+      "label": "Pumping",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000012",
+      "label": "Heating",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004133",
+      "label": "Sensing",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004135",
+      "label": "Measuring",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004136",
+      "label": "Connecting",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004140",
+      "label": "Controlling",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004141",
+      "label": "Closing",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004142",
+      "label": "Opening",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004149",
+      "label": "Guiding",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004150",
+      "label": "Sending",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004153",
+      "label": "Barring",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004154",
+      "label": "Receiving",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004155",
+      "label": "Conducting",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    },
+    {
+      "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004156",
+      "label": "Deflecting",
+      "type": "Activity",
+      "predicate": "ido:participatesIn",
+      "status": "OK",
+      "in_pca_core": true
+    }
+  ],
+  "diagrams_generated": [
+    "ontology_verification_output/three_way_counts.png",
+    "ontology_verification_output/graph_isolation_triples.png",
+    "ontology_verification_output/suite_checks.png"
+  ]
+}

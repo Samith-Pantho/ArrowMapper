@@ -1,9 +1,9 @@
 from sqlalchemy import Column, String, Integer, JSON, DateTime, ForeignKey, UniqueConstraint, Index, Float, Text
 from sqlalchemy.orm import relationship
-from datetime import datetime
 import uuid
 
 from app.models.base import BaseModel
+from app.shared.time_utils import utcnow
 
 
 # ===== Authentication & Company Tables =====
@@ -55,7 +55,7 @@ class AuditLog(BaseModel):
     ip_address = Column(String(45), nullable=True)
     details = Column(Text, nullable=True)
     log_type = Column(String(10), nullable=True, default="info", index=True)  # success, error, info
-    create_dt = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    create_dt = Column(DateTime, default=utcnow, nullable=False, index=True)
 
     # Relationships
     user = relationship("User", back_populates="audit_logs")
@@ -67,7 +67,7 @@ class SystemConfig(BaseModel):
 
     config_key = Column(String(100), primary_key=True)
     config_value = Column(Text, nullable=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
 
 
 class OntologyFile(BaseModel):
@@ -79,7 +79,7 @@ class OntologyFile(BaseModel):
     file_path = Column(String(1024), nullable=False)
     created_by = Column(String(36), ForeignKey("user.user_id"), nullable=True)
     created_by_name = Column(String(255), nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
 
     creator = relationship("User", foreign_keys=[created_by])
 
@@ -95,9 +95,9 @@ class Document(BaseModel):
     document_name = Column(String(255), nullable=False)
     document_version_latest = Column(String(10), default="1.0")
     status = Column(String(50), default="active")  # active, archived
-    create_dt = Column(DateTime, default=datetime.utcnow, nullable=False)
+    create_dt = Column(DateTime, default=utcnow, nullable=False)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
-    update_dt = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    update_dt = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
     update_by = Column(String(36), ForeignKey("user.user_id"), nullable=True)
 
     # Relationships
@@ -122,7 +122,7 @@ class DocumentHistory(BaseModel):
     content_json = Column(JSON, nullable=False)  # Full internal JSON
     ontology_version = Column(String(50), nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
-    create_dt = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    create_dt = Column(DateTime, default=utcnow, nullable=False, index=True)
 
     # Relationships
     document = relationship("Document", back_populates="history", foreign_keys=[document_id])
@@ -146,7 +146,7 @@ class PCArdlOntology(BaseModel):
     pca_rdl_class_uri = Column(String(500), nullable=False, index=True)
     pca_rdl_ontology_version = Column(String(50), nullable=False)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
-    create_dt = Column(DateTime, default=datetime.utcnow, nullable=False)
+    create_dt = Column(DateTime, default=utcnow, nullable=False)
 
     # Relationships
     document_history = relationship("DocumentHistory", back_populates="pca_rdl_ontologies")
@@ -172,7 +172,7 @@ class PCArdlQuality(BaseModel):
     pca_rdl_quality_data_type = Column(String(100), nullable=True)
     pca_rdl_quality_unit_type = Column(String(50), nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
-    create_dt = Column(DateTime, default=datetime.utcnow, nullable=False)
+    create_dt = Column(DateTime, default=utcnow, nullable=False)
 
     # Relationships
     pca_rdl_ontology = relationship("PCArdlOntology", back_populates="qualities")
@@ -194,7 +194,7 @@ class PCArdlPotential(BaseModel):
     pca_rdl_potential_uri = Column(String(500), nullable=True)
     pca_rdl_potential_return_type = Column(String(100), nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
-    create_dt = Column(DateTime, default=datetime.utcnow, nullable=False)
+    create_dt = Column(DateTime, default=utcnow, nullable=False)
 
     # Relationships
     pca_rdl_ontology = relationship("PCArdlOntology", back_populates="potentials")
@@ -223,7 +223,7 @@ class CompanyMappingQuality(BaseModel):
     validation_status = Column(String(50), default="valid")
     corrections_log = Column(JSON, nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
-    create_dt = Column(DateTime, default=datetime.utcnow, nullable=False)
+    create_dt = Column(DateTime, default=utcnow, nullable=False)
 
     # Relationships
     company = relationship("Company", back_populates="company_mapping_quality")
@@ -248,7 +248,7 @@ class CompanyMappingPotential(BaseModel):
     validation_status = Column(String(50), default="valid")
     corrections_log = Column(JSON, nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
-    create_dt = Column(DateTime, default=datetime.utcnow, nullable=False)
+    create_dt = Column(DateTime, default=utcnow, nullable=False)
 
     # Relationships
     company = relationship("Company", back_populates="company_mapping_potential")

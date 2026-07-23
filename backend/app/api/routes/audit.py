@@ -56,6 +56,9 @@ async def get_audit_logs(
     try:
         q = db.query(AuditLog)
 
+        if current_user.role != "admin":
+            q = q.join(User, AuditLog.user_id == User.user_id).filter(User.company_id == current_user.company_id)
+
         if entity_id:
             q = q.filter(AuditLog.entity_id == entity_id)
         if action_type:

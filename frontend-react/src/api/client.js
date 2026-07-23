@@ -134,7 +134,6 @@ export const ontologyAPI = {
   getNamedGraphs: () => apiClient.get('/ontology/named-graphs'),
   getCustomStatus: (namedGraph, repository) =>
     apiClient.get('/ontology/custom-status', { params: { named_graph: namedGraph, ...(repository && { repository }) } }),
-  verifyUris: (uris) => apiClient.post('/ontology/verify-uris', uris),
   generateOntology: (data) => apiClient.post('/ontology/generate', data),
   downloadOntologyFile: (fileId) => apiClient.get(`/ontology/download/${fileId}`, { responseType: 'blob' }),
   getMappedClasses: () => apiClient.get('/ontology/mapped-classes'),

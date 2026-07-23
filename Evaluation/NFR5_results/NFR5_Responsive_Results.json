@@ -1,0 +1,266 @@
+{
+  "breakpoints": [
+    {
+      "label": "Mobile",
+      "width": 640,
+      "height": 900
+    },
+    {
+      "label": "Tablet",
+      "width": 1024,
+      "height": 900
+    },
+    {
+      "label": "Laptop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "label": "Desktop",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "pages": [
+    {
+      "name": "Login",
+      "path": "/login",
+      "group": "public",
+      "breakpoints": [
+        {
+          "label": "Mobile",
+          "width": 640,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.91
+        },
+        {
+          "label": "Tablet",
+          "width": 1024,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.54
+        },
+        {
+          "label": "Laptop",
+          "width": 1440,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.52
+        },
+        {
+          "label": "Desktop",
+          "width": 1920,
+          "height": 1080,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.52
+        }
+      ]
+    },
+    {
+      "name": "Document Dashboard",
+      "path": "/dashboard",
+      "group": "user",
+      "breakpoints": [
+        {
+          "label": "Mobile",
+          "width": 640,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.64
+        },
+        {
+          "label": "Tablet",
+          "width": 1024,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.57
+        },
+        {
+          "label": "Laptop",
+          "width": 1440,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.58
+        },
+        {
+          "label": "Desktop",
+          "width": 1920,
+          "height": 1080,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.59
+        }
+      ]
+    },
+    {
+      "name": "Document Workspace",
+      "path": "/documents/325a5b66-b479-4a51-860a-3b5fb0a62209",
+      "group": "user",
+      "breakpoints": [
+        {
+          "label": "Mobile",
+          "width": 640,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.68
+        },
+        {
+          "label": "Tablet",
+          "width": 1024,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.66
+        },
+        {
+          "label": "Laptop",
+          "width": 1440,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.64
+        },
+        {
+          "label": "Desktop",
+          "width": 1920,
+          "height": 1080,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.65
+        }
+      ]
+    },
+    {
+      "name": "Cross-Company Comparison",
+      "path": "/comparison",
+      "group": "user",
+      "breakpoints": [
+        {
+          "label": "Mobile",
+          "width": 640,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.57
+        },
+        {
+          "label": "Tablet",
+          "width": 1024,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.58
+        },
+        {
+          "label": "Laptop",
+          "width": 1440,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.59
+        },
+        {
+          "label": "Desktop",
+          "width": 1920,
+          "height": 1080,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.57
+        }
+      ]
+    },
+    {
+      "name": "Ontology Management",
+      "path": "/admin/ontology",
+      "group": "admin",
+      "breakpoints": [
+        {
+          "label": "Mobile",
+          "width": 640,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.71
+        },
+        {
+          "label": "Tablet",
+          "width": 1024,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.64
+        },
+        {
+          "label": "Laptop",
+          "width": 1440,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.64
+        },
+        {
+          "label": "Desktop",
+          "width": 1920,
+          "height": 1080,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.64
+        }
+      ]
+    },
+    {
+      "name": "Ontology Builder",
+      "path": "/admin/ontology-builder",
+      "group": "admin",
+      "breakpoints": [
+        {
+          "label": "Mobile",
+          "width": 640,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.79
+        },
+        {
+          "label": "Tablet",
+          "width": 1024,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.72
+        },
+        {
+          "label": "Laptop",
+          "width": 1440,
+          "height": 900,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.67
+        },
+        {
+          "label": "Desktop",
+          "width": 1920,
+          "height": 1080,
+          "horizontal_overflow": false,
+          "pass": true,
+          "load_time_s": 0.68
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_checks": 24,
+    "passed": 24,
+    "failed": 0,
+    "overall_pass": true
+  }
+}

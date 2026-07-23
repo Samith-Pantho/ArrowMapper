@@ -2,8 +2,8 @@ import logging
 import json
 import sys
 from logging.handlers import RotatingFileHandler
-from datetime import datetime
 from app.infrastructure.settings import settings
+from app.shared.time_utils import utcnow
 
 
 class JSONFormatter(logging.Formatter):
@@ -11,7 +11,7 @@ class JSONFormatter(logging.Formatter):
     
     def format(self, record: logging.LogRecord) -> str:
         log_data = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utcnow().isoformat(),
             "level": record.levelname,
             "logger": record.name,
             "message": record.getMessage(),
@@ -33,7 +33,7 @@ class PlainFormatter(logging.Formatter):
     """Plain text formatter for console output."""
     
     def format(self, record: logging.LogRecord) -> str:
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = utcnow().isoformat()
         return f"[{timestamp}] {record.levelname:8} {record.name:20} {record.getMessage()}"
 
 

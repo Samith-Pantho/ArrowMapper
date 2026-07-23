@@ -30,65 +30,68 @@ def format_audit_message(action_type: str, details: dict, user_name: str = None,
     if log_type == "info":
         return d.get("message", "")
     
+    def _with_reason(base: str) -> str:
+        """Append ', reason: <error>' only when an error string is actually present."""
+        return base + (f", reason: {error}" if error else "")
+
     if action_type == "USER_LOGIN":
         if log_type == "error":
-            return "Login failed" + (f" for {user_name}" if user_name else "") + ", reason: " + error if error else ""
+            return _with_reason("Login failed" + (f" for {user_name}" if user_name else ""))
         return "Successfully logged in" + (f" by {user_name}" if user_name else "")
 
     elif action_type == "USER_LOGOUT":
         if log_type == "error":
-            return "Logout failed" + (f" for {user_name}" if user_name else "") + ", reason: " + error if error else ""
+            return _with_reason("Logout failed" + (f" for {user_name}" if user_name else ""))
         return "Successfully logged out" + (f" by {user_name}" if user_name else "")
 
     elif action_type == "USER_CREATE":
         email = d.get("email", "")
         if log_type == "error":
-            return f"New user registration failed: {email}" if email else "New user registration failed" + ", reason: " + error if error else ""
+            return f"New user registration failed: {email}" if email else _with_reason("New user registration failed")
         return f"New user registered: {email}" if email else "New user registered"
 
     elif action_type == "USER_ROLE_UPDATE":
         email = d.get("target_email", "")
         new_role = d.get("new_role", "")
         if log_type == "error":
-            return f'Failed to update role for {email}' if email else "Failed to update user role" + ", reason: " + error if error else ""
+            return f'Failed to update role for {email}' if email else _with_reason("Failed to update user role")
         return f'Changed role for {email} to "{new_role}"' if email else f'Changed a user\'s role to "{new_role}"'
 
     elif action_type == "COMPANY_CREATE":
         name = d.get("company_name", "")
         if log_type == "error":
-            return f'Failed to register company "{name}"' if name else "Failed to register company" + ", reason: " + error if error else ""
+            return f'Failed to register company "{name}"' if name else _with_reason("Failed to register company")
         return f'Registered a company named: {name}' if name else "Created a new company"
 
     elif action_type == "COMPANY_UPDATE":
         name = d.get("company_name", "")
         if log_type == "error":
-            return f'Failed to update company information for: {name}' if name else "Failed to update company" + ", reason: " + error if error else ""
+            return f'Failed to update company information for: {name}' if name else _with_reason("Failed to update company")
         return f'Updated company information for: {name}' if name else "Updated a company's information"
-
 
     elif action_type == "COMPANY_DELETE":
         name = d.get("company_name", "")
         if log_type == "error":
-            return f'Failed to delete company: {name}' if name else "Failed to delete company" + ", reason: " + error if error else ""
+            return f'Failed to delete company: {name}' if name else _with_reason("Failed to delete company")
         return f'Deleted company: {name}' if name else "Deleted a company"
 
     elif action_type == "DOCUMENT_CREATE":
         name = d.get("document_name", "")
         if log_type == "error":
-            return f'Failed to create document "{name}"' if name else "Failed to create document" + ", reason: " + error if error else ""
+            return f'Failed to create document "{name}"' if name else _with_reason("Failed to create document")
         return f'Created document "{name}"' if name else "Created a new document"
 
     elif action_type == "DOCUMENT_UPDATE":
         name = d.get("document_name", "")
         version = d.get("new_version", "")
         if log_type == "error":
-            return f'Failed to update document "{name}" to version {version}' if name else "Failed to update document" + ", reason: " + error if error else ""
+            return f'Failed to update document "{name}" to version {version}' if name else _with_reason("Failed to update document")
         return f'Updated document "{name}" to version {version}' if name else "Updated a document"
 
     elif action_type == "DOCUMENT_DELETE":
         name = d.get("document_name", "")
         if log_type == "error":
-            return f'Failed to archive document "{name}"' if name else "Failed to archive document" + ", reason: " + error if error else ""
+            return f'Failed to archive document "{name}"' if name else _with_reason("Failed to archive document")
         return f'Archived document "{name}"' if name else "Archived a document"
 
     elif action_type == "MAPPING_SAVE":
@@ -96,34 +99,34 @@ def format_audit_message(action_type: str, details: dict, user_name: str = None,
         entity = d.get("entity_type", "")
         label = f"{entity} " if entity else ""
         if log_type == "error":
-            return f"Failed to save {count} {label} mappings" + ", reason: " + error if error else ""
-        return f"Saved {count} {label} mapping(s)"
+            return _with_reason(f"Failed to save {count} {label}mappings")
+        return f"Saved {count} {label}mapping(s)"
 
     elif action_type == "MAPPING_VALIDATE":
         entity = d.get("entity_type", "")
         validation_status = d.get("validation_status", "")
         if log_type == "error":
-            return f"Failed to mark a {entity} mapping {validation_status}, reason: " + error if error else ""
+            return _with_reason(f"Failed to mark a {entity} mapping {validation_status}")
         return f"Successfully marked a {entity} mapping {validation_status}"
 
     elif action_type == "ONTOLOGY_LOAD":
         file_name = d.get("file_name", "")
         if log_type == "error":
-            return f'Failed to load ontology "{file_name}"' if file_name else "Failed to load ontology" + ", reason: " + error if error else ""
+            return f'Failed to load ontology "{file_name}"' if file_name else _with_reason("Failed to load ontology")
         classes = d.get("classes", 0)
         return f'Loaded ontology "{file_name}" with ({classes} class(es))' if file_name else "Loaded ontology"
 
     elif action_type == "ONTOLOGY_GENERATE":
         ont_name = d.get("ontology_name", "")
         if log_type == "error":
-            return f'Failed to generate ontology "{ont_name}"' if ont_name else "Failed to generate ontology" + ", reason: " + error if error else ""
+            return f'Failed to generate ontology "{ont_name}"' if ont_name else _with_reason("Failed to generate ontology")
         class_count = d.get("class_count", 0)
         return f'Generated ontology "{ont_name}" with {class_count} class(es)' if ont_name else "Generated ontology"
 
     elif action_type == "ONTOLOGY_DOWNLOAD":
         file_name = d.get("file_name", "")
         if log_type == "error":
-            return f'Failed to download "{file_name}"' if file_name else "Download failed" + ", reason: " + error if error else ""
+            return f'Failed to download "{file_name}"' if file_name else _with_reason("Download failed")
         return f'Downloaded "{file_name}"' if file_name else "Downloaded ontology file"
 
     return "Unknown action"

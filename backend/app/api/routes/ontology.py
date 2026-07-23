@@ -301,7 +301,7 @@ async def download_ontology_file(
             action_type="ONTOLOGY_DOWNLOAD",
             entity_type="ontology",
             log_type="error",
-            details={"file_name": record.filename, "error": "Ontology file not found"},
+            details={"file_name": None, "error": "Ontology file not found"},
             ip_address=ip,
         )
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ontology file not found")
@@ -312,7 +312,7 @@ async def download_ontology_file(
             action_type="ONTOLOGY_DOWNLOAD",
             entity_type="ontology",
             log_type="error",
-            details={"file_name": record.filename, "error": "File no longer exists on server"},
+            details={"file_name": record.file_name, "error": "File no longer exists on server"},
             ip_address=ip,
         )
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File no longer exists on server")
@@ -363,23 +363,3 @@ async def list_ontology_files(
             for f in files
         ],
     }
-
-
-@router.post("/verify-uris")
-async def verify_uris(
-    uris: list = None,
-    current_user: User = Depends(get_current_user)
-):
-    if not uris:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="uris list is required")
-    try:
-        results = await OntologyService.verify_uris(uris)
-        return {
-            "verification_results": results,
-            "verified_count": sum(1 for v in results.values() if v),
-            "unverified_count": sum(1 for v in results.values() if not v)
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")

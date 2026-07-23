@@ -20,11 +20,12 @@ ArrowMapper backend provides REST APIs for:
 ## Technical Stack
 
 - **Framework**: FastAPI 0.104.1
-- **Database**: PostgreSQL with SQLAlchemy 2.0.23 ORM
+- **Database**: PostgreSQL with SQLAlchemy 2.0.23 ORM, Alembic 1.13.0 migrations
 - **Ontology Store**: GraphDB (SPARQL queries via HTTP)
 - **Authentication**: JWT (python-jose) + bcrypt / passlib
-- **Validation**: Pydantic 2.5+, rdflib 6.3.2, owlready2 0.42, pySHACL 0.24.0
-- **Fuzzy Matching**: rapidfuzz 3.5.2 (auto-correction suggestions)
+- **Validation**: Pydantic 2.5+, rdflib 6.3.2 — SHACL/OWL layers are a custom hand-rolled
+  pipeline (`shacl_validation_service.py`, `owl_validation_service.py`), not the `pySHACL`/
+  `owlready2` libraries
 - **File Upload**: python-multipart 0.0.6
 - **HTTP Client**: httpx 0.25.2
 - **Containerization**: Docker + Docker Compose
@@ -37,7 +38,9 @@ backend/
 │   ├── __init__.py
 │   ├── main.py                          # FastAPI app entry point, startup seed
 │   ├── api/
-│   │   ├── deps.py                      # Shared dependencies (get_db, get_current_user, get_admin_user)
+│   │   ├── deps.py                      # Shared dependencies (get_db, get_current_user, get_admin_user,
+│   │   │                                 #   get_system_admin_user, require_document_access,
+│   │   │                                 #   require_document_version_access — company-ownership checks)
 │   │   └── routes/
 │   │       ├── auth.py                  # Login, signup, refresh, logout, /me
 │   │       ├── documents.py             # Document CRUD, versioning, export JSON
@@ -68,7 +71,7 @@ backend/
 │   │   ├── validation_service.py        # URI format validation helper
 │   │   ├── owl_validation_service.py    # OWL domain/range checks
 │   │   ├── shacl_validation_service.py  # SHACL completeness checks
-│   │   ├── auto_correction_service.py   # Fuzzy-match correction suggestions
+│   │   ├── auto_correction_service.py   # Unused — emptied out, kept as a placeholder
 │   │   ├── comparison_service.py        # Cross-company mapping comparison
 │   │   ├── export_service.py            # Semantic contract serialisation
 │   │   ├── section_service.py           # Document section operations
@@ -319,9 +322,10 @@ PATCH  /{mapping_id}/validation-status                # Update validation status
 ### Validation (`/api/v1/validation`)
 ```
 POST   /validate                    # 4-layer validation pipeline (SHACL + OWL + URI + domain/range)
-POST   /owl/domain-range            # OWL domain/range check for a property
-POST   /owl/consistency             # OWL ontology consistency check
-POST   /shacl/validate              # SHACL structural constraint check
+POST   /shacl/completeness          # Layer 1: SHACL-inspired completeness check
+POST   /owl/iri-validation          # Layer 2: IRI format validation (RFC 3987)
+POST   /shacl/uri-verification      # Layer 3: SPARQL URI verification against the knowledge graph
+POST   /owl/domain-range            # Layer 4: OWL domain/range applicability check
 ```
 
 ### Comparison (`/api/v1/comparison`)
@@ -399,6 +403,35 @@ On first startup, a default admin user is automatically seeded:
 - Email: `admin@admin.com`
 - Password: `admin`
 
+### GraphDB Initialization (required — not automated by Docker Compose)
+
+`docker-compose up` starts an empty GraphDB instance; the repository and ontology data must be
+provisioned manually via the GraphDB Workbench (http://localhost:7200) before ontology-dependent
+features (validation, mappings, comparison) will work:
+
+1. **Create repository** — name it `pca_rdl` (must match the `PCA_RDL_REPOSITORY` env var, default
+   `pca_rdl`) and select ruleset **OWL2-RL** (needed for `owl:someValuesFrom` domain/range reasoning).
+2. **Load the core ontology** — upload the PLM/IDO core `.ttl` file into the **core named graph**:
+   ```
+   http://rds.posccaesar.org/ontology/plm/ont/core
+   ```
+   This can be done directly in the Workbench, or via the app's Admin → Load Ontology page
+   (`POST /api/v1/ontology/load`), which takes the file, a `source` label, and this named graph URI.
+3. **Custom named graphs** — there is no fixed custom graph URL; it's a free-text value chosen by
+   the admin each time a company-specific/custom ontology is uploaded via the same Load Ontology
+   form. Recommended convention (used by the `Evaluation/` test scripts):
+   ```
+   http://arrowmapper/custom-mappings/<descriptive-name>
+   ```
+   e.g. `http://arrowmapper/custom-mappings/centrifugal-pump`.
+
+Verify the repository is ready:
+```bash
+curl http://localhost:7200/rest/repositories        # should list "pca_rdl"
+curl http://localhost:8000/api/v1/ontology/status \
+  -H "Authorization: Bearer <token>"                 # "status" should not be "unavailable"
+```
+
 ### Local Development Setup
 
 1. **Create virtual environment**
@@ -436,8 +469,9 @@ bash dev.sh
 
 **Database**
 - `DATABASE_URL` - PostgreSQL connection string (default: `postgresql://arrow_mapper_user:arrow_mapper_pass@postgres:5432/arrow_mapper_db`)
-- `DATABASE_POOL_SIZE` - Pool size (default: `5`)
-- `DATABASE_MAX_OVERFLOW` - Max overflow connections (default: `10`)
+- `DATABASE_POOL_SIZE` - Pool size (default: `20`)
+- `DATABASE_MAX_OVERFLOW` - Max overflow connections (default: `30`)
+- `DATABASE_POOL_TIMEOUT` - Seconds to wait for a connection before erroring (default: `30`)
 
 **GraphDB**
 - `GRAPHDB_URL` - GraphDB server URL (default: `http://graphdb:7200`)
@@ -456,8 +490,8 @@ bash dev.sh
 - `ONTOLOGY_FILES_DIR` - Where generated .ttl files are stored (default: `/app/storage/ontology_files`)
 
 **Rate Limiting**
-- `RATE_LIMIT_ENABLED` - Enable login rate limiting (default: `true`)
-- Max 5 failed login attempts per 15 minutes per IP (enforced via audit_log queries)
+- Not env-configurable: hardcoded in `auth_service.py` as max 5 failed login attempts per
+  15 minutes per IP (enforced via `audit_log` queries)
 
 **Logging**
 - `LOG_LEVEL` - Log level (default: `INFO`)
@@ -483,6 +517,15 @@ bash dev.sh
 On first startup, `main.py` checks for `admin@admin.com`. If absent, it creates a `System` company and the admin user. Change the password immediately in production.
 
 ## Features
+
+### Company Data Isolation
+- Every document-scoped route resolves the target resource through `require_document_access` /
+  `require_document_version_access` (`app/api/deps.py`) before calling the service layer
+- Each helper fetches the resource once and compares its `company_id` against the caller's;
+  a mismatch (or a non-existent ID) returns a `404` rather than leaking existence or content
+- `admin` users bypass the ownership check; regular users only ever see their own company's data
+- Applied to documents, document versions, sections, and semantic-contract export; audit logs are
+  scoped the same way via a join on `User.company_id`
 
 ### Document Versioning
 - Immutable version chain via `previous_history_id` linked list
@@ -536,10 +579,12 @@ Returns per-section error/warning counts plus per-row violation details.
 ### Testing
 
 ```bash
-pytest tests/ -v
+pytest app/tests/ -v
+# With coverage:
+pytest app/tests/ --cov=app --cov-report=term-missing -v
 ```
 
-Tests are located in `app/tests/`.
+Tests are located in `app/tests/` (`pytest.ini` already sets `testpaths = app/tests`, so a bare `pytest` works too).
 
 ### Logging
 

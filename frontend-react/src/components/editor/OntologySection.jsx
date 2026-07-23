@@ -109,7 +109,6 @@ export const OntologySection = ({
         });
 
         // Append custom items (pcaUri empty — saved with "-" sentinel) at the end
-        console.log('Preloaded data', preloadedApiMappings);
         if (preloadedApiMappings) {
           const customQualities = (preloadedApiMappings.qualities || [])
             .filter((q) => !q.pcaUri)
@@ -127,9 +126,7 @@ export const OntologySection = ({
               dataType: q.dataType || '',
               isMapped: !!(q.internalName),
             }));
-          console.log('Custom qualities to append', customQualities);
           loadedQualities.push(...customQualities);
-          console.log('Loaded qualities after append', loadedQualities);
 
           const customActivities = (preloadedApiMappings.activities || [])
             .filter((a) => !a.pcaUri)
@@ -142,9 +139,7 @@ export const OntologySection = ({
               returnType: a.returnType || '',
               isMapped: !!(a.internalName),
             }));
-          console.log('Custom activities to append', customActivities);
           loadedActivities.push(...customActivities);
-          console.log('Loaded activities after append', loadedActivities);
         }
 
         hasLoadedRef.current = true;

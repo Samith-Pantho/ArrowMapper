@@ -125,7 +125,7 @@ async def health():
     return {"status": "ok"}
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover - process entrypoint, not exercised by the test suite
     import uvicorn
 
     uvicorn.run(

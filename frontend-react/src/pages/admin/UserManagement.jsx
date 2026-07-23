@@ -232,8 +232,8 @@ export const UserManagement = () => {
           }}
         />
         <FormControl size="small" sx={{ minWidth: 200 }}>
-          <InputLabel>Company</InputLabel>
-          <Select label="Company" value={companyFilter} onChange={handleCompanyChange}>
+          <InputLabel id="user-mgmt-company-label">Company</InputLabel>
+          <Select labelId="user-mgmt-company-label" label="Company" value={companyFilter} onChange={handleCompanyChange}>
             <MenuItem value="">All Companies</MenuItem>
             {companies.map((c) => (
               <MenuItem key={c.company_id} value={c.company_id}>{c.company_name}</MenuItem>

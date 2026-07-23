@@ -139,16 +139,16 @@ export const UserAuditLog = () => {
 
       <Paper sx={{ p: 2, mb: 3, display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <FormControl size="small" sx={{ minWidth: 180 }}>
-          <InputLabel>Action</InputLabel>
-          <Select label="Action" value={actionFilter} onChange={(e) => setActionFilter(e.target.value)}>
+          <InputLabel id="audit-action-label">Action</InputLabel>
+          <Select labelId="audit-action-label" label="Action" value={actionFilter} onChange={(e) => setActionFilter(e.target.value)}>
             <MenuItem value="">All Actions</MenuItem>
             {actionOptions.map((a) => <MenuItem key={a} value={a}>{a}</MenuItem>)}
           </Select>
         </FormControl>
 
         <FormControl size="small" sx={{ minWidth: 120 }}>
-          <InputLabel>Type</InputLabel>
-          <Select label="Type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+          <InputLabel id="audit-type-label">Type</InputLabel>
+          <Select labelId="audit-type-label" label="Type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
             <MenuItem value="">All Types</MenuItem>
             {typeOptions.map((t) => (
               <MenuItem key={t} value={t}>

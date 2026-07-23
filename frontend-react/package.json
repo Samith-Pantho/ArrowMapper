@@ -4,21 +4,26 @@
   "description": "ArrowMapper React Frontend - Ontology-driven document template management",
   "private": true,
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.20.0",
-    "axios": "^1.6.0",
-    "zustand": "^4.4.0",
-    "react-hot-toast": "^2.4.0",
-    "date-fns": "^2.30.0",
-    "@mui/material": "^5.15.0",
     "@emotion/react": "^11.11.0",
     "@emotion/styled": "^11.11.0",
+    "@hello-pangea/dnd": "^16.5.0",
     "@mui/icons-material": "^5.15.0",
+    "@mui/material": "^5.15.0",
     "@mui/x-data-grid": "^6.19.0",
-    "@hello-pangea/dnd": "^16.5.0"
+    "axios": "^1.6.0",
+    "date-fns": "^2.30.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-hot-toast": "^2.4.0",
+    "react-router-dom": "^6.20.0",
+    "zustand": "^4.4.0"
   },
   "devDependencies": {
+    "@testing-library/dom": "^9.3.4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^14.3.1",
+    "@testing-library/user-event": "^14.6.1",
+    "jest": "^27.5.1",
     "react-scripts": "5.0.1"
   },
   "scripts": {
@@ -30,6 +35,13 @@
   "eslintConfig": {
     "extends": [
       "react-app"
+    ]
+  },
+  "jest": {
+    "collectCoverageFrom": [
+      "src/**/*.{js,mjs,jsx,ts,tsx}",
+      "!src/**/*.d.ts",
+      "!src/index.jsx"
     ]
   },
   "browserslist": {

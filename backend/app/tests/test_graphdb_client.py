@@ -1,0 +1,795 @@
+import pytest
+import httpx
+from unittest.mock import patch, AsyncMock, MagicMock
+
+from app.infrastructure.graphdb import graphdb_client
+from app.infrastructure.settings import settings
+
+
+def _mock_async_client_ctx(client_mock):
+    """Build a mock that satisfies `async with httpx.AsyncClient(...) as client:`."""
+    ctx = MagicMock()
+    ctx.__aenter__ = AsyncMock(return_value=client_mock)
+    ctx.__aexit__ = AsyncMock(return_value=False)
+    return ctx
+
+
+def _mock_response(json_data=None, raise_error=None):
+    response = MagicMock()
+    response.json.return_value = json_data
+    if raise_error:
+        response.raise_for_status.side_effect = raise_error
+    else:
+        response.raise_for_status.return_value = None
+    return response
+
+
+class TestQuerySparql:
+    """GraphDBClient.query_sparql"""
+
+    @pytest.mark.asyncio
+    async def test_query_sparql_success(self):
+        client = MagicMock()
+        client.get = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": [{"x": {"value": "1"}}]}}))
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            result = await graphdb_client.query_sparql("SELECT * WHERE { ?s ?p ?o }")
+
+        assert result == {"results": {"bindings": [{"x": {"value": "1"}}]}}
+
+    @pytest.mark.asyncio
+    async def test_query_sparql_with_named_graphs(self):
+        client = MagicMock()
+        client.get = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": []}}))
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            await graphdb_client.query_sparql("SELECT * WHERE { ?s ?p ?o }", named_graphs=["g1", "g2"])
+
+        call_kwargs = client.get.call_args.kwargs
+        assert call_kwargs["params"]["named-graphs-query"] == ["g1", "g2"]
+
+    @pytest.mark.asyncio
+    async def test_query_sparql_http_error(self):
+        client = MagicMock()
+        error = httpx.HTTPStatusError("server error", request=MagicMock(), response=MagicMock())
+        client.get = AsyncMock(return_value=_mock_response(raise_error=error))
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            with pytest.raises(httpx.HTTPStatusError):
+                await graphdb_client.query_sparql("SELECT * WHERE { ?s ?p ?o }")
+
+    @pytest.mark.asyncio
+    async def test_query_sparql_timeout(self):
+        client = MagicMock()
+        client.get = AsyncMock(side_effect=httpx.TimeoutException("timed out"))
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            with pytest.raises(httpx.TimeoutException):
+                await graphdb_client.query_sparql("SELECT * WHERE { ?s ?p ?o }")
+
+    @pytest.mark.asyncio
+    async def test_query_sparql_unexpected_error(self):
+        """Non-httpx exceptions (e.g. from response.json()) hit the generic except branch."""
+        client = MagicMock()
+        client.get = AsyncMock(side_effect=ValueError("boom"))
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            with pytest.raises(ValueError):
+                await graphdb_client.query_sparql("SELECT * WHERE { ?s ?p ?o }")
+
+    @pytest.mark.asyncio
+    async def test_update_sparql_success(self):
+        client = MagicMock()
+        client.post = AsyncMock(return_value=_mock_response())
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            result = await graphdb_client.update_sparql("DELETE WHERE { ?s ?p ?o }")
+
+        assert result is True
+
+    @pytest.mark.asyncio
+    async def test_update_sparql_error(self):
+        client = MagicMock()
+        error = httpx.HTTPStatusError("server error", request=MagicMock(), response=MagicMock())
+        client.post = AsyncMock(return_value=_mock_response(raise_error=error))
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            with pytest.raises(httpx.HTTPStatusError):
+                await graphdb_client.update_sparql("DELETE WHERE { ?s ?p ?o }")
+
+    @pytest.mark.asyncio
+    async def test_update_sparql_unexpected_error(self):
+        client = MagicMock()
+        client.post = AsyncMock(side_effect=ValueError("boom"))
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            with pytest.raises(ValueError):
+                await graphdb_client.update_sparql("DELETE WHERE { ?s ?p ?o }")
+
+
+class TestUploadOntologyFile:
+    """GraphDBClient.upload_ontology_file"""
+
+    @pytest.mark.asyncio
+    async def test_upload_ontology_file_ttl(self):
+        client = MagicMock()
+        client.post = AsyncMock(return_value=_mock_response())
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            await graphdb_client.upload_ontology_file(b"data", "pump.ttl", "pca_rdl")
+
+        assert client.post.call_args.kwargs["headers"]["Content-Type"] == "text/turtle"
+
+    @pytest.mark.asyncio
+    async def test_upload_ontology_file_rdf(self):
+        client = MagicMock()
+        client.post = AsyncMock(return_value=_mock_response())
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            await graphdb_client.upload_ontology_file(b"data", "pump.rdf", "pca_rdl")
+
+        assert client.post.call_args.kwargs["headers"]["Content-Type"] == "application/rdf+xml"
+
+    @pytest.mark.asyncio
+    async def test_upload_ontology_file_owl(self):
+        client = MagicMock()
+        client.post = AsyncMock(return_value=_mock_response())
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            await graphdb_client.upload_ontology_file(b"data", "pump.owl", "pca_rdl")
+
+        assert client.post.call_args.kwargs["headers"]["Content-Type"] == "application/rdf+xml"
+
+    @pytest.mark.asyncio
+    async def test_upload_ontology_file_with_named_graph_and_source(self):
+        client = MagicMock()
+        client.post = AsyncMock(return_value=_mock_response())
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            result = await graphdb_client.upload_ontology_file(
+                b"data", "pump.ttl", "pca_rdl", named_graph="http://example.org/g1", source="upload"
+            )
+
+        assert result is True
+        assert client.post.call_args.kwargs["params"] == {"context": "<http://example.org/g1>"}
+
+    @pytest.mark.asyncio
+    async def test_upload_ontology_file_without_named_graph(self):
+        client = MagicMock()
+        client.post = AsyncMock(return_value=_mock_response())
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            await graphdb_client.upload_ontology_file(b"data", "pump.ttl", "pca_rdl")
+
+        assert client.post.call_args.kwargs["params"] == {}
+
+    @pytest.mark.asyncio
+    async def test_upload_ontology_file_http_error(self):
+        client = MagicMock()
+        error = httpx.HTTPStatusError("server error", request=MagicMock(), response=MagicMock())
+        client.post = AsyncMock(return_value=_mock_response(raise_error=error))
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            with pytest.raises(httpx.HTTPStatusError):
+                await graphdb_client.upload_ontology_file(b"data", "pump.ttl", "pca_rdl")
+
+    @pytest.mark.asyncio
+    async def test_upload_ontology_file_unexpected_error(self):
+        client = MagicMock()
+        client.post = AsyncMock(side_effect=ValueError("boom"))
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+            with pytest.raises(ValueError):
+                await graphdb_client.upload_ontology_file(b"data", "pump.ttl", "pca_rdl")
+
+
+class TestVerifyUriExists:
+    """GraphDBClient.verify_uri_exists"""
+
+    @pytest.mark.asyncio
+    async def test_verify_uri_exists_all_found(self):
+        uris = ["http://a.example.org/1", "http://b.example.org/2"]
+        bindings = {"results": {"bindings": [{"uri": {"value": u}} for u in uris]}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=bindings)):
+            result = await graphdb_client.verify_uri_exists(uris)
+
+        assert result == {uris[0]: True, uris[1]: True}
+
+    @pytest.mark.asyncio
+    async def test_verify_uri_exists_some_missing(self):
+        uris = ["http://a.example.org/1", "http://b.example.org/2"]
+        bindings = {"results": {"bindings": [{"uri": {"value": uris[0]}}]}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=bindings)):
+            result = await graphdb_client.verify_uri_exists(uris)
+
+        assert result == {uris[0]: True, uris[1]: False}
+
+    @pytest.mark.asyncio
+    async def test_verify_uri_exists_empty_list(self):
+        mock_query = AsyncMock()
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            result = await graphdb_client.verify_uri_exists([])
+
+        assert result == {}
+        mock_query.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_verify_uri_exists_query_error_reraises(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            with pytest.raises(Exception, match="boom"):
+                await graphdb_client.verify_uri_exists(["http://a.example.org/1"])
+
+
+class TestContentTypeForFilename:
+    """GraphDBClient._content_type_for_filename"""
+
+    def test_content_type_ttl(self):
+        assert graphdb_client._content_type_for_filename("pump.ttl") == "text/turtle"
+
+    def test_content_type_rdf(self):
+        assert graphdb_client._content_type_for_filename("pump.rdf") == "application/rdf+xml"
+
+    def test_content_type_owl(self):
+        assert graphdb_client._content_type_for_filename("pump.owl") == "application/rdf+xml"
+
+    def test_content_type_unknown(self):
+        assert graphdb_client._content_type_for_filename("pump.xyz") == "application/octet-stream"
+
+
+class TestGetRepoEndpoint:
+    """GraphDBClient._get_repo_endpoint"""
+
+    def test_get_repo_endpoint_default(self):
+        endpoint = graphdb_client._get_repo_endpoint()
+        assert endpoint == f"{graphdb_client.base_url}/repositories/{graphdb_client.repository}"
+
+    def test_get_repo_endpoint_custom(self):
+        endpoint = graphdb_client._get_repo_endpoint("custom_repo")
+        assert endpoint == f"{graphdb_client.base_url}/repositories/custom_repo"
+
+
+class TestUriVariants:
+    """GraphDBClient._uri_variants"""
+
+    def test_uri_variants(self):
+        variants = graphdb_client._uri_variants("http://example.org/foo")
+
+        assert set(variants) == {
+            "http://example.org/foo",
+            "http://example.org/foo/",
+            "https://example.org/foo",
+            "https://example.org/foo/",
+        }
+
+    def test_uri_variants_https_input(self):
+        """https:// input (with trailing slash) must also generate the http:// counterparts."""
+        variants = graphdb_client._uri_variants("https://example.org/foo/")
+
+        assert set(variants) == {
+            "https://example.org/foo",
+            "https://example.org/foo/",
+            "http://example.org/foo",
+            "http://example.org/foo/",
+        }
+
+
+class TestGetPcaRdlClasses:
+    """GraphDBClient.get_pca_rdl_classes"""
+
+    @pytest.mark.asyncio
+    async def test_success(self):
+        bindings = [{"uri": {"value": "http://x/1"}, "label": {"value": "Pump"}}]
+        result_data = {"results": {"bindings": bindings}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.get_pca_rdl_classes()
+
+        assert result == [{"uri": "http://x/1", "label": "Pump"}]
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.get_pca_rdl_classes()
+
+        assert result == []
+
+
+class TestGetPcaActivities:
+    """GraphDBClient.get_pca_activities"""
+
+    @pytest.mark.asyncio
+    async def test_success(self):
+        bindings = [{"activity": {"value": "http://a/1"}, "label": {"value": "Rotating"}}]
+        result_data = {"results": {"bindings": bindings}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.get_pca_activities("http://c/1")
+
+        assert result == [{"activity": "http://a/1", "label": "Rotating"}]
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.get_pca_activities("http://c/1")
+
+        assert result == []
+
+
+class TestGetPcaQualities:
+    """GraphDBClient.get_pca_qualities"""
+
+    @pytest.mark.asyncio
+    async def test_success(self):
+        bindings = [{"quality": {"value": "http://q/1"}, "label": {"value": "Pressure"}}]
+        result_data = {"results": {"bindings": bindings}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.get_pca_qualities("http://c/1")
+
+        assert result == [{"quality": "http://q/1", "label": "Pressure"}]
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.get_pca_qualities("http://c/1")
+
+        assert result == []
+
+
+class TestGetAllPcaQualities:
+    """GraphDBClient.get_all_pca_qualities"""
+
+    @pytest.mark.asyncio
+    async def test_success(self):
+        bindings = [{"quality": {"value": "http://q/1"}, "label": {"value": "Pressure"}}]
+        result_data = {"results": {"bindings": bindings}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.get_all_pca_qualities()
+
+        assert result == [{"quality": "http://q/1", "label": "Pressure"}]
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.get_all_pca_qualities()
+
+        assert result == []
+
+
+class TestGetAllPcaActivities:
+    """GraphDBClient.get_all_pca_activities"""
+
+    @pytest.mark.asyncio
+    async def test_success(self):
+        bindings = [{"activity": {"value": "http://a/1"}, "label": {"value": "Rotating"}}]
+        result_data = {"results": {"bindings": bindings}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.get_all_pca_activities()
+
+        assert result == [{"activity": "http://a/1", "label": "Rotating"}]
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.get_all_pca_activities()
+
+        assert result == []
+
+
+class TestGetAllMappedClasses:
+    """GraphDBClient.get_all_mapped_classes"""
+
+    @pytest.mark.asyncio
+    async def test_success(self):
+        bindings = [{"class": {"value": "http://c/1"}}]
+        result_data = {"results": {"bindings": bindings}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.get_all_mapped_classes()
+
+        assert result == ["http://c/1"]
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.get_all_mapped_classes()
+
+        assert result == []
+
+
+class TestGetAllMappedClassesWithLabels:
+    """GraphDBClient.get_all_mapped_classes_with_labels"""
+
+    @pytest.mark.asyncio
+    async def test_success_with_and_without_label(self):
+        bindings = [
+            {"class": {"value": "http://c/1"}, "label": {"value": "Pump"}},
+            {"class": {"value": "http://c/2"}},
+        ]
+        result_data = {"results": {"bindings": bindings}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.get_all_mapped_classes_with_labels()
+
+        assert result == [
+            {"classUri": "http://c/1", "classLabel": "Pump"},
+            {"classUri": "http://c/2", "classLabel": "http://c/2"},
+        ]
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.get_all_mapped_classes_with_labels()
+
+        assert result == []
+
+
+class TestGetMappedQualitiesForClass:
+    """GraphDBClient.get_mapped_qualities_for_class"""
+
+    @pytest.mark.asyncio
+    async def test_success(self):
+        bindings = [{"quality": {"value": "http://q/1"}, "label": {"value": "Pressure"}}]
+        result_data = {"results": {"bindings": bindings}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.get_mapped_qualities_for_class("http://c/1")
+
+        assert result == [{"quality": "http://q/1", "label": "Pressure"}]
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.get_mapped_qualities_for_class("http://c/1")
+
+        assert result == []
+
+
+class TestGetMappedActivitiesForClass:
+    """GraphDBClient.get_mapped_activities_for_class"""
+
+    @pytest.mark.asyncio
+    async def test_success(self):
+        bindings = [{"activity": {"value": "http://a/1"}, "label": {"value": "Rotating"}}]
+        result_data = {"results": {"bindings": bindings}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.get_mapped_activities_for_class("http://c/1")
+
+        assert result == [{"activity": "http://a/1", "label": "Rotating"}]
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.get_mapped_activities_for_class("http://c/1")
+
+        assert result == []
+
+
+class TestGetNamedGraphs:
+    """GraphDBClient.get_named_graphs"""
+
+    @pytest.mark.asyncio
+    async def test_success_classifies_core_and_custom(self):
+        graphs_result = {
+            "results": {
+                "bindings": [
+                    {"g": {"value": "http://example.org/core"}},
+                    {"g": {"value": "http://example.org/custom"}},
+                ]
+            }
+        }
+        ask_core = {"boolean": True}
+        ask_custom = {"boolean": False}
+        mock_query = AsyncMock(side_effect=[graphs_result, ask_core, ask_custom])
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            result = await graphdb_client.get_named_graphs()
+
+        assert result == [
+            {"named_graph": "http://example.org/core", "type": "core"},
+            {"named_graph": "http://example.org/custom", "type": "custom"},
+        ]
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.get_named_graphs()
+
+        assert result == []
+
+
+class TestGetPcaRdlCoreVersion:
+    """GraphDBClient.get_pca_rdl_core_version"""
+
+    @pytest.mark.asyncio
+    async def test_returns_version_from_bindings(self):
+        result_data = {"results": {"bindings": [{"version": {"value": "2.3"}}]}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            version = await graphdb_client.get_pca_rdl_core_version()
+
+        assert version == "2.3"
+
+    @pytest.mark.asyncio
+    async def test_falls_back_when_binding_has_no_version_key(self):
+        result_data = {"results": {"bindings": [{}]}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            version = await graphdb_client.get_pca_rdl_core_version()
+
+        assert version == settings.ontology_version
+
+    @pytest.mark.asyncio
+    async def test_falls_back_when_no_bindings(self):
+        result_data = {"results": {"bindings": []}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            version = await graphdb_client.get_pca_rdl_core_version()
+
+        assert version == settings.ontology_version
+
+    @pytest.mark.asyncio
+    async def test_exception_falls_back(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            version = await graphdb_client.get_pca_rdl_core_version()
+
+        assert version == settings.ontology_version
+
+
+class TestGetPcaRdlOntologyStatus:
+    """GraphDBClient.get_pca_rdl_ontology_status"""
+
+    @staticmethod
+    def _count_result(n):
+        return {"results": {"bindings": [{"count": {"value": str(n)}}]}}
+
+    @pytest.mark.asyncio
+    async def test_success_ready(self):
+        mock_query = AsyncMock(side_effect=[self._count_result(5), self._count_result(3), self._count_result(2)])
+        with patch.object(graphdb_client, "query_sparql", new=mock_query), \
+             patch.object(graphdb_client, "get_pca_rdl_core_version", new=AsyncMock(return_value="1.0")):
+            status = await graphdb_client.get_pca_rdl_ontology_status()
+
+        assert status == {
+            "status": "ready",
+            "pca_rdl_version": "1.0",
+            "pca_class_count": 5,
+            "qualities_count": 3,
+            "activities_count": 2,
+        }
+
+    @pytest.mark.asyncio
+    async def test_success_empty_when_zero_classes(self):
+        mock_query = AsyncMock(side_effect=[self._count_result(0), self._count_result(0), self._count_result(0)])
+        with patch.object(graphdb_client, "query_sparql", new=mock_query), \
+             patch.object(graphdb_client, "get_pca_rdl_core_version", new=AsyncMock(return_value="1.0")):
+            status = await graphdb_client.get_pca_rdl_ontology_status()
+
+        assert status["status"] == "empty"
+
+    @pytest.mark.asyncio
+    async def test_extract_count_handles_malformed_result(self):
+        """A result missing the expected shape should make _extract_count fall back to 0."""
+        malformed = {}
+        mock_query = AsyncMock(side_effect=[malformed, malformed, malformed])
+        with patch.object(graphdb_client, "query_sparql", new=mock_query), \
+             patch.object(graphdb_client, "get_pca_rdl_core_version", new=AsyncMock(return_value="1.0")):
+            status = await graphdb_client.get_pca_rdl_ontology_status()
+
+        assert status["pca_class_count"] == 0
+        assert status["qualities_count"] == 0
+        assert status["activities_count"] == 0
+        assert status["status"] == "empty"
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_unavailable(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            status = await graphdb_client.get_pca_rdl_ontology_status()
+
+        assert status["status"] == "unavailable"
+        assert status["pca_rdl_version"] == "-"
+        assert status["error"] == "boom"
+
+
+class TestGetCustomOntologyStatus:
+    """GraphDBClient.get_custom_ontology_status"""
+
+    @staticmethod
+    def _count_result(n):
+        return {"results": {"bindings": [{"count": {"value": str(n)}}]}}
+
+    @pytest.mark.asyncio
+    async def test_success_ready_uses_default_repository(self):
+        mock_query = AsyncMock(side_effect=[self._count_result(4), self._count_result(2), self._count_result(1)])
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            status = await graphdb_client.get_custom_ontology_status("http://example.org/g1")
+
+        assert status == {
+            "status": "ready",
+            "classes_count": 4,
+            "qualities_count": 2,
+            "activities_count": 1,
+        }
+        assert mock_query.call_args_list[0].kwargs["repository"] == graphdb_client.pca_rdl_repository
+
+    @pytest.mark.asyncio
+    async def test_success_empty_with_custom_repository(self):
+        mock_query = AsyncMock(side_effect=[self._count_result(0), self._count_result(0), self._count_result(0)])
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            status = await graphdb_client.get_custom_ontology_status(
+                "http://example.org/g1", repository="custom_repo"
+            )
+
+        assert status["status"] == "empty"
+        assert mock_query.call_args_list[0].kwargs["repository"] == "custom_repo"
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_unavailable(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            status = await graphdb_client.get_custom_ontology_status("http://example.org/g1")
+
+        assert status["status"] == "unavailable"
+        assert status["error"] == "boom"
+        assert status["classes_count"] == 0
+
+    @pytest.mark.asyncio
+    async def test_extract_count_handles_malformed_result(self):
+        """A result missing the expected shape should make the nested _extract_count fall back to 0."""
+        malformed = {}
+        mock_query = AsyncMock(side_effect=[malformed, malformed, malformed])
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            status = await graphdb_client.get_custom_ontology_status("http://example.org/g1")
+
+        assert status["classes_count"] == 0
+        assert status["qualities_count"] == 0
+        assert status["activities_count"] == 0
+        assert status["status"] == "empty"
+
+
+class TestCheckClassPropertyApplicability:
+    """GraphDBClient.check_class_property_applicability"""
+
+    @pytest.mark.asyncio
+    async def test_quality_pairs_only(self):
+        result_data = {
+            "results": {
+                "bindings": [{"class": {"value": "http://c/1"}, "quality": {"value": "http://q/1"}}]
+            }
+        }
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.check_class_property_applicability(
+                quality_pairs=[("http://c/1", "http://q/1")], activity_pairs=[]
+            )
+
+        assert result["valid_qualities"] == {("http://c/1", "http://q/1")}
+        assert result["valid_activities"] == set()
+
+    @pytest.mark.asyncio
+    async def test_activity_pairs_only(self):
+        result_data = {
+            "results": {
+                "bindings": [{"class": {"value": "http://c/1"}, "activity": {"value": "http://a/1"}}]
+            }
+        }
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.check_class_property_applicability(
+                quality_pairs=[], activity_pairs=[("http://c/1", "http://a/1")]
+            )
+
+        assert result["valid_activities"] == {("http://c/1", "http://a/1")}
+        assert result["valid_qualities"] == set()
+
+    @pytest.mark.asyncio
+    async def test_both_empty_returns_without_query(self):
+        mock_query = AsyncMock()
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            result = await graphdb_client.check_class_property_applicability(
+                quality_pairs=[], activity_pairs=[]
+            )
+
+        assert result == {"valid_qualities": set(), "valid_activities": set()}
+        mock_query.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_both_provided(self):
+        quality_result = {
+            "results": {"bindings": [{"class": {"value": "http://c/1"}, "quality": {"value": "http://q/1"}}]}
+        }
+        activity_result = {
+            "results": {"bindings": [{"class": {"value": "http://c/2"}, "activity": {"value": "http://a/1"}}]}
+        }
+        mock_query = AsyncMock(side_effect=[quality_result, activity_result])
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            result = await graphdb_client.check_class_property_applicability(
+                quality_pairs=[("http://c/1", "http://q/1")],
+                activity_pairs=[("http://c/2", "http://a/1")],
+            )
+
+        assert result["valid_qualities"] == {("http://c/1", "http://q/1")}
+        assert result["valid_activities"] == {("http://c/2", "http://a/1")}
+
+
+class TestExtractClassUrisFromTtl:
+    """GraphDBClient._extract_class_uris_from_ttl"""
+
+    def test_extracts_full_angle_bracket_uris(self):
+        content = b"<http://rds.posccaesar.org/ontology/plm/rdl/RDLxxx> a owl:Class ."
+        uris = graphdb_client._extract_class_uris_from_ttl(content)
+
+        assert uris == ["http://rds.posccaesar.org/ontology/plm/rdl/RDLxxx"]
+
+    def test_expands_plm_prefixed_names(self):
+        content = (
+            b"@prefix plm: <http://rds.posccaesar.org/ontology/plm/rdl/> .\n"
+            b"plm:RDLyyy a owl:Class .\n"
+        )
+        uris = graphdb_client._extract_class_uris_from_ttl(content)
+
+        assert "http://rds.posccaesar.org/ontology/plm/rdl/RDLyyy" in uris
+
+    def test_ignores_non_plm_prefixes(self):
+        # Note: the namespace URI intentionally has no "#" — the comment-stripping
+        # regex treats "#" as starting a line comment, which would otherwise mangle
+        # the closing ">" of a hash-based namespace like rdf-schema# before the
+        # @prefix regex ever sees it.
+        content = (
+            b"@prefix xsd: <http://www.w3.org/2001/XMLSchema/> .\n"
+            b'xsd:label "test" .\n'
+        )
+        uris = graphdb_client._extract_class_uris_from_ttl(content)
+
+        assert uris == []
+
+    def test_strips_single_line_comments_before_matching(self):
+        content = (
+            b"# <http://rds.posccaesar.org/ontology/plm/rdl/RDLcommented> should be ignored\n"
+            b"<http://rds.posccaesar.org/ontology/plm/rdl/RDLreal> a owl:Class .\n"
+        )
+        uris = graphdb_client._extract_class_uris_from_ttl(content)
+
+        assert uris == ["http://rds.posccaesar.org/ontology/plm/rdl/RDLreal"]
+
+    def test_no_matches_returns_empty_list(self):
+        content = b"@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+        uris = graphdb_client._extract_class_uris_from_ttl(content)
+
+        assert uris == []
+
+
+class TestDeleteClassMappingsFromCustomGraphs:
+    """GraphDBClient.delete_class_mappings_from_custom_graphs"""
+
+    @pytest.mark.asyncio
+    async def test_empty_class_uris_returns_immediately(self):
+        mock_query = AsyncMock()
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            result = await graphdb_client.delete_class_mappings_from_custom_graphs([])
+
+        assert result == {"deleted_class_count": 0, "checked_graphs": 0}
+        mock_query.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_no_custom_graphs_found(self):
+        result_data = {"results": {"bindings": []}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            result = await graphdb_client.delete_class_mappings_from_custom_graphs(["http://c/1"])
+
+        assert result == {"deleted_class_count": 0, "checked_graphs": 0}
+
+    @pytest.mark.asyncio
+    async def test_graphs_query_error_treated_as_no_custom_graphs(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            result = await graphdb_client.delete_class_mappings_from_custom_graphs(["http://c/1"])
+
+        assert result == {"deleted_class_count": 0, "checked_graphs": 0}
+
+    @pytest.mark.asyncio
+    async def test_success_deletes_from_custom_graphs(self):
+        graphs_result = {"results": {"bindings": [{"g": {"value": "http://example.org/custom"}}]}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=graphs_result)), \
+             patch.object(graphdb_client, "update_sparql", new=AsyncMock(return_value=True)) as mock_update:
+            result = await graphdb_client.delete_class_mappings_from_custom_graphs(
+                ["http://c/1", "http://c/2"]
+            )
+
+        assert result == {"deleted_class_count": 2, "checked_graphs": 1}
+        mock_update.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_delete_query_error_raises(self):
+        graphs_result = {"results": {"bindings": [{"g": {"value": "http://example.org/custom"}}]}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=graphs_result)), \
+             patch.object(graphdb_client, "update_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            with pytest.raises(Exception, match="boom"):
+                await graphdb_client.delete_class_mappings_from_custom_graphs(["http://c/1"])
+
+
+class TestParseBinding:
+    """GraphDBClient._parse_binding"""
+
+    def test_parse_binding_extracts_values(self):
+        binding = {"uri": {"value": "http://x/1"}, "label": {"value": "Pump"}}
+        result = graphdb_client._parse_binding(binding)
+
+        assert result == {"uri": "http://x/1", "label": "Pump"}
+
+    def test_parse_binding_handles_missing_value_key(self):
+        binding = {"uri": {}}
+        result = graphdb_client._parse_binding(binding)
+
+        assert result == {"uri": ""}

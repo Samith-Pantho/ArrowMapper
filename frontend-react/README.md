@@ -16,13 +16,13 @@ The React frontend provides a role-split user interface:
 
 - **React**: 18.2.0
 - **React Router**: 6.20.0 (nested routes with lazy loading)
-- **State Management**: Zustand 4.4.0 (4 stores)
+- **State Management**: Zustand 4.4.0 (3 stores)
 - **HTTP Client**: Axios 1.6.0 with JWT interceptor and auto-refresh
 - **UI Library**: Material UI (MUI) 5.15.0 + MUI Icons + MUI X DataGrid 6.19.0
 - **Styling**: MUI `sx` prop + `@emotion/react` + `@emotion/styled`
 - **Notifications**: react-hot-toast 2.4.0
 - **Drag and Drop**: @hello-pangea/dnd 16.5.0
-- **Icons**: react-icons 4.12.0
+- **Icons**: MUI Icons only (`@mui/icons-material`)
 - **Date Utilities**: date-fns 2.30.0
 - **Build Tool**: Create React App (react-scripts 5.0.1)
 
@@ -36,12 +36,12 @@ frontend-react/
 │   ├── api/
 │   │   └── client.js                    # Axios client, interceptors, all API methods
 │   ├── components/
-│   │   ├── shared.jsx                   # PrivateRoute, AdminRoute, UserRoute guards
+│   │   ├── shared.jsx                   # PrivateRoute, AdminRoute, UserRoute, SystemAdminRoute guards
 │   │   ├── AppShell.jsx                 # Permanent sidebar + top AppBar layout
-│   │   └── editor/                      # Document editor sub-components
-│   ├── hooks/
-│   │   ├── index.js                     # Hook exports
-│   │   └── useDebounce.js               # Debounce utility hook
+│   │   └── editor/                      # Document editor sub-components (CascadingDropdowns,
+│   │                                     #   MappingTable, OntologySection, ValidationPanel,
+│   │                                     #   VersionHistorySidebar, VersionComparisonDialog,
+│   │                                     #   SaveConfirmationDialog)
 │   ├── pages/
 │   │   ├── Login.jsx                    # Login + signup page (LoginPage export)
 │   │   ├── DocumentDashboard.jsx        # Document list, search, create
@@ -54,6 +54,7 @@ frontend-react/
 │   │       ├── OntologyBuilder.jsx      # Build and generate custom ontology files
 │   │       ├── AuditLogViewer.jsx       # System-wide audit log (admin)
 │   │       ├── CompanyManagement.jsx    # Company CRUD (admin)
+│   │       ├── UserManagement.jsx       # Role management + user listing (System company admins only)
 │   │       └── index.js                 # Admin page exports
 │   ├── store/
 │   │   └── index.js                     # Zustand stores (4 stores)
@@ -74,18 +75,24 @@ Authenticated shell (PrivateRoute → AppShell)
   User routes (UserRoute — redirects admins to /admin/ontology)
     /dashboard             → DocumentDashboard
     /documents/:documentId → DocumentWorkspace
+    /comparison            → CrossCompanyComparison
     /audit-logs            → UserAuditLog
 
-  Admin routes (AdminRoute — 403 redirect for non-admins)
+  Admin routes (AdminRoute — redirects non-admins to /dashboard)
     /admin/ontology         → OntologyManagement
     /admin/ontology-builder → OntologyBuilder
     /admin/audit            → AuditLogViewer
     /admin/companies        → CompanyManagement
 
+  System admin route (SystemAdminRoute — admin AND company_name === "System")
+    /admin/users            → UserManagement
+
   / or /*                  → redirect to /dashboard
 ```
 
 Admin users are redirected away from user routes to `/admin/ontology` automatically via `UserRoute`.
+`/admin/users` is further restricted beyond `AdminRoute`: only admins belonging to the `System`
+company can reach it (`isSystemAdmin` in `useAuthStore`).
 
 ## Features
 
@@ -112,6 +119,11 @@ Admin users are redirected away from user routes to `/admin/ontology` automatica
 - Version history viewer and restore
 - Save new version to backend
 
+### Cross-Company Comparison (`pages/CrossCompanyComparison.jsx`)
+- Compare quality/potential mappings across companies, with version selection per side
+- Backed by `comparisonAPI` (`getComparison`, `getMyClasses`, `getClassVersions`, `getVersionClassData`)
+- Export the comparison matrix as CSV
+
 ### Admin: Ontology Management (`pages/admin/OntologyManagement.jsx`)
 - Upload PCA RDL `.ttl` file to GraphDB with source metadata and named graph URI
 - View current ontology load status
@@ -130,6 +142,10 @@ Admin users are redirected away from user routes to `/admin/ontology` automatica
 ### Admin: Audit Log Viewer (`pages/admin/AuditLogViewer.jsx`)
 - Full system audit log with filters: user, action type, log type, date range
 - Non-admin users view their own logs at `/audit-logs` (`pages/UserAuditLog.jsx`)
+
+### System Admin: User Management (`pages/admin/UserManagement.jsx`)
+- Restricted to admins belonging to the `System` company (`SystemAdminRoute`)
+- Lists users (`usersAPI.getUsers`) and updates a user's role (`usersAPI.updateRole`)
 
 ## State Management (Zustand)
 
@@ -151,24 +167,18 @@ Manages authentication state.
 **sessionStorage keys:** `refresh_token`, `user`
 
 ### `useDocumentStore`
-Manages the active document workspace.
+Manages the active document workspace's sections and validation results. Document metadata,
+version history, and mappings are fetched directly via `documentsAPI`/`versionsAPI` and held in
+local component state rather than in this store.
 
 | State | Type | Description |
 |---|---|---|
-| `document` | object | Document metadata |
-| `currentVersion` | object | Active document version |
-| `versions` | array | Version history |
 | `sections` | array | Sections with quality/activity rows |
-| `mappings` | array | Flat mapping list |
 | `validationResults` | object | Latest validation response |
-| `isDirty` | boolean | Unsaved local changes |
-| `lastAutoSave` | string | ISO timestamp of last auto-save |
 
-**Actions:** `setDocumentData`, `setSections`, `addSection`, `updateSection`, `removeSection`, `setMappings`, `updateMapping`, `setValidationResults`, `applyValidationResults`, `startAutoSave(docId)`, `stopAutoSave`, `clearAutoSave(docId)`
+**Actions:** `setSections`, `addSection`, `updateSection(id, updates)`, `removeSection(id)`, `applyValidationResults(results)`
 
 `applyValidationResults` annotates each section with `errorCount`/`warningCount` and each row with `status: 'error' | 'warning' | 'valid'` based on the violation layers returned by the backend.
-
-Auto-save uses `localStorage` with key `autosave_{docId}`. The store interval fires every 60 seconds when `isDirty`.
 
 ### `useOntologyCache`
 Simple in-memory Map-based cache for SPARQL query results.
@@ -177,18 +187,7 @@ Simple in-memory Map-based cache for SPARQL query results.
 |---|---|
 | `cache` | `Map<string, any>` |
 
-**Actions:** `getOrFetch(key, fetcher)` — returns cached data or calls `fetcher()` and caches the result, `clearCache()`
-
-### `useAdminStore`
-Lightweight store for admin panel state.
-
-| State | Description |
-|---|---|
-| `ontologyStatus` | Latest ontology status response |
-| `auditLogs` | Array of audit log entries |
-| `companies` | Array of company records |
-
-**Actions:** `setOntologyStatus`, `setAuditLogs`, `setCompanies`
+**Actions:** `getOrFetch(key, fetcher)` — returns cached data or calls `fetcher()` and caches the result
 
 ## API Client (`src/api/client.js`)
 
@@ -227,6 +226,12 @@ updateCompany(id, data)
 deleteCompany(id)
 ```
 
+**`usersAPI`** (System company admins only)
+```javascript
+getUsers(params)
+updateRole(userId, role)
+```
+
 **`documentsAPI`**
 ```javascript
 getDocuments(page, limit, status, search, fromDate, toDate, companyId)
@@ -243,15 +248,9 @@ getVersions(docId)
 getVersion(docId, verId)
 getLatestVersion(docId)
 saveVersion(docId, data)
-```
-
-**`sectionsAPI`**
-```javascript
-getSections(docId)
-createSection(docId, data)
-updateSection(docId, secId, data)
-deleteSection(docId, secId)
-reorderSections(docId, data)
+createVersion(docId, data)
+getResponseJson(docId, verId)
+exportVersion(docId, verId)
 ```
 
 **`ontologyAPI`**
@@ -275,35 +274,25 @@ listFiles(skip, limit)
 getPcaRdlVersion()
 ```
 
-**`mappingsAPI`**
-```javascript
-getMappings(docId)
-saveMappings(docId, data)
-addCustomRow(docId, data)
-removeCustomRow(docId, mapId)
-```
-
 **`validationAPI`**
 ```javascript
-validateAll(data)            // 4-layer pipeline
-validateInline(data)
-validateOwl(data)
-validateShacl(data)
-verifyUris(data)
-autoCorrect(data)
-getCorrections(docId)
+validateAll(data)            // POST /validation/validate — the 4-layer pipeline actually used
+validateInline(data)         // legacy/unused — no matching backend route
+validateOwl(data)            // legacy/unused — no matching backend route
+validateShacl(data)          // legacy/unused — no matching backend route
+verifyUris(data)             // legacy/unused — no matching backend route
+checkIdoConsistency(data)    // legacy/unused — no matching backend route
+autoCorrect(data)            // legacy/unused — backend AutoCorrectionService was removed
+getCorrections(docId)        // legacy/unused — no matching backend route
 ```
 
 **`comparisonAPI`**
 ```javascript
 getComparison(companyIds, mappingType)
 exportComparison(companyIds)
-```
-
-**`reviewQueueAPI`**
-```javascript
-getQueue(docId)
-submitDecision(docId, reviewId, data)
+getMyClasses()
+getClassVersions(classUri, companyId)
+getVersionClassData(versionId, classUri)
 ```
 
 **`auditAPI`**
@@ -320,6 +309,7 @@ getUsers()
 |---|---|
 | `PrivateRoute` | Renders children; redirects to `/login` if not authenticated; shows spinner while `isRestoring` |
 | `AdminRoute` | `<Outlet>` for admins; redirects non-admins to `/dashboard` with toast |
+| `SystemAdminRoute` | `<Outlet>` for admins in the `System` company; redirects everyone else to `/dashboard` with toast |
 | `UserRoute` | `<Outlet>` for users; redirects admins to `/admin/ontology` |
 
 All guards render a full-screen `CircularProgress` spinner during auth restoration to prevent flash-of-wrong-page.
@@ -327,8 +317,9 @@ All guards render a full-screen `CircularProgress` spinner during auth restorati
 ## App Shell (`components/AppShell.jsx`)
 
 Permanent MUI `Drawer` sidebar (220 px) + top `AppBar`:
-- **User nav**: Documents (`/dashboard`), Audit Logs (`/audit-logs`)
-- **Admin nav**: Load Ontology, Ontology Builder, Audit Logs, Companies
+- **User nav**: Documents (`/dashboard`), Comparison (`/comparison`), Audit Logs (`/audit-logs`)
+- **Admin nav**: Load Ontology, Ontology Builder, Audit Logs, Companies — plus User Management
+  (`/admin/users`) appended only for System company admins
 - Active route highlighted with `primary.main` fill
 - Footer shows user avatar, name, admin badge, and logout button
 

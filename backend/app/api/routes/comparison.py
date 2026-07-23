@@ -18,12 +18,14 @@ router = APIRouter(prefix="/api/v1/comparison", tags=["Comparison"])
 
 @router.get("/")
 async def compare_companies(
-    company_ids: List[str] = Query(...),
+    company_ids: List[str] = Query([]),
     mapping_type: str = Query("quality", enum=["quality", "potential"]),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Compare ontology mappings across multiple companies."""
+    if not company_ids:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="At least one company_id is required")
     try:
         return ComparisonService.compare_companies(db, company_ids, mapping_type)
     except Exception as e:
@@ -202,11 +204,13 @@ async def get_version_class_data(
 
 @router.get("/export")
 async def export_comparison(
-    company_ids: List[str] = Query(...),
+    company_ids: List[str] = Query([]),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Export comparison matrix as CSV."""
+    if not company_ids:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="At least one company_id is required")
     try:
         csv_data = ComparisonService.get_comparison_export(db, company_ids)
         return StreamingResponse(

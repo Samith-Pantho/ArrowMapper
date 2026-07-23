@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db, get_current_user
+from app.api.deps import get_db, get_current_user, require_document_version_access
 from app.models.models import User
 from app.services.export_service import ExportService
 
@@ -16,6 +16,7 @@ async def export_semantic_contract(
 ):
     """Export standard JSON payload representing the semantic contract."""
     try:
+        require_document_version_access(db, document_version_id, current_user)
         contract = ExportService.export_semantic_contract(db, document_version_id)
         if not contract:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document version not found")

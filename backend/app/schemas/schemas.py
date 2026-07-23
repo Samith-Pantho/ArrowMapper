@@ -68,7 +68,7 @@ class QualityMapping(BaseModel):
     company_mapping_quality_name: str
     company_mapping_quality_uri: Optional[str] = None
     company_mapping_quality_data_type: Optional[str] = None
-    company_mapping_quality_unit: Optional[str] = None
+    company_mapping_quality_unit_type: Optional[str] = None
 
 
 class PotentialMapping(BaseModel):

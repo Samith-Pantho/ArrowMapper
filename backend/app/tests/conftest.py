@@ -9,7 +9,7 @@ from app.infrastructure.database import get_db
 from app.models.base import BaseModel
 from app.models.models import Company, User
 from app.shared.auth_utils import hash_password
-from datetime import datetime
+from app.shared.time_utils import utcnow
 
 
 # Use in-memory SQLite for testing
@@ -50,11 +50,11 @@ def test_db():
 def test_company(test_db: Session) -> Company:
     """Create test company."""
     company = Company(
-        id="test-company-id",
-        name="Test Company",
-        industry="Technology",
-        created_at=datetime.utcnow(),
-        updated_at=datetime.utcnow()
+        company_name="Test Company",
+        contact_email="contact@testcompany.com",
+        status="active",
+        created_at=utcnow(),
+        updated_at=utcnow()
     )
     test_db.add(company)
     test_db.commit()
@@ -66,16 +66,14 @@ def test_company(test_db: Session) -> Company:
 def test_user(test_db: Session, test_company: Company) -> User:
     """Create test user."""
     user = User(
-        id="test-user-id",
         email="test@example.com",
         password_hash=hash_password("test_password_123"),
-        first_name="Test",
-        last_name="User",
-        company_id=test_company.id,
-        is_active=True,
+        full_name="Test User",
+        company_id=test_company.company_id,
+        status="active",
         role="user",
-        created_at=datetime.utcnow(),
-        updated_at=datetime.utcnow()
+        created_at=utcnow(),
+        updated_at=utcnow()
     )
     test_db.add(user)
     test_db.commit()
@@ -91,12 +89,18 @@ def test_client(test_db: Session) -> TestClient:
             yield test_db
         finally:
             pass
-    
+
+    # Two distinct get_db callables exist in the codebase (app.infrastructure.database.get_db,
+    # used by auth routes, and app.api.deps.get_db, used by most other routers) — both must be
+    # overridden or routes on the second one fall through to the real database configuration.
+    from app.api.deps import get_db as deps_get_db
+
     app.dependency_overrides[get_db] = override_get_db
-    
+    app.dependency_overrides[deps_get_db] = override_get_db
+
     client = TestClient(app)
     yield client
-    
+
     app.dependency_overrides.clear()
 
 
@@ -104,14 +108,14 @@ def test_client(test_db: Session) -> TestClient:
 def access_token(test_user: User):
     """Generate test access token."""
     from app.shared.auth_utils import create_access_token
-    
+
+    # get_current_user reads the subject claim ("sub") to resolve the user.
     token_data = {
-        "user_id": test_user.id,
+        "sub": test_user.user_id,
         "company_id": test_user.company_id,
-        "email": test_user.email,
         "role": test_user.role
     }
-    
+
     return create_access_token(token_data)
 
 
@@ -119,12 +123,11 @@ def access_token(test_user: User):
 def refresh_token(test_user: User):
     """Generate test refresh token."""
     from app.shared.auth_utils import create_refresh_token
-    
+
     token_data = {
-        "user_id": test_user.id,
-        "type": "refresh"
+        "sub": test_user.user_id
     }
-    
+
     return create_refresh_token(token_data)
 
 

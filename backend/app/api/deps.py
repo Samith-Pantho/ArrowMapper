@@ -6,7 +6,7 @@ from typing import Generator
 
 from app.infrastructure.settings import settings
 from app.infrastructure.database import SessionLocal
-from app.models.models import User
+from app.models.models import User, Document, DocumentHistory
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.api_v1_prefix}/auth/login")
 
@@ -53,3 +53,24 @@ async def get_system_admin_user(current_user: User = Depends(get_admin_user)) ->
     if not current_user.company or current_user.company.company_name != SYSTEM_COMPANY_NAME:
         raise HTTPException(status_code=403, detail="Only System company administrators can access this resource")
     return current_user
+
+
+def require_document_access(db: Session, document_id: str, current_user: User) -> Document:
+    """Fetch a document, enforcing company ownership. Admins bypass the ownership check."""
+    document = db.query(Document).filter(
+        Document.document_id == document_id,
+        Document.status == "active",
+    ).first()
+    if not document or (current_user.role != "admin" and document.company_id != current_user.company_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+    return document
+
+
+def require_document_version_access(db: Session, document_version_id: str, current_user: User) -> DocumentHistory:
+    """Fetch a document version, enforcing company ownership. Admins bypass the ownership check."""
+    version = db.query(DocumentHistory).filter(
+        DocumentHistory.document_history_id == document_version_id
+    ).first()
+    if not version or (current_user.role != "admin" and version.company_id != current_user.company_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document version not found")
+    return version

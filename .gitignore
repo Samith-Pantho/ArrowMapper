@@ -22,6 +22,7 @@ lib64/
 # Virtual environments
 venv/
 .venv/
+.venvTest/
 env/
 .env/
 ENV/

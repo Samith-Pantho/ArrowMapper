@@ -1,16 +1,16 @@
 from sqlalchemy.orm import Session
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from app.models.models import DocumentHistory
 
 class ExportService:
-    
+
     @classmethod
-    def export_semantic_contract(cls, db: Session, document_version_id: str) -> Dict[str, Any]:
+    def export_semantic_contract(cls, db: Session, document_version_id: str) -> Optional[Dict[str, Any]]:
         """
         Generates the processed JSON response, stripping internal company mappings
         and leaving only the PCA RDL/IDO ontology references to form a standard semantic contract.
         """
-        history = db.query(DocumentHistory).filter(DocumentHistory.document_version == document_version_id).first()
+        history = db.query(DocumentHistory).filter(DocumentHistory.document_history_id == document_version_id).first()
         if not history:
             return None
             

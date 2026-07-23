@@ -12,6 +12,7 @@ from app.models.models import (
     CompanyMappingQuality, CompanyMappingPotential,
 )
 from app.services.audit_service import log_audit
+from app.shared.time_utils import utcnow
 
 logger = logging.getLogger(__name__)
 
@@ -208,7 +209,7 @@ class DocumentService:
             "Ontologydata": ontology_data,
             "Metadata": {
                 "created_by": author_name,
-                "created_date": datetime.utcnow().isoformat(),
+                "created_date": utcnow().isoformat(),
                 "ontology_version": ontology_version,
                 "previous_version": previous_version,
             },
@@ -360,7 +361,7 @@ class DocumentService:
                     "Ontologydata": [],
                     "Metadata": {
                         "created_by": None,
-                        "created_date": datetime.utcnow().isoformat(),
+                        "created_date": utcnow().isoformat(),
                         "ontology_version": ontology_version,
                         "previous_version": None,
                     },
@@ -460,7 +461,7 @@ class DocumentService:
 
     @staticmethod
     def get_document(db: Session, document_id: str) -> Optional[Dict[str, Any]]:
-        """Get a single document by ID, scoped to the authenticated user's company."""
+        """Get a single document by ID."""
         doc = db.query(Document).filter(
             Document.document_id == document_id,
             Document.status == "active",
@@ -853,7 +854,7 @@ class DocumentService:
             version.content_json = structured_json
 
             document.document_version_latest = new_version
-            document.update_dt = datetime.utcnow()
+            document.update_dt = utcnow()
             document.update_by = user_id
 
             if commit:
@@ -983,7 +984,7 @@ class DocumentService:
         try:
             document.status = "archived"
             document.update_by = user_id
-            document.update_dt = datetime.utcnow()
+            document.update_dt = utcnow()
             db.commit()
             log_audit(
                 db,

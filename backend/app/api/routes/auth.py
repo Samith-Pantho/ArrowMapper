@@ -28,18 +28,23 @@ async def login(req: Request, body: LoginRequest, db: Session = Depends(get_db))
         if not user:
             log_audit(
                 db,
-                user_id="Anonymous",
+                user_id=tokens_or_error.get("user_id"),
                 action_type="USER_LOGIN",
                 entity_type="session",
                 log_type="error",
                 details={"error": tokens_or_error.get("message", "Incorrect email or password.")},
                 ip_address=ip_address,
             )
+            status_code = (
+                status.HTTP_429_TOO_MANY_REQUESTS
+                if tokens_or_error.get("error") == "rate_limited"
+                else status.HTTP_401_UNAUTHORIZED
+            )
             raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
+                status_code=status_code,
                 detail=tokens_or_error.get("message", "Incorrect email or password.")
             )
-        
+
         user_response = UserResponse(
             user_id=user.user_id,
             email=user.email,
@@ -63,6 +68,8 @@ async def login(req: Request, body: LoginRequest, db: Session = Depends(get_db))
             expires_in=3600, # default access token expiry in seconds
             user=user_response
         )
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

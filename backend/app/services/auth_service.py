@@ -1,10 +1,11 @@
 from sqlalchemy.orm import Session
 import logging
-from datetime import datetime
+from datetime import timedelta
 from typing import Optional, Tuple
 
 from app.models.models import User, Company, AuditLog
 from app.shared.auth_utils import hash_password, verify_password, generate_tokens
+from app.shared.time_utils import utcnow
 
 logger = logging.getLogger(__name__)
 
@@ -15,32 +16,45 @@ class AuthService:
     @staticmethod
     def authenticate_user(db: Session, email: str, password: str, ip_address: str) -> Optional[Tuple[User, dict]]:
         """Authenticate user with email and password."""
+        # Find user first so a failed-attempt audit entry can reference a real user_id
+        # instead of a sentinel string that violates AuditLog.user_id's foreign key.
+        user = db.query(User).filter(User.email == email).first()
+
         # Check rate limiting
         rate_limit_minutes = 15
         recent_attempts = db.query(AuditLog).filter(
             AuditLog.action_type == "USER_LOGIN",
             AuditLog.log_type == "error",
             AuditLog.ip_address == ip_address,
-            AuditLog.create_dt >= datetime.utcnow() - timedelta(minutes=rate_limit_minutes)
+            AuditLog.create_dt >= utcnow() - timedelta(minutes=rate_limit_minutes)
         ).count()
 
         if recent_attempts >= 5:
             logger.warning(f"Rate limit exceeded for IP: {ip_address}")
-            return None, {"error": "rate_limited", "message": "Too many login attempts. Try again in 15 minutes."}
-
-        # Find user
-        user = db.query(User).filter(User.email == email).first()
+            return None, {
+                "error": "rate_limited",
+                "message": "Too many login attempts. Try again in 15 minutes.",
+                "user_id": user.user_id if user else None,
+            }
 
         if not user or not verify_password(password, user.password_hash):
             logger.warning(f"Failed login attempt for {email}")
-            return None, {"error": "invalid_credentials", "message": "Incorrect email or password."}
+            return None, {
+                "error": "invalid_credentials",
+                "message": "Incorrect email or password.",
+                "user_id": user.user_id if user else None,
+            }
 
         if user.status != "active":
             logger.warning(f"Login attempt for inactive user: {email}")
-            return None, {"error": "inactive_user", "message": "User account is inactive."}
+            return None, {
+                "error": "inactive_user",
+                "message": "User account is inactive.",
+                "user_id": user.user_id,
+            }
 
         # Update last login
-        user.last_login = datetime.utcnow()
+        user.last_login = utcnow()
         db.commit()
         # Generate tokens
         tokens = generate_tokens(user.user_id, user.company_id, user.role)
@@ -101,16 +115,13 @@ class AuthService:
         
         logger.info(f"New user created: {email}")
         return user, None
-    
+
     @staticmethod
     def get_user_by_id(db: Session, user_id: str) -> Optional[User]:
         """Get user by ID."""
         return db.query(User).filter(User.user_id == user_id).first()
-    
+
     @staticmethod
     def get_user_by_email(db: Session, email: str) -> Optional[User]:
         """Get user by email."""
         return db.query(User).filter(User.email == email).first()
-    
-
-from datetime import timedelta

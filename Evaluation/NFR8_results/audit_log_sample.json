@@ -1,0 +1,105 @@
+{
+  "total": 620,
+  "logs": [
+    {
+      "audit_log_id": "4e1e310d-7966-4b55-ac58-e6d9e2326aa2",
+      "timestamp": "2026-07-23T02:18:16.719680",
+      "user_id": "a1b5a320-bf27-45f4-871e-647a4e721e18",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "success",
+      "message": "Successfully logged in",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "63001b7c-d8d1-45ef-8bc5-79e6c7b1228e",
+      "timestamp": "2026-07-23T02:16:37.072915",
+      "user_id": "a1b5a320-bf27-45f4-871e-647a4e721e18",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "success",
+      "message": "Successfully logged in",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "82b7f363-e082-43d4-9a50-3005964af311",
+      "timestamp": "2026-07-23T02:15:50.572879",
+      "user_id": "a1b5a320-bf27-45f4-871e-647a4e721e18",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "success",
+      "message": "Successfully logged in",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "00279daa-6c78-4971-9402-6f2a86b00293",
+      "timestamp": "2026-07-23T02:14:19.605006",
+      "user_id": "a1b5a320-bf27-45f4-871e-647a4e721e18",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "success",
+      "message": "Successfully logged in",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "767440bc-d8b6-45f8-81d5-f23a2ed9a677",
+      "timestamp": "2026-07-23T02:11:13.784388",
+      "user_id": "a1b5a320-bf27-45f4-871e-647a4e721e18",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "success",
+      "message": "Successfully logged in",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "043b34c9-67ee-4cc0-abf5-a716cdee2820",
+      "timestamp": "2026-07-23T01:46:49.937734",
+      "user_id": "05bb7d70-a9f5-4cfd-aba7-821f2dd21394",
+      "user_name": "Security Test User B",
+      "actionType": "DOCUMENT_DELETE",
+      "logType": "success",
+      "message": "Archived document \"Sec-Doc-B-e1c35a3a\"",
+      "ipAddress": null
+    },
+    {
+      "audit_log_id": "e15d6d42-7b23-4418-a79a-ba94d35053f7",
+      "timestamp": "2026-07-23T01:46:49.910492",
+      "user_id": "a1b5a320-bf27-45f4-871e-647a4e721e18",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "error",
+      "message": "Login failed, reason: Too many login attempts. Try again in 15 minutes.",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "00a72157-e2d4-429f-9d24-62fecd275e0d",
+      "timestamp": "2026-07-23T01:46:49.899591",
+      "user_id": "a1b5a320-bf27-45f4-871e-647a4e721e18",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "error",
+      "message": "Login failed, reason: Incorrect email or password.",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "b94c457e-74ac-4144-b27c-de3972672970",
+      "timestamp": "2026-07-23T01:46:49.592396",
+      "user_id": "a1b5a320-bf27-45f4-871e-647a4e721e18",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "error",
+      "message": "Login failed, reason: Incorrect email or password.",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "957c6c24-d5af-4758-979c-0a27dd517491",
+      "timestamp": "2026-07-23T01:46:49.268447",
+      "user_id": "a1b5a320-bf27-45f4-871e-647a4e721e18",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "error",
+      "message": "Login failed, reason: Incorrect email or password.",
+      "ipAddress": "172.28.0.1"
+    }
+  ]
+}

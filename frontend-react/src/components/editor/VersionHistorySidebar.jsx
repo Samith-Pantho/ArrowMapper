@@ -68,6 +68,7 @@ export const VersionHistorySidebar = ({
                     </Typography>
                   </Box>
                 }
+                secondaryTypographyProps={{ component: 'div' }}
                 secondary={
                   <Box sx={{ mt: 0.5 }}>
                     <Typography variant="caption" display="block">

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from typing import Optional
 
-from app.api.deps import get_db, get_current_user
+from app.api.deps import get_db, get_current_user, require_document_access
 from app.schemas.schemas import (
     DocumentResponse, DocumentCreate, DocumentVersionSaveRequest,
     PaginatedResponse
@@ -78,6 +78,7 @@ async def get_document(
     current_user: User = Depends(get_current_user)
 ):
     try:
+        require_document_access(db, document_id, current_user)
         document = DocumentService.get_document(db, document_id)
         if not document:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
@@ -121,9 +122,8 @@ async def get_document_versions(
     current_user: User = Depends(get_current_user)
 ):
     try:
+        require_document_access(db, document_id, current_user)
         versions = DocumentService.get_document_versions(db, document_id)
-        if versions is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
         return {"versions": versions}
     except HTTPException:
         raise
@@ -138,6 +138,7 @@ async def get_latest_document_version(
     current_user: User = Depends(get_current_user)
 ):
     try:
+        require_document_access(db, document_id, current_user)
         version = DocumentService.get_latest_document_version(db, document_id, current_user.company_id)
         if not version:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
@@ -156,6 +157,7 @@ async def get_specific_document_version(
     current_user: User = Depends(get_current_user)
 ):
     try:
+        require_document_access(db, document_id, current_user)
         version = DocumentService.get_document_version(db, document_id, version_id)
         if not version:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Version not found")
@@ -174,6 +176,7 @@ async def export_document(
     current_user: User = Depends(get_current_user)
 ):
     try:
+        require_document_access(db, document_id, current_user)
         result = DocumentService.get_export_json(db, document_id, version_id)
         if result is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document or version not found")

@@ -47,8 +47,10 @@ COPY --from=builder /app/build /usr/share/nginx/html
 EXPOSE 5000
 
 # Health check
+# Use 127.0.0.1, not localhost: nginx only binds the IPv4 wildcard, but this
+# image's DNS resolution of "localhost" prefers ::1, which nothing listens on.
 HEALTHCHECK --interval=10s --timeout=5s --retries=5 \
-    CMD wget --quiet --tries=1 --spider http://localhost:5000 || exit 1
+    CMD wget --quiet --tries=1 --spider http://127.0.0.1:5000 || exit 1
 
 # Start Nginx
 CMD ["nginx", "-g", "daemon off;"]

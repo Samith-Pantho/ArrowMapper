@@ -20,8 +20,8 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = "postgresql://arrow_mapper_user:arrow_mapper_pass@postgres:5432/arrow_mapper_db"
-    database_pool_size: int = 5
-    database_max_overflow: int = 10
+    database_pool_size: int = 20
+    database_max_overflow: int = 30
     database_pool_timeout: int = 30
     database_echo: bool = False
 
@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     def __getattr__(self, name: str):
         if name.isupper():
             lowercase_name = name.lower()
-            if lowercase_name in self.__fields__:
+            if lowercase_name in type(self).model_fields:
                 return getattr(self, lowercase_name)
         raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
 

@@ -1,0 +1,58 @@
+{
+  "results": [
+    {
+      "id": "unauthenticated_access",
+      "name": "Unauthenticated access",
+      "description": "GET /api/v1/documents with no Authorization header",
+      "expected": "401",
+      "evidence": "HTTP 401",
+      "pass": true
+    },
+    {
+      "id": "admin_only_endpoint",
+      "name": "Admin-only endpoint",
+      "description": "Regular (non-admin) user requests GET /api/v1/users/",
+      "expected": "403",
+      "evidence": "HTTP 403",
+      "pass": true
+    },
+    {
+      "id": "system_admin_isolation",
+      "name": "System admin isolation",
+      "description": "An admin whose company is NOT 'System' attempts PATCH /api/v1/users/{id}/role",
+      "expected": "403",
+      "evidence": "HTTP 403",
+      "pass": true
+    },
+    {
+      "id": "company_data_isolation",
+      "name": "Company data isolation",
+      "description": "Company A user requests Company B's document by ID",
+      "expected": "403 or 404",
+      "evidence": "HTTP 404",
+      "pass": true
+    },
+    {
+      "id": "rate_limiting",
+      "name": "Rate limiting",
+      "description": "6 failed logins from the same IP in a row",
+      "expected": "429 once the per-IP failed-attempt threshold is exceeded",
+      "evidence": "Blocked (HTTP 429) at attempt 6/6",
+      "pass": true
+    },
+    {
+      "id": "password_hashing",
+      "name": "Password hashing",
+      "description": "Direct DB read: user.password_hash must be a bcrypt hash, never the plaintext password",
+      "expected": "bcrypt hash ($2a$/$2b$/$2y$ prefix)",
+      "evidence": "Stored value starts with '$2b$...' (bcrypt_format=True, stored_as_plaintext=False)",
+      "pass": true
+    }
+  ],
+  "summary": {
+    "total_checks": 6,
+    "passed": 6,
+    "failed": 0,
+    "overall_pass": true
+  }
+}

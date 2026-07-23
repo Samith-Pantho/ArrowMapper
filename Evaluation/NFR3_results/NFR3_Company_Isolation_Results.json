@@ -1,0 +1,136 @@
+{
+  "company_a": {
+    "company_id": "b721e1b4-c13d-46fe-b3a5-0ba3ff524085",
+    "company_name": "Company A",
+    "contact_email": "companyA@company.com",
+    "contact_phone": null,
+    "status": "active",
+    "created_at": "2026-05-22T13:39:03.451072"
+  },
+  "company_b": {
+    "company_id": "d4ea11af-e026-40ce-b6c7-8b0a50f26c55",
+    "company_name": "Company B",
+    "contact_email": "companyB@company.com",
+    "contact_phone": "456789",
+    "status": "active",
+    "created_at": "2026-05-22T13:39:23.040082"
+  },
+  "results": [
+    {
+      "id": "doc_detail_leak",
+      "name": "Document detail",
+      "description": "Company A user requests Company B's document by ID",
+      "method": "GET",
+      "path": "/api/v1/documents/d7cc1fa4-0136-4e4c-9de4-a8837c646144",
+      "status_code": 404,
+      "evidence": "HTTP 404 (expected 403 or 404)",
+      "pass": true
+    },
+    {
+      "id": "doc_versions_leak",
+      "name": "Document version history",
+      "description": "Company A user lists Company B's document's versions",
+      "method": "GET",
+      "path": "/api/v1/documents/d7cc1fa4-0136-4e4c-9de4-a8837c646144/versions",
+      "status_code": 404,
+      "evidence": "HTTP 404 (expected 403 or 404)",
+      "pass": true
+    },
+    {
+      "id": "doc_latest_version_leak",
+      "name": "Document latest version",
+      "description": "Company A user fetches Company B's document's latest version",
+      "method": "GET",
+      "path": "/api/v1/documents/d7cc1fa4-0136-4e4c-9de4-a8837c646144/versions/latest",
+      "status_code": 404,
+      "evidence": "HTTP 404 (expected 403 or 404)",
+      "pass": true
+    },
+    {
+      "id": "doc_export_leak",
+      "name": "Document export",
+      "description": "Company A user exports Company B's document",
+      "method": "GET",
+      "path": "/api/v1/documents/d7cc1fa4-0136-4e4c-9de4-a8837c646144/export",
+      "status_code": 404,
+      "evidence": "HTTP 404 (expected 403 or 404)",
+      "pass": true
+    },
+    {
+      "id": "sections_leak",
+      "name": "Document sections",
+      "description": "Company A user lists sections of Company B's document",
+      "method": "GET",
+      "path": "/api/v1/sections/d7cc1fa4-0136-4e4c-9de4-a8837c646144",
+      "status_code": 404,
+      "evidence": "HTTP 404 (expected 403 or 404)",
+      "pass": true
+    },
+    {
+      "id": "semantic_contract_leak",
+      "name": "Semantic contract export",
+      "description": "Company A user exports the semantic contract for Company B's document version",
+      "method": "GET",
+      "path": "/api/v1/export/semantic-contract/a3590eed-72c9-4672-b0ae-2e856da67bfb",
+      "status_code": 404,
+      "evidence": "HTTP 404 (expected 403 or 404)",
+      "pass": true
+    },
+    {
+      "id": "document_list_scoping",
+      "name": "Document list scoping",
+      "description": "Company A user's document list contains only their own document, never Company B's",
+      "method": "GET",
+      "path": "/api/v1/documents",
+      "status_code": 200,
+      "evidence": "HTTP 200; own doc present=True; foreign doc present=False",
+      "pass": true
+    },
+    {
+      "id": "company_detail_blocked",
+      "name": "Company detail",
+      "description": "Company A user requests Company B's company record",
+      "method": "GET",
+      "path": "/api/v1/companies/d4ea11af-e026-40ce-b6c7-8b0a50f26c55",
+      "status_code": 403,
+      "evidence": "HTTP 403 (expected 403 or 404)",
+      "pass": true
+    },
+    {
+      "id": "mappings_scoping",
+      "name": "Mappings scoping",
+      "description": "Company A user requests mappings for Company B's document version \u2014 response must be identical to what they get for their own version (proves it's scoped to their own company, not to whichever version_id is in the URL)",
+      "method": "GET",
+      "path": "/api/v1/mappings/a3590eed-72c9-4672-b0ae-2e856da67bfb",
+      "status_code": 200,
+      "evidence": "HTTP 200 for B's version vs HTTP 200 for A's own version; responses identical=True (15 quality / 11 potential rows returned either way)",
+      "pass": true
+    },
+    {
+      "id": "audit_log_leak",
+      "name": "Audit log scoping",
+      "description": "Company A user filters the audit log by Company B's document ID \u2014 must return nothing",
+      "method": "GET",
+      "path": "/api/v1/audit/?entity_id=d7cc1fa4-0136-4e4c-9de4-a8837c646144",
+      "status_code": 200,
+      "evidence": "HTTP 200; 0 log row(s) returned for Company B's document (expected 0)",
+      "pass": true
+    },
+    {
+      "id": "comparison_scoping",
+      "name": "Comparison (my-classes)",
+      "description": "Company A user's own-class comparison view loads without error",
+      "method": "GET",
+      "path": "/api/v1/comparison/my-classes",
+      "status_code": 200,
+      "evidence": "HTTP 200 (expected 200)",
+      "pass": true
+    }
+  ],
+  "summary": {
+    "total_checks": 11,
+    "passed": 11,
+    "failed": 0,
+    "overall_pass": true
+  }
+}

@@ -1,12 +1,12 @@
 import logging
 import os
 import re
-from datetime import datetime
 from typing import List, Dict, Any, Optional
 from fastapi import UploadFile
 from sqlalchemy.orm import Session
 from app.infrastructure.graphdb import graphdb_client
 from app.infrastructure.settings import settings
+from app.shared.time_utils import utcnow
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +22,7 @@ class OntologyService:
         config = db.query(SystemConfig).filter(SystemConfig.config_key == "pca_rdl_version").first()
         if config:
             config.config_value = version
-            config.updated_at = datetime.utcnow()
+            config.updated_at = utcnow()
         else:
             db.add(SystemConfig(config_key="pca_rdl_version", config_value=version))
         db.commit()
@@ -164,6 +164,11 @@ class OntologyService:
         if not source or not named_graph:
             raise ValueError("Source and Named Graph parameters are required")
 
+        source = source.strip()
+        named_graph = named_graph.strip()
+        if not source or not named_graph:
+            raise ValueError("Source and Named Graph parameters are required")
+
         try:
             content = await pca_file.read()
 
@@ -233,7 +238,7 @@ class OntologyService:
         from app.models.models import OntologyFile
 
         # Build Turtle content
-        timestamp_str = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        timestamp_str = utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
         lines = [
             "# ================================================================",
             f"# Ontology: {ontology_name}",
@@ -276,7 +281,7 @@ class OntologyService:
 
         # Persist file
         safe_name = re.sub(r"[^\w\-]", "_", ontology_name)
-        ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        ts = utcnow().strftime("%Y%m%d_%H%M%S")
         file_name = f"{safe_name}_{ts}.ttl"
         storage_dir = settings.ontology_files_dir
         os.makedirs(storage_dir, exist_ok=True)
