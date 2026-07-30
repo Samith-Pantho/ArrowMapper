@@ -14,6 +14,7 @@ jest.mock('../api/client', () => ({
     getMyClasses: jest.fn(),
     getClassVersions: jest.fn(),
     getVersionClassData: jest.fn(),
+    exportComparison: jest.fn(),
   },
 }));
 
@@ -40,8 +41,8 @@ const PUMP_CLASS = {
   class_uri: 'http://pca.rdl/pump',
   class_label: 'Centrifugal Pump',
   versions: [
-    { version_id: 'v1', version: '1.0', doc_name: 'Pump Doc', create_dt: '2026-01-01T00:00:00Z' },
-    { version_id: 'v2', version: '2.0', doc_name: 'Pump Doc', create_dt: '2026-02-01T00:00:00Z' },
+    { doc_id: 'own-doc', version_id: 'v1', version: '1.0', doc_name: 'Pump Doc', create_dt: '2026-01-01T00:00:00Z' },
+    { doc_id: 'own-doc', version_id: 'v2', version: '2.0', doc_name: 'Pump Doc', create_dt: '2026-02-01T00:00:00Z' },
   ],
 };
 
@@ -98,8 +99,9 @@ beforeEach(() => {
   comparisonAPI.getMyClasses.mockResolvedValue({ data: [PUMP_CLASS] });
   comparisonAPI.getVersionClassData.mockResolvedValue({ data: OWN_DATA });
   comparisonAPI.getClassVersions.mockResolvedValue({
-    data: [{ version_id: 'bv1', version: '1.0', doc_name: 'Beta Pump Doc', create_dt: '2026-01-10T00:00:00Z' }],
+    data: [{ doc_id: 'beta-doc', version_id: 'bv1', version: '1.0', doc_name: 'Beta Pump Doc', create_dt: '2026-01-10T00:00:00Z' }],
   });
+  comparisonAPI.exportComparison.mockResolvedValue({ data: new Blob(['csv-data'], { type: 'text/csv' }) });
 
   // jsdom doesn't implement these; the CSV export path uses them.
   global.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
@@ -456,7 +458,7 @@ describe('CrossCompanyComparison', () => {
     );
   });
 
-  test('exporting triggers a CSV download once own data is loaded', async () => {
+  test('exporting calls the backend with the currently selected class version and triggers a download', async () => {
     const user = userEvent.setup();
     const clickSpy = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     renderPage();
@@ -466,20 +468,17 @@ describe('CrossCompanyComparison', () => {
 
     await user.click(screen.getByRole('button', { name: /export csv/i }));
 
+    await waitFor(() => expect(comparisonAPI.exportComparison).toHaveBeenCalledWith([
+      { company_id: 'own-co', document_id: 'own-doc', version_id: 'v1', class_uri: 'http://pca.rdl/pump' },
+    ]));
     expect(global.URL.createObjectURL).toHaveBeenCalled();
     expect(clickSpy).toHaveBeenCalled();
     clickSpy.mockRestore();
   });
 
-  test('exporting with a loaded comparison company includes its matched rows in the CSV', async () => {
+  test('exporting with a loaded comparison company includes its selected version in the request', async () => {
     const user = userEvent.setup();
     const clickSpy = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    // jsdom's Blob doesn't implement .text()/.arrayBuffer(), so capture the
-    // CSV string directly from the Blob constructor call instead of trying
-    // to read it back off the Blob instance.
-    const RealBlob = global.Blob;
-    const blobSpy = jest.fn((parts, opts) => new RealBlob(parts, opts));
-    global.Blob = blobSpy;
     comparisonAPI.getVersionClassData.mockImplementation((versionId) =>
       Promise.resolve({ data: versionId === 'bv1' ? BETA_DATA : OWN_DATA })
     );
@@ -494,15 +493,25 @@ describe('CrossCompanyComparison', () => {
 
     await user.click(screen.getByRole('button', { name: /export csv/i }));
 
+    await waitFor(() => expect(comparisonAPI.exportComparison).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        { company_id: 'own-co', document_id: 'own-doc', version_id: 'v1', class_uri: 'http://pca.rdl/pump' },
+        { company_id: 'beta-co', document_id: 'beta-doc', version_id: 'bv1', class_uri: 'http://pca.rdl/pump' },
+      ])
+    ));
     expect(clickSpy).toHaveBeenCalled();
-    const csvText = blobSpy.mock.calls[0][0][0];
-    // The own-company Flow Rate row plus a Beta Corp row matched on the same
-    // pca_uri should both be present.
-    expect(csvText).toContain('FlowRate1');
-    expect(csvText).toContain('Beta Corp');
-    expect(csvText).toContain('BetaFlow');
     clickSpy.mockRestore();
-    global.Blob = RealBlob;
+  });
+
+  test('exporting with no selected version shows an error toast and does not call the backend', async () => {
+    const user = userEvent.setup();
+    comparisonAPI.getMyClasses.mockResolvedValue({ data: [NO_VERSION_CLASS] });
+    renderPage();
+    await screen.findByText('Sensor Unit');
+
+    await user.click(screen.getByRole('button', { name: /export csv/i }));
+
+    expect(comparisonAPI.exportComparison).not.toHaveBeenCalled();
   });
 
   test('the PCA URI links out with a truncated label', async () => {

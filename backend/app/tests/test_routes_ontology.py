@@ -138,54 +138,6 @@ class TestOntologyRoutes:
 
         assert response.status_code == 403
 
-    # ── /pca-rdl/version ─────────────────────────────────────────────
-
-    def test_get_pca_rdl_version_error(self, test_client: TestClient, auth_headers):
-        with patch.object(
-            OntologyService, "refresh_pca_rdl_version", new=AsyncMock(side_effect=RuntimeError("boom"))
-        ):
-            response = test_client.get("/api/v1/ontology/pca-rdl/version", headers=auth_headers)
-
-        assert response.status_code == 500
-        assert response.json()["detail"] == "Failed to fetch ontology version"
-
-    # ── /pca-rdl/qualities (entirely untested previously) ────────────
-
-    def test_get_pca_rdl_qualities_success(self, test_client: TestClient, auth_headers):
-        qualities = [{"uri": "http://x/q1", "label": "Q1"}]
-        with patch.object(graphdb_client, "get_pca_qualities", new=AsyncMock(return_value=qualities)):
-            response = test_client.get(
-                "/api/v1/ontology/pca-rdl/qualities",
-                headers=auth_headers,
-                params={"pca_class_uri": "http://x/C1"},
-            )
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["count"] == 1
-        assert data["qualities"] == qualities
-
-    def test_get_pca_rdl_qualities_missing_param(self, test_client: TestClient, auth_headers):
-        response = test_client.get("/api/v1/ontology/pca-rdl/qualities", headers=auth_headers)
-
-        assert response.status_code == 422
-
-    # ── /pca-rdl/activities (entirely untested previously) ───────────
-
-    def test_get_pca_rdl_activities_success(self, test_client: TestClient, auth_headers):
-        activities = [{"uri": "http://x/a1", "label": "A1"}]
-        with patch.object(graphdb_client, "get_pca_activities", new=AsyncMock(return_value=activities)):
-            response = test_client.get(
-                "/api/v1/ontology/pca-rdl/activities",
-                headers=auth_headers,
-                params={"pca_class_uri": "http://x/C1"},
-            )
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["count"] == 1
-        assert data["activities"] == activities
-
     # ── /custom-status (entirely untested previously) ─────────────────
 
     def test_get_custom_ontology_status_success(self, test_client: TestClient, auth_headers):
@@ -231,8 +183,6 @@ class TestOntologyRoutes:
         "url,params,service_obj,service_method",
         [
             ("/api/v1/ontology/pca-rdl/classes", {}, OntologyService, "get_pca_classes"),
-            ("/api/v1/ontology/pca-rdl/qualities", {"pca_class_uri": "http://x/C1"}, OntologyService, "get_pca_qualities"),
-            ("/api/v1/ontology/pca-rdl/activities", {"pca_class_uri": "http://x/C1"}, OntologyService, "get_pca_activities"),
             ("/api/v1/ontology/named-graphs", {}, OntologyService, "get_named_graphs"),
             ("/api/v1/ontology/custom-status", {"named_graph": "http://x/g1"}, OntologyService, "get_custom_ontology_status"),
             ("/api/v1/ontology/pca-rdl/all-qualities", {}, OntologyService, "get_all_qualities"),
@@ -260,8 +210,6 @@ class TestOntologyRoutes:
         "url,params,service_obj,service_method",
         [
             ("/api/v1/ontology/pca-rdl/classes", {}, OntologyService, "get_pca_classes"),
-            ("/api/v1/ontology/pca-rdl/qualities", {"pca_class_uri": "http://x/C1"}, OntologyService, "get_pca_qualities"),
-            ("/api/v1/ontology/pca-rdl/activities", {"pca_class_uri": "http://x/C1"}, OntologyService, "get_pca_activities"),
             ("/api/v1/ontology/named-graphs", {}, OntologyService, "get_named_graphs"),
             ("/api/v1/ontology/custom-status", {"named_graph": "http://x/g1"}, OntologyService, "get_custom_ontology_status"),
             ("/api/v1/ontology/pca-rdl/all-qualities", {}, OntologyService, "get_all_qualities"),

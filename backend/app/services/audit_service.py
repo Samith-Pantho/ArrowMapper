@@ -13,7 +13,6 @@ AUDIT_ACTIONS = [
     "DOCUMENT_UPDATE",
     "DOCUMENT_DELETE",
     "MAPPING_SAVE",
-    "MAPPING_VALIDATE",
     "ONTOLOGY_LOAD",
     "ONTOLOGY_GENERATE",
     "ONTOLOGY_DOWNLOAD",
@@ -101,13 +100,6 @@ def format_audit_message(action_type: str, details: dict, user_name: str = None,
         if log_type == "error":
             return _with_reason(f"Failed to save {count} {label}mappings")
         return f"Saved {count} {label}mapping(s)"
-
-    elif action_type == "MAPPING_VALIDATE":
-        entity = d.get("entity_type", "")
-        validation_status = d.get("validation_status", "")
-        if log_type == "error":
-            return _with_reason(f"Failed to mark a {entity} mapping {validation_status}")
-        return f"Successfully marked a {entity} mapping {validation_status}"
 
     elif action_type == "ONTOLOGY_LOAD":
         file_name = d.get("file_name", "")

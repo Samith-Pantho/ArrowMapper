@@ -227,8 +227,9 @@ class TestMappingEndpoints:
 
     def test_mappings_requires_auth(self, test_client: TestClient):
         """Test that mapping endpoints require authentication."""
-        response = test_client.get(
-            "/api/v1/mappings/some-document-id"
+        response = test_client.post(
+            "/api/v1/mappings/some-document-id/validate-inline",
+            json=[],
         )
 
         assert response.status_code == 401
@@ -332,14 +333,6 @@ class TestAuthEndpointsExtended:
         assert response.status_code == 200
         assert response.json()["message"] == "Successfully logged out"
 
-    def test_get_me(self, test_client: TestClient, auth_headers, test_user):
-        response = test_client.get("/api/v1/auth/me", headers=auth_headers)
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["email"] == test_user.email
-        assert data["user_id"] == test_user.user_id
-
     def test_get_companies_public(self, test_client: TestClient, test_company):
         response = test_client.get("/api/v1/auth/companies")
 
@@ -410,13 +403,6 @@ class TestOntologyEndpointsExtended:
     """Additional ontology endpoint coverage — mocks graphdb_client so the real
     OntologyService + route wiring runs down to the GraphDB boundary."""
 
-    def test_get_pca_rdl_version(self, test_client: TestClient, auth_headers):
-        with patch.object(graphdb_client, "get_pca_rdl_core_version", new=AsyncMock(return_value="2.3.0")):
-            response = test_client.get("/api/v1/ontology/pca-rdl/version", headers=auth_headers)
-
-        assert response.status_code == 200
-        assert response.json()["pca_rdl_version"] == "2.3.0"
-
     def test_get_pca_classes(self, test_client: TestClient, auth_headers):
         classes = [{"classUri": "http://x/C1", "classLabel": "C1"}]
         with patch.object(graphdb_client, "get_pca_rdl_classes", new=AsyncMock(return_value=classes)):
@@ -479,8 +465,8 @@ class TestOntologyEndpointsExtended:
 
 
 class TestValidationEndpoints:
-    """Validation pipeline endpoints. Real routes are /shacl/completeness,
-    /owl/iri-validation, /shacl/uri-verification, /owl/domain-range"""
+    """Validation pipeline endpoint. The SHACL/OWL/URI/domain-range layers are invoked
+    internally by /validation/validate — no standalone per-layer routes exist anymore."""
 
     def test_validate_all(self, test_client: TestClient, auth_headers):
         response = test_client.post(
@@ -492,120 +478,9 @@ class TestValidationEndpoints:
         assert data["overall_status"] == "pass"
         assert data["owl"]["status"] == "pass"
 
-    def test_validate_owl_domain_range(self, test_client: TestClient, auth_headers):
-        section = {
-            "id": "s1",
-            "pcaClass": {"pcaUri": "http://x/ClassA", "pcaName": "ClassA"},
-            "qualities": [{"id": "q1", "pcaName": "Pressure", "pcaUri": "http://x/Pressure"}],
-            "activities": [],
-        }
-        applicability = {"valid_qualities": set(), "valid_activities": set()}
-        with patch.object(
-            graphdb_client, "check_class_property_applicability",
-            new=AsyncMock(return_value=applicability),
-        ):
-            response = test_client.post(
-                "/api/v1/validation/owl/domain-range", headers=auth_headers,
-                json={"sections": [section]},
-            )
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["available"] is True
-        assert len(data["violations"]) == 1
-        assert data["violations"][0]["severity"] == "warning"
-
-    def test_validate_owl_domain_range_unavailable(self, test_client: TestClient, auth_headers):
-        """GraphDB raising leaves available=False — the layer degrades gracefully
-        instead of surfacing a 500."""
-        section = {
-            "id": "s1",
-            "pcaClass": {"pcaUri": "http://x/ClassA", "pcaName": "ClassA"},
-            "qualities": [{"id": "q1", "pcaName": "Pressure", "pcaUri": "http://x/Pressure"}],
-            "activities": [],
-        }
-        with patch.object(
-            graphdb_client, "check_class_property_applicability",
-            new=AsyncMock(side_effect=ConnectionError("GraphDB unreachable")),
-        ):
-            response = test_client.post(
-                "/api/v1/validation/owl/domain-range", headers=auth_headers,
-                json={"sections": [section]},
-            )
-
-        assert response.status_code == 200
-        assert response.json()["available"] is False
-
-    def test_validate_shacl_uri_verification(self, test_client: TestClient, auth_headers):
-        """With a well-formed pcaUri present, the service actually calls GraphDB via
-        OntologyService.verify_uris — mocked at the graphdb_client boundary so the real
-        ShaclValidationService violation-building logic runs end to end."""
-        section = {
-            "id": "s1", "pcaClass": None,
-            "qualities": [{"id": "q1", "pcaName": "Pressure", "pcaUri": "http://x/Pressure"}],
-            "activities": [],
-        }
-        with patch.object(
-            graphdb_client, "verify_uri_exists",
-            new=AsyncMock(return_value={"http://x/Pressure": False}),
-        ):
-            response = test_client.post(
-                "/api/v1/validation/shacl/uri-verification", headers=auth_headers,
-                json={"sections": [section]},
-            )
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["available"] is True
-        assert len(data["violations"]) == 1
-        assert data["violations"][0]["uri"] == "http://x/Pressure"
-
-    def test_validate_owl_iri_format(self, test_client: TestClient, auth_headers):
-        section = {
-            "id": "s1", "pcaClass": None,
-            "qualities": [{"id": "q1", "pcaName": "Pressure", "internalUri": "not a uri"}],
-            "activities": [],
-        }
-        response = test_client.post(
-            "/api/v1/validation/owl/iri-validation", headers=auth_headers,
-            json={"sections": [section]},
-        )
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "error"
-        assert len(data["violations"]) == 1
-
-    def test_validate_shacl_completeness(self, test_client: TestClient, auth_headers):
-        section = {
-            "id": "s1", "pcaClass": None,
-            "qualities": [{"id": "q1", "pcaName": "Pressure"}],
-            "activities": [],
-        }
-        response = test_client.post(
-            "/api/v1/validation/shacl/completeness", headers=auth_headers,
-            json={"sections": [section]},
-        )
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "warning"
-        assert len(data["violations"]) == 1
-
 
 class TestComparisonEndpoints:
     """Comparison endpoints."""
-
-    def test_comparison_overview(self, test_client: TestClient, auth_headers, test_company):
-        response = test_client.get(
-            "/api/v1/comparison/", headers=auth_headers,
-            params={"company_ids": [test_company.company_id]},
-        )
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["companies"][0]["company_id"] == test_company.company_id
-        assert data["comparison"] == []
 
     def test_comparison_my_classes(self, test_client: TestClient, auth_headers):
         response = test_client.get("/api/v1/comparison/my-classes", headers=auth_headers)
@@ -613,10 +488,15 @@ class TestComparisonEndpoints:
         assert response.status_code == 200
         assert response.json() == []
 
-    def test_comparison_export(self, test_client: TestClient, auth_headers, test_company):
-        response = test_client.get(
+    def test_comparison_export(self, test_client: TestClient, auth_headers):
+        response = test_client.post(
             "/api/v1/comparison/export", headers=auth_headers,
-            params={"company_ids": [test_company.company_id]},
+            json={"items": [{
+                "company_id": "does-not-exist",
+                "document_id": "does-not-exist",
+                "version_id": "does-not-exist",
+                "class_uri": "http://x/1",
+            }]},
         )
 
         assert response.status_code == 200
@@ -667,40 +547,6 @@ class TestCompanyEndpoints:
         response = test_client.delete(f"/api/v1/companies/{test_company.company_id}", headers=_headers_for(admin))
 
         assert response.status_code == 204
-
-
-class TestSectionEndpointsExtended:
-    """Section endpoints."""
-
-    def test_get_sections(self, test_client: TestClient, auth_headers):
-        create_response = test_client.post(
-            "/api/v1/documents", headers=auth_headers, json={"document_name": "Section Test"},
-        )
-        doc_id = create_response.json()["document_id"]
-
-        response = test_client.get(f"/api/v1/sections/{doc_id}", headers=auth_headers)
-
-        assert response.status_code == 200
-        assert response.json() == []
-
-    def test_update_section(self, test_client: TestClient, auth_headers):
-        create_response = test_client.post(
-            "/api/v1/documents", headers=auth_headers, json={"document_name": "Section Update Test"},
-        )
-        doc_id = create_response.json()["document_id"]
-
-        response = test_client.put(
-            f"/api/v1/sections/{doc_id}/new-section",
-            headers=auth_headers,
-            json={"pcaClass": {"classUri": "http://x/C1"}},
-        )
-
-        assert response.status_code == 200
-        assert response.json()["message"] == "Section updated"
-
-        sections = test_client.get(f"/api/v1/sections/{doc_id}", headers=auth_headers).json()
-        assert len(sections) == 1
-        assert sections[0]["id"] == "new-section"
 
 
 class TestAuditEndpointsExtended:
@@ -756,30 +602,3 @@ class TestUserEndpoints:
         assert response.json()["role"] == "admin"
 
 
-class TestExportEndpointsExtended:
-    """Export endpoints."""
-
-    def test_export_semantic_contract(self, test_client: TestClient, auth_headers):
-        create_response = test_client.post(
-            "/api/v1/documents", headers=auth_headers, json={"document_name": "Contract Test"},
-        )
-        doc_id = create_response.json()["document_id"]
-        versions_response = test_client.get(f"/api/v1/documents/{doc_id}/versions", headers=auth_headers)
-        history_id = versions_response.json()["versions"][0]["document_history_id"]
-
-        response = test_client.get(f"/api/v1/export/semantic-contract/{history_id}", headers=auth_headers)
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["semantic_contract_version"] == "1.0"
-        assert data["data"]["Title"] == "Contract Test"
-
-
-class TestReviewEndpointsExtended:
-    """Review queue endpoint."""
-
-    def test_get_review_queue(self, test_client: TestClient, auth_headers):
-        response = test_client.get("/api/v1/reviews/queue", headers=auth_headers)
-
-        assert response.status_code == 200
-        assert response.json() == []

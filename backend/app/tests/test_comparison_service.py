@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.services.comparison_service import ComparisonService
 from app.models.models import (
-    Company, PCArdlOntology, PCArdlQuality, PCArdlPotential,
+    Company, Document, DocumentHistory, PCArdlOntology, PCArdlQuality, PCArdlPotential,
     CompanyMappingQuality, CompanyMappingPotential,
 )
 
@@ -21,8 +21,32 @@ def _make_company(db: Session, name: str) -> Company:
     return company
 
 
-def _make_pca_class(db: Session, class_name: str, class_uri: str) -> PCArdlOntology:
+def _make_document_version(db: Session, company: Company) -> DocumentHistory:
+    document = Document(
+        company_id=company.company_id,
+        document_name=f"Doc {uuid.uuid4().hex[:6]}",
+        create_by=CREATE_BY,
+    )
+    db.add(document)
+    db.commit()
+    db.refresh(document)
+
+    history = DocumentHistory(
+        document_id=document.document_id,
+        company_id=company.company_id,
+        document_version="1.0",
+        content_json={"Title": document.document_name},
+        create_by=CREATE_BY,
+    )
+    db.add(history)
+    db.commit()
+    db.refresh(history)
+    return history
+
+
+def _make_pca_class(db: Session, history: DocumentHistory, class_name: str, class_uri: str) -> PCArdlOntology:
     pca = PCArdlOntology(
+        document_history_id=history.document_history_id,
         pca_rdl_class=class_name,
         pca_rdl_class_uri=class_uri,
         pca_rdl_ontology_version="1.0",
@@ -76,133 +100,14 @@ def _map_potential(db: Session, potential: PCArdlPotential, company: Company, na
     return mapping
 
 
-class TestCompareCompanies:
-    """ComparisonService.compare_companies"""
-
-    def test_compare_two_companies_quality(self, test_db: Session):
-        company_a = _make_company(test_db, "Company A")
-        company_b = _make_company(test_db, "Company B")
-        pca = _make_pca_class(test_db, "Centrifugal Pump", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_1")
-        quality = _make_quality(test_db, pca, "pressure", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2")
-        _map_quality(test_db, quality, company_a, "CompanyAPressure", company_mapping_quality_uri="http://a.example.org/pressure")
-        _map_quality(test_db, quality, company_b, "CompanyBPressure", company_mapping_quality_uri="http://b.example.org/pressure")
-
-        result = ComparisonService.compare_companies(
-            test_db, [company_a.company_id, company_b.company_id], "quality"
-        )
-
-        assert {c["company_id"] for c in result["companies"]} == {company_a.company_id, company_b.company_id}
-        assert len(result["comparison"]) == 1
-        class_entry = result["comparison"][0]
-        assert class_entry["pca_rdl_class"] == "Centrifugal Pump"
-        assert class_entry["potential"] == []
-        quality_entry = class_entry["quality"][0]
-        by_company = {c["company_id"]: c for c in quality_entry["companies"]}
-        assert by_company[company_a.company_id]["mapped_name"] == "CompanyAPressure"
-        assert by_company[company_b.company_id]["mapped_name"] == "CompanyBPressure"
-
-    def test_compare_two_companies_activity(self, test_db: Session):
-        company_a = _make_company(test_db, "Company A")
-        company_b = _make_company(test_db, "Company B")
-        pca = _make_pca_class(test_db, "Centrifugal Pump", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_1")
-        potential = _make_potential(test_db, pca, "Pumping", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_3")
-        _map_potential(test_db, potential, company_a, "CompanyAPumping", company_mapping_potential_return_type="xsd:boolean")
-        _map_potential(test_db, potential, company_b, "CompanyBPumping", company_mapping_potential_return_type="xsd:boolean")
-
-        result = ComparisonService.compare_companies(
-            test_db, [company_a.company_id, company_b.company_id], "potential"
-        )
-
-        class_entry = result["comparison"][0]
-        assert class_entry["quality"] == []
-        potential_entry = class_entry["potential"][0]
-        by_company = {c["company_id"]: c for c in potential_entry["companies"]}
-        assert by_company[company_a.company_id]["mapped_name"] == "CompanyAPumping"
-        assert by_company[company_a.company_id]["return_type"] == "xsd:boolean"
-        assert by_company[company_b.company_id]["mapped_name"] == "CompanyBPumping"
-
-    def test_compare_three_companies(self, test_db: Session):
-        companies = [_make_company(test_db, f"Company {i}") for i in range(3)]
-        pca = _make_pca_class(test_db, "Centrifugal Pump", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_1")
-        quality = _make_quality(test_db, pca, "pressure", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2")
-        for i, company in enumerate(companies):
-            _map_quality(test_db, quality, company, f"Pressure{i}")
-
-        result = ComparisonService.compare_companies(
-            test_db, [c.company_id for c in companies], "quality"
-        )
-
-        assert len(result["companies"]) == 3
-        quality_entry = result["comparison"][0]["quality"][0]
-        assert {c["company_id"] for c in quality_entry["companies"]} == {c.company_id for c in companies}
-
-    def test_compare_single_company(self, test_db: Session):
-        company_a = _make_company(test_db, "Company A")
-        pca = _make_pca_class(test_db, "Centrifugal Pump", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_1")
-        quality = _make_quality(test_db, pca, "pressure", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2")
-        _map_quality(test_db, quality, company_a, "CompanyAPressure")
-
-        result = ComparisonService.compare_companies(test_db, [company_a.company_id], "quality")
-
-        assert len(result["companies"]) == 1
-        quality_entry = result["comparison"][0]["quality"][0]
-        assert len(quality_entry["companies"]) == 1
-        assert quality_entry["companies"][0]["mapped_name"] == "CompanyAPressure"
-
-    def test_compare_no_common_classes(self, test_db: Session):
-        """Companies mapped to entirely different PCA classes: every property row shows
-        exactly one real company mapping and 'N/A' placeholders for the rest."""
-        company_a = _make_company(test_db, "Company A")
-        company_b = _make_company(test_db, "Company B")
-        pca_pump = _make_pca_class(test_db, "Centrifugal Pump", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_1")
-        pca_valve = _make_pca_class(test_db, "Valve", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_9")
-        quality_pump = _make_quality(test_db, pca_pump, "pressure", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2")
-        quality_valve = _make_quality(test_db, pca_valve, "flow rate", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_5")
-        _map_quality(test_db, quality_pump, company_a, "CompanyAPressure")
-        _map_quality(test_db, quality_valve, company_b, "CompanyBFlowRate")
-
-        result = ComparisonService.compare_companies(
-            test_db, [company_a.company_id, company_b.company_id], "quality"
-        )
-
-        assert len(result["comparison"]) == 2
-        for class_entry in result["comparison"]:
-            mapped_names = {c["company_id"]: c["mapped_name"] for c in class_entry["quality"][0]["companies"]}
-            na_count = sum(1 for name in mapped_names.values() if name == "N/A")
-            assert na_count == 1
-
-    def test_compare_companies_not_found(self, test_db: Session):
-        """Non-existent company IDs don't raise — they just fall back to the raw ID as the name."""
-        fake_ids = [str(uuid.uuid4()), str(uuid.uuid4())]
-
-        result = ComparisonService.compare_companies(test_db, fake_ids, "quality")
-
-        assert result["comparison"] == []
-        assert [c["company_name"] for c in result["companies"]] == fake_ids
-
-
 class TestComparisonExport:
-    """ComparisonService.get_comparison_export"""
+    """ComparisonService.get_comparison_export — grouped by class, matched by PCA
+    property URI across companies, mirroring the Cross-Company Comparison screen."""
 
-    def test_export_csv_format(self, test_db: Session):
+    def test_export_single_company_quality_and_activity(self, test_db: Session):
         company_a = _make_company(test_db, "Company A")
-        pca = _make_pca_class(test_db, "Centrifugal Pump", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_1")
-        quality = _make_quality(test_db, pca, "pressure", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2")
-        _map_quality(test_db, quality, company_a, "CompanyAPressure")
-
-        csv_text = ComparisonService.get_comparison_export(test_db, [company_a.company_id])
-        reader = csv.reader(io.StringIO(csv_text))
-        rows = list(reader)
-
-        assert rows[0] == [
-            "pca_rdl_class", "property_type", "pca_property_name", "pca_property_uri",
-            "company_name", "internal_name", "internal_uri", "data_type", "unit_or_return_type",
-        ]
-        assert "," in csv_text.splitlines()[0]
-
-    def test_export_csv_content(self, test_db: Session):
-        company_a = _make_company(test_db, "Company A")
-        pca = _make_pca_class(test_db, "Centrifugal Pump", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_1")
+        history = _make_document_version(test_db, company_a)
+        pca = _make_pca_class(test_db, history, "Centrifugal Pump", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_1")
         quality = _make_quality(test_db, pca, "pressure", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2")
         potential = _make_potential(test_db, pca, "Pumping", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_3")
         _map_quality(
@@ -216,17 +121,104 @@ class TestComparisonExport:
             company_mapping_potential_return_type="xsd:boolean",
         )
 
-        csv_text = ComparisonService.get_comparison_export(test_db, [company_a.company_id])
+        items = [{"version_id": history.document_history_id, "class_uri": pca.pca_rdl_class_uri}]
+        csv_text = ComparisonService.get_comparison_export(test_db, items)
         rows = list(csv.reader(io.StringIO(csv_text)))
 
-        assert len(rows) == 3  # header + 1 quality row + 1 potential row
-        quality_row = next(r for r in rows if r[1] == "quality")
-        assert quality_row == [
-            "Centrifugal Pump", "quality", "pressure", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2",
-            "Company A", "CompanyAPressure", "http://a.example.org/pressure", "xsd:float", "bar",
+        # Every row in the file is padded to the widest row's column count (6,
+        # from the Quality Properties section) so spreadsheet apps parse the
+        # whole file as one consistent table instead of misreading short title
+        # rows as plain text.
+        assert rows[0] == ["Class: Centrifugal Pump", "", "", "", "", ""]
+        assert rows[1] == ["Quality Properties", "", "", "", "", ""]
+        assert rows[2] == [
+            "PCA Name", "PCA URI",
+            "Company A - Internal Name", "Company A - Internal URI", "Company A - Data Type", "Company A - Unit",
         ]
-        potential_row = next(r for r in rows if r[1] == "potential")
-        assert potential_row == [
-            "Centrifugal Pump", "potential", "Pumping", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_3",
-            "Company A", "CompanyAPumping", "", "", "xsd:boolean",
+        assert rows[3] == [
+            "pressure", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2",
+            "CompanyAPressure", "http://a.example.org/pressure", "xsd:float", "bar",
         ]
+        assert rows[4] == ["Activities", "", "", "", "", ""]
+        assert rows[5] == [
+            "PCA Name", "PCA URI",
+            "Company A - Internal Name", "Company A - Internal URI", "Company A - Return Type", "",
+        ]
+        assert rows[6] == [
+            "Pumping", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_3", "CompanyAPumping", "", "xsd:boolean", "",
+        ]
+        assert rows[7] == ["", "", "", "", "", ""]  # blank separator row after the class block
+
+    def test_export_groups_multiple_companies_side_by_side_and_marks_unmatched_as_na(self, test_db: Session):
+        company_a = _make_company(test_db, "Company A")
+        company_b = _make_company(test_db, "Company B")
+        history_a = _make_document_version(test_db, company_a)
+        history_b = _make_document_version(test_db, company_b)
+
+        # Same class_uri, but each company's own PCArdlOntology/quality rows —
+        # company A only has "acceleration", company B only has "density".
+        pca_a = _make_pca_class(test_db, history_a, "Centrifugal Pump", "http://x/Pump")
+        accel_a = _make_quality(test_db, pca_a, "acceleration", "http://x/accel")
+        _map_quality(test_db, accel_a, company_a, "AccelA", company_mapping_quality_uri="http://a.example/accel")
+
+        pca_b = _make_pca_class(test_db, history_b, "Centrifugal Pump", "http://x/Pump")
+        density_b = _make_quality(test_db, pca_b, "density", "http://x/density")
+        _map_quality(test_db, density_b, company_b, "DensityB", company_mapping_quality_uri="http://b.example/density")
+
+        items = [
+            {"version_id": history_a.document_history_id, "class_uri": "http://x/Pump"},
+            {"version_id": history_b.document_history_id, "class_uri": "http://x/Pump"},
+        ]
+        csv_text = ComparisonService.get_comparison_export(test_db, items)
+        rows = list(csv.reader(io.StringIO(csv_text)))
+
+        assert rows[0] == ["Class: Centrifugal Pump"] + [""] * 9
+        assert rows[1] == ["Quality Properties"] + [""] * 9
+        assert rows[2] == [
+            "PCA Name", "PCA URI",
+            "Company A - Internal Name", "Company A - Internal URI", "Company A - Data Type", "Company A - Unit",
+            "Company B - Internal Name", "Company B - Internal URI", "Company B - Data Type", "Company B - Unit",
+        ]
+        # "acceleration" only exists on Company A's version of the class — Company B is N/A.
+        accel_row = next(r for r in rows if r[0] == "acceleration")
+        assert accel_row == [
+            "acceleration", "http://x/accel", "AccelA", "http://a.example/accel", "", "",
+            "N/A", "N/A", "N/A", "N/A",
+        ]
+        # "density" only exists on Company B's version of the class — Company A is N/A.
+        density_row = next(r for r in rows if r[0] == "density")
+        assert density_row == [
+            "density", "http://x/density", "N/A", "N/A", "N/A", "N/A",
+            "DensityB", "http://b.example/density", "", "",
+        ]
+        # No activities were seeded, so the Activities section is omitted entirely.
+        assert "Activities" not in [r[0] if r else None for r in rows]
+
+    def test_export_skips_items_with_unknown_version_or_class(self, test_db: Session):
+        company_a = _make_company(test_db, "Company A")
+        history = _make_document_version(test_db, company_a)
+
+        items = [
+            {"version_id": "does-not-exist", "class_uri": "http://x/1"},
+            {"version_id": history.document_history_id, "class_uri": "http://not-mapped/1"},
+        ]
+        csv_text = ComparisonService.get_comparison_export(test_db, items)
+
+        assert csv_text == ""  # every item was invalid — nothing to export
+
+    def test_export_skips_item_with_mismatched_company_or_document_id(self, test_db: Session):
+        company_a = _make_company(test_db, "Company A")
+        history = _make_document_version(test_db, company_a)
+        pca = _make_pca_class(test_db, history, "Centrifugal Pump", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_1")
+        quality = _make_quality(test_db, pca, "pressure", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2")
+        _map_quality(test_db, quality, company_a, "CompanyAPressure")
+
+        items = [{
+            "company_id": "some-other-company",
+            "document_id": history.document_id,
+            "version_id": history.document_history_id,
+            "class_uri": pca.pca_rdl_class_uri,
+        }]
+        csv_text = ComparisonService.get_comparison_export(test_db, items)
+
+        assert csv_text == ""  # mismatched company_id caused the only item to be skipped

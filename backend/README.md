@@ -6,15 +6,15 @@ Ontology-driven document template management and company property mapping system
 
 ArrowMapper backend provides REST APIs for:
 - **Authentication**: JWT-based user authentication with signup, login, token refresh, and rate limiting
-- **Document Management**: Create, version, and manage ontology-driven templates with full version history
+- **Document Management**: Create, version, and manage ontology-driven templates with full version
+  history, plus JSON export of a document version's content
 - **Ontology Integration**: Load and query PCA RDL ontologies via GraphDB SPARQL
 - **Ontology Builder**: Generate custom Turtle ontology files from mapped PCA RDL classes
 - **Property Mapping**: Map company-specific properties to PCA RDL quality and potential (activity) properties
 - **Multi-Layer Validation**: 4-layer pipeline — SHACL, OWL, URI, and domain/range checks
 - **Company Management**: Admin-managed company registry with user assignment
-- **Cross-Company Comparison**: Compare ontology mappings across companies
-- **Semantic Export**: Export document mappings as a structured semantic contract JSON
-- **Review Queue**: Inspect pending mapping reviews per company
+- **Cross-Company Comparison**: Compare ontology mappings across companies, with a CSV export
+  scoped to the exact companies/document versions/classes selected
 - **Audit Logging**: Comprehensive append-only audit trail for all user actions
 
 ## Technical Stack
@@ -39,19 +39,17 @@ backend/
 │   ├── main.py                          # FastAPI app entry point, startup seed
 │   ├── api/
 │   │   ├── deps.py                      # Shared dependencies (get_db, get_current_user, get_admin_user,
-│   │   │                                 #   get_system_admin_user, require_document_access,
-│   │   │                                 #   require_document_version_access — company-ownership checks)
+│   │   │                                 #   get_system_admin_user, require_document_access —
+│   │   │                                 #   company-ownership checks)
 │   │   └── routes/
-│   │       ├── auth.py                  # Login, signup, refresh, logout, /me
+│   │       ├── auth.py                  # Login, signup, refresh, logout
 │   │       ├── documents.py             # Document CRUD, versioning, export JSON
 │   │       ├── ontology.py              # PCA RDL queries, ontology load/generate/download
-│   │       ├── mappings.py              # Quality/potential mapping CRUD and inline validation
+│   │       ├── mappings.py              # Inline validation for mapping rows
 │   │       ├── validation.py            # 4-layer validation pipeline (SHACL, OWL, URI, DR)
 │   │       ├── comparison.py            # Cross-company mapping comparison and CSV export
-│   │       ├── export.py                # Semantic contract export
-│   │       ├── company.py               # Admin-only company management
-│   │       ├── section.py               # Document section management
-│   │       ├── review.py                # Mapping review queue
+│   │       ├── company.py               # Company management (admin, except get-by-id)
+│   │       ├── users.py                 # User listing + role management (System company admins only)
 │   │       └── audit.py                 # Audit log queries
 │   ├── infrastructure/
 │   │   ├── settings.py                  # Pydantic-settings configuration
@@ -67,16 +65,12 @@ backend/
 │   │   ├── auth_service.py              # User auth, token management, rate limiting
 │   │   ├── document_service.py          # Document CRUD and versioning
 │   │   ├── ontology_service.py          # PCA RDL SPARQL facade, ontology file generation
-│   │   ├── mapping_service.py           # Quality/potential mapping CRUD
-│   │   ├── validation_service.py        # URI format validation helper
+│   │   ├── validation_service.py        # Inline mapping-row validation
 │   │   ├── owl_validation_service.py    # OWL domain/range checks
 │   │   ├── shacl_validation_service.py  # SHACL completeness checks
-│   │   ├── auto_correction_service.py   # Unused — emptied out, kept as a placeholder
-│   │   ├── comparison_service.py        # Cross-company mapping comparison
-│   │   ├── export_service.py            # Semantic contract serialisation
-│   │   ├── section_service.py           # Document section operations
-│   │   ├── review_service.py            # Review queue queries
+│   │   ├── comparison_service.py        # Cross-company mapping comparison + CSV export
 │   │   ├── company_service.py           # Company CRUD
+│   │   ├── user_service.py              # User listing + role management
 │   │   └── audit_service.py             # Audit log writes
 │   ├── shared/
 │   │   └── auth_utils.py                # JWT generation/decoding, password hashing
@@ -108,7 +102,7 @@ company_id      FK → company            | Required
 email           VARCHAR(255) UNIQUE     | Indexed
 full_name       VARCHAR(255)            |
 password_hash   VARCHAR(255) NOT NULL   | bcrypt
-role            VARCHAR(50)             | admin | manager | user
+role            VARCHAR(50)             | admin | user
 status          VARCHAR(50)             | active | inactive
 last_login      DATETIME               | Last successful login
 ```
@@ -273,7 +267,6 @@ POST   /login              # Login — returns access + refresh tokens
 POST   /signup             # Self-register — auto-login after signup
 POST   /refresh            # Refresh access token (body: {current_token})
 POST   /logout             # Logout (requires Bearer token)
-GET    /me                 # Get current user profile
 GET    /companies          # Public list of active companies (for signup dropdown)
 ```
 
@@ -294,10 +287,7 @@ DELETE /{document_id}               # Soft-delete (status → archived)
 ```
 GET    /status                      # PCA RDL ontology load status in GraphDB
 POST   /load                        # Admin: upload PCA RDL .ttl file to GraphDB
-GET    /pca-rdl/version             # Fetch and cache current PCA RDL version
 GET    /pca-rdl/classes             # All PCA RDL equipment classes
-GET    /pca-rdl/qualities           # Quality properties for a class (?pca_class_uri=)
-GET    /pca-rdl/activities          # Activity properties for a class (?pca_class_uri=)
 GET    /pca-rdl/all-qualities       # All quality subclasses (PhysicalQuantity)
 GET    /pca-rdl/all-activities      # All activity subclasses (Activity)
 GET    /named-graphs                # All named graphs (core + custom)
@@ -308,36 +298,32 @@ GET    /class-mappings              # Qualities and activities mapped for a clas
 POST   /generate                    # Admin: generate Turtle file from mapped classes
 GET    /download/{file_id}          # Admin: download generated .ttl file
 GET    /files                       # Admin: list generated ontology files
-POST   /verify-uris                 # Verify a list of URIs exist in knowledge graph
 ```
 
 ### Mappings (`/api/v1/mappings`)
 ```
-GET    /{document_version_id}                         # Get quality + potential mappings
-PUT    /{document_version_id}                         # Save quality + potential mappings
-POST   /{document_version_id}/validate-inline         # Inline row-level validation
-PATCH  /{mapping_id}/validation-status                # Update validation status + confidence
+POST   /{document_version_id}/validate-inline  # Inline row-level validation
 ```
 
 ### Validation (`/api/v1/validation`)
 ```
 POST   /validate                    # 4-layer validation pipeline (SHACL + OWL + URI + domain/range)
-POST   /shacl/completeness          # Layer 1: SHACL-inspired completeness check
-POST   /owl/iri-validation          # Layer 2: IRI format validation (RFC 3987)
-POST   /shacl/uri-verification      # Layer 3: SPARQL URI verification against the knowledge graph
-POST   /owl/domain-range            # Layer 4: OWL domain/range applicability check
 ```
+The four layers (SHACL completeness, OWL IRI format, SPARQL URI verification, OWL domain/range) are
+invoked internally by this single pipeline endpoint — they are not exposed as separate routes.
 
 ### Comparison (`/api/v1/comparison`)
 ```
-GET    /                            # Compare quality or potential mappings across companies
-GET    /export                      # Export comparison matrix as CSV
+GET    /my-classes                  # PCA RDL classes mapped by the caller's company, with versions
+GET    /class-versions              # Document versions from another company for a given class
+GET    /version-class-data          # Quality/activity mapping data for one (version, class) pair
+POST   /export                      # Export a comparison CSV for the given selections
 ```
-
-### Export (`/api/v1/export`)
-```
-GET    /semantic-contract/{document_version_id}  # Export structured semantic contract JSON
-```
+`POST /export` takes `{"items": [{"company_id", "document_id", "version_id", "class_uri"}, ...]}` —
+each item pins one company's specific document version for one class, so the exported CSV matches
+exactly the (company, version, class) combinations the caller selected, not a company's entire
+mapping set. The CSV groups rows by class and matches properties by PCA URI across companies,
+mirroring the Cross-Company Comparison screen's per-class tables.
 
 ### Companies (`/api/v1/companies`) — Admin only except GET by ID
 ```
@@ -348,15 +334,10 @@ PUT    /{company_id}                # Admin: update company
 DELETE /{company_id}                # Admin: soft-delete company
 ```
 
-### Sections (`/api/v1/sections`)
+### Users (`/api/v1/users`) — System company admins only
 ```
-GET    /{document_id}               # List all sections in a document
-PUT    /{document_id}/{section_id}  # Update a specific section
-```
-
-### Reviews (`/api/v1/reviews`)
-```
-GET    /queue                       # Get mapping review queue for current company
+GET    /                            # List users (search, company filter, pagination)
+PATCH  /{user_id}/role              # Change a user's role (admin ↔ user)
 ```
 
 ### Audit (`/api/v1/audit`)
@@ -475,7 +456,6 @@ bash dev.sh
 
 **GraphDB**
 - `GRAPHDB_URL` - GraphDB server URL (default: `http://graphdb:7200`)
-- `IDO_REPOSITORY` - IDO repository name (default: `ido`)
 - `PCA_RDL_REPOSITORY` - PCA RDL repository name (default: `pca_rdl`)
 - `GRAPHDB_TIMEOUT` - Query timeout in seconds (default: `30`)
 
@@ -509,8 +489,10 @@ bash dev.sh
 ### Roles
 
 - `admin` — full access including company management, ontology loading/generation, all audit logs
-- `manager` — same as user with potential elevated privileges (future)
 - `user` — access to their company's documents, mappings, and own audit logs
+
+Admins belonging to the `System` company additionally get access to `/api/v1/users` (list users,
+change roles) — this is enforced separately from the plain `admin` check.
 
 ### Default Seed
 
@@ -519,13 +501,13 @@ On first startup, `main.py` checks for `admin@admin.com`. If absent, it creates 
 ## Features
 
 ### Company Data Isolation
-- Every document-scoped route resolves the target resource through `require_document_access` /
-  `require_document_version_access` (`app/api/deps.py`) before calling the service layer
-- Each helper fetches the resource once and compares its `company_id` against the caller's;
-  a mismatch (or a non-existent ID) returns a `404` rather than leaking existence or content
+- Every document-scoped route resolves the target resource through `require_document_access`
+  (`app/api/deps.py`) before calling the service layer
+- It fetches the resource once and compares its `company_id` against the caller's; a mismatch (or
+  a non-existent ID) returns a `404` rather than leaking existence or content
 - `admin` users bypass the ownership check; regular users only ever see their own company's data
-- Applied to documents, document versions, sections, and semantic-contract export; audit logs are
-  scoped the same way via a join on `User.company_id`
+- Applied to documents, document versions, and document export; audit logs are scoped the same way
+  via a join on `User.company_id`
 
 ### Document Versioning
 - Immutable version chain via `previous_history_id` linked list
@@ -551,12 +533,21 @@ Returns per-section error/warning counts plus per-row violation details.
 ### Property Mapping
 - Quality mappings: company internal name + URI + data type + unit type mapped to a PCA quality property
 - Potential/activity mappings: company internal name + URI + return type mapped to a PCA activity property
-- Confidence scoring and validation status (`valid | pending | rejected`)
-- Corrections log tracks mapping history
+- Each mapping is stored with a `confidence_score` and `validation_status`, stamped at creation time
+  when a document version is saved
+- `POST /api/v1/mappings/{document_version_id}/validate-inline` lets the editor validate a row
+  (name/URI/data-type/unit) against format and completeness rules before the document is saved,
+  without running the full 4-layer pipeline
 
 ### Cross-Company Comparison
-- Compare quality or potential mappings across multiple companies via company_ids
-- Export comparison matrix as CSV
+- `GET /my-classes` — PCA RDL classes the caller's company has mapped, with the document versions
+  that include each class
+- `GET /class-versions` — another company's document versions for a given class, to populate the
+  comparison-side version picker
+- `GET /version-class-data` — quality/activity mapping data for one specific (document version,
+  class) pair
+- `POST /export` — CSV export scoped to the exact (company, document version, class) selections the
+  caller passes in, grouped by class and matched by PCA property URI across companies
 
 ### Audit Logging
 - Every significant action logged to `audit_log` with action_type, log_type (success/error/info), entity, IP address
@@ -623,7 +614,7 @@ docker-compose logs postgres
 
 ```bash
 curl http://graphdb:7200/rest/health
-# Verify IDO_REPOSITORY and PCA_RDL_REPOSITORY names exist in GraphDB
+# Verify PCA_RDL_REPOSITORY name exists in GraphDB
 ```
 
 ### Rate Limiting

@@ -6,52 +6,10 @@ from unittest.mock import patch, AsyncMock
 
 from fastapi.testclient import TestClient
 
-from app.services.owl_validation_service import OwlValidationService
-from app.services.shacl_validation_service import ShaclValidationService
 from app.infrastructure.graphdb import graphdb_client
 
 
 class TestValidationRoutes:
-
-    def test_shacl_completeness_error(self, test_client: TestClient, auth_headers):
-        with patch.object(ShaclValidationService, "validate_completeness", side_effect=RuntimeError("boom")):
-            response = test_client.post(
-                "/api/v1/validation/shacl/completeness", headers=auth_headers, json={"sections": []},
-            )
-
-        assert response.status_code == 500
-        assert "boom" in response.json()["detail"]
-
-    def test_owl_iri_validation_error(self, test_client: TestClient, auth_headers):
-        with patch.object(OwlValidationService, "validate_iri_format", side_effect=RuntimeError("boom")):
-            response = test_client.post(
-                "/api/v1/validation/owl/iri-validation", headers=auth_headers, json={"sections": []},
-            )
-
-        assert response.status_code == 500
-        assert "boom" in response.json()["detail"]
-
-    def test_shacl_uri_verification_error(self, test_client: TestClient, auth_headers):
-        with patch.object(
-            ShaclValidationService, "verify_uris", new=AsyncMock(side_effect=RuntimeError("boom"))
-        ):
-            response = test_client.post(
-                "/api/v1/validation/shacl/uri-verification", headers=auth_headers, json={"sections": []},
-            )
-
-        assert response.status_code == 500
-        assert "boom" in response.json()["detail"]
-
-    def test_owl_domain_range_error(self, test_client: TestClient, auth_headers):
-        with patch.object(
-            OwlValidationService, "validate_domain_range", new=AsyncMock(side_effect=RuntimeError("boom"))
-        ):
-            response = test_client.post(
-                "/api/v1/validation/owl/domain-range", headers=auth_headers, json={"sections": []},
-            )
-
-        assert response.status_code == 500
-        assert "boom" in response.json()["detail"]
 
     def test_validate_all_with_mixed_severity_and_uri_check_unavailable(
         self, test_client: TestClient, auth_headers

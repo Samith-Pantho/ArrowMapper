@@ -1,7 +1,7 @@
 import logging
 import os
 import re
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from fastapi import UploadFile
 from sqlalchemy.orm import Session
 from app.infrastructure.graphdb import graphdb_client
@@ -48,24 +48,6 @@ class OntologyService:
             return await graphdb_client.get_pca_rdl_classes()
         except Exception as e:
             logger.error(f"Error fetching PCA RDL classes: {e}")
-            return []
-
-    @staticmethod
-    async def get_pca_qualities(pca_class_uri: str) -> List[Dict[str, str]]:
-        """Fetch quality properties for a PCA RDL class."""
-        try:
-            return await graphdb_client.get_pca_qualities(pca_class_uri)
-        except Exception as e:
-            logger.error(f"Error fetching PCA qualities: {e}")
-            return []
-
-    @staticmethod
-    async def get_pca_activities(pca_class_uri: str) -> List[Dict[str, str]]:
-        """Fetch activity properties for a PCA RDL class."""
-        try:
-            return await graphdb_client.get_pca_activities(pca_class_uri)
-        except Exception as e:
-            logger.error(f"Error fetching PCA activities: {e}")
             return []
 
     @staticmethod

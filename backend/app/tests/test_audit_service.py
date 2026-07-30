@@ -138,19 +138,6 @@ class TestFormatAuditMessage:
         msg = format_audit_message("DOCUMENT_DELETE", {"document_name": "Doc1"}, log_type="error")
         assert msg == 'Failed to archive document "Doc1"'
 
-    def test_format_message_mapping_validate_success(self):
-        msg = format_audit_message(
-            "MAPPING_VALIDATE", {"entity_type": "quality", "validation_status": "valid"}, log_type="success"
-        )
-        assert msg == "Successfully marked a quality mapping valid"
-
-    def test_format_message_mapping_validate_error(self):
-        msg = format_audit_message(
-            "MAPPING_VALIDATE", {"entity_type": "quality", "validation_status": "valid", "error": "boom"},
-            log_type="error",
-        )
-        assert msg == "Failed to mark a quality mapping valid, reason: boom"
-
     def test_format_message_ontology_load_success(self):
         msg = format_audit_message(
             "ONTOLOGY_LOAD", {"file_name": "pump.ttl", "classes": 3}, log_type="success"

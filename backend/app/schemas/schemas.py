@@ -78,11 +78,3 @@ class PotentialMapping(BaseModel):
     company_mapping_potential_return_type: Optional[str] = None
 
 
-class MappingsSaveRequest(BaseModel):
-    quality_mappings: List[QualityMapping] = []
-    potential_mappings: List[PotentialMapping] = []
-
-
-class MappingsResponse(BaseModel):
-    quality: List[QualityMapping] = []
-    potential: List[PotentialMapping] = []

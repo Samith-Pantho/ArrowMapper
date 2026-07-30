@@ -1,5 +1,5 @@
 import logging
-from typing import List, Dict, Any
+from typing import List, Dict
 
 from app.services.validation_service import ValidationService
 from app.services.ontology_service import OntologyService

@@ -11,6 +11,7 @@ import {
   Delete as DeleteIcon,
   OpenInNew as LinkIcon,
   Refresh as RefreshIcon,
+  InfoOutlined as InfoIcon,
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { companiesAPI } from '../../api/client';
@@ -31,6 +32,12 @@ export const CompanyManagement = () => {
   // Delete confirm dialog
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  // Detail dialog
+  const [detailTarget, setDetailTarget] = useState(null);
+  const [detailData, setDetailData] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState(null);
 
   const loadCompanies = useCallback(async () => {
     setLoading(true);
@@ -133,6 +140,23 @@ export const CompanyManagement = () => {
     }
   };
 
+  const openDetail = (row) => {
+    setDetailTarget(row);
+    setDetailData(null);
+    setDetailError(null);
+    setDetailLoading(true);
+    companiesAPI.getCompany(row.companyId)
+      .then((res) => setDetailData(res.data))
+      .catch((e) => setDetailError(e.response?.data?.detail || 'Failed to load company details.'))
+      .finally(() => setDetailLoading(false));
+  };
+
+  const closeDetail = () => {
+    setDetailTarget(null);
+    setDetailData(null);
+    setDetailError(null);
+  };
+
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -153,7 +177,19 @@ export const CompanyManagement = () => {
       field: 'companyName',
       headerName: 'Company Name',
       flex: 1,
-      renderCell: (p) => <strong>{p.value}</strong>,
+      renderCell: (p) => (
+        <Box
+          component="button"
+          type="button"
+          onClick={() => openDetail(p.row)}
+          sx={{
+            all: 'unset', cursor: 'pointer', fontWeight: 700, color: 'text.primary',
+            '&:hover': { color: 'primary.main', textDecoration: 'underline' },
+          }}
+        >
+          {p.value}
+        </Box>
+      ),
     },
     {
       field: 'contactEmail',
@@ -179,10 +215,15 @@ export const CompanyManagement = () => {
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 100,
+      width: 130,
       sortable: false,
       renderCell: (params) => (
         <Box sx={{ display: 'flex', gap: 0.5 }}>
+          <Tooltip title="View details">
+            <IconButton size="small" onClick={() => openDetail(params.row)}>
+              <InfoIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
           <Tooltip title="Edit">
             <IconButton size="small" onClick={() => openEdit(params.row)}>
               <EditIcon fontSize="small" />
@@ -317,6 +358,48 @@ export const CompanyManagement = () => {
           >
             Delete
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Company Detail Dialog */}
+      <Dialog open={!!detailTarget} onClose={closeDetail} maxWidth="sm" fullWidth>
+        <DialogTitle>Company Details</DialogTitle>
+        <DialogContent>
+          {detailLoading ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
+              <CircularProgress size={28} />
+            </Box>
+          ) : detailError ? (
+            <Alert severity="error">{detailError}</Alert>
+          ) : detailData ? (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 1 }}>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Company Name</Typography>
+                <Typography variant="body1" fontWeight={600}>{detailData.company_name}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Contact Email</Typography>
+                <Typography variant="body1">{detailData.contact_email || '—'}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Contact Phone</Typography>
+                <Typography variant="body1">{detailData.contact_phone || '—'}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Status</Typography>
+                <Typography variant="body1" sx={{ textTransform: 'capitalize' }}>{detailData.status || '—'}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Registered On</Typography>
+                <Typography variant="body1">
+                  {detailData.created_at ? new Date(detailData.created_at).toLocaleString() : '—'}
+                </Typography>
+              </Box>
+            </Box>
+          ) : null}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeDetail}>Close</Button>
         </DialogActions>
       </Dialog>
     </Box>

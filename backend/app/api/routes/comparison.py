@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 from typing import List
@@ -15,24 +16,6 @@ from app.services.comparison_service import ComparisonService
 
 router = APIRouter(prefix="/api/v1/comparison", tags=["Comparison"])
 
-
-@router.get("/")
-async def compare_companies(
-    company_ids: List[str] = Query([]),
-    mapping_type: str = Query("quality", enum=["quality", "potential"]),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Compare ontology mappings across multiple companies."""
-    if not company_ids:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="At least one company_id is required")
-    try:
-        return ComparisonService.compare_companies(db, company_ids, mapping_type)
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
-
-
-# ── New endpoints for standalone comparison page ──────────────────────────────
 
 @router.get("/my-classes")
 async def get_my_classes(
@@ -202,17 +185,32 @@ async def get_version_class_data(
     return {"qualities": qualities, "activities": activities, "found": True}
 
 
-@router.get("/export")
+class ComparisonExportItem(BaseModel):
+    company_id: str
+    document_id: str
+    version_id: str
+    class_uri: str
+
+
+class ComparisonExportRequest(BaseModel):
+    items: List[ComparisonExportItem]
+
+
+@router.post("/export")
 async def export_comparison(
-    company_ids: List[str] = Query([]),
+    body: ComparisonExportRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Export comparison matrix as CSV."""
-    if not company_ids:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="At least one company_id is required")
+    """Export comparison matrix as CSV, scoped to the exact (document version,
+    class) selections the caller currently has on screen — one row set per
+    company's specific document version, not every mapping the company owns."""
+    if not body.items:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="At least one item is required")
     try:
-        csv_data = ComparisonService.get_comparison_export(db, company_ids)
+        csv_data = ComparisonService.get_comparison_export(
+            db, [item.model_dump() for item in body.items]
+        )
         return StreamingResponse(
             io.StringIO(csv_data),
             media_type="text/csv",

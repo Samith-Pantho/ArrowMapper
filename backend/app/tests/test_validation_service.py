@@ -45,39 +45,62 @@ class TestValidateUriFormat:
         assert msg == "Invalid IRI format"
 
 
-class TestDataTypeCompatibility:
-    """ValidationService.validate_data_type_compatibility (DATA_TYPE_MATRIX)"""
+class TestValidateCompleteness:
+    """ValidationService.validate_completeness"""
 
-    def test_data_type_exact_match(self):
-        valid, msg = ValidationService.validate_data_type_compatibility("xsd:string", "xsd:string")
-        assert valid is True
-        assert msg == ""
+    def test_completeness_quality_all_present(self):
+        row = {
+            "company_mapping_quality_uri": "http://company.example.org/pressure",
+            "company_mapping_quality_data_type": "xsd:float",
+            "company_mapping_quality_unit": "bar",
+        }
+        assert ValidationService.validate_completeness(row, is_quality=True) == []
 
-    def test_data_type_compatible_float_decimal(self):
-        valid, msg = ValidationService.validate_data_type_compatibility("xsd:decimal", "xsd:float")
-        assert valid is True
-        assert msg == ""
+    def test_completeness_quality_missing_uri(self):
+        row = {
+            "company_mapping_quality_data_type": "xsd:float",
+            "company_mapping_quality_unit": "bar",
+        }
+        warnings = ValidationService.validate_completeness(row, is_quality=True)
+        assert [w.field for w in warnings] == ["uri"]
+        assert warnings[0].severity == "warning"
 
-    def test_data_type_compatible_date_datetime(self):
-        valid, msg = ValidationService.validate_data_type_compatibility("xsd:dateTime", "xsd:date")
-        assert valid is True
-        assert msg == ""
+    def test_completeness_quality_missing_data_type(self):
+        row = {
+            "company_mapping_quality_uri": "http://company.example.org/pressure",
+            "company_mapping_quality_unit": "bar",
+        }
+        warnings = ValidationService.validate_completeness(row, is_quality=True)
+        assert [w.field for w in warnings] == ["data_type"]
 
-    def test_data_type_incompatible(self):
-        valid, msg = ValidationService.validate_data_type_compatibility("xsd:string", "xsd:integer")
-        assert valid is False
-        assert "xsd:string" in msg and "xsd:integer" in msg
+    def test_completeness_quality_missing_unit(self):
+        row = {
+            "company_mapping_quality_uri": "http://company.example.org/pressure",
+            "company_mapping_quality_data_type": "xsd:float",
+        }
+        warnings = ValidationService.validate_completeness(row, is_quality=True)
+        assert [w.field for w in warnings] == ["unit"]
 
-    def test_data_type_missing_types(self):
-        """Missing internal or PCA type is not itself an error — nothing to compare."""
-        valid, msg = ValidationService.validate_data_type_compatibility("", "")
-        assert valid is True
-        assert msg == ""
+    def test_completeness_quality_all_missing(self):
+        warnings = ValidationService.validate_completeness({}, is_quality=True)
+        assert {w.field for w in warnings} == {"uri", "data_type", "unit"}
 
-    def test_data_type_unknown_type(self):
-        valid, msg = ValidationService.validate_data_type_compatibility("xsd:custom", "xsd:string")
-        assert valid is False
-        assert "xsd:custom" in msg and "xsd:string" in msg
+    def test_completeness_activity_all_present(self):
+        row = {
+            "company_mapping_potential_uri": "http://company.example.org/pumping",
+            "company_mapping_potential_return_type": "xsd:boolean",
+        }
+        assert ValidationService.validate_completeness(row, is_quality=False) == []
+
+    def test_completeness_activity_missing_uri(self):
+        row = {"company_mapping_potential_return_type": "xsd:boolean"}
+        warnings = ValidationService.validate_completeness(row, is_quality=False)
+        assert [w.field for w in warnings] == ["uri"]
+
+    def test_completeness_activity_missing_return_type(self):
+        row = {"company_mapping_potential_uri": "http://company.example.org/pumping"}
+        warnings = ValidationService.validate_completeness(row, is_quality=False)
+        assert [w.field for w in warnings] == ["return_type"]
 
 
 class TestValidateMappingRow:
@@ -88,7 +111,6 @@ class TestValidateMappingRow:
             "company_mapping_quality_name": "Pressure",
             "company_mapping_quality_uri": "http://company.example.org/pressure",
             "company_mapping_quality_data_type": "xsd:float",
-            "pca_data_type": "xsd:float",
             "company_mapping_quality_unit": "bar",
         }
         errors = ValidationService.validate_mapping_row(row, is_quality=True)
@@ -98,6 +120,7 @@ class TestValidateMappingRow:
         row = {
             "company_mapping_quality_name": "",
             "company_mapping_quality_uri": "http://company.example.org/pressure",
+            "company_mapping_quality_data_type": "xsd:float",
             "company_mapping_quality_unit": "bar",
         }
         errors = ValidationService.validate_mapping_row(row, is_quality=True)
@@ -109,6 +132,7 @@ class TestValidateMappingRow:
         row = {
             "company_mapping_quality_name": "Pressure",
             "company_mapping_quality_uri": "not a valid uri",
+            "company_mapping_quality_data_type": "xsd:float",
             "company_mapping_quality_unit": "bar",
         }
         errors = ValidationService.validate_mapping_row(row, is_quality=True)
@@ -116,35 +140,38 @@ class TestValidateMappingRow:
         assert errors[0].field == "uri"
         assert errors[0].severity == "error"
 
-    def test_validate_row_quality_type_mismatch(self):
+    def test_validate_row_quality_missing_uri(self):
         row = {
             "company_mapping_quality_name": "Pressure",
-            "company_mapping_quality_data_type": "xsd:string",
-            "pca_data_type": "xsd:integer",
+            "company_mapping_quality_data_type": "xsd:float",
             "company_mapping_quality_unit": "bar",
         }
         errors = ValidationService.validate_mapping_row(row, is_quality=True)
-        warnings = [e for e in errors if e.severity == "warning"]
-        assert len(warnings) == 1
-        assert warnings[0].field == "data_type"
+        assert len(errors) == 1
+        assert errors[0].field == "uri"
+        assert errors[0].severity == "warning"
 
-    def test_validate_row_quality_missing_unit_numeric(self):
+    def test_validate_row_quality_missing_data_type(self):
         row = {
             "company_mapping_quality_name": "Pressure",
-            "pca_data_type": "xsd:float",
+            "company_mapping_quality_uri": "http://company.example.org/pressure",
+            "company_mapping_quality_unit": "bar",
         }
         errors = ValidationService.validate_mapping_row(row, is_quality=True)
-        warnings = [e for e in errors if e.severity == "warning"]
-        assert len(warnings) == 1
-        assert warnings[0].field == "unit"
+        assert len(errors) == 1
+        assert errors[0].field == "data_type"
+        assert errors[0].severity == "warning"
 
-    def test_validate_row_quality_missing_unit_boolean(self):
+    def test_validate_row_quality_missing_unit(self):
         row = {
-            "company_mapping_quality_name": "IsRunning",
-            "pca_data_type": "xsd:boolean",
+            "company_mapping_quality_name": "Pressure",
+            "company_mapping_quality_uri": "http://company.example.org/pressure",
+            "company_mapping_quality_data_type": "xsd:float",
         }
         errors = ValidationService.validate_mapping_row(row, is_quality=True)
-        assert errors == []
+        assert len(errors) == 1
+        assert errors[0].field == "unit"
+        assert errors[0].severity == "warning"
 
     def test_validate_row_activity_all_valid(self):
         row = {
@@ -158,6 +185,7 @@ class TestValidateMappingRow:
     def test_validate_row_activity_missing_name(self):
         row = {
             "company_mapping_potential_name": "",
+            "company_mapping_potential_uri": "http://company.example.org/pumping",
             "company_mapping_potential_return_type": "xsd:boolean",
         }
         errors = ValidationService.validate_mapping_row(row, is_quality=False)
@@ -165,9 +193,20 @@ class TestValidateMappingRow:
         assert errors[0].field == "name"
         assert errors[0].severity == "error"
 
+    def test_validate_row_activity_missing_uri(self):
+        row = {
+            "company_mapping_potential_name": "Pumping",
+            "company_mapping_potential_return_type": "xsd:boolean",
+        }
+        errors = ValidationService.validate_mapping_row(row, is_quality=False)
+        assert len(errors) == 1
+        assert errors[0].field == "uri"
+        assert errors[0].severity == "warning"
+
     def test_validate_row_activity_missing_return_type(self):
         row = {
             "company_mapping_potential_name": "Pumping",
+            "company_mapping_potential_uri": "http://company.example.org/pumping",
         }
         errors = ValidationService.validate_mapping_row(row, is_quality=False)
         assert len(errors) == 1
@@ -185,6 +224,7 @@ class TestValidateInlineMappings:
                 "type": "Quality",
                 "company_mapping_quality_name": "Pressure",
                 "company_mapping_quality_uri": "http://company.example.org/pressure",
+                "company_mapping_quality_data_type": "xsd:float",
                 "company_mapping_quality_unit": "bar",
             },
             {
@@ -207,6 +247,7 @@ class TestValidateInlineMappings:
                 "type": "Quality",
                 "company_mapping_quality_name": "Pressure",
                 "company_mapping_quality_uri": "http://company.example.org/pressure",
+                "company_mapping_quality_data_type": "xsd:float",
                 "company_mapping_quality_unit": "bar",
             },
             {
@@ -224,3 +265,17 @@ class TestValidateInlineMappings:
     def test_validate_inline_mappings_empty(self):
         result = ValidationService.validate_inline_mappings([])
         assert result == {"results": []}
+
+    def test_validate_inline_mappings_missing_type(self):
+        rows = [{"row_id": "r1", "company_mapping_quality_name": "Pressure"}]
+        results = ValidationService.validate_inline_mappings(rows)["results"]
+
+        assert results[0]["row_id"] == "r1"
+        assert [e["field"] for e in results[0]["errors"]] == ["type"]
+        assert results[0]["warnings"] == []
+
+    def test_validate_inline_mappings_unknown_type(self):
+        rows = [{"row_id": "r1", "type": "quality", "company_mapping_quality_name": "Pressure"}]
+        results = ValidationService.validate_inline_mappings(rows)["results"]
+
+        assert [e["field"] for e in results[0]["errors"]] == ["type"]

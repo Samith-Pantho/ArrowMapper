@@ -1,170 +1,162 @@
 import io
 import csv
 from sqlalchemy.orm import Session
-from typing import List, Dict, Any
+from typing import Dict, List
 
 from app.models.models import (
     CompanyMappingQuality, CompanyMappingPotential,
-    PCArdlQuality, PCArdlPotential, PCArdlOntology, Company
+    PCArdlQuality, PCArdlPotential, PCArdlOntology, Company, DocumentHistory,
 )
 
 
 class ComparisonService:
 
     @classmethod
-    def compare_companies(cls, db: Session, company_ids: List[str], mapping_type: str = "quality") -> Dict[str, Any]:
-        """Compare ontology mappings across multiple companies grouped by PCA RDL class."""
-        companies = db.query(Company).filter(Company.company_id.in_(company_ids)).all()
-        company_map = {c.company_id: c.company_name for c in companies}
+    def get_comparison_export(cls, db: Session, items: List[Dict[str, str]]) -> str:
+        """Generate a CSV grouped by PCA RDL class and matched by PCA property URI
+        across companies — mirroring the Cross-Company Comparison screen's
+        Quality Properties / Activities tables, one company-pair of columns per
+        selected (company, document version) for that class.
 
-        # property_key -> {pca_property, pca_uri, pca_rdl_class, property_type, companies: {cid -> mapping}}
-        props: Dict[str, Dict[str, Any]] = {}
+        Every row in the output is padded to the same column count. Spreadsheet
+        apps guess the delimiter/column layout from the first row or two, and a
+        file that starts with short 1-2 cell title rows followed by much wider
+        data rows is commonly misread as a single unstructured text column."""
+        rows: List[List[str]] = []
 
-        if mapping_type in ("quality", "both"):
-            rows = (
-                db.query(CompanyMappingQuality, PCArdlQuality, PCArdlOntology)
-                .join(PCArdlQuality, CompanyMappingQuality.pca_rdl_quality_id == PCArdlQuality.pca_rdl_quality_id)
-                .join(PCArdlOntology, PCArdlQuality.pca_rdl_id == PCArdlOntology.pca_rdl_id)
-                .filter(CompanyMappingQuality.company_id.in_(company_ids))
+        # Group items by class_uri, resolving each to its company/version data,
+        # in the order supplied (the frontend sends the caller's own company
+        # first, then each comparison slot's company).
+        classes: Dict[str, dict] = {}
+        for item in items:
+            version_id = item.get("version_id")
+            class_uri = item.get("class_uri")
+            company_id = item.get("company_id")
+            document_id = item.get("document_id")
+            if not version_id or not class_uri:
+                continue
+
+            history = db.query(DocumentHistory).filter(
+                DocumentHistory.document_history_id == version_id
+            ).first()
+            if not history:
+                continue
+            if company_id and history.company_id != company_id:
+                continue
+            if document_id and history.document_id != document_id:
+                continue
+
+            ontology = db.query(PCArdlOntology).filter(
+                PCArdlOntology.document_history_id == version_id,
+                PCArdlOntology.pca_rdl_class_uri == class_uri,
+            ).first()
+            if not ontology:
+                continue
+
+            company = db.query(Company).filter(Company.company_id == history.company_id).first()
+            company_name = company.company_name if company else history.company_id
+
+            quality_rows = (
+                db.query(PCArdlQuality, CompanyMappingQuality)
+                .outerjoin(
+                    CompanyMappingQuality,
+                    (CompanyMappingQuality.pca_rdl_quality_id == PCArdlQuality.pca_rdl_quality_id)
+                    & (CompanyMappingQuality.company_id == history.company_id),
+                )
+                .filter(PCArdlQuality.pca_rdl_id == ontology.pca_rdl_id)
+                .order_by(PCArdlQuality.pca_rdl_quality_name)
                 .all()
             )
-            for mapping, quality, pca in rows:
-                key = quality.pca_rdl_quality_id
-                if key not in props:
-                    props[key] = {
-                        "pca_property": quality.pca_rdl_quality_name,
-                        "pca_uri": quality.pca_rdl_quality_uri or "",
-                        "pca_rdl_class": pca.pca_rdl_class,
-                        "property_type": "quality",
-                        "companies": {},
-                    }
-                props[key]["companies"][mapping.company_id] = {
-                    "company_id": mapping.company_id,
-                    "company_name": company_map.get(mapping.company_id, mapping.company_id),
-                    "mapped_name": mapping.company_mapping_quality_name,
-                    "mapped_uri": mapping.company_mapping_quality_uri,
-                    "data_type": mapping.company_mapping_quality_data_type,
-                    "unit": mapping.company_mapping_quality_unit_type,
-                    "return_type": None,
-                }
-
-        if mapping_type in ("potential", "both"):
-            rows = (
-                db.query(CompanyMappingPotential, PCArdlPotential, PCArdlOntology)
-                .join(PCArdlPotential, CompanyMappingPotential.pca_rdl_potential_id == PCArdlPotential.pca_rdl_potential_id)
-                .join(PCArdlOntology, PCArdlPotential.pca_rdl_id == PCArdlOntology.pca_rdl_id)
-                .filter(CompanyMappingPotential.company_id.in_(company_ids))
+            potential_rows = (
+                db.query(PCArdlPotential, CompanyMappingPotential)
+                .outerjoin(
+                    CompanyMappingPotential,
+                    (CompanyMappingPotential.pca_rdl_potential_id == PCArdlPotential.pca_rdl_potential_id)
+                    & (CompanyMappingPotential.company_id == history.company_id),
+                )
+                .filter(PCArdlPotential.pca_rdl_id == ontology.pca_rdl_id)
+                .order_by(PCArdlPotential.pca_rdl_potential_name)
                 .all()
             )
-            for mapping, potential, pca in rows:
-                key = f"pot_{potential.pca_rdl_potential_id}"
-                if key not in props:
-                    props[key] = {
-                        "pca_property": potential.pca_rdl_potential_name,
-                        "pca_uri": potential.pca_rdl_potential_uri or "",
-                        "pca_rdl_class": pca.pca_rdl_class,
-                        "property_type": "potential",
-                        "companies": {},
-                    }
-                props[key]["companies"][mapping.company_id] = {
-                    "company_id": mapping.company_id,
-                    "company_name": company_map.get(mapping.company_id, mapping.company_id),
-                    "mapped_name": mapping.company_mapping_potential_name,
-                    "mapped_uri": mapping.company_mapping_potential_uri,
-                    "data_type": None,
-                    "unit": None,
-                    "return_type": mapping.company_mapping_potential_return_type,
-                }
 
-        # Fill N/A for companies missing a mapping on a property
-        na_entry = lambda cid: {
-            "company_id": cid,
-            "company_name": company_map.get(cid, cid),
-            "mapped_name": "N/A",
-            "mapped_uri": None,
-            "data_type": None,
-            "unit": None,
-            "return_type": None,
-        }
-        for prop in props.values():
-            for cid in company_ids:
-                if cid not in prop["companies"]:
-                    prop["companies"][cid] = na_entry(cid)
+            entry = classes.setdefault(class_uri, {"class_label": ontology.pca_rdl_class, "companies": []})
+            entry["companies"].append({
+                "company_name": company_name,
+                "qualities": {q.pca_rdl_quality_uri: (q, m) for q, m in quality_rows if q.pca_rdl_quality_uri},
+                "activities": {p.pca_rdl_potential_uri: (p, m) for p, m in potential_rows if p.pca_rdl_potential_uri},
+            })
 
-        # Group by pca_rdl_class for accordion display
-        classes: Dict[str, Dict[str, Any]] = {}
-        for prop in props.values():
-            rdl_class = prop["pca_rdl_class"]
-            if rdl_class not in classes:
-                classes[rdl_class] = {"pca_rdl_class": rdl_class, "quality": [], "potential": []}
-            entry = {
-                "pca_property": prop["pca_property"],
-                "pca_uri": prop["pca_uri"],
-                "companies": list(prop["companies"].values()),
-            }
-            classes[rdl_class][prop["property_type"]].append(entry)
+        for entry in classes.values():
+            companies = entry["companies"]
+            if not companies:
+                continue
 
-        return {
-            "companies": [
-                {"company_id": cid, "company_name": company_map.get(cid, cid)}
-                for cid in company_ids
-            ],
-            "comparison": list(classes.values()),
-        }
+            rows.append([f"Class: {entry['class_label']}"])
 
-    @classmethod
-    def get_comparison_export(cls, db: Session, company_ids: List[str]) -> str:
-        """Generate a CSV of quality and potential comparison data for the given companies."""
-        companies = db.query(Company).filter(Company.company_id.in_(company_ids)).all()
-        company_map = {c.company_id: c.company_name for c in companies}
+            rows.extend(cls._build_property_section(
+                companies, section="qualities", title="Quality Properties",
+                extra_headers=["Data Type", "Unit"],
+                extra_fields=lambda m: [
+                    m.company_mapping_quality_data_type if m else "",
+                    m.company_mapping_quality_unit_type if m else "",
+                ],
+                name_field=lambda m: m.company_mapping_quality_name if m else "",
+                uri_field=lambda m: m.company_mapping_quality_uri if m else "",
+            ))
+            rows.extend(cls._build_property_section(
+                companies, section="activities", title="Activities",
+                extra_headers=["Return Type"],
+                extra_fields=lambda m: [m.company_mapping_potential_return_type if m else ""],
+                name_field=lambda m: m.company_mapping_potential_name if m else "",
+                uri_field=lambda m: m.company_mapping_potential_uri if m else "",
+            ))
 
+            rows.append([])  # blank separator row between classes
+
+        if not rows:
+            return ""
+
+        width = max(len(r) for r in rows)
         output = io.StringIO()
         writer = csv.writer(output)
-        writer.writerow([
-            "pca_rdl_class", "property_type", "pca_property_name", "pca_property_uri",
-            "company_name", "internal_name", "internal_uri", "data_type", "unit_or_return_type",
-        ])
-
-        quality_rows = (
-            db.query(CompanyMappingQuality, PCArdlQuality, PCArdlOntology)
-            .join(PCArdlQuality, CompanyMappingQuality.pca_rdl_quality_id == PCArdlQuality.pca_rdl_quality_id)
-            .join(PCArdlOntology, PCArdlQuality.pca_rdl_id == PCArdlOntology.pca_rdl_id)
-            .filter(CompanyMappingQuality.company_id.in_(company_ids))
-            .order_by(PCArdlOntology.pca_rdl_class, PCArdlQuality.pca_rdl_quality_name)
-            .all()
-        )
-        for mapping, quality, pca in quality_rows:
-            writer.writerow([
-                pca.pca_rdl_class,
-                "quality",
-                quality.pca_rdl_quality_name,
-                quality.pca_rdl_quality_uri or "",
-                company_map.get(mapping.company_id, mapping.company_id),
-                mapping.company_mapping_quality_name,
-                mapping.company_mapping_quality_uri or "",
-                mapping.company_mapping_quality_data_type or "",
-                mapping.company_mapping_quality_unit_type or "",
-            ])
-
-        potential_rows = (
-            db.query(CompanyMappingPotential, PCArdlPotential, PCArdlOntology)
-            .join(PCArdlPotential, CompanyMappingPotential.pca_rdl_potential_id == PCArdlPotential.pca_rdl_potential_id)
-            .join(PCArdlOntology, PCArdlPotential.pca_rdl_id == PCArdlOntology.pca_rdl_id)
-            .filter(CompanyMappingPotential.company_id.in_(company_ids))
-            .order_by(PCArdlOntology.pca_rdl_class, PCArdlPotential.pca_rdl_potential_name)
-            .all()
-        )
-        for mapping, potential, pca in potential_rows:
-            writer.writerow([
-                pca.pca_rdl_class,
-                "potential",
-                potential.pca_rdl_potential_name,
-                potential.pca_rdl_potential_uri or "",
-                company_map.get(mapping.company_id, mapping.company_id),
-                mapping.company_mapping_potential_name,
-                mapping.company_mapping_potential_uri or "",
-                "",
-                mapping.company_mapping_potential_return_type or "",
-            ])
+        for row in rows:
+            writer.writerow(row + [""] * (width - len(row)))
 
         return output.getvalue()
+
+    @staticmethod
+    def _build_property_section(companies, section, title, extra_headers, extra_fields, name_field, uri_field) -> List[List[str]]:
+        # Union of PCA property URIs across all companies for this class, in
+        # first-seen order, so every company's row set lines up by property.
+        pca_props = []
+        seen = set()
+        for c in companies:
+            for uri, (pca, _mapping) in c[section].items():
+                if uri not in seen:
+                    seen.add(uri)
+                    pca_name = pca.pca_rdl_quality_name if section == "qualities" else pca.pca_rdl_potential_name
+                    pca_props.append((uri, pca_name))
+
+        if not pca_props:
+            return []
+
+        section_rows: List[List[str]] = [[title]]
+
+        header = ["PCA Name", "PCA URI"]
+        for c in companies:
+            header += [f"{c['company_name']} - Internal Name", f"{c['company_name']} - Internal URI"]
+            header += [f"{c['company_name']} - {h}" for h in extra_headers]
+        section_rows.append(header)
+
+        for uri, name in pca_props:
+            row = [name, uri]
+            for c in companies:
+                match = c[section].get(uri)
+                if match is None:
+                    row += ["N/A", "N/A"] + ["N/A"] * len(extra_headers)
+                    continue
+                _pca, mapping = match
+                row += [name_field(mapping), uri_field(mapping)] + extra_fields(mapping)
+            section_rows.append(row)
+
+        return section_rows

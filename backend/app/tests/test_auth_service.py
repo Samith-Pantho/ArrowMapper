@@ -117,13 +117,6 @@ class TestAuthService:
         assert user is None
         assert "already exists" in error.lower()
 
-    def test_get_user_by_email(self, test_db: Session, test_user: User):
-        """Test retrieving user by email."""
-        user = AuthService.get_user_by_email(test_db, test_user.email)
-
-        assert user is not None
-        assert user.email == test_user.email
-
     def test_get_user_by_id(self, test_db: Session, test_user: User):
         """Test retrieving user by ID."""
         user = AuthService.get_user_by_id(test_db, test_user.user_id)

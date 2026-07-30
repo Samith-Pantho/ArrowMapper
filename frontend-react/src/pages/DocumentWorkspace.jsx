@@ -962,6 +962,7 @@ export const DocumentWorkspace = () => {
                                   readOnly={viewingHistoricalVersion}
                                   apiMappings={apiMappings[section.pcaClass?.classUri] || null}
                                   onSectionLoaded={handleSectionLoaded}
+                                  documentVersionId={selectedVersionId || documentId}
                                 />
                               </Box>
                             )}
@@ -991,7 +992,7 @@ export const DocumentWorkspace = () => {
         {/* ── Cross-company Comparison Tab Content ── */}
         <TabPanel value={tab} index={1}>
           <Box sx={{ p: 3, flex: 1, bgcolor: 'grey.50', overflowY: 'auto' }}>
-            <CrossCompanyComparison documentId={documentId} documentName={documentMeta?.document_name} />
+            <CrossCompanyComparison />
           </Box>
         </TabPanel>
       </Box>

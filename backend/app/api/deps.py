@@ -6,7 +6,7 @@ from typing import Generator
 
 from app.infrastructure.settings import settings
 from app.infrastructure.database import SessionLocal
-from app.models.models import User, Document, DocumentHistory
+from app.models.models import User, Document
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.api_v1_prefix}/auth/login")
 
@@ -64,13 +64,3 @@ def require_document_access(db: Session, document_id: str, current_user: User) -
     if not document or (current_user.role != "admin" and document.company_id != current_user.company_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
     return document
-
-
-def require_document_version_access(db: Session, document_version_id: str, current_user: User) -> DocumentHistory:
-    """Fetch a document version, enforcing company ownership. Admins bypass the ownership check."""
-    version = db.query(DocumentHistory).filter(
-        DocumentHistory.document_history_id == document_version_id
-    ).first()
-    if not version or (current_user.role != "admin" and version.company_id != current_user.company_id):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document version not found")
-    return version

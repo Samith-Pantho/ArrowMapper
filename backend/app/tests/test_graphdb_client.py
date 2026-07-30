@@ -278,46 +278,6 @@ class TestGetPcaRdlClasses:
         assert result == []
 
 
-class TestGetPcaActivities:
-    """GraphDBClient.get_pca_activities"""
-
-    @pytest.mark.asyncio
-    async def test_success(self):
-        bindings = [{"activity": {"value": "http://a/1"}, "label": {"value": "Rotating"}}]
-        result_data = {"results": {"bindings": bindings}}
-        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
-            result = await graphdb_client.get_pca_activities("http://c/1")
-
-        assert result == [{"activity": "http://a/1", "label": "Rotating"}]
-
-    @pytest.mark.asyncio
-    async def test_exception_returns_empty_list(self):
-        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
-            result = await graphdb_client.get_pca_activities("http://c/1")
-
-        assert result == []
-
-
-class TestGetPcaQualities:
-    """GraphDBClient.get_pca_qualities"""
-
-    @pytest.mark.asyncio
-    async def test_success(self):
-        bindings = [{"quality": {"value": "http://q/1"}, "label": {"value": "Pressure"}}]
-        result_data = {"results": {"bindings": bindings}}
-        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
-            result = await graphdb_client.get_pca_qualities("http://c/1")
-
-        assert result == [{"quality": "http://q/1", "label": "Pressure"}]
-
-    @pytest.mark.asyncio
-    async def test_exception_returns_empty_list(self):
-        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
-            result = await graphdb_client.get_pca_qualities("http://c/1")
-
-        assert result == []
-
-
 class TestGetAllPcaQualities:
     """GraphDBClient.get_all_pca_qualities"""
 

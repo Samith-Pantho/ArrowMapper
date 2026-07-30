@@ -67,7 +67,6 @@ export const authAPI = {
     apiClient.post('/auth/signup', { email, password, full_name: fullName, company_id: companyId }),
   refresh: (refreshToken) => apiClient.post('/auth/refresh', { current_token: refreshToken }),
   logout: () => apiClient.post('/auth/logout'),
-  getMe: () => apiClient.get('/auth/me'),
   getCompaniesPublic: () => apiClient.get('/auth/companies'),
 };
 
@@ -97,7 +96,6 @@ export const documentsAPI = {
     if (companyId) params.company_id = companyId;
     return apiClient.get('/documents', { params });
   },
-  getArchived: () => apiClient.get('/documents', { params: { status: 'archived' } }),
   getDocument: (id) => apiClient.get(`/documents/${id}`),
   createDocument: (data) => apiClient.post('/documents', data),
   deleteDocument: (id) => apiClient.delete(`/documents/${id}`),
@@ -114,9 +112,6 @@ export const versionsAPI = {
   getVersion: (docId, verId) => apiClient.get(`/documents/${docId}/versions/${verId}`),
   getLatestVersion: (docId) => apiClient.get(`/documents/${docId}/versions/latest`),
   saveVersion: (docId, data) => apiClient.put(`/documents/${docId}/versions`, data),
-  createVersion: (docId, data) => apiClient.post(`/documents/${docId}/versions`, data),
-  getResponseJson: (docId, verId) => apiClient.get(`/documents/${docId}/versions/${verId}/response`),
-  exportVersion: (docId, verId) => apiClient.get(`/documents/${docId}/versions/${verId}/export`, { responseType: 'blob' }),
 };
 
 // Ontology API
@@ -127,8 +122,6 @@ export const ontologyAPI = {
   }),
   getStatus: () => apiClient.get('/ontology/status'),
   getPcaClasses: () => apiClient.get('/ontology/pca-rdl/classes'),
-  getPcaQualities: (classUri) => apiClient.get('/ontology/pca-rdl/qualities', { params: { pca_class_uri: classUri } }),
-  getPcaActivities: (classUri) => apiClient.get('/ontology/pca-rdl/activities', { params: { pca_class_uri: classUri } }),
   getAllQualities: () => apiClient.get('/ontology/pca-rdl/all-qualities'),
   getAllActivities: () => apiClient.get('/ontology/pca-rdl/all-activities'),
   getNamedGraphs: () => apiClient.get('/ontology/named-graphs'),
@@ -140,34 +133,21 @@ export const ontologyAPI = {
   getMappedClassesWithLabels: () => apiClient.get('/ontology/mapped-classes-with-labels'),
   getClassMappings: (classUri) => apiClient.get('/ontology/class-mappings', { params: { class_uri: classUri } }),
   listFiles: (skip, limit) => apiClient.get('/ontology/files', { params: { skip, limit } }),
-  getPcaRdlVersion: () => apiClient.get('/ontology/pca-rdl/version'),
 };
 
 // Validation API
 export const validationAPI = {
-  validateInline: (data) => apiClient.post('/validation/inline', data),
-  validateOwl: (data) => apiClient.post('/validation/owl', data),
-  validateShacl: (data) => apiClient.post('/validation/shacl', data),
-  verifyUris: (data) => apiClient.post('/validation/uri-verify', data),
-  checkIdoConsistency: (data) => apiClient.post('/validation/ido-consistency', data),
+  validateInline: (versionId, rows) => apiClient.post(`/mappings/${versionId}/validate-inline`, rows),
   validateAll: (data) => apiClient.post('/validation/validate', data),
-  autoCorrect: (data) => apiClient.post('/validation/auto-correct', data),
-  getCorrections: (docId) => apiClient.get(`/validation/corrections/${docId}`),
 };
 
 // Comparison API
 export const comparisonAPI = {
-  getComparison: (companyIds, mappingType = 'quality') => {
-    const params = new URLSearchParams();
-    (companyIds || []).forEach((id) => params.append('company_ids', id));
-    params.set('mapping_type', mappingType);
-    return apiClient.get(`/comparison/?${params.toString()}`);
-  },
-  exportComparison: (companyIds) => {
-    const params = new URLSearchParams();
-    (companyIds || []).forEach((id) => params.append('company_ids', id));
-    return apiClient.get(`/comparison/export?${params.toString()}`, { responseType: 'blob' });
-  },
+  // items: [{ company_id, document_id, version_id, class_uri }] — the exact
+  // document-version/class selections currently on screen, so the CSV
+  // matches exactly that data.
+  exportComparison: (items) =>
+    apiClient.post('/comparison/export', { items: items || [] }, { responseType: 'blob' }),
   getMyClasses: () => apiClient.get('/comparison/my-classes'),
   getClassVersions: (classUri, companyId) =>
     apiClient.get('/comparison/class-versions', { params: { class_uri: classUri, company_id: companyId } }),

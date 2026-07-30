@@ -199,10 +199,6 @@ describe('authAPI', () => {
       expect(c.url).toBe('/auth/logout');
       expect(c.method).toBe('post');
     }],
-    ['getMe', () => authAPI.getMe(), (c) => {
-      expect(c.url).toBe('/auth/me');
-      expect(c.method).toBe('get');
-    }],
     ['getCompaniesPublic', () => authAPI.getCompaniesPublic(), (c) => {
       expect(c.url).toBe('/auth/companies');
       expect(c.method).toBe('get');
@@ -263,11 +259,6 @@ describe('usersAPI', () => {
 
 describe('documentsAPI (remaining wrappers)', () => {
   test.each([
-    ['getArchived', () => documentsAPI.getArchived(), (c) => {
-      expect(c.url).toBe('/documents');
-      expect(c.method).toBe('get');
-      expect(c.params).toEqual({ status: 'archived' });
-    }],
     ['getDocument', () => documentsAPI.getDocument('d1'), (c) => {
       expect(c.url).toBe('/documents/d1');
       expect(c.method).toBe('get');
@@ -315,20 +306,6 @@ describe('versionsAPI', () => {
       expect(c.method).toBe('put');
       expect(JSON.parse(c.data)).toEqual({ a: 1 });
     }],
-    ['createVersion', () => versionsAPI.createVersion('d1', { a: 1 }), (c) => {
-      expect(c.url).toBe('/documents/d1/versions');
-      expect(c.method).toBe('post');
-      expect(JSON.parse(c.data)).toEqual({ a: 1 });
-    }],
-    ['getResponseJson', () => versionsAPI.getResponseJson('d1', 'v1'), (c) => {
-      expect(c.url).toBe('/documents/d1/versions/v1/response');
-      expect(c.method).toBe('get');
-    }],
-    ['exportVersion', () => versionsAPI.exportVersion('d1', 'v1'), (c) => {
-      expect(c.url).toBe('/documents/d1/versions/v1/export');
-      expect(c.method).toBe('get');
-      expect(c.responseType).toBe('blob');
-    }],
   ])('%s builds the expected request', async (_name, callFn, assertFn) => {
     await callFn();
     assertFn(adapter.mock.calls[0][0]);
@@ -343,14 +320,6 @@ describe('ontologyAPI (remaining wrappers)', () => {
     }],
     ['getPcaClasses', () => ontologyAPI.getPcaClasses(), (c) => {
       expect(c.url).toBe('/ontology/pca-rdl/classes');
-    }],
-    ['getPcaQualities', () => ontologyAPI.getPcaQualities('cls1'), (c) => {
-      expect(c.url).toBe('/ontology/pca-rdl/qualities');
-      expect(c.params).toEqual({ pca_class_uri: 'cls1' });
-    }],
-    ['getPcaActivities', () => ontologyAPI.getPcaActivities('cls1'), (c) => {
-      expect(c.url).toBe('/ontology/pca-rdl/activities');
-      expect(c.params).toEqual({ pca_class_uri: 'cls1' });
     }],
     ['getAllQualities', () => ontologyAPI.getAllQualities(), (c) => {
       expect(c.url).toBe('/ontology/pca-rdl/all-qualities');
@@ -391,9 +360,6 @@ describe('ontologyAPI (remaining wrappers)', () => {
       expect(c.url).toBe('/ontology/files');
       expect(c.params).toEqual({ skip: 0, limit: 10 });
     }],
-    ['getPcaRdlVersion', () => ontologyAPI.getPcaRdlVersion(), (c) => {
-      expect(c.url).toBe('/ontology/pca-rdl/version');
-    }],
   ])('%s builds the expected request', async (_name, callFn, assertFn) => {
     await callFn();
     assertFn(adapter.mock.calls[0][0]);
@@ -402,13 +368,8 @@ describe('ontologyAPI (remaining wrappers)', () => {
 
 describe('validationAPI', () => {
   test.each([
-    ['validateInline', () => validationAPI.validateInline({ a: 1 }), '/validation/inline'],
-    ['validateOwl', () => validationAPI.validateOwl({ a: 1 }), '/validation/owl'],
-    ['validateShacl', () => validationAPI.validateShacl({ a: 1 }), '/validation/shacl'],
-    ['verifyUris', () => validationAPI.verifyUris({ a: 1 }), '/validation/uri-verify'],
-    ['checkIdoConsistency', () => validationAPI.checkIdoConsistency({ a: 1 }), '/validation/ido-consistency'],
+    ['validateInline', () => validationAPI.validateInline('v1', { a: 1 }), '/mappings/v1/validate-inline'],
     ['validateAll', () => validationAPI.validateAll({ a: 1 }), '/validation/validate'],
-    ['autoCorrect', () => validationAPI.autoCorrect({ a: 1 }), '/validation/auto-correct'],
   ])('%s posts to %s with the given payload', async (_name, callFn, expectedUrl) => {
     await callFn();
     const c = adapter.mock.calls[0][0];
@@ -416,39 +377,9 @@ describe('validationAPI', () => {
     expect(c.method).toBe('post');
     expect(JSON.parse(c.data)).toEqual({ a: 1 });
   });
-
-  test('getCorrections fetches corrections for a document', async () => {
-    await validationAPI.getCorrections('d1');
-
-    const c = adapter.mock.calls[0][0];
-    expect(c.url).toBe('/validation/corrections/d1');
-    expect(c.method).toBe('get');
-  });
 });
 
 describe('comparisonAPI', () => {
-  test('getComparison builds a query string with repeated company_ids and a mapping_type', async () => {
-    await comparisonAPI.getComparison(['c1', 'c2'], 'activity');
-
-    const c = adapter.mock.calls[0][0];
-    expect(c.url).toBe('/comparison/?company_ids=c1&company_ids=c2&mapping_type=activity');
-    expect(c.method).toBe('get');
-  });
-
-  test('getComparison defaults mapping_type to "quality"', async () => {
-    await comparisonAPI.getComparison(['c1']);
-
-    const c = adapter.mock.calls[0][0];
-    expect(c.url).toBe('/comparison/?company_ids=c1&mapping_type=quality');
-  });
-
-  test('getComparison tolerates an undefined companyIds list', async () => {
-    await comparisonAPI.getComparison();
-
-    const c = adapter.mock.calls[0][0];
-    expect(c.url).toBe('/comparison/?mapping_type=quality');
-  });
-
   test('exportComparison builds a query string and requests a blob', async () => {
     await comparisonAPI.exportComparison(['c1', 'c2']);
 

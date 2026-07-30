@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Integer, JSON, DateTime, ForeignKey, UniqueConstraint, Index, Float, Text
+from sqlalchemy import Column, String, JSON, DateTime, ForeignKey, UniqueConstraint, Index, Float, Text
 from sqlalchemy.orm import relationship
 import uuid
 

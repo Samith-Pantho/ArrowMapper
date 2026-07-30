@@ -1,9 +1,10 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   TextField, Select, MenuItem, Box, Button, Typography,
-  CircularProgress, Link, Checkbox,
+  CircularProgress, Link, Checkbox, Tooltip,
 } from '@mui/material';
+import { ErrorOutline as ErrorIcon, WarningAmber as WarningIcon } from '@mui/icons-material';
 
 const DATA_TYPES = ['string', 'integer', 'float', 'boolean', 'date', 'dateTime', 'anyURI'];
 
@@ -29,6 +30,45 @@ const ED_LAST = { ...ED, borderRight: '2px solid #e2e8f0' };
 
 const inputSx = { fontSize: '0.8rem', padding: '2px 6px' };
 
+const buildValidationPayload = (row, type) => {
+  if (type === 'quality') {
+    return {
+      row_id: row.id,
+      type: 'Quality',
+      company_mapping_quality_name: row.internalName || '',
+      company_mapping_quality_uri: row.internalUri || '',
+      company_mapping_quality_data_type: row.dataType || '',
+      company_mapping_quality_unit: row.internalUnit || '',
+    };
+  }
+  return {
+    row_id: row.id,
+    type: 'Activity',
+    company_mapping_potential_name: row.internalName || '',
+    company_mapping_potential_uri: row.internalUri || '',
+    company_mapping_potential_return_type: row.returnType || '',
+  };
+};
+
+const ValidationBadge = ({ loading, errors = [], warnings = [] }) => {
+  if (loading) return <CircularProgress size={12} sx={{ ml: 0.5 }} />;
+  if (errors.length) {
+    return (
+      <Tooltip title={errors.map((e) => e.message).join('; ')}>
+        <ErrorIcon color="error" sx={{ fontSize: 16, ml: 0.5 }} />
+      </Tooltip>
+    );
+  }
+  if (warnings.length) {
+    return (
+      <Tooltip title={warnings.map((w) => w.message).join('; ')}>
+        <WarningIcon color="warning" sx={{ fontSize: 16, ml: 0.5 }} />
+      </Tooltip>
+    );
+  }
+  return null;
+};
+
 const FOCUS_ROW_BG = '#fef9c3';
 const FOCUS_CELL_BG = '#fde68a';
 const FOCUS_CELL_OUTLINE = 'inset 0 0 0 2px #f59e0b';
@@ -44,8 +84,33 @@ export const MappingTable = ({
   focusedRowId = null,
   focusedField = null,
   readOnly = false,
+  onValidateRow = null,
 }) => {
   const focusedRowRef = useRef(null);
+  const [validation, setValidation] = useState({});
+
+  const runValidation = async (row) => {
+    if (!onValidateRow) return;
+    setValidation((v) => ({ ...v, [row.id]: { ...(v[row.id] || {}), loading: true } }));
+    try {
+      const result = await onValidateRow(buildValidationPayload(row, type));
+      setValidation((v) => ({
+        ...v,
+        [row.id]: { loading: false, errors: result?.errors || [], warnings: result?.warnings || [] },
+      }));
+    } catch {
+      setValidation((v) => ({ ...v, [row.id]: { loading: false, errors: [], warnings: [] } }));
+    }
+  };
+
+  const fieldIssues = (rowId, field) => {
+    const v = validation[rowId];
+    return {
+      loading: !!v?.loading,
+      errors: (v?.errors || []).filter((e) => e.field === field),
+      warnings: (v?.warnings || []).filter((w) => w.field === field),
+    };
+  };
 
   useEffect(() => {
     if (focusedRowId && focusedRowRef.current) {
@@ -223,27 +288,64 @@ export const MappingTable = ({
                       ) : (
                         <>
                           <TableCell sx={cellSx(ED, 'internalName')}>
-                            <TextField size="small" value={row.internalName || ''} onChange={(e) => update(row.id, 'internalName', e.target.value)} sx={{ width: 120 }} inputProps={{ style: inputSx }} />
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                              <TextField
+                                size="small"
+                                value={row.internalName || ''}
+                                onChange={(e) => update(row.id, 'internalName', e.target.value)}
+                                onBlur={() => runValidation(row)}
+                                error={fieldIssues(row.id, 'name').errors.length > 0}
+                                sx={{ width: 120 }}
+                                inputProps={{ style: inputSx }}
+                              />
+                              <ValidationBadge {...fieldIssues(row.id, 'name')} />
+                            </Box>
                           </TableCell>
                           <TableCell sx={cellSx(ED, 'internalUri')}>
-                            <TextField size="small" value={row.internalUri || ''} onChange={(e) => update(row.id, 'internalUri', e.target.value)} sx={{ width: 160 }} inputProps={{ style: inputSx }} />
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                              <TextField
+                                size="small"
+                                value={row.internalUri || ''}
+                                onChange={(e) => update(row.id, 'internalUri', e.target.value)}
+                                onBlur={() => runValidation(row)}
+                                error={fieldIssues(row.id, 'uri').errors.length > 0}
+                                sx={{ width: 160 }}
+                                inputProps={{ style: inputSx }}
+                              />
+                              <ValidationBadge {...fieldIssues(row.id, 'uri')} />
+                            </Box>
                           </TableCell>
                           <TableCell sx={cellSx(ED, 'internalUnit')}>
-                            <TextField size="small" value={row.internalUnit || ''} onChange={(e) => update(row.id, 'internalUnit', e.target.value)} sx={{ width: 90 }} inputProps={{ style: inputSx }} />
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                              <TextField
+                                size="small"
+                                value={row.internalUnit || ''}
+                                onChange={(e) => update(row.id, 'internalUnit', e.target.value)}
+                                onBlur={() => runValidation(row)}
+                                sx={{ width: 90 }}
+                                inputProps={{ style: inputSx }}
+                              />
+                              <ValidationBadge {...fieldIssues(row.id, 'unit')} />
+                            </Box>
                           </TableCell>
                           <TableCell sx={cellSx(ED_LAST, 'dataType')}>
-                            <Select
-                              size="small"
-                              value={row.dataType || ''}
-                              onChange={(e) => update(row.id, 'dataType', e.target.value)}
-                              displayEmpty
-                              sx={{ width: 110, fontSize: '0.8rem', '& .MuiSelect-select': { py: '2px', px: '6px' } }}
-                            >
-                              <MenuItem value=""><em style={{ fontSize: '0.8rem' }}>— select —</em></MenuItem>
-                              {DATA_TYPES.map((dt) => (
-                                <MenuItem key={dt} value={dt} sx={{ fontSize: '0.8rem' }}>{dt}</MenuItem>
-                              ))}
-                            </Select>
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                              <Select
+                                size="small"
+                                value={row.dataType || ''}
+                                onChange={(e) => update(row.id, 'dataType', e.target.value)}
+                                onBlur={() => runValidation(row)}
+                                error={fieldIssues(row.id, 'data_type').errors.length > 0}
+                                displayEmpty
+                                sx={{ width: 110, fontSize: '0.8rem', '& .MuiSelect-select': { py: '2px', px: '6px' } }}
+                              >
+                                <MenuItem value=""><em style={{ fontSize: '0.8rem' }}>— select —</em></MenuItem>
+                                {DATA_TYPES.map((dt) => (
+                                  <MenuItem key={dt} value={dt} sx={{ fontSize: '0.8rem' }}>{dt}</MenuItem>
+                                ))}
+                              </Select>
+                              <ValidationBadge {...fieldIssues(row.id, 'data_type')} />
+                            </Box>
                           </TableCell>
                         </>
                       )}
@@ -267,13 +369,46 @@ export const MappingTable = ({
                       ) : (
                         <>
                           <TableCell sx={cellSx(ED, 'internalName')}>
-                            <TextField size="small" value={row.internalName || ''} onChange={(e) => update(row.id, 'internalName', e.target.value)} sx={{ width: 120 }} inputProps={{ style: inputSx }} />
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                              <TextField
+                                size="small"
+                                value={row.internalName || ''}
+                                onChange={(e) => update(row.id, 'internalName', e.target.value)}
+                                onBlur={() => runValidation(row)}
+                                error={fieldIssues(row.id, 'name').errors.length > 0}
+                                sx={{ width: 120 }}
+                                inputProps={{ style: inputSx }}
+                              />
+                              <ValidationBadge {...fieldIssues(row.id, 'name')} />
+                            </Box>
                           </TableCell>
                           <TableCell sx={cellSx(ED, 'internalUri')}>
-                            <TextField size="small" value={row.internalUri || ''} onChange={(e) => update(row.id, 'internalUri', e.target.value)} sx={{ width: 160 }} inputProps={{ style: inputSx }} />
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                              <TextField
+                                size="small"
+                                value={row.internalUri || ''}
+                                onChange={(e) => update(row.id, 'internalUri', e.target.value)}
+                                onBlur={() => runValidation(row)}
+                                error={fieldIssues(row.id, 'uri').errors.length > 0}
+                                sx={{ width: 160 }}
+                                inputProps={{ style: inputSx }}
+                              />
+                              <ValidationBadge {...fieldIssues(row.id, 'uri')} />
+                            </Box>
                           </TableCell>
                           <TableCell sx={cellSx(ED_LAST, 'returnType')}>
-                            <TextField size="small" value={row.returnType || ''} onChange={(e) => update(row.id, 'returnType', e.target.value)} sx={{ width: 120 }} inputProps={{ style: inputSx }} />
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                              <TextField
+                                size="small"
+                                value={row.returnType || ''}
+                                onChange={(e) => update(row.id, 'returnType', e.target.value)}
+                                onBlur={() => runValidation(row)}
+                                error={fieldIssues(row.id, 'return_type').errors.length > 0}
+                                sx={{ width: 120 }}
+                                inputProps={{ style: inputSx }}
+                              />
+                              <ValidationBadge {...fieldIssues(row.id, 'return_type')} />
+                            </Box>
                           </TableCell>
                         </>
                       )}

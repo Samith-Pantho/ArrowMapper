@@ -14,6 +14,7 @@ import {
   Search as SearchIcon,
 } from '@mui/icons-material';
 import { format } from 'date-fns';
+import toast from 'react-hot-toast';
 import { authAPI, comparisonAPI } from '../api/client';
 import { useAuthStore } from '../store';
 
@@ -329,6 +330,7 @@ export const CrossCompanyComparison = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedClass, setExpandedClass] = useState(null);
   const [classState, setClassState] = useState({});
+  const [exporting, setExporting] = useState(false);
 
   // Ref so accordion callbacks always read fresh classState without deps churn
   const classStateRef = useRef(classState);
@@ -482,50 +484,57 @@ export const CrossCompanyComparison = () => {
 
   // ── CSV export ─────────────────────────────────────────────────────────────
 
-  const handleExport = useCallback(() => {
-    const rows = [['Class', 'PCA Property', 'PCA URI', 'Type', 'Company', 'Internal Name', 'Internal URI', 'Data Type / Return Type', 'Unit']];
+  const handleExport = useCallback(async () => {
+    // Exact (version, class) selections currently on screen: our own selected
+    // version per class, plus each comparison slot's selected company version.
+    const items = [];
     for (const cls of filteredClasses) {
       const state = classState[cls.class_uri];
-      if (!state?.ownData) continue;
-      const addRows = (items, propType) => {
-        for (const item of items || []) {
-          if (!item.pca_uri || item.pca_uri === '-') continue;
-          rows.push([
-            cls.class_label, item.pca_name, item.pca_uri, propType, myCompanyName,
-            item.internal_name || '', item.internal_uri || '',
-            propType === 'Quality' ? (item.data_type || '') : (item.return_type || ''),
-            item.internal_unit || '',
-          ]);
-          for (const slot of state.slots) {
-            if (!slot.data || !slot.company) continue;
-            const match = propType === 'Quality'
-              ? slot.data.qualities?.find((q) => q.pca_uri === item.pca_uri)
-              : slot.data.activities?.find((a) => a.pca_uri === item.pca_uri);
-            if (match) {
-              rows.push([
-                cls.class_label, item.pca_name, item.pca_uri, propType,
-                slot.company.company_name,
-                match.internal_name || '', match.internal_uri || '',
-                propType === 'Quality' ? (match.data_type || '') : (match.return_type || ''),
-                match.internal_unit || '',
-              ]);
-            }
-          }
+      if (!state) continue;
+      if (state.ownVersionId) {
+        const ver = (cls.versions || []).find((v) => v.version_id === state.ownVersionId);
+        items.push({
+          company_id: myCompanyId,
+          document_id: ver?.doc_id,
+          version_id: state.ownVersionId,
+          class_uri: cls.class_uri,
+        });
+      }
+      (state.slots || []).forEach((slot) => {
+        if (slot.company && slot.selectedVersionId) {
+          const ver = (slot.versions || []).find((v) => v.version_id === slot.selectedVersionId);
+          items.push({
+            company_id: slot.company.company_id,
+            document_id: ver?.doc_id,
+            version_id: slot.selectedVersionId,
+            class_uri: cls.class_uri,
+          });
         }
-      };
-      addRows(state.ownData.qualities, 'Quality');
-      addRows(state.ownData.activities, 'Activity');
+      });
     }
-    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'cross_company_comparison.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }, [filteredClasses, classState, myCompanyName]);
+
+    if (items.length === 0) {
+      toast.error('Select at least one class version to export.');
+      return;
+    }
+
+    setExporting(true);
+    try {
+      const res = await comparisonAPI.exportComparison(items);
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cross_company_comparison.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error('Failed to export comparison CSV.');
+    } finally {
+      setExporting(false);
+    }
+  }, [filteredClasses, classState, myCompanyId]);
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
@@ -541,9 +550,9 @@ export const CrossCompanyComparison = () => {
         </Box>
         <Button
           variant="outlined"
-          startIcon={<DownloadIcon />}
+          startIcon={exporting ? <CircularProgress size={16} /> : <DownloadIcon />}
           onClick={handleExport}
-          disabled={myClasses.length === 0}
+          disabled={myClasses.length === 0 || exporting}
         >
           Export CSV
         </Button>

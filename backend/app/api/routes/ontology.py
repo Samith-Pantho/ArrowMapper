@@ -54,7 +54,7 @@ async def load_ontology(
         try:
             await OntologyService.refresh_pca_rdl_version(db)
         except Exception:
-            pass  # Non-critical — version refresh can be retried via /pca-rdl/version
+            pass  # Non-critical — version is cached automatically on next document create/save
         log_audit(
             db,
             user_id=current_admin.user_id,
@@ -78,19 +78,6 @@ async def load_ontology(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to load ontology")
 
 
-@router.get("/pca-rdl/version")
-async def get_pca_rdl_version(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Fetch the current PCA RDL core ontology version from GraphDB and cache it in the DB."""
-    try:
-        version = await OntologyService.refresh_pca_rdl_version(db)
-        return {"pca_rdl_version": version}
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to fetch ontology version")
-
-
 @router.get("/pca-rdl/classes")
 async def get_pca_rdl_classes(current_user: User = Depends(get_current_user)):
     """Fetch all PCA RDL equipment classes."""
@@ -99,42 +86,6 @@ async def get_pca_rdl_classes(current_user: User = Depends(get_current_user)):
         return {
             "pca_classes": pca_classes,
             "count": len(pca_classes)
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
-
-
-@router.get("/pca-rdl/qualities")
-async def get_pca_rdl_qualities(
-    pca_class_uri: str = Query(..., description="URI of the PCA RDL class"),
-    current_user: User = Depends(get_current_user)
-):
-    """Fetch quality properties for a PCA RDL class."""
-    try:
-        qualities = await OntologyService.get_pca_qualities(pca_class_uri)
-        return {
-            "qualities": qualities,
-            "count": len(qualities)
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
-
-
-@router.get("/pca-rdl/activities")
-async def get_pca_rdl_activities(
-    pca_class_uri: str = Query(..., description="URI of the PCA RDL class"),
-    current_user: User = Depends(get_current_user)
-):
-    """Fetch activity properties for a PCA RDL class."""
-    try:
-        activities = await OntologyService.get_pca_activities(pca_class_uri)
-        return {
-            "activities": activities,
-            "count": len(activities)
         }
     except HTTPException:
         raise

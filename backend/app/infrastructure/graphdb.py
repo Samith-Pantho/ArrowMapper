@@ -10,10 +10,9 @@ logger = logging.getLogger(__name__)
 class GraphDBClient:
     """Client for communicating with GraphDB SPARQL endpoint."""
     
-    def __init__(self, base_url: str = settings.GRAPHDB_URL, repository: str = settings.IDO_REPOSITORY):
+    def __init__(self, base_url: str = settings.GRAPHDB_URL, repository: str = settings.PCA_RDL_REPOSITORY):
         self.base_url = base_url.rstrip("/")
         self.repository = repository
-        self.ido_repository = settings.IDO_REPOSITORY
         self.pca_rdl_repository = settings.PCA_RDL_REPOSITORY
         self.timeout = settings.GRAPHDB_TIMEOUT
     
@@ -135,65 +134,6 @@ class GraphDBClient:
             logger.error(f"Failed to fetch PCA RDL classes: {e}")
             return []
     
-    async def get_pca_activities(self, pca_class_uri: str) -> List[Dict[str, str]]:
-        """Fetch Activity properties for a PCA RDL class via OWL restrictions."""
-        query = f"""
-        PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-        PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
-
-        SELECT DISTINCT ?activity ?label WHERE {{
-            <{pca_class_uri}> rdfs:subClassOf ?r .
-            ?r a owl:Restriction .
-            ?r owl:onProperty ido:participatesIn .
-            ?r owl:someValuesFrom ?activity .
-            ?activity rdfs:label ?label .
-        }} ORDER BY ?label
-        """
-
-        try:
-            result = await self.query_sparql(query, repository=self.pca_rdl_repository)
-            activities = []
-            for binding in result.get("results", {}).get("bindings", []):
-                activities.append(self._parse_binding(binding))
-            return activities
-        except Exception as e:
-            logger.error(f"Failed to fetch activities for {pca_class_uri}: {e}")
-            return []
-
-    async def get_pca_qualities(self, pca_class_uri: str) -> List[Dict[str, str]]:
-        """Fetch Quality properties with UOM for a PCA RDL class via OWL restrictions."""
-        query = f"""
-        PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-        PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
-        PREFIX om2: <http://www.ontology-of-units-of-measure.org/resource/om-2/>
-
-        SELECT DISTINCT ?quality ?label ?symbol ?uom ?uomLabel ?uomSymbol WHERE {{
-            <{pca_class_uri}> rdfs:subClassOf ?r .
-            ?r a owl:Restriction .
-            ?r owl:onProperty ido:hasQuality .
-            ?r owl:someValuesFrom ?quality .
-            ?quality rdfs:label ?label .
-            OPTIONAL {{ ?quality om2:symbol ?symbol . }}
-            OPTIONAL {{
-                ?quality rdfs:seeAlso ?uom .
-                ?uom rdfs:label ?uomLabel .
-                OPTIONAL {{ ?uom om2:symbol ?uomSymbol . }}
-            }}
-        }} ORDER BY ?label
-        """
-
-        try:
-            result = await self.query_sparql(query, repository=self.pca_rdl_repository)
-            qualities = []
-            for binding in result.get("results", {}).get("bindings", []):
-                qualities.append(self._parse_binding(binding))
-            return qualities
-        except Exception as e:
-            logger.error(f"Failed to fetch qualities for {pca_class_uri}: {e}")
-            return []
-
     async def get_all_pca_qualities(self) -> List[Dict[str, str]]:
         """Fetch all Quality subclasses of PhysicalQuantity from the PCA RDL repository."""
         query = """
@@ -609,7 +549,6 @@ class GraphDBClient:
         """
         For each (class_uri, property_uri) pair, verify whether the PCA RDL class
         has a direct owl:someValuesFrom restriction for that quality or activity.
-        Uses the same direct-subClassOf pattern as get_pca_qualities/activities.
         Raises on GraphDB failure so callers can detect unavailability.
         """
         valid_qualities: set = set()

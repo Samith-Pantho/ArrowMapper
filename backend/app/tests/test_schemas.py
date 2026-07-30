@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.schemas.schemas import (
-    LoginRequest, SignupRequest, DocumentCreate, MappingsSaveRequest,
+    LoginRequest, SignupRequest, DocumentCreate,
     QualityMapping, TokenResponse, UserResponse,
 )
 
@@ -53,12 +53,7 @@ class TestDocumentSchemas:
 
 
 class TestMappingSchemas:
-    """MappingsSaveRequest / QualityMapping validation"""
-
-    def test_mapping_save_request_defaults(self):
-        req = MappingsSaveRequest()
-        assert req.quality_mappings == []
-        assert req.potential_mappings == []
+    """QualityMapping validation"""
 
     def test_quality_mapping_optional_fields(self):
         mapping = QualityMapping(pca_rdl_quality_id="q1", company_mapping_quality_name="pressure")

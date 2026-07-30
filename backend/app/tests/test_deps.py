@@ -77,7 +77,7 @@ class TestGetCurrentUser:
     def test_get_current_user_no_token(self, test_client):
         """Missing Authorization header is rejected by oauth2_scheme before
         get_current_user's own body runs — exercised at the route level."""
-        response = test_client.get("/api/v1/auth/me")
+        response = test_client.get("/api/v1/ontology/status")
         assert response.status_code == 401
 
     @pytest.mark.asyncio

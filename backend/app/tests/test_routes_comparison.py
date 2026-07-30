@@ -108,21 +108,6 @@ def _seed_comparison_data(db: Session, company: Company, user: User):
 
 
 class TestComparisonRoutes:
-    def test_compare_companies_missing_company_ids(self, test_client: TestClient, auth_headers):
-        response = test_client.get("/api/v1/comparison/", headers=auth_headers)
-
-        assert response.status_code == 400
-        assert response.json()["detail"] == "At least one company_id is required"
-
-    def test_compare_companies_error(self, test_client: TestClient, auth_headers, test_company):
-        with patch.object(ComparisonService, "compare_companies", side_effect=Exception("boom")):
-            response = test_client.get(
-                "/api/v1/comparison/", headers=auth_headers,
-                params={"company_ids": [test_company.company_id]},
-            )
-
-        assert response.status_code == 500
-
     def test_get_my_classes_with_data(self, test_client: TestClient, test_db: Session, auth_headers, test_company, test_user):
         _seed_comparison_data(test_db, test_company, test_user)
 
@@ -191,17 +176,56 @@ class TestComparisonRoutes:
         mapped_activity = next(a for a in data["activities"] if a["pca_uri"] == "http://x/Start")
         assert mapped_activity["internal_name"] == "Internal Start"
 
-    def test_export_comparison_missing_company_ids(self, test_client: TestClient, auth_headers):
-        response = test_client.get("/api/v1/comparison/export", headers=auth_headers)
+    def test_export_comparison_success(self, test_client: TestClient, auth_headers, test_db, test_company, test_user):
+        document, history, _ = _seed_comparison_data(test_db, test_company, test_user)
+
+        response = test_client.post(
+            "/api/v1/comparison/export", headers=auth_headers,
+            json={"items": [{
+                "company_id": test_company.company_id,
+                "document_id": document.document_id,
+                "version_id": history.document_history_id,
+                "class_uri": "http://x/Pump",
+            }]},
+        )
+
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/csv")
+        assert "Internal Pressure" in response.text
+
+    def test_export_comparison_mismatched_company_id_is_skipped(self, test_client: TestClient, auth_headers, test_db, test_company, test_user):
+        document, history, _ = _seed_comparison_data(test_db, test_company, test_user)
+
+        response = test_client.post(
+            "/api/v1/comparison/export", headers=auth_headers,
+            json={"items": [{
+                "company_id": str(uuid.uuid4()),  # does not match the seeded document's company
+                "document_id": document.document_id,
+                "version_id": history.document_history_id,
+                "class_uri": "http://x/Pump",
+            }]},
+        )
+
+        assert response.status_code == 200
+        assert response.text == ""  # mismatched company_id caused the only item to be skipped
+
+    def test_export_comparison_missing_items(self, test_client: TestClient, auth_headers):
+        response = test_client.post("/api/v1/comparison/export", headers=auth_headers, json={"items": []})
 
         assert response.status_code == 400
-        assert response.json()["detail"] == "At least one company_id is required"
+        assert response.json()["detail"] == "At least one item is required"
 
-    def test_export_comparison_error(self, test_client: TestClient, auth_headers, test_company):
+    def test_export_comparison_error(self, test_client: TestClient, auth_headers, test_db, test_company, test_user):
+        document, history, _ = _seed_comparison_data(test_db, test_company, test_user)
         with patch.object(ComparisonService, "get_comparison_export", side_effect=Exception("boom")):
-            response = test_client.get(
+            response = test_client.post(
                 "/api/v1/comparison/export", headers=auth_headers,
-                params={"company_ids": [test_company.company_id]},
+                json={"items": [{
+                    "company_id": test_company.company_id,
+                    "document_id": document.document_id,
+                    "version_id": history.document_history_id,
+                    "class_uri": "http://x/Pump",
+                }]},
             )
 
         assert response.status_code == 500

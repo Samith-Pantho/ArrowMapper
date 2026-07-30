@@ -65,7 +65,6 @@ services:
       GRAPHDB_URL: "http://graphdb:7200"
       GRAPHDB_USERNAME: ${GRAPHDB_USERNAME:-admin}
       GRAPHDB_PASSWORD: ${GRAPHDB_PASSWORD:-admin}
-      IDO_REPOSITORY: ${IDO_REPOSITORY:-ido}
       PCA_RDL_REPOSITORY: ${PCA_RDL_REPOSITORY:-pca_rdl}
       
       # Security Configuration

@@ -36,7 +36,6 @@ class Settings(BaseSettings):
     # GraphDB
     graphdb_url: str = "http://graphdb:7200"
     graphdb_repository: str = "arrow_mapper"
-    ido_repository: str = "ido"
     pca_rdl_repository: str = "pca_rdl"
     graphdb_timeout: int = 30
 

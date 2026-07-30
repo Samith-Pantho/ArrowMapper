@@ -1,5 +1,5 @@
 import logging
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from typing import Dict, Any, List, Optional
 
 from app.api.deps import get_current_user
@@ -54,87 +54,10 @@ class ValidateAllRequest(BaseModel):
     sections: List[SectionData] = []
 
 
-# ── Standalone layer endpoints ────────────────────────────────────────
-
-@router.post("/shacl/completeness")
-async def shacl_completeness(
-    req: ValidateAllRequest,
-    current_user: User = Depends(get_current_user),
-):
-    """Layer 1: SHACL completeness check on mapping rows."""
-    try:
-        violations = ShaclValidationService.validate_completeness(req.sections)
-        return {
-            "status": _layer_status(violations),
-            "violations": _fmt(violations),
-        }
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
-        )
-
-
-@router.post("/owl/iri-validation")
-async def owl_iri_validation(
-    req: ValidateAllRequest,
-    current_user: User = Depends(get_current_user),
-):
-    """Layer 2: IRI format validation (RFC 3987) on all URI fields."""
-    try:
-        violations = OwlValidationService.validate_iri_format(req.sections)
-        return {
-            "status": _layer_status(violations),
-            "violations": _fmt(violations),
-        }
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
-        )
-
-
-@router.post("/shacl/uri-verification")
-async def shacl_uri_verification(
-    req: ValidateAllRequest,
-    current_user: User = Depends(get_current_user),
-):
-    """Layer 3: Verify PCA-side URIs exist in the knowledge graph via SPARQL."""
-    try:
-        violations, available = await ShaclValidationService.verify_uris(
-            req.sections
-        )
-        return {
-            "status": _layer_status(violations) if available else "unavailable",
-            "violations": _fmt(violations),
-            "available": available,
-        }
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
-        )
-
-
-@router.post("/owl/domain-range")
-async def owl_domain_range(
-    req: ValidateAllRequest,
-    current_user: User = Depends(get_current_user),
-):
-    """Layer 4: OWL domain/range applicability via someValuesFrom restrictions."""
-    try:
-        violations, available = await OwlValidationService.validate_domain_range(
-            req.sections
-        )
-        return {
-            "status": _layer_status(violations) if available else "unavailable",
-            "violations": _fmt(violations),
-            "available": available,
-        }
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
-        )
-
-
 # ── Main validate-all endpoint ────────────────────────────────────────
+# The four validation layers (SHACL completeness, OWL IRI format, SPARQL URI
+# verification, OWL domain/range) are invoked internally by this single
+# pipeline endpoint rather than being exposed as separate standalone routes.
 
 @router.post("/validate")
 async def validate_all(

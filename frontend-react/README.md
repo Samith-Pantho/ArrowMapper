@@ -7,10 +7,15 @@ React 18 frontend for the ArrowMapper ontology-driven document template manageme
 The React frontend provides a role-split user interface:
 - **Authentication**: Email/password login and self-registration with JWT token management
 - **User Panel**: Create and manage ontology mapping documents, view personal audit logs
-- **Admin Panel**: Load PCA RDL ontologies, build and generate custom ontology files, manage companies, view system-wide audit logs
-- **Document Workspace**: Multi-section document editor with PCA RDL class selection, quality/activity property mapping, and 4-layer inline validation
-- **Cross-Company Comparison**: Visual comparison of mappings across companies (available via `CrossCompanyComparison` page)
-- **Real-time Validation**: Inline validation with per-row error/warning badges and violation details
+- **Admin Panel**: Load PCA RDL ontologies, build and generate custom ontology files, manage
+  companies, manage users (System company admins), view system-wide audit logs
+- **Document Workspace**: Multi-section document editor with PCA RDL class selection, quality/activity
+  property mapping, per-row inline validation on blur, and a full 4-layer validation pipeline run
+- **Cross-Company Comparison**: Visual comparison of mappings across companies, with a CSV export
+  scoped to exactly the companies/versions/classes currently selected on screen
+- **Company detail view**: Click a company in Company Management to see its full record (including
+  registration date) without leaving the list
+- **Document archiving**: Archive a document directly from the dashboard, with a confirmation dialog
 
 ## Technical Stack
 
@@ -113,7 +118,11 @@ company can reach it (`isSystemAdmin` in `useAuthStore`).
 ### Document Workspace (`pages/DocumentWorkspace.jsx`)
 - Multi-section editor driven by `useDocumentStore`
 - Each section selects a PCA RDL class, then maps quality and activity rows
-- Inline validation panel showing per-layer (SHACL / OWL / URI / domain-range) violations
+- Per-row inline validation: the internal URI and data-type/return-type fields validate on blur
+  against the backend (`validationAPI.validateInline`), showing a red/orange badge with a tooltip
+  on just that cell — independent per row, without waiting on the full pipeline
+- Full validation panel showing per-layer (SHACL / OWL / URI / domain-range) violations from
+  `validationAPI.validateAll`
 - Per-section and per-row error/warning badges
 - Auto-save to `localStorage` every 60 seconds when dirty
 - Version history viewer and restore
@@ -121,8 +130,10 @@ company can reach it (`isSystemAdmin` in `useAuthStore`).
 
 ### Cross-Company Comparison (`pages/CrossCompanyComparison.jsx`)
 - Compare quality/potential mappings across companies, with version selection per side
-- Backed by `comparisonAPI` (`getComparison`, `getMyClasses`, `getClassVersions`, `getVersionClassData`)
-- Export the comparison matrix as CSV
+- Backed by `comparisonAPI` (`getMyClasses`, `getClassVersions`, `getVersionClassData`, `exportComparison`)
+- "Export CSV" sends the exact (company, document version, class) selections currently on screen to
+  `POST /comparison/export` and downloads the resulting file — the export always matches what's
+  visible, not a company's entire mapping history
 
 ### Admin: Ontology Management (`pages/admin/OntologyManagement.jsx`)
 - Upload PCA RDL `.ttl` file to GraphDB with source metadata and named graph URI
@@ -137,6 +148,8 @@ company can reach it (`isSystemAdmin` in `useAuthStore`).
 
 ### Admin: Company Management (`pages/admin/CompanyManagement.jsx`)
 - List, create, update, and soft-delete companies
+- Click a company name (or its info icon) to open a read-only detail dialog with its full record,
+  including registration date — fetched via `companiesAPI.getCompany(id)`
 - All changes logged to audit trail
 
 ### Admin: Audit Log Viewer (`pages/admin/AuditLogViewer.jsx`)
@@ -213,17 +226,16 @@ login(email, password)
 signup(email, password, fullName, companyId)
 refresh(refreshToken)
 logout()
-getMe()
 getCompaniesPublic()
 ```
 
-**`companiesAPI`** (admin)
+**`companiesAPI`**
 ```javascript
-getCompanies()
-getCompany(id)
-createCompany(data)
-updateCompany(id, data)
-deleteCompany(id)
+getCompanies()                // admin
+getCompany(id)                 // self or admin — powers the Company Management detail dialog
+createCompany(data)            // admin
+updateCompany(id, data)        // admin
+deleteCompany(id)              // admin
 ```
 
 **`usersAPI`** (System company admins only)
@@ -235,10 +247,9 @@ updateRole(userId, role)
 **`documentsAPI`**
 ```javascript
 getDocuments(page, limit, status, search, fromDate, toDate, companyId)
-getArchived()
 getDocument(id)
 createDocument(data)
-deleteDocument(id)
+deleteDocument(id)             // archives the document — wired to a confirm dialog on the dashboard
 exportDocument(docId, versionId)
 ```
 
@@ -248,9 +259,6 @@ getVersions(docId)
 getVersion(docId, verId)
 getLatestVersion(docId)
 saveVersion(docId, data)
-createVersion(docId, data)
-getResponseJson(docId, verId)
-exportVersion(docId, verId)
 ```
 
 **`ontologyAPI`**
@@ -258,41 +266,30 @@ exportVersion(docId, verId)
 loadOntology(formData, config)
 getStatus()
 getPcaClasses()
-getPcaQualities(classUri)
-getPcaActivities(classUri)
 getAllQualities()
 getAllActivities()
 getNamedGraphs()
 getCustomStatus(namedGraph, repository)
-verifyUris(uris)
 generateOntology(data)
 downloadOntologyFile(fileId)
 getMappedClasses()
 getMappedClassesWithLabels()
 getClassMappings(classUri)
 listFiles(skip, limit)
-getPcaRdlVersion()
 ```
 
 **`validationAPI`**
 ```javascript
-validateAll(data)            // POST /validation/validate — the 4-layer pipeline actually used
-validateInline(data)         // legacy/unused — no matching backend route
-validateOwl(data)            // legacy/unused — no matching backend route
-validateShacl(data)          // legacy/unused — no matching backend route
-verifyUris(data)             // legacy/unused — no matching backend route
-checkIdoConsistency(data)    // legacy/unused — no matching backend route
-autoCorrect(data)            // legacy/unused — backend AutoCorrectionService was removed
-getCorrections(docId)        // legacy/unused — no matching backend route
+validateInline(versionId, rows)  // POST /mappings/{versionId}/validate-inline — per-row, on blur
+validateAll(data)                // POST /validation/validate — the full 4-layer pipeline
 ```
 
 **`comparisonAPI`**
 ```javascript
-getComparison(companyIds, mappingType)
-exportComparison(companyIds)
 getMyClasses()
 getClassVersions(classUri, companyId)
 getVersionClassData(versionId, classUri)
+exportComparison(items)   // items: [{company_id, document_id, version_id, class_uri}] — POST /comparison/export
 ```
 
 **`auditAPI`**

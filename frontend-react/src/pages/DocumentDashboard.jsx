@@ -14,6 +14,7 @@ import {
   FilterList as FilterListIcon,
   ContentCopy as CopyIcon,
   Download as DownloadIcon,
+  DeleteOutline as DeleteIcon,
 } from '@mui/icons-material';
 import { useAuthStore } from '../store';
 import { documentsAPI } from '../api/client';
@@ -47,6 +48,8 @@ export const DocumentDashboard = () => {
   const [createError, setCreateError] = useState('');
   const isInitialLoading = loading && rows.length === 0;
   const [snackbar, setSnackbar] = useState({ open: false, message: '' });
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const triggerJsonDownload = (data, filename) => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -76,6 +79,22 @@ export const DocumentDashboard = () => {
       triggerJsonDownload(res.data, `${row.document_name || row.document_id}.json`);
     } catch {
       setSnackbar({ open: true, message: 'Failed to download JSON' });
+    }
+  };
+
+  const handleDeleteDocument = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await documentsAPI.deleteDocument(deleteTarget.document_id);
+      setRows((prev) => prev.filter((r) => r.document_id !== deleteTarget.document_id));
+      setTotalRows((prev) => Math.max(0, prev - 1));
+      setSnackbar({ open: true, message: `"${deleteTarget.document_name}" archived.` });
+      setDeleteTarget(null);
+    } catch (err) {
+      setSnackbar({ open: true, message: err.response?.data?.detail || 'Failed to archive document.' });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -161,7 +180,7 @@ export const DocumentDashboard = () => {
     {
       field: 'actions',
       headerName: '',
-      width: 80,
+      width: 110,
       sortable: false,
       disableColumnMenu: true,
       renderCell: (p) => (
@@ -180,6 +199,15 @@ export const DocumentDashboard = () => {
               onClick={(e) => { e.stopPropagation(); handleDownloadDocument(p.row); }}
             >
               <DownloadIcon sx={{ fontSize: 16 }} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Archive document">
+            <IconButton
+              size="small"
+              color="error"
+              onClick={(e) => { e.stopPropagation(); setDeleteTarget(p.row); }}
+            >
+              <DeleteIcon sx={{ fontSize: 16 }} />
             </IconButton>
           </Tooltip>
         </Box>
@@ -500,6 +528,31 @@ export const DocumentDashboard = () => {
             disabled={!newDocName.trim() || createLoading}
           >
             {createLoading ? <CircularProgress size={20} color="inherit" /> : 'Create'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete/Archive Confirm Dialog */}
+      <Dialog open={!!deleteTarget} onClose={() => !deleting && setDeleteTarget(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>Archive Document</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Are you sure you want to archive <strong>{deleteTarget?.document_name}</strong>? It will be removed
+            from the active documents list.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteTarget(null)} disabled={deleting}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleDeleteDocument}
+            disabled={deleting}
+            startIcon={deleting ? <CircularProgress size={16} /> : null}
+          >
+            Archive
           </Button>
         </DialogActions>
       </Dialog>

@@ -120,8 +120,3 @@ class AuthService:
     def get_user_by_id(db: Session, user_id: str) -> Optional[User]:
         """Get user by ID."""
         return db.query(User).filter(User.user_id == user_id).first()
-
-    @staticmethod
-    def get_user_by_email(db: Session, email: str) -> Optional[User]:
-        """Get user by email."""
-        return db.query(User).filter(User.email == email).first()

@@ -10,7 +10,7 @@ import {
 } from '@mui/icons-material';
 import { MappingTable } from './MappingTable';
 import { CascadingDropdowns } from './CascadingDropdowns';
-import { ontologyAPI } from '../../api/client';
+import { ontologyAPI, validationAPI } from '../../api/client';
 
 export const OntologySection = ({
   section,
@@ -30,6 +30,8 @@ export const OntologySection = ({
   apiMappings = null,
   // Called after lazy-load completes so parent can update store + baseline
   onSectionLoaded = null,
+  // Document version id used as the URL segment for inline validation calls
+  documentVersionId = null,
 }) => {
   const [loadingMappings, setLoadingMappings] = useState(false);
   const [openTable, setOpenTable] = useState('quality');
@@ -52,6 +54,12 @@ export const OntologySection = ({
 
   const toggleTable = (table) =>
     setOpenTable((prev) => (prev === table ? null : table));
+
+  const handleValidateRow = (!readOnly && documentVersionId)
+    ? (payload) => validationAPI
+        .validateInline(documentVersionId, [payload])
+        .then((res) => res.data?.results?.[0] || null)
+    : null;
 
   useEffect(() => {
     if (focusedCell?.rowType === 'quality') setOpenTable('quality');
@@ -297,6 +305,7 @@ export const OntologySection = ({
               focusedRowId={focusedCell?.rowType === 'quality' ? focusedCell.rowId : null}
               focusedField={focusedCell?.rowType === 'quality' ? focusedCell.field : null}
               readOnly={readOnly}
+              onValidateRow={handleValidateRow}
             />
           </AccordionDetails>
         </Accordion>
@@ -329,6 +338,7 @@ export const OntologySection = ({
               focusedRowId={focusedCell?.rowType === 'activity' ? focusedCell.rowId : null}
               focusedField={focusedCell?.rowType === 'activity' ? focusedCell.field : null}
               readOnly={readOnly}
+              onValidateRow={handleValidateRow}
             />
           </AccordionDetails>
         </Accordion>

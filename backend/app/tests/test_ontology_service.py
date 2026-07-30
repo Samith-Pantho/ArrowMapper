@@ -95,7 +95,7 @@ class TestVersionManagement:
 
 
 class TestClassPropertyRetrieval:
-    """OntologyService.get_pca_classes / get_pca_qualities / get_pca_activities"""
+    """OntologyService.get_pca_classes"""
 
     @pytest.mark.asyncio
     async def test_get_pca_classes_success(self):
@@ -109,46 +109,6 @@ class TestClassPropertyRetrieval:
     async def test_get_pca_classes_graphdb_error(self):
         with patch.object(graphdb_client, "get_pca_rdl_classes", new=AsyncMock(side_effect=Exception("timeout"))):
             result = await OntologyService.get_pca_classes()
-
-        assert result == []
-
-    @pytest.mark.asyncio
-    async def test_get_pca_qualities_success(self):
-        qualities = [{"uri": PRESSURE_URI, "label": "pressure"}]
-        with patch.object(graphdb_client, "get_pca_qualities", new=AsyncMock(return_value=qualities)) as mock_q:
-            result = await OntologyService.get_pca_qualities(PUMP_URI)
-
-        assert result == qualities
-        mock_q.assert_awaited_once_with(PUMP_URI)
-
-    @pytest.mark.asyncio
-    async def test_get_pca_qualities_invalid_class(self):
-        """Unknown class_uri → GraphDB returns no bindings → empty list."""
-        with patch.object(graphdb_client, "get_pca_qualities", new=AsyncMock(return_value=[])):
-            result = await OntologyService.get_pca_qualities("http://example.org/unknown-class")
-
-        assert result == []
-
-    @pytest.mark.asyncio
-    async def test_get_pca_activities_success(self):
-        activities = [{"uri": PUMPING_URI, "label": "Pumping"}]
-        with patch.object(graphdb_client, "get_pca_activities", new=AsyncMock(return_value=activities)) as mock_a:
-            result = await OntologyService.get_pca_activities(PUMP_URI)
-
-        assert result == activities
-        mock_a.assert_awaited_once_with(PUMP_URI)
-
-    @pytest.mark.asyncio
-    async def test_get_pca_activities_graphdb_error(self):
-        with patch.object(graphdb_client, "get_pca_activities", new=AsyncMock(side_effect=Exception("timeout"))):
-            result = await OntologyService.get_pca_activities(PUMP_URI)
-
-        assert result == []
-
-    @pytest.mark.asyncio
-    async def test_get_pca_qualities_graphdb_error(self):
-        with patch.object(graphdb_client, "get_pca_qualities", new=AsyncMock(side_effect=Exception("timeout"))):
-            result = await OntologyService.get_pca_qualities(PUMP_URI)
 
         assert result == []
 
