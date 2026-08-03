@@ -228,7 +228,7 @@ class TestMappingEndpoints:
     def test_mappings_requires_auth(self, test_client: TestClient):
         """Test that mapping endpoints require authentication."""
         response = test_client.post(
-            "/api/v1/mappings/some-document-id/validate-inline",
+            "/api/v1/validation/some-document-id/validate-inline",
             json=[],
         )
 
@@ -237,7 +237,7 @@ class TestMappingEndpoints:
     def test_validate_inline_mappings(self, test_client: TestClient, auth_headers):
         """Test inline mapping validation."""
         response = test_client.post(
-            "/api/v1/mappings/some-document-id/validate-inline",
+            "/api/v1/validation/some-document-id/validate-inline",
             headers=auth_headers,
             json=[
                 {

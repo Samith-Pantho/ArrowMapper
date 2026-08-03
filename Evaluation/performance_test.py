@@ -254,11 +254,11 @@ def main():
         # ─── Mappings (4 endpoints) ───
         {"method": "GET", "path": f"/api/v1/mappings/{document_version_id}",
          "label": "Get mappings", "category": "Mappings"},
-        {"method": "POST", "path": f"/api/v1/mappings/{document_version_id}/validate-inline",
+        {"method": "POST", "path": f"/api/v1/validation/{document_version_id}/validate-inline",
          "body": [{"row_id": "r1", "type": "Quality",
                     "company_mapping_quality_name": "Test",
                     "company_mapping_quality_data_type": "xsd:string"}],
-         "label": "Validate inline", "category": "Mappings"},
+         "label": "Validate inline", "category": "Validation"},
 
         # ─── Validation (4 endpoints) ───
         {"method": "POST", "path": "/api/v1/validation/validate",

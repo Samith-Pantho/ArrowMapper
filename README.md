@@ -188,11 +188,9 @@ The frontend is a React single-page application with:
 - `GET /api/v1/ontology/pca-rdl/properties`
 - `POST /api/v1/ontology/verify-uris`
 
-### Mappings
-- `GET /api/v1/mappings/{id}`
-- `PUT /api/v1/mappings/{id}`
-- `POST /api/v1/mappings/{id}/validate-inline`
-- `PATCH /api/v1/mappings/{id}/validation-status`
+### Validation
+- `POST /api/v1/validation/validate`
+- `POST /api/v1/validation/{id}/validate-inline`
 
 ### Infrastructure
 - `GET /health`

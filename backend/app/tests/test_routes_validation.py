@@ -7,6 +7,7 @@ from unittest.mock import patch, AsyncMock
 from fastapi.testclient import TestClient
 
 from app.infrastructure.graphdb import graphdb_client
+from app.services.validation_service import ValidationService
 
 
 class TestValidationRoutes:
@@ -63,3 +64,32 @@ class TestValidationRoutes:
         section_summary = {s["section_id"]: s for s in data["sections"]}
         assert section_summary["s1"]["errorCount"] >= 1
         assert section_summary["s1"]["warningCount"] >= 1
+
+    # ── Inline row validation ─────────────────────────────────────────
+
+    def test_validate_inline_mappings_unexpected_exception(self, test_client: TestClient, auth_headers):
+        with patch.object(ValidationService, "validate_inline_mappings", side_effect=RuntimeError("boom")):
+            response = test_client.post(
+                "/api/v1/validation/some-doc/validate-inline",
+                headers=auth_headers,
+                json=[],
+            )
+
+        assert response.status_code == 500
+        assert response.json()["detail"] == "Internal server error"
+
+    def test_validate_inline_mappings_httpexception_passthrough(self, test_client: TestClient, auth_headers):
+        from fastapi import HTTPException
+
+        with patch.object(
+            ValidationService, "validate_inline_mappings",
+            side_effect=HTTPException(status_code=418, detail="teapot"),
+        ):
+            response = test_client.post(
+                "/api/v1/validation/some-doc/validate-inline",
+                headers=auth_headers,
+                json=[],
+            )
+
+        assert response.status_code == 418
+        assert response.json()["detail"] == "teapot"

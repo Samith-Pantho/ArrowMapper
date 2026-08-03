@@ -368,7 +368,7 @@ describe('ontologyAPI (remaining wrappers)', () => {
 
 describe('validationAPI', () => {
   test.each([
-    ['validateInline', () => validationAPI.validateInline('v1', { a: 1 }), '/mappings/v1/validate-inline'],
+    ['validateInline', () => validationAPI.validateInline('v1', { a: 1 }), '/validation/v1/validate-inline'],
     ['validateAll', () => validationAPI.validateAll({ a: 1 }), '/validation/validate'],
   ])('%s posts to %s with the given payload', async (_name, callFn, expectedUrl) => {
     await callFn();

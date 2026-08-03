@@ -1,11 +1,12 @@
 import logging
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from typing import Dict, Any, List, Optional
 
 from app.api.deps import get_current_user
 from app.models.models import User
 from app.services.owl_validation_service import OwlValidationService
 from app.services.shacl_validation_service import ShaclValidationService
+from app.services.validation_service import ValidationService
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
@@ -172,3 +173,23 @@ def _layer_status(violations: List[Dict]) -> str:
         if all(v.get("severity") == "warning" for v in violations)
         else "error"
     )
+
+
+# ── Inline row validation ─────────────────────────────────────────────
+# Per-row batch validation used by the document editor on blur/focus-out.
+# Formerly exposed under /api/v1/mappings/{document_version_id}/validate-inline;
+# relocated here so all validation endpoints live under a single module.
+
+@router.post("/{document_version_id}/validate-inline")
+async def validate_inline_mappings(
+    document_version_id: str,
+    rows: List[Dict[str, Any]],
+    current_user: User = Depends(get_current_user)
+):
+    try:
+        validation_results = ValidationService.validate_inline_mappings(rows)
+        return validation_results
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")

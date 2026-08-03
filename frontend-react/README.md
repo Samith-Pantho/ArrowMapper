@@ -280,7 +280,7 @@ listFiles(skip, limit)
 
 **`validationAPI`**
 ```javascript
-validateInline(versionId, rows)  // POST /mappings/{versionId}/validate-inline — per-row, on blur
+validateInline(versionId, rows)  // POST /validation/{versionId}/validate-inline — per-row, on blur
 validateAll(data)                // POST /validation/validate — the full 4-layer pipeline
 ```
 

@@ -45,8 +45,7 @@ backend/
 │   │       ├── auth.py                  # Login, signup, refresh, logout
 │   │       ├── documents.py             # Document CRUD, versioning, export JSON
 │   │       ├── ontology.py              # PCA RDL queries, ontology load/generate/download
-│   │       ├── mappings.py              # Inline validation for mapping rows
-│   │       ├── validation.py            # 4-layer validation pipeline (SHACL, OWL, URI, DR)
+│   │       ├── validation.py            # 4-layer pipeline + inline row validation for mapping rows
 │   │       ├── comparison.py            # Cross-company mapping comparison and CSV export
 │   │       ├── company.py               # Company management (admin, except get-by-id)
 │   │       ├── users.py                 # User listing + role management (System company admins only)
@@ -300,17 +299,15 @@ GET    /download/{file_id}          # Admin: download generated .ttl file
 GET    /files                       # Admin: list generated ontology files
 ```
 
-### Mappings (`/api/v1/mappings`)
-```
-POST   /{document_version_id}/validate-inline  # Inline row-level validation
-```
-
 ### Validation (`/api/v1/validation`)
 ```
-POST   /validate                    # 4-layer validation pipeline (SHACL + OWL + URI + domain/range)
+POST   /validate                              # 4-layer validation pipeline (SHACL + OWL + URI + domain/range)
+POST   /{document_version_id}/validate-inline # Inline row-level validation (name, URI, completeness)
 ```
 The four layers (SHACL completeness, OWL IRI format, SPARQL URI verification, OWL domain/range) are
-invoked internally by this single pipeline endpoint — they are not exposed as separate routes.
+invoked internally by the `/validate` pipeline endpoint — they are not exposed as separate routes.
+`/{document_version_id}/validate-inline` is a lighter-weight, per-row check used by the document
+editor on field blur (required name, URI format, and completeness of the remaining fields).
 
 ### Comparison (`/api/v1/comparison`)
 ```
@@ -535,7 +532,7 @@ Returns per-section error/warning counts plus per-row violation details.
 - Potential/activity mappings: company internal name + URI + return type mapped to a PCA activity property
 - Each mapping is stored with a `confidence_score` and `validation_status`, stamped at creation time
   when a document version is saved
-- `POST /api/v1/mappings/{document_version_id}/validate-inline` lets the editor validate a row
+- `POST /api/v1/validation/{document_version_id}/validate-inline` lets the editor validate a row
   (name/URI/data-type/unit) against format and completeness rules before the document is saved,
   without running the full 4-layer pipeline
 

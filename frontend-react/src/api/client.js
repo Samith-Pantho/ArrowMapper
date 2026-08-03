@@ -137,7 +137,7 @@ export const ontologyAPI = {
 
 // Validation API
 export const validationAPI = {
-  validateInline: (versionId, rows) => apiClient.post(`/mappings/${versionId}/validate-inline`, rows),
+  validateInline: (versionId, rows) => apiClient.post(`/validation/${versionId}/validate-inline`, rows),
   validateAll: (data) => apiClient.post('/validation/validate', data),
 };
 

@@ -90,13 +90,12 @@ app.add_middleware(
 )
 
 
-from app.api.routes import auth, documents, ontology, mappings, validation, comparison, company, audit, users
+from app.api.routes import auth, documents, ontology, validation, comparison, company, audit, users
 
 # Include routers
 app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(ontology.router)
-app.include_router(mappings.router)
 app.include_router(validation.router)
 app.include_router(comparison.router)
 app.include_router(company.router)
