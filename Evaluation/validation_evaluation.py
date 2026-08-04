@@ -99,8 +99,8 @@ def discover_inapplicable_quality(headers):
     all_qualities = {q["quality"]: q["label"] for q in all_resp.json().get("qualities", [])}
 
     class_resp = requests.get(
-        f"{BASE_URL}/api/v1/ontology/pca-rdl/qualities",
-        params={"pca_class_uri": CENTRIFUGAL_PUMP_URI},
+        f"{BASE_URL}/api/v1/ontology/class-mappings",
+        params={"class_uri": CENTRIFUGAL_PUMP_URI},
         headers=headers
     )
     class_resp.raise_for_status()

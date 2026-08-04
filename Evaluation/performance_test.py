@@ -40,34 +40,86 @@ def get_auth_token():
     })
     resp.raise_for_status()
     data = resp.json()
-    return data["access_token"], data["refresh_token"]
+    return data["access_token"], data["refresh_token"], data["user"]
 
 
-def fetch_test_data(headers):
+def fetch_test_data(headers, user):
     """Pull a real document/version/company to exercise instead of hardcoded IDs."""
-    own_company_id = requests.get(f"{BASE_URL}/api/v1/auth/me", headers=headers).json()["company_id"]
+    own_company_id = user["company_id"]
+    user_id = user["user_id"]
 
+    # Find or create another company
     companies = requests.get(f"{BASE_URL}/api/v1/companies/", headers=headers).json()
     other_companies = [c for c in companies if c["company_id"] != own_company_id]
     if not other_companies:
-        raise RuntimeError("No company other than the logged-in user's own company was found")
-    company_id = other_companies[0]["company_id"]
+        new_co = requests.post(
+            f"{BASE_URL}/api/v1/companies/",
+            headers=headers,
+            json={"company_name": f"OtherCompanySetup_{int(time.time())}"}
+        ).json()
+        company_id = new_co["company_id"]
+    else:
+        company_id = other_companies[0]["company_id"]
 
-    documents = requests.get(
-        f"{BASE_URL}/api/v1/documents", params={"company_id": company_id}, headers=headers
-    ).json()["items"]
+    # Find or create a document
+    documents_resp = requests.get(f"{BASE_URL}/api/v1/documents", headers=headers).json()
+    documents = documents_resp.get("items", [])
     if not documents:
-        raise RuntimeError(f"No documents found for company {company_id}")
-    document_id = documents[0]["document_id"]
+        create_resp = requests.post(
+            f"{BASE_URL}/api/v1/documents",
+            headers=headers,
+            json={"document_name": f"FetchSetupDoc_{int(time.time())}"}
+        ).json()
+        document_id = create_resp["document_id"]
+    else:
+        document_id = documents[0]["document_id"]
 
-    versions = requests.get(
+    versions_resp = requests.get(
         f"{BASE_URL}/api/v1/documents/{document_id}/versions", headers=headers
-    ).json()["versions"]
+    ).json()
+    versions = versions_resp.get("versions", [])
     if not versions:
-        raise RuntimeError(f"No versions found for document {document_id}")
-    document_version_id = versions[0]["document_history_id"]
+        # Save a version if none exists
+        save_resp = requests.post(
+            f"{BASE_URL}/api/v1/documents/{document_id}/versions",
+            headers=headers,
+            json={"content_json": {"sections": []}}
+        ) # Wait, is it POST or PUT? It is PUT in routes, wait, let's look at route PUT /{document_id}/versions
+        # Let's use PUT
+        save_resp = requests.put(
+            f"{BASE_URL}/api/v1/documents/{document_id}/versions",
+            headers=headers,
+            json={"content_json": {"sections": []}}
+        ).json()
+        document_version_id = save_resp["document_history_id"]
+    else:
+        document_version_id = versions[0]["document_history_id"]
 
-    return document_id, document_version_id, company_id
+    # Fetch an ontology file id for download benchmark (optional — skip if none)
+    ontology_file_id = None
+    files_resp = requests.get(f"{BASE_URL}/api/v1/ontology/files", headers=headers).json()
+    files = files_resp if isinstance(files_resp, list) else files_resp.get("files", [])
+    if files:
+        ontology_file_id = files[0].get("file_id") or files[0].get("ontology_file_id") or files[0].get("id")
+
+    # Fetch another user's ID
+    users_resp = requests.get(f"{BASE_URL}/api/v1/users/", headers=headers).json()
+    users = users_resp.get("users", [])
+    other_user_id = None
+    for u in users:
+        if u["user_id"] != user_id:
+            other_user_id = u["user_id"]
+            break
+    if not other_user_id:
+        signup_resp = requests.post(f"{BASE_URL}/api/v1/auth/signup", json={
+            "email": f"role_test_{int(time.time())}@example.com",
+            "password": "TestPass123!",
+            "full_name": "Role Test User",
+            "company_id": company_id
+        }).json()
+        other_user_id = signup_resp["user"]["user_id"]
+
+    return document_id, document_version_id, company_id, user_id, ontology_file_id, other_user_id
 
 
 def strip_api_prefix(path):
@@ -79,7 +131,10 @@ def measure(method, url, headers, json_body=None):
     try:
         r = requests.request(method, url, headers=headers, json=json_body, timeout=10)
         elapsed_ms = (time.perf_counter() - start) * 1000
-        return elapsed_ms, r.status_code, None
+        error_msg = None
+        if r.status_code >= 400:
+            error_msg = f"HTTP {r.status_code}: {r.text}"
+        return elapsed_ms, r.status_code, error_msg
     except requests.RequestException as e:
         elapsed_ms = (time.perf_counter() - start) * 1000
         return elapsed_ms, None, str(e)
@@ -89,14 +144,32 @@ def run_benchmark(endpoints, headers):
     results = []
     for ep in endpoints:
         method = ep["method"]
-        url = f"{BASE_URL}{ep['path']}"
-        body = ep.get("body")
         times = []
         status = None
         success_count = 0
         failed_count = 0
         last_error = None
-        for _ in range(ITERATIONS):
+        for i in range(ITERATIONS):
+            path = ep["path"]
+            body = ep.get("body")
+            
+            if "setup_func" in ep:
+                try:
+                    setup_data = ep["setup_func"](headers, i)
+                    if "path" in setup_data:
+                        path = setup_data["path"]
+                    if "body" in setup_data:
+                        body = setup_data["body"]
+                except Exception as e:
+                    times.append(0)
+                    failed_count += 1
+                    last_error = f"Setup failed: {str(e)}"
+                    continue
+
+            if callable(body):
+                body = body(i)
+                
+            url = f"{BASE_URL}{path}"
             elapsed, code, error = measure(method, url, headers, body)
             times.append(elapsed)
             status = code
@@ -193,47 +266,64 @@ def main():
     print("ArrowMapper API Response Time Benchmark")
     print("=" * 70)
 
-    token, refresh_token = get_auth_token()
+    token, refresh_token, user = get_auth_token()
     headers = {"Authorization": f"Bearer {token}"}
-    document_id, document_version_id, company_id = fetch_test_data(headers)
-    print(f"Using document_id={document_id} document_version_id={document_version_id} company_id={company_id}\n")
+    document_id, document_version_id, company_id, user_id, ontology_file_id, other_user_id = fetch_test_data(headers, user)
+    print(f"Using document_id={document_id} document_version_id={document_version_id} "
+          f"company_id={company_id} user_id={user_id} ontology_file_id={ontology_file_id} other_user_id={other_user_id}\n")
 
     endpoints = [
-        # ─── Authentication (6 endpoints) ───
+        # ─── Authentication (5 endpoints) ───
         {"method": "POST", "path": "/api/v1/auth/login",
          "body": {"email": LOGIN_EMAIL, "password": LOGIN_PASSWORD},
          "label": "Login", "category": "Auth"},
-        {"method": "GET", "path": "/api/v1/auth/me",
-         "label": "Get current user", "category": "Auth"},
+        {"method": "POST", "path": "/api/v1/auth/signup",
+         "body": lambda i: {"email": f"perf_test_{int(time.time())}_{i}@example.com",
+                            "password": "TestPass123!", "full_name": f"Perf Test User_{i}",
+                            "company_id": company_id},
+         "label": "Signup", "category": "Auth"},
         {"method": "GET", "path": "/api/v1/auth/companies",
          "label": "List companies (public)", "category": "Auth"},
         {"method": "POST", "path": "/api/v1/auth/refresh",
          "body": {"current_token": refresh_token},
          "label": "Refresh token", "category": "Auth"},
+        {"method": "POST", "path": "/api/v1/auth/logout",
+         "label": "Logout", "category": "Auth"},
 
-        # ─── Documents (8 endpoints) ───
+        # ─── Documents (9 endpoints) ───
+        {"method": "POST", "path": "/api/v1/documents",
+         "body": lambda i: {"document_name": f"PerfTest_{int(time.time())}_{i}"},
+         "label": "Create document", "category": "Documents"},
         {"method": "GET", "path": "/api/v1/documents",
          "label": "List documents", "category": "Documents"},
         {"method": "GET", "path": f"/api/v1/documents/{document_id}",
          "label": "Get document", "category": "Documents"},
+        {"method": "PUT", "path": f"/api/v1/documents/{document_id}/versions",
+         "body": {"content_json": {"sections": []}},
+         "label": "Save document version", "category": "Documents"},
         {"method": "GET", "path": f"/api/v1/documents/{document_id}/versions",
          "label": "Version history", "category": "Documents"},
         {"method": "GET", "path": f"/api/v1/documents/{document_id}/versions/latest",
          "label": "Latest version", "category": "Documents"},
+        {"method": "GET", "path": f"/api/v1/documents/{document_id}/versions/{document_version_id}",
+         "label": "Specific version", "category": "Documents"},
         {"method": "GET", "path": f"/api/v1/documents/{document_id}/export",
          "label": "Export document", "category": "Documents"},
+        {"method": "DELETE", "path": f"/api/v1/documents/{document_id}",
+         "setup_func": lambda headers, i: {
+             "path": f"/api/v1/documents/" + requests.post(
+                 f"{BASE_URL}/api/v1/documents",
+                 headers=headers,
+                 json={"document_name": f"DelDoc_{int(time.time())}_{i}"}
+             ).json()["document_id"]
+         },
+         "label": "Delete document", "category": "Documents"},
 
-        # ─── Ontology (16 endpoints) ───
+        # ─── Ontology (12 endpoints) ───
         {"method": "GET", "path": "/api/v1/ontology/status",
          "label": "Ontology status", "category": "Ontology"},
-        {"method": "GET", "path": "/api/v1/ontology/pca-rdl/version",
-         "label": "PCA RDL version", "category": "Ontology"},
         {"method": "GET", "path": "/api/v1/ontology/pca-rdl/classes",
          "label": "List PCA classes", "category": "Ontology"},
-        {"method": "GET", "path": f"/api/v1/ontology/pca-rdl/qualities?pca_class_uri={TEST_PCA_CLASS_URI}",
-         "label": "Qualities for class", "category": "Ontology"},
-        {"method": "GET", "path": f"/api/v1/ontology/pca-rdl/activities?pca_class_uri={TEST_PCA_CLASS_URI}",
-         "label": "Activities for class", "category": "Ontology"},
         {"method": "GET", "path": "/api/v1/ontology/pca-rdl/all-qualities",
          "label": "All qualities", "category": "Ontology"},
         {"method": "GET", "path": "/api/v1/ontology/pca-rdl/all-activities",
@@ -248,59 +338,64 @@ def main():
          "label": "Mapped classes + labels", "category": "Ontology"},
         {"method": "GET", "path": f"/api/v1/ontology/class-mappings?class_uri={TEST_PCA_CLASS_URI}",
          "label": "Class mappings", "category": "Ontology"},
+        {"method": "POST", "path": "/api/v1/ontology/generate",
+         "body": {"name": "perf_test", "mapped_classes": [{"classUri": "http://example.com/Class1", "classLabel": "Class1", "qualities": [], "activities": []}]},
+         "label": "Generate ontology TTL", "category": "Ontology"},
         {"method": "GET", "path": "/api/v1/ontology/files",
          "label": "Ontology files list", "category": "Ontology"},
+        *([{"method": "GET", "path": f"/api/v1/ontology/download/{ontology_file_id}",
+             "label": "Download ontology file", "category": "Ontology"}]
+           if ontology_file_id else []),
 
-        # ─── Mappings (4 endpoints) ───
-        {"method": "GET", "path": f"/api/v1/mappings/{document_version_id}",
-         "label": "Get mappings", "category": "Mappings"},
+        # ─── Validation (2 endpoints) ───
         {"method": "POST", "path": f"/api/v1/validation/{document_version_id}/validate-inline",
          "body": [{"row_id": "r1", "type": "Quality",
                     "company_mapping_quality_name": "Test",
                     "company_mapping_quality_data_type": "xsd:string"}],
          "label": "Validate inline", "category": "Validation"},
-
-        # ─── Validation (4 endpoints) ───
         {"method": "POST", "path": "/api/v1/validation/validate",
          "body": {"sections": []},
          "label": "Full validation (empty)", "category": "Validation"},
-        {"method": "POST", "path": "/api/v1/validation/owl/domain-range",
-         "body": {"sections": []},
-         "label": "OWL domain/range", "category": "Validation"},
-        {"method": "POST", "path": "/api/v1/validation/owl/iri-validation",
-         "body": {"sections": []},
-         "label": "OWL IRI validation", "category": "Validation"},
-        {"method": "POST", "path": "/api/v1/validation/shacl/completeness",
-         "body": {"sections": []},
-         "label": "SHACL completeness", "category": "Validation"},
 
-        # ─── Comparison (5 endpoints) ───
-        {"method": "GET", "path": f"/api/v1/comparison/?company_ids={company_id}",
-         "label": "Comparison overview", "category": "Comparison"},
+        # ─── Comparison (4 endpoints) ───
         {"method": "GET", "path": "/api/v1/comparison/my-classes",
          "label": "My company classes", "category": "Comparison"},
         {"method": "GET", "path": f"/api/v1/comparison/class-versions?class_uri={TEST_PCA_CLASS_URI}&company_id={company_id}",
          "label": "Class versions", "category": "Comparison"},
-        {"method": "GET", "path": f"/api/v1/comparison/export?company_ids={company_id}",
+        {"method": "GET", "path": f"/api/v1/comparison/version-class-data?version_id={document_version_id}&class_uri={TEST_PCA_CLASS_URI}",
+         "label": "Version class data", "category": "Comparison"},
+        {"method": "POST", "path": "/api/v1/comparison/export",
+         "body": {"items": [{"version_id": document_version_id, "class_uri": TEST_PCA_CLASS_URI,
+                              "company_id": company_id, "document_id": document_id}]},
          "label": "Export CSV", "category": "Comparison"},
 
-        # ─── Sections (2 endpoints) ───
-        {"method": "GET", "path": f"/api/v1/sections/{document_id}",
-         "label": "Get sections", "category": "Sections"},
-
-        # ─── Companies (4 endpoints) ───
+        # ─── Companies (5 endpoints) ───
+        {"method": "POST", "path": "/api/v1/companies/",
+         "body": lambda i: {"company_name": f"PerfTestCo_{int(time.time())}_{i}"},
+         "label": "Create company", "category": "Companies"},
         {"method": "GET", "path": "/api/v1/companies/",
          "label": "List companies", "category": "Companies"},
         {"method": "GET", "path": f"/api/v1/companies/{company_id}",
          "label": "Get company", "category": "Companies"},
+        {"method": "PUT", "path": f"/api/v1/companies/{company_id}",
+         "body": lambda i: {"company_name": f"PerfTestCo_{int(time.time())}_{i}"},
+         "label": "Update company", "category": "Companies"},
+        {"method": "DELETE", "path": f"/api/v1/companies/{company_id}",
+         "setup_func": lambda headers, i: {
+             "path": f"/api/v1/companies/" + requests.post(
+                 f"{BASE_URL}/api/v1/companies/",
+                 headers=headers,
+                 json={"company_name": f"DelCo_{int(time.time())}_{i}"}
+             ).json()["company_id"]
+         },
+         "label": "Delete company", "category": "Companies"},
 
-        # ─── Users (1 endpoint) ───
+        # ─── Users (2 endpoints) ───
         {"method": "GET", "path": "/api/v1/users/",
          "label": "List users", "category": "Users"},
-
-        # ─── Export (1 endpoint) ───
-        {"method": "GET", "path": f"/api/v1/export/semantic-contract/{document_version_id}",
-         "label": "Semantic contract", "category": "Export"},
+         {"method": "PATCH", "path": f"/api/v1/users/{other_user_id}/role",
+         "body": {"role": "user"},
+         "label": "Update user role", "category": "Users"},
 
         # ─── Audit (4 endpoints) ───
         {"method": "GET", "path": "/api/v1/audit/",
@@ -312,9 +407,6 @@ def main():
         {"method": "GET", "path": "/api/v1/audit/users",
          "label": "Audit users", "category": "Audit"},
 
-        # ─── Reviews (1 endpoint) ───
-        {"method": "GET", "path": "/api/v1/reviews/queue",
-         "label": "Review queue", "category": "Reviews"},
 
         # ─── Infrastructure (2 endpoints) ───
         {"method": "GET", "path": "/",

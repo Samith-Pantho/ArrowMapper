@@ -1,0 +1,64 @@
+{
+  "summary": {
+    "mode": "soft",
+    "single_deploy_command": "docker compose up -d",
+    "all_containers_healthy": true,
+    "time_to_healthy_s": 1.4,
+    "deploy_command_issue_time_s": 1.9,
+    "services_passed": 4,
+    "services_total": 4,
+    "overall_pass": true
+  },
+  "steps": [
+    {
+      "step": "docker compose up -d",
+      "returncode": 0,
+      "issue_time_s": 1.9
+    }
+  ],
+  "services": [
+    {
+      "name": "PostgreSQL 15",
+      "container": "arrow_mapper_postgres",
+      "port": 5432,
+      "docker_health_status": "healthy",
+      "probe": "tcp:5432 reachable=True",
+      "pass": true
+    },
+    {
+      "name": "GraphDB 10.5.0",
+      "container": "arrow_mapper_graphdb",
+      "port": 7200,
+      "docker_health_status": "healthy",
+      "probe": "GET http://localhost:7200/rest/repositories -> 200",
+      "pass": true
+    },
+    {
+      "name": "FastAPI Backend",
+      "container": "arrow_mapper_backend",
+      "port": 8000,
+      "docker_health_status": "healthy",
+      "probe": "GET http://localhost:8000/health -> 200",
+      "pass": true
+    },
+    {
+      "name": "React Frontend",
+      "container": "arrow_mapper_frontend",
+      "port": 5000,
+      "docker_health_status": "healthy",
+      "probe": "GET http://localhost:5000 -> 200",
+      "pass": true
+    }
+  ],
+  "health_poll_history": [
+    {
+      "elapsed_s": 1.4,
+      "statuses": {
+        "arrow_mapper_postgres": "healthy",
+        "arrow_mapper_graphdb": "healthy",
+        "arrow_mapper_backend": "healthy",
+        "arrow_mapper_frontend": "healthy"
+      }
+    }
+  ]
+}

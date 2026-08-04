@@ -66,15 +66,17 @@ async def create_company(
             ip_address=ip,
         )
         return company
+    except HTTPException:
+        raise
     except Exception as e:
         log_audit(
             db,
             user_id=current_admin.user_id,
             action_type="COMPANY_CREATE",
             entity_type="company",
-            entity_id=company["company_id"],
+            entity_id=None,
             log_type="error",
-            details={"company_name": company["company_name"], "error": str(e)},
+            details={"company_name": body.company_name, "error": str(e)},
             ip_address=ip,
         )
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
@@ -128,6 +130,8 @@ async def update_company(
             ip_address=ip,
         )
         return company
+    except HTTPException:
+        raise
     except Exception as e:
         log_audit(
             db,
@@ -136,7 +140,7 @@ async def update_company(
             entity_type="company",
             entity_id=company_id,
             log_type="error",
-            details={"company_name": company["company_name"], "error": str(e)},
+            details={"company_name": None, "error": str(e)},
             ip_address=ip,
         )
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
@@ -168,6 +172,8 @@ async def delete_company(
             details={"company_name": company["company_name"]},
             ip_address=ip,
         )
+    except HTTPException:
+        raise
     except Exception as e:
         log_audit(
             db,
@@ -176,7 +182,7 @@ async def delete_company(
             entity_type="company",
             entity_id=company_id,
             log_type="error",
-            details={"company_name": company["company_name"], "error": str(e)},
+            details={"company_name": company["company_name"] if 'company' in locals() and company else None, "error": str(e)},
             ip_address=ip,
         )
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))

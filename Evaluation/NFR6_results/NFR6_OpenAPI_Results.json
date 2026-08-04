@@ -1,0 +1,63 @@
+{
+  "spec_info": {
+    "openapi_version": "3.1.0",
+    "title": "ArrowMapper API",
+    "api_version": "1.0.0",
+    "total_paths": 40,
+    "total_operations": 46,
+    "total_schemas": 24,
+    "total_tags": 9,
+    "operations_per_tag": {
+      "(untagged)": 2,
+      "Audit": 4,
+      "Authentication": 5,
+      "Companies": 5,
+      "Comparison": 4,
+      "Documents": 9,
+      "Ontology": 13,
+      "Users": 2,
+      "Validation": 2
+    }
+  },
+  "documentation_quality": {
+    "total_operations": 46,
+    "with_summary_or_description": 46,
+    "summary_coverage_pct": 100.0,
+    "with_2xx_response": 46,
+    "response_coverage_pct": 100.0,
+    "undocumented_operations": []
+  },
+  "checks": [
+    {
+      "name": "OpenAPI spec is well-formed",
+      "pass": true,
+      "evidence": "All required top-level keys present"
+    },
+    {
+      "name": "At least one endpoint group (tag) present",
+      "pass": true,
+      "evidence": "9 tags found"
+    },
+    {
+      "name": "All operations declare at least one response",
+      "pass": true,
+      "evidence": "0 operation(s) missing a responses block"
+    },
+    {
+      "name": "Swagger UI reachable (/docs)",
+      "pass": true,
+      "evidence": "HTTP 200"
+    },
+    {
+      "name": "ReDoc reachable (/redoc)",
+      "pass": true,
+      "evidence": "HTTP 200"
+    }
+  ],
+  "summary": {
+    "total_checks": 5,
+    "passed": 5,
+    "failed": 0,
+    "overall_pass": true
+  }
+}

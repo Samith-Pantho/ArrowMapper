@@ -473,20 +473,22 @@ class DocumentService:
     @staticmethod
     def get_document_versions(db: Session, document_id: str) -> List[Dict[str, Any]]:
         """Get all versions of a document."""
-        versions = db.query(DocumentHistory).filter(
-            DocumentHistory.document_id == document_id
-        ).order_by(desc(DocumentHistory.create_dt)).all()
+        rows = (
+            db.query(DocumentHistory, User, Company)
+            .outerjoin(User, User.user_id == DocumentHistory.create_by)
+            .outerjoin(Company, Company.company_id == DocumentHistory.company_id)
+            .filter(DocumentHistory.document_id == document_id)
+            .order_by(desc(DocumentHistory.create_dt))
+            .all()
+        )
 
         result = []
-        for version in versions:
-            author = db.query(User).filter(User.user_id == version.create_by).first()
-            company = db.query(Company).filter(Company.company_id == version.company_id).first()
-
+        for version, author, company in rows:
             result.append({
                 "document_history_id": version.document_history_id,
                 "version": version.document_version,
                 "company_name": company.company_name if company else None,
-                "author_name": author.full_name or author.email if author else None,
+                "author_name": (author.full_name or author.email) if author else None,
                 "created_dt": version.create_dt.isoformat(),
                 "ontology_version": version.ontology_version,
                 "previous_history_id": version.previous_history_id
@@ -790,10 +792,9 @@ class DocumentService:
         author_name = (author.full_name or author.email) if author else user_id
         company_name = company.company_name if company else company_id
 
-        # Determine new version number and previous history pointer
         latest = db.query(DocumentHistory).filter(
             DocumentHistory.document_id == document_id
-        ).order_by(desc(DocumentHistory.document_version)).first()
+        ).order_by(desc(DocumentHistory.create_dt)).first()
 
         if latest:
             version_parts = latest.document_version.split(".")

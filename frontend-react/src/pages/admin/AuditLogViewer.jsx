@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Box, Typography, Paper, Button, Chip,
   MenuItem, Select, FormControl, InputLabel,
@@ -77,9 +77,12 @@ export const AuditLogViewer = () => {
   };
 
   const handlePageChange = (newPage) => {
+    if (newPage === page) return;
     setPage(newPage);
     fetchLogs(applied, newPage);
   };
+
+  const paginationModel = useMemo(() => ({ page, pageSize: PAGE_SIZE }), [page]);
 
   const columns = [
     {
@@ -210,7 +213,7 @@ export const AuditLogViewer = () => {
           getRowId={(row) => row.audit_log_id}
           rowCount={total}
           paginationMode="server"
-          paginationModel={{ page, pageSize: PAGE_SIZE }}
+          paginationModel={paginationModel}
           onPaginationModelChange={(model) => handlePageChange(model.page)}
           pageSizeOptions={[PAGE_SIZE]}
           disableRowSelectionOnClick

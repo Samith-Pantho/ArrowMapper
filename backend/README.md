@@ -621,7 +621,7 @@ Login is rate-limited to 5 failed attempts per IP per 15 minutes. Rate limit sta
 ```sql
 DELETE FROM audit_log 
 WHERE action_type = 'USER_LOGIN' AND log_type = 'error'
-AND create_dt < NOW() - INTERVAL '15 minutes';
+AND create_dt >= NOW() - INTERVAL '15 minutes';
 ```
 
 ## API Documentation

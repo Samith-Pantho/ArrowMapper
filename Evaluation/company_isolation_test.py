@@ -45,12 +45,13 @@ def get_admin_token():
         "email": LOGIN_EMAIL, "password": LOGIN_PASSWORD
     })
     resp.raise_for_status()
-    return resp.json()["access_token"]
+    data = resp.json()
+    return data["access_token"], data["user"]
 
 
-def fetch_two_companies(admin_headers):
+def fetch_two_companies(admin_headers, user):
     """Pick two real companies other than the admin's own (e.g. "System")."""
-    own_company_id = requests.get(f"{BASE_URL}/api/v1/auth/me", headers=admin_headers).json()["company_id"]
+    own_company_id = user["company_id"]
     companies = requests.get(f"{BASE_URL}/api/v1/companies/", headers=admin_headers).json()
     others = [c for c in companies if c["company_id"] != own_company_id]
     if len(others) < 2:
@@ -118,6 +119,13 @@ def build_tests(company_a, company_b, doc_a, ver_a, doc_b, ver_b, headers_a):
             "headers": headers_a, "kind": "blocked",
         },
         {
+            "id": "version_detail_blocked",
+            "name": "Specific document's version detail",
+            "description": "Company A user requests a specific version of Company B's document — must be blocked",
+            "method": "GET", "path": f"/api/v1/documents/{doc_b}/versions/{ver_b}",
+            "headers": headers_a, "kind": "blocked",
+        },
+        {
             "id": "doc_export_leak",
             "name": "Document export",
             "description": "Company A user exports Company B's document",
@@ -152,16 +160,6 @@ def build_tests(company_a, company_b, doc_a, ver_a, doc_b, ver_b, headers_a):
             "description": "Company A user requests Company B's company record",
             "method": "GET", "path": f"/api/v1/companies/{company_b['company_id']}",
             "headers": headers_a, "kind": "blocked",
-        },
-        {
-            "id": "mappings_scoping",
-            "name": "Mappings scoping",
-            "description": "Company A user requests mappings for Company B's document version — response must be "
-                           "identical to what they get for their own version (proves it's scoped to their own "
-                           "company, not to whichever version_id is in the URL)",
-            "method": "GET", "path": f"/api/v1/mappings/{ver_b}",
-            "headers": headers_a, "kind": "mappings_self_consistent",
-            "own_path": f"/api/v1/mappings/{ver_a}",
         },
         {
             "id": "audit_log_leak",
@@ -318,9 +316,9 @@ def main():
     print("ArrowMapper Company Data Isolation Benchmark (NFR3)")
     print("=" * 70)
 
-    admin_token = get_admin_token()
+    admin_token, user = get_admin_token()
     admin_headers = {"Authorization": f"Bearer {admin_token}"}
-    company_a, company_b = fetch_two_companies(admin_headers)
+    company_a, company_b = fetch_two_companies(admin_headers, user)
     print(f"Company A: {company_a['company_name']} ({company_a['company_id']})")
     print(f"Company B: {company_b['company_name']} ({company_b['company_id']})\n")
 

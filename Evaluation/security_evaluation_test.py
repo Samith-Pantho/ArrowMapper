@@ -53,12 +53,13 @@ def get_admin_token():
         "email": ADMIN_EMAIL, "password": ADMIN_PASSWORD
     })
     resp.raise_for_status()
-    return resp.json()["access_token"]
+    data = resp.json()
+    return data["access_token"], data["user"]
 
 
-def fetch_two_companies(admin_headers):
+def fetch_two_companies(admin_headers, user):
     """Pick two real companies other than admin's own (e.g. "System")."""
-    own_company_id = requests.get(f"{BASE_URL}/api/v1/auth/me", headers=admin_headers).json()["company_id"]
+    own_company_id = user["company_id"]
     companies = requests.get(f"{BASE_URL}/api/v1/companies/", headers=admin_headers).json()
     others = [c for c in companies if c["company_id"] != own_company_id]
     if len(others) < 2:
@@ -143,15 +144,40 @@ def check_company_data_isolation(user_a_headers, doc_b_id):
     }
 
 
+def _reset_login_rate_limit():
+    """The rate-limit check below deliberately trips the per-IP failed-login
+    lockout to prove it works. Since every script in an evaluation run shares
+    the same client IP, leaving those audit rows in place would 429-block every
+    other script's login for the next 15 minutes. Clear just the rows this
+    check itself just created."""
+    try:
+        conn = psycopg2.connect(DATABASE_URL)
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    DELETE FROM audit_log
+                    WHERE action_type = 'USER_LOGIN' AND log_type = 'error'
+                    AND create_dt >= NOW() - INTERVAL '2 minutes'
+                    """
+                )
+        conn.close()
+    except Exception as e:
+        print(f"  Warning: could not reset login rate limit after test: {e}")
+
+
 def check_rate_limiting():
     email = "admin@admin.com"
     statuses = []
     blocked_at = None
-    for i in range(1, RATE_LIMIT_ATTEMPTS + 1):
-        r = requests.post(f"{BASE_URL}/api/v1/auth/login", json={"email": email, "password": "wrong-password"})
-        statuses.append(r.status_code)
-        if r.status_code == 429 and blocked_at is None:
-            blocked_at = i
+    try:
+        for i in range(1, RATE_LIMIT_ATTEMPTS + 1):
+            r = requests.post(f"{BASE_URL}/api/v1/auth/login", json={"email": email, "password": "wrong-password"})
+            statuses.append(r.status_code)
+            if r.status_code == 429 and blocked_at is None:
+                blocked_at = i
+    finally:
+        _reset_login_rate_limit()
     passed = blocked_at is not None
     evidence = (
         f"Blocked (HTTP 429) at attempt {blocked_at}/{RATE_LIMIT_ATTEMPTS}"
@@ -240,9 +266,9 @@ def main():
     print("ArrowMapper Security Evaluation")
     print("=" * 70)
 
-    admin_token = get_admin_token()
+    admin_token, admin_user = get_admin_token()
     admin_headers = {"Authorization": f"Bearer {admin_token}"}
-    company_a, company_b = fetch_two_companies(admin_headers)
+    company_a, company_b = fetch_two_companies(admin_headers, admin_user)
     print(f"Company A: {company_a['company_name']} ({company_a['company_id']})")
     print(f"Company B: {company_b['company_name']} ({company_b['company_id']})\n")
 

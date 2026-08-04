@@ -417,9 +417,14 @@ class TestGetNamedGraphs:
                 ]
             }
         }
-        ask_core = {"boolean": True}
-        ask_custom = {"boolean": False}
-        mock_query = AsyncMock(side_effect=[graphs_result, ask_core, ask_custom])
+        core_result = {
+            "results": {
+                "bindings": [
+                    {"g": {"value": "http://example.org/core"}},
+                ]
+            }
+        }
+        mock_query = AsyncMock(side_effect=[graphs_result, core_result])
         with patch.object(graphdb_client, "query_sparql", new=mock_query):
             result = await graphdb_client.get_named_graphs()
 
@@ -427,6 +432,7 @@ class TestGetNamedGraphs:
             {"named_graph": "http://example.org/core", "type": "core"},
             {"named_graph": "http://example.org/custom", "type": "custom"},
         ]
+        assert mock_query.call_count == 2
 
     @pytest.mark.asyncio
     async def test_exception_returns_empty_list(self):

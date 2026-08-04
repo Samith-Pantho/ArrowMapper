@@ -88,9 +88,6 @@ class ComparisonService:
 
         for entry in classes.values():
             companies = entry["companies"]
-            if not companies:
-                continue
-
             rows.append([f"Class: {entry['class_label']}"])
 
             rows.extend(cls._build_property_section(

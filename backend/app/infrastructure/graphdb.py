@@ -295,35 +295,24 @@ class GraphDBClient:
         }
         """
 
-        classify_query = """
+        core_graphs_query = """
         PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        ASK {{
-            GRAPH <{graph}> {{
-                ?o a owl:Ontology .
-            }}
-        }}
+        SELECT DISTINCT ?g WHERE {
+            GRAPH ?g { ?o a owl:Ontology }
+        }
         """
 
         try:
             result = await self.query_sparql(graphs_query, repository=self.pca_rdl_repository)
-            graphs = []
+            all_graphs = [b["g"]["value"] for b in result.get("results", {}).get("bindings", [])]
 
-            for binding in result.get("results", {}).get("bindings", []):
-                graph_uri = binding["g"]["value"]
+            core_result = await self.query_sparql(core_graphs_query, repository=self.pca_rdl_repository)
+            core_graph_uris = {b["g"]["value"] for b in core_result.get("results", {}).get("bindings", [])}
 
-                # If it contains an owl:Ontology declaration, it's core
-                check = await self.query_sparql(
-                    classify_query.format(graph=graph_uri),
-                    repository=self.pca_rdl_repository
-                )
-                is_core = check.get("boolean", False)
-
-                graphs.append({
-                    "named_graph": graph_uri,
-                    "type": "core" if is_core else "custom"
-                })
-
-            return graphs
+            return [
+                {"named_graph": g, "type": "core" if g in core_graph_uris else "custom"}
+                for g in all_graphs
+            ]
         except Exception as e:
             logger.error(f"Failed to fetch named graphs: {e}")
             return []

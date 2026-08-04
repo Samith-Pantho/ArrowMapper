@@ -380,19 +380,25 @@ describe('validationAPI', () => {
 });
 
 describe('comparisonAPI', () => {
-  test('exportComparison builds a query string and requests a blob', async () => {
-    await comparisonAPI.exportComparison(['c1', 'c2']);
+  test('exportComparison posts items payload and requests a blob', async () => {
+    const items = [{ company_id: 'c1', version_id: 'v1', class_uri: 'cls1' }];
+    await comparisonAPI.exportComparison(items);
 
     const c = adapter.mock.calls[0][0];
-    expect(c.url).toBe('/comparison/export?company_ids=c1&company_ids=c2');
+    expect(c.method).toBe('post');
+    expect(c.url).toBe('/comparison/export');
+    expect(JSON.parse(c.data)).toEqual({ items });
     expect(c.responseType).toBe('blob');
   });
 
-  test('exportComparison tolerates an undefined companyIds list', async () => {
+  test('exportComparison tolerates an undefined items list', async () => {
     await comparisonAPI.exportComparison();
 
     const c = adapter.mock.calls[0][0];
-    expect(c.url).toBe('/comparison/export?');
+    expect(c.method).toBe('post');
+    expect(c.url).toBe('/comparison/export');
+    expect(JSON.parse(c.data)).toEqual({ items: [] });
+    expect(c.responseType).toBe('blob');
   });
 
   test('getMyClasses fetches the current company classes', async () => {

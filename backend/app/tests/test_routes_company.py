@@ -80,6 +80,28 @@ class TestCompanyRoutes:
         assert response.status_code == 500
         assert "audit boom" in response.json()["detail"]
 
+    def test_create_company_httpexception_passthrough(self, test_client: TestClient, test_db: Session):
+        """If CompanyService.create_company itself raises an HTTPException (e.g. a
+        future duplicate-name conflict check), the route's `except HTTPException:
+        raise` guard must pass it through unchanged instead of the bare `except
+        Exception` below re-wrapping it as a 500."""
+        from fastapi import HTTPException
+
+        company = _make_company(test_db, "Create Conflict Co")
+        admin = _make_user(test_db, company, role="admin")
+
+        with patch.object(
+            CompanyService, "create_company",
+            side_effect=HTTPException(status_code=409, detail="Company name already exists"),
+        ):
+            response = test_client.post(
+                "/api/v1/companies/", headers=_headers_for(admin),
+                json={"company_name": "Duplicate Co"},
+            )
+
+        assert response.status_code == 409
+        assert response.json()["detail"] == "Company name already exists"
+
     def test_get_company_not_authorized(self, test_client: TestClient, test_db: Session, test_company):
         other_company = _make_company(test_db, "Other Co")
         other_user = _make_user(test_db, other_company, role="user")
@@ -129,22 +151,20 @@ class TestCompanyRoutes:
         assert response.json()["detail"] == "No fields to update"
 
     def test_update_company_not_found(self, test_client: TestClient, test_db: Session):
-        """Same unguarded except-block bug as delete_company (see
-        test_delete_company_not_found): CompanyService.update_company returning None
-        makes the route raise HTTPException(404), which its own bare `except
-        Exception` re-catches and then crashes on `company["company_name"]` since
-        company is still None. Use a lenient client to observe the resulting 500
-        without re-raising into the test, while still covering the 404 raise line."""
+        """CompanyService.update_company returning None makes the route raise
+        HTTPException(404), which the route's `except HTTPException: raise` guard
+        passes straight through instead of letting the bare `except Exception`
+        below it re-catch and mangle it."""
         company = _make_company(test_db, "Update Missing Co")
         admin = _make_user(test_db, company, role="admin")
-        lenient_client = TestClient(test_client.app, raise_server_exceptions=False)
 
-        response = lenient_client.put(
+        response = test_client.put(
             "/api/v1/companies/does-not-exist", headers=_headers_for(admin),
             json={"company_name": "New Name"},
         )
 
-        assert response.status_code == 500
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Company not found"
 
     def test_update_company_error_after_update(self, test_client: TestClient, test_db: Session, test_company):
         admin = _make_user(test_db, test_company, role="admin")
@@ -160,28 +180,22 @@ class TestCompanyRoutes:
 
     def test_delete_company_not_found(self, test_client: TestClient, test_db: Session):
         """CompanyService.get_company returns None -> the route's `if not company`
-        branch raises HTTPException(404), but delete_company has no `except
-        HTTPException: raise` guard, so that HTTPException is itself caught by the
-        route's own `except Exception` — which then dereferences the still-None
-        `company` and crashes with a TypeError. This is a genuine bug in
-        app/api/routes/company.py (not something this test suite should mask), so we
-        assert the actual observed behavior using a lenient client that surfaces the
-        unhandled error as a 500 response instead of re-raising into the test."""
+        branch raises HTTPException(404), which the route's `except HTTPException:
+        raise` guard passes straight through."""
         company = _make_company(test_db, "Deleter Co")
         admin = _make_user(test_db, company, role="admin")
-        lenient_client = TestClient(test_client.app, raise_server_exceptions=False)
 
-        response = lenient_client.delete(
+        response = test_client.delete(
             "/api/v1/companies/does-not-exist", headers=_headers_for(admin),
         )
 
-        assert response.status_code == 500
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Company not found"
 
     def test_delete_company_deleted_false(self, test_client: TestClient, test_db: Session, test_company):
         """CompanyService.delete_company returning False (company found but the
-        delete itself reports failure) hits the second not-found raise — and, since
-        `company` is a real dict at that point, the except block's `company[...]`
-        access succeeds and the handler completes normally down to the final 500."""
+        delete itself reports failure) hits the second not-found raise, which the
+        route's `except HTTPException: raise` guard passes straight through as 404."""
         admin = _make_user(test_db, test_company, role="admin")
 
         with patch.object(CompanyService, "delete_company", return_value=False):
@@ -189,7 +203,8 @@ class TestCompanyRoutes:
                 f"/api/v1/companies/{test_company.company_id}", headers=_headers_for(admin),
             )
 
-        assert response.status_code == 500
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Company not found"
 
     def test_delete_company_error_after_delete(self, test_client: TestClient, test_db: Session, test_company):
         admin = _make_user(test_db, test_company, role="admin")

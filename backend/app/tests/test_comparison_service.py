@@ -213,12 +213,28 @@ class TestComparisonExport:
         quality = _make_quality(test_db, pca, "pressure", "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2")
         _map_quality(test_db, quality, company_a, "CompanyAPressure")
 
-        items = [{
+        # Mismatched company_id (covers line 44-45)
+        items_company = [{
             "company_id": "some-other-company",
             "document_id": history.document_id,
             "version_id": history.document_history_id,
             "class_uri": pca.pca_rdl_class_uri,
         }]
-        csv_text = ComparisonService.get_comparison_export(test_db, items)
+        assert ComparisonService.get_comparison_export(test_db, items_company) == ""
 
-        assert csv_text == ""  # mismatched company_id caused the only item to be skipped
+        # Mismatched document_id (covers line 46-47)
+        items_doc = [{
+            "company_id": company_a.company_id,
+            "document_id": "some-other-document",
+            "version_id": history.document_history_id,
+            "class_uri": pca.pca_rdl_class_uri,
+        }]
+        assert ComparisonService.get_comparison_export(test_db, items_doc) == ""
+
+    def test_export_skips_item_missing_version_or_class_uri(self, test_db: Session):
+        # Covers line 36-37
+        items = [
+            {"version_id": None, "class_uri": "http://x/1"},
+            {"version_id": "v-1", "class_uri": None},
+        ]
+        assert ComparisonService.get_comparison_export(test_db, items) == ""
