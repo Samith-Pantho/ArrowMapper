@@ -143,7 +143,9 @@ beforeEach(() => {
     user: { user_id: 'u1', company_id: 'c1', company_name: 'Acme' },
     isAuthenticated: true, isRestoring: false,
   });
-  useDocumentStore.setState({ sections: [], validationResults: null });
+  useDocumentStore.setState({
+    sections: [], validationResults: null, documentId: null, lastKnownVersion: null, viewingHistorical: false,
+  });
   documentsAPI.getDocument.mockResolvedValue({
     data: { document_id: 'd1', document_name: 'My Doc', current_version: '1.0' },
   });
@@ -950,18 +952,22 @@ describe('DocumentWorkspace — tabs, navigation, and autosave', () => {
     // just needs to not throw, exercising the onClick handler.
   });
 
-  test('autosaves the workspace to sessionStorage shortly after a change', async () => {
+  test('stamps the document draft store with this document and keeps edits in it', async () => {
     const user = userEvent.setup();
     renderWorkspace();
     await screen.findByTestId('ontology-section');
 
+    expect(useDocumentStore.getState().documentId).toBe('d1');
+
     await user.click(screen.getByRole('button', { name: /simulate edit/i }));
 
-    await waitFor(
-      () => expect(sessionStorage.getItem('document_workspace_d1')).not.toBeNull(),
-      { timeout: 2000 }
-    );
-    const stored = JSON.parse(sessionStorage.getItem('document_workspace_d1'));
-    expect(stored.documentId).toBe('d1');
+    // useDocumentStore is wrapped in zustand's persist middleware (IndexedDB-backed,
+    // see src/store/index.js) — this is the state it debounce-writes as the draft.
+    await waitFor(() => {
+      const section = useDocumentStore.getState().sections.find(
+        (s) => s.pcaClass?.classUri === 'http://x/C1'
+      );
+      expect(section).toBeTruthy();
+    });
   });
 });

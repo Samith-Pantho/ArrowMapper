@@ -1,0 +1,9 @@
+Class: Centrifugal Pump,,,,,,,,,
+Quality Properties,,,,,,,,,
+PCA Name,PCA URI,Company A - Internal Name,Company A - Internal URI,Company A - Data Type,Company A - Unit,Company B - Internal Name,Company B - Internal URI,Company B - Data Type,Company B - Unit
+acceleration,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561,rpm_shaft,http://example.org/rpm_shaft,xsd:float,rpm,speedRPM,http://example.org/speedrpm,xsd:float,rpm
+acidity,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190,mass_flow_kgs,http://example.org/mass_flow_kgs,xsd:float,kg/s,flowMass,http://example.org/flowmass,xsd:float,kg/s
+angular acceleration,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817,pressure_out,http://example.org/pressure_out,xsd:float,bar,N/A,N/A,N/A,N/A
+angular speed,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564,temp_out,http://example.org/temp_out,xsd:float,degC,N/A,N/A,N/A,N/A
+angular velocity,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565,N/A,N/A,N/A,N/A,vibrationAmp,http://example.org/vibrationamp,xsd:float,mm/s
+,,,,,,,,,

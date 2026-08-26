@@ -1,0 +1,5 @@
+Step,Endpoint,Result
+1 — my-classes,GET /comparison/my-classes,True
+2 — class-versions (Company A),GET /comparison/class-versions?company_id=A,True
+2 — class-versions (Company B),GET /comparison/class-versions?company_id=B,True
+3 — version-class-data,GET /comparison/version-class-data,True

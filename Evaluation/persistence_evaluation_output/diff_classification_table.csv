@@ -1,0 +1,6 @@
+Quality,PCA URI,Expected,Observed,Match
+acceleration,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561,unchanged,unchanged,True
+acidity,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190,unchanged,unchanged,True
+angular acceleration,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817,unchanged,unchanged,True
+angular velocity,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565,added,added,True
+angular speed,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564,removed,removed,True

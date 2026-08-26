@@ -1,5 +1,18 @@
 import '@testing-library/jest-dom';
 
+// jsdom doesn't implement IndexedDB, but useDocumentStore (src/store/index.js) opens
+// one via idb-keyval at module load for its draft-persistence layer — polyfill it so
+// importing the store doesn't throw in every test that touches it.
+//
+// fake-indexeddb clones stored values with structuredClone, which Node provides as a
+// real global but jest-environment-jsdom's sandboxed global doesn't inherit. Everything
+// this app stores is JSON-safe already (idbStorage.js stores JSON strings), so a
+// JSON round-trip is an equivalent clone for test purposes.
+if (typeof global.structuredClone === 'undefined') {
+  global.structuredClone = (value) => JSON.parse(JSON.stringify(value));
+}
+import 'fake-indexeddb/auto';
+
 // MUI's DataGrid observes element sizing; jsdom doesn't implement ResizeObserver.
 if (typeof global.ResizeObserver === 'undefined') {
   global.ResizeObserver = class ResizeObserver {

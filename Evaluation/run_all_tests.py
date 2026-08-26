@@ -51,6 +51,8 @@ TESTS = [
     ("NFR6 OpenAPI Specification", "openapi_test.py", "python"),
     ("Ontology Verification Suite", "ontology_verification_suite.py", "python"),
     ("Validation Pipeline Evaluation", "validation_evaluation.py", "python"),
+    ("Persistence & Version-History Evaluation (Claim 2)", "persistence_evaluation.py", "python"),
+    ("Cross-Company Comparison Evaluation (Claim 4)", "comparison_evaluation.py", "python"),
     ("NFR8 Structured JSON Logging", "logging_evaluation_test.py", "python"),
 ]
 

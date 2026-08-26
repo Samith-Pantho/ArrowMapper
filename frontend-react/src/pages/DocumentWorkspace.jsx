@@ -22,7 +22,7 @@ import { SaveConfirmationDialog } from '../components/editor/SaveConfirmationDia
 import { VersionComparisonDialog } from '../components/editor/VersionComparisonDialog';
 import { CrossCompanyComparison } from './CrossCompanyComparison';
 import { documentsAPI, versionsAPI, validationAPI } from '../api/client';
-import { useDocumentStore, useAuthStore } from '../store';
+import { useDocumentStore, useAuthStore, useDocumentDraftHydrated } from '../store';
 import toast from 'react-hot-toast';
 
 function TabPanel({ children, value, index, ...rest }) {
@@ -51,6 +51,7 @@ export const DocumentWorkspace = () => {
   const [latestVersionInfo, setLatestVersionInfo] = useState(null);
 
   const user = useAuthStore((state) => state.user);
+  const draftHydrated = useDocumentDraftHydrated();
 
   const sections = useDocumentStore((state) => state.sections);
   const setStoreSections = useDocumentStore((state) => state.setSections);
@@ -59,6 +60,10 @@ export const DocumentWorkspace = () => {
   const removeStoreSection = useDocumentStore((state) => state.removeSection);
   const validationResults = useDocumentStore((state) => state.validationResults);
   const applyValidationResults = useDocumentStore((state) => state.applyValidationResults);
+  const openDocumentDraft = useDocumentStore((state) => state.openDocument);
+  const setSavedDraftVersion = useDocumentStore((state) => state.setSavedVersion);
+  const clearDocumentDraft = useDocumentStore((state) => state.clearDraft);
+  const setDraftViewingHistorical = useDocumentStore((state) => state.setViewingHistorical);
 
   // Per-section selection state: { [sectionId]: { qualityIds: Set, activityIds: Set } }
   const [selectionMap, setSelectionMap] = useState({});
@@ -308,32 +313,6 @@ export const DocumentWorkspace = () => {
     }
   }, [updateStoreSection]);
 
-  const persistWorkspace = (state) => {
-    if (!documentId) return;
-    const payload = {
-      documentId,
-      documentMeta: state.documentMeta,
-      sections: state.sections,
-      selectedVersionId: state.selectedVersionId,
-      selectedVersionLabel: state.selectedVersionLabel,
-      validationResults: state.validationResults,
-      savedAt: new Date().toISOString(),
-    };
-    sessionStorage.setItem(`document_workspace_${documentId}`, JSON.stringify(payload));
-    setAutoSaveTime(new Date().toLocaleTimeString());
-  };
-
-  const loadPersistedWorkspace = (documentId) => {
-    const stored = sessionStorage.getItem(`document_workspace_${documentId}`);
-    if (!stored) return null;
-    try {
-      const parsed = JSON.parse(stored);
-      return parsed?.documentId !== documentId ? null : parsed;
-    } catch {
-      return null;
-    }
-  };
-
   const handleSave = async () => {
     if (!documentId) return;
     setLoadingSave(true);
@@ -394,6 +373,7 @@ export const DocumentWorkspace = () => {
       setValidationStale(false);
       const savedVersion = res?.data?.version || documentMeta?.current_version || '';
       setDocumentMeta((prev) => ({ ...prev, current_version: savedVersion }));
+      setSavedDraftVersion(res?.data?.version ?? null);
       setAutoSaveTime(new Date().toLocaleTimeString());
       setSaveDialogOpen(savedVersion);
       await loadVersionHistory();
@@ -600,6 +580,7 @@ export const DocumentWorkspace = () => {
   };
 
   const restoreLatestVersion = () => {
+    setDraftViewingHistorical(false);
     if (liveSectionsRef.current?.length) setStoreSections(liveSectionsRef.current);
     setApiMappings(originalApiMappingsRef.current);
     viewingHistoricalVersionRef.current = false;
@@ -640,6 +621,7 @@ export const DocumentWorkspace = () => {
         }
       });
       setApiMappings(mappingsMap);
+      setDraftViewingHistorical(true);
       setStoreSections(stubs);
       viewingHistoricalVersionRef.current = true;
       setSelectedVersionId(versionId);
@@ -670,6 +652,46 @@ export const DocumentWorkspace = () => {
         setLatestVersionInfo(versionMeta);
       }
 
+      const serverVersion = latestRes?.data?.version ?? null;
+      const buildMappings = (secs) => {
+        const mappingsMap = {};
+        (secs || []).forEach((s) => {
+          if (s.pcaClass?.classUri) {
+            mappingsMap[s.pcaClass.classUri] = {
+              qualities: s.qualities || [],
+              activities: s.activities || [],
+            };
+          }
+        });
+        return mappingsMap;
+      };
+
+      // A locally persisted draft (IndexedDB) exists for this exact document —
+      // resume it instead of overwriting with the clean server copy, but only if
+      // it's still based on the version currently on the server.
+      const draft = useDocumentStore.getState();
+      const hasMatchingDraft = draft.documentId === documentId && (draft.sections?.length ?? 0) > 0;
+
+      if (hasMatchingDraft && draft.lastKnownVersion === serverVersion) {
+        const serverSections = sectionsFromContentJson(latestRes?.data?.content_json) || [];
+        const mappingsMap = buildMappings(serverSections);
+        originalApiMappingsRef.current = mappingsMap;
+        setApiMappings(mappingsMap);
+        // Baseline is the server's last-saved content, not the draft — so any
+        // difference between it and the resumed draft correctly shows as pending changes.
+        baselineInternalRef.current = computeInternalBaseline(serverSections);
+        baselineSelectionRef.current = {};
+        baselineRef.current = 'loaded';
+        return;
+      }
+
+      if (hasMatchingDraft) {
+        // Draft belongs to this document, but a newer version was saved elsewhere
+        // (another tab/device) since it was written — never silently resurrect it.
+        clearDocumentDraft();
+        toast.error('A newer version was saved elsewhere. Reloaded the latest version.');
+      }
+
       const serverSections = sectionsFromContentJson(latestRes?.data?.content_json);
       const hasContent = serverSections?.some(
         (s) => (s.qualities?.length ?? 0) > 0 || (s.activities?.length ?? 0) > 0
@@ -678,31 +700,21 @@ export const DocumentWorkspace = () => {
       if (serverSections?.length && hasContent) {
         // Existing document with saved content — show collapsed stubs, lazy-load on expand
         const stubs = serverSections.map((s) => ({ ...s, qualities: [], activities: [] }));
-
-        // Store API mapping data per classUri for pre-populating on expand
-        const mappingsMap = {};
-        serverSections.forEach((s) => {
-          if (s.pcaClass?.classUri) {
-            mappingsMap[s.pcaClass.classUri] = {
-              qualities: s.qualities || [],
-              activities: s.activities || [],
-            };
-          }
-        });
+        const mappingsMap = buildMappings(serverSections);
         originalApiMappingsRef.current = mappingsMap;
         setApiMappings(mappingsMap);
-        setStoreSections(stubs);
+        openDocumentDraft(documentId, stubs, serverVersion);
         // Baseline: stubs have empty internal data — hasChanges=false until user edits
         baselineInternalRef.current = computeInternalBaseline(stubs);
         baselineSelectionRef.current = {};
       } else if (serverSections?.length) {
         // Version 1.0 or no content — load normally
-        setStoreSections(serverSections);
+        openDocumentDraft(documentId, serverSections, serverVersion);
         baselineInternalRef.current = computeInternalBaseline(serverSections);
         baselineSelectionRef.current = {};
       } else {
         const initialSections = [{ id: 'section1', pcaClass: null, errorCount: 0, warningCount: 0, qualities: [], activities: [] }];
-        setStoreSections(initialSections);
+        openDocumentDraft(documentId, initialSections, serverVersion);
         baselineInternalRef.current = computeInternalBaseline(initialSections);
         baselineSelectionRef.current = {};
       }
@@ -725,21 +737,25 @@ export const DocumentWorkspace = () => {
   };
 
   useEffect(() => {
+    // Wait for the IndexedDB draft to finish loading before fetching — otherwise
+    // rehydration could land after loadDocument() and silently overwrite what it just loaded.
+    if (!draftHydrated) return;
     loadDocument();
     loadVersionHistory();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [documentId]);
+  }, [documentId, draftHydrated]);
 
+  // The actual write now happens automatically (debounced, in useDocumentStore's
+  // persist middleware) — this just mirrors that ~800ms cadence for the UI label.
   useEffect(() => {
-    if (!documentId) return;
-    if (!viewingHistoricalVersion) liveSectionsRef.current = sections;
+    if (!documentId || viewingHistoricalVersion) return;
+    liveSectionsRef.current = sections;
     if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
     autoSaveTimer.current = setTimeout(() => {
-      persistWorkspace({ documentMeta, sections, selectedVersionId, selectedVersionLabel });
+      setAutoSaveTime(new Date().toLocaleTimeString());
     }, 800);
     return () => { if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [documentId, documentMeta, sections, selectedVersionId, selectedVersionLabel, viewingHistoricalVersion]);
+  }, [documentId, sections, viewingHistoricalVersion]);
 
   // Keep ref in sync with state for use inside callbacks without adding it as a dep
   useEffect(() => { viewingHistoricalVersionRef.current = viewingHistoricalVersion; }, [viewingHistoricalVersion]);

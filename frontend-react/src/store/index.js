@@ -1,5 +1,31 @@
+import { useEffect, useState } from 'react';
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { authAPI } from '../api/client';
+import { idbStorage } from './idbStorage';
+
+// Scopes the IndexedDB draft to the current user (sessionStorage's 'user' entry is
+// authoritative and synchronous, so this can run at module load before restoreAuth()
+// has finished) so a shared machine never shows one user's in-progress draft to another.
+const getDraftStorageKey = () => {
+  try {
+    const raw = sessionStorage.getItem('user');
+    const user = raw ? JSON.parse(raw) : null;
+    return user?.user_id ? `document-draft::${user.user_id}` : 'document-draft::anonymous';
+  } catch {
+    return 'document-draft::anonymous';
+  }
+};
+
+// Points the document draft at the (now-known) current user's IndexedDB key and
+// loads it. Fire-and-forget — components gate on useDocumentStore.persist.hasHydrated()
+// rather than blocking auth flows on an IndexedDB read.
+const retargetDocumentDraft = () => {
+  useDocumentStore.persist.setOptions({ name: getDraftStorageKey() });
+  useDocumentStore.persist.rehydrate().catch((err) => {
+    console.error('Failed to rehydrate document draft', err);
+  });
+};
 
 const deriveSectionCountsFromValidation = (validationResults, sections = []) => {
   if (!validationResults) return {};
@@ -103,6 +129,8 @@ export const useAuthStore = create((set, get) => ({
         isLoading: false,
       });
 
+      retargetDocumentDraft();
+
       return true;
     } catch (error) {
       const status = error?.response?.status;
@@ -122,8 +150,14 @@ export const useAuthStore = create((set, get) => ({
     } catch (e) {
       console.error('Logout API failed', e);
     }
+    // Wipe the draft from IndexedDB while persist.name still points at this user's
+    // key, then retarget to anonymous so nothing of theirs lingers in memory.
+    useDocumentStore.persist.clearStorage();
+    useDocumentStore.getState().clearDraft();
     sessionStorage.removeItem('refresh_token');
-    sessionStorage.removeItem('user');
+    sessionStorage.removeItem('user'); // clear before retargeting so the key resolves to anonymous
+    retargetDocumentDraft();
+
     set({ user: null, accessToken: null, isAuthenticated: false, isAdmin: false, isSystemAdmin: false });
   },
 
@@ -141,6 +175,7 @@ export const useAuthStore = create((set, get) => ({
           isAdmin: user?.role === 'admin',
           isSystemAdmin: user?.role === 'admin' && user?.company_name === 'System',
         });
+        retargetDocumentDraft();
 
         const response = await authAPI.refresh(refreshToken);
         const { access_token, refresh_token: newRefreshToken } = response.data;
@@ -151,6 +186,10 @@ export const useAuthStore = create((set, get) => ({
         sessionStorage.removeItem('refresh_token');
         sessionStorage.removeItem('user');
         set({ user: null, accessToken: null, isAuthenticated: false, isAdmin: false, isSystemAdmin: false, isRestoring: false });
+        // Refresh token was invalid — stop showing this user's draft, but leave it
+        // in IndexedDB in case they log back in (unlike logout(), this isn't intentional).
+        useDocumentStore.getState().clearDraft();
+        retargetDocumentDraft();
         return;
       }
     }
@@ -172,12 +211,21 @@ export const useAuthStore = create((set, get) => ({
       isLoading: false,
       error: null,
     });
+    retargetDocumentDraft();
   },
 }));
 
-export const useDocumentStore = create((set, get) => ({
+export const useDocumentStore = create(persist((set, get) => ({
   sections: [],
   validationResults: null,
+  documentId: null,
+  lastKnownVersion: null,
+  // True while browsing a read-only historical version — sections may temporarily
+  // hold that snapshot's data instead of the live draft, so writes must be skipped
+  // (see draftStorage below) or a page reload would resume the historical view
+  // as if it were the user's in-progress edits.
+  viewingHistorical: false,
+  setViewingHistorical: (viewingHistorical) => set({ viewingHistorical }),
 
   setSections: (sections) => set({ sections }),
   addSection: (section) => set((state) => ({ sections: [...state.sections, section] })),
@@ -187,6 +235,26 @@ export const useDocumentStore = create((set, get) => ({
   removeSection: (id) => set((state) => ({
     sections: state.sections.filter(s => s.id !== id),
   })),
+
+  // Stamps the store as belonging to a specific document/version — used both for a
+  // fresh backend load and to confirm a resumed draft matches the open document.
+  openDocument: (documentId, sections, version) => set({
+    documentId,
+    sections,
+    validationResults: null,
+    lastKnownVersion: version ?? null,
+  }),
+
+  // Called after a successful save — the in-memory sections are already what was
+  // just persisted server-side, so only the version marker needs to advance.
+  setSavedVersion: (version) => set({ lastKnownVersion: version ?? null }),
+
+  clearDraft: () => set({
+    documentId: null,
+    sections: [],
+    validationResults: null,
+    lastKnownVersion: null,
+  }),
 
   applyValidationResults: (results) => set((state) => {
     const sectionCounts = deriveSectionCountsFromValidation(results, state.sections);
@@ -231,7 +299,45 @@ export const useDocumentStore = create((set, get) => ({
       validationResults: results,
     };
   }),
+}), {
+  name: getDraftStorageKey(),
+  storage: createJSONStorage(() => ({
+    ...idbStorage,
+    // createJSONStorage already JSON.stringify'd the value by the time setItem sees
+    // it, so `value` here is a STRING, not the {state, version} object — parse it
+    // back out. partialize (below) smuggles `viewingHistorical` through inside that
+    // string so this can see it — strip it back out before it ever reaches disk, and
+    // skip the write entirely while it's true, so a historical-version snapshot never
+    // overwrites the real draft and never gets stuck persisted as a `true` flag that
+    // would silently wedge all future writes after a reload.
+    setItem: (name, value) => {
+      const parsed = JSON.parse(value);
+      const { viewingHistorical, ...persistableState } = parsed?.state || {};
+      if (viewingHistorical) return Promise.resolve();
+      return idbStorage.setItem(name, JSON.stringify({ ...parsed, state: persistableState }));
+    },
+  })),
+  version: 1,
+  partialize: (state) => ({
+    sections: state.sections,
+    validationResults: state.validationResults,
+    documentId: state.documentId,
+    lastKnownVersion: state.lastKnownVersion,
+    viewingHistorical: state.viewingHistorical,
+  }),
 }));
+
+// IndexedDB reads are async, so useDocumentStore starts empty and fills in shortly
+// after module load. Components that render document sections should wait on this
+// before trusting an empty `sections` array to mean "no draft" rather than "not loaded yet".
+export const useDocumentDraftHydrated = () => {
+  const [hydrated, setHydrated] = useState(() => useDocumentStore.persist.hasHydrated());
+  useEffect(() => {
+    setHydrated(useDocumentStore.persist.hasHydrated());
+    return useDocumentStore.persist.onFinishHydration(() => setHydrated(true));
+  }, []);
+  return hydrated;
+};
 
 export const useOntologyCache = create((set, get) => ({
   cache: new Map(),

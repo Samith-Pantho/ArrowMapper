@@ -1,0 +1,6 @@
+Quality (PCA URI),Company A internal,Company B internal,Match
+acceleration (http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561),rpm_shaft,speedRPM,True
+angular speed (http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564),temp_out,N/A,True
+angular acceleration (http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817),pressure_out,N/A,True
+acidity (http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190),mass_flow_kgs,flowMass,True
+angular velocity (http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565),N/A,vibrationAmp,True

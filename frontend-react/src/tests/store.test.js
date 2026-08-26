@@ -24,7 +24,13 @@ beforeEach(() => {
   jest.clearAllMocks();
   sessionStorage.clear();
   useAuthStore.setState(AUTH_INITIAL_STATE);
-  useDocumentStore.setState({ sections: [], validationResults: null });
+  useDocumentStore.setState({
+    sections: [], validationResults: null, documentId: null, lastKnownVersion: null, viewingHistorical: false,
+  });
+  // login()/restoreAuth() retarget the draft's IndexedDB key to the signed-in user
+  // (see retargetDocumentDraft in store/index.js) — reset it so tests don't leak
+  // which key is "active" into whichever test runs next.
+  useDocumentStore.persist.setOptions({ name: 'document-draft::anonymous' });
   useOntologyCache.setState({ cache: new Map() });
 });
 
@@ -238,6 +244,34 @@ describe('useDocumentStore', () => {
     expect(section.warningCount).toBe(0);
     expect(section.qualities[0].status).toBe('error');
   });
+});
+
+describe('useDocumentStore IndexedDB persistence', () => {
+  // Regression test: createJSONStorage hands the custom storage's setItem an
+  // already-JSON.stringify'd STRING, not a {state, version} object. Asserting only
+  // on in-memory getState() (as the tests above do) can't catch a storage layer that
+  // mishandles this — it has to inspect what actually landed in IndexedDB.
+  test('a draft write round-trips through IndexedDB as valid, parseable JSON', async () => {
+    const { get: idbGet, createStore } = require('idb-keyval');
+    const idbStore = createStore('arrowmapper', 'zustand');
+
+    useDocumentStore.getState().openDocument(
+      'doc-roundtrip',
+      [{ id: 's1', qualities: [], activities: [] }],
+      '2.0'
+    );
+
+    // idbStorage.js debounces writes by 800ms (see WRITE_DEBOUNCE_MS)
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    const raw = await idbGet(useDocumentStore.persist.getOptions().name, idbStore);
+    expect(typeof raw).toBe('string');
+
+    const parsed = JSON.parse(raw); // throws if the stored value isn't valid JSON
+    expect(parsed.state.documentId).toBe('doc-roundtrip');
+    expect(parsed.state.lastKnownVersion).toBe('2.0');
+    expect(parsed.state.sections).toEqual([{ id: 's1', qualities: [], activities: [] }]);
+  }, 10000);
 });
 
 describe('deriveSectionCountsFromValidation (internal helper, exercised via applyValidationResults)', () => {
