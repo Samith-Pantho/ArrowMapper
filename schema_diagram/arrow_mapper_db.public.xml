@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<database name="arrow_mapper_db" schema="public" type="PostgreSQL - 15.17">
+   <tables>
+      <table name="audit_log" numRows="88" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="audit_log_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="user_id" nullable="true" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="user_id" foreignKey="audit_log_user_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="action_type" nullable="false" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="entity_type" nullable="false" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="entity_id" nullable="true" remarks="" size="36" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="ip_address" nullable="true" remarks="" size="45" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="details" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="log_type" nullable="true" remarks="" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="create_dt" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="9" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="10" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="audit_log_id" sequenceNumberInPK="1"/>
+         <index name="audit_log_pkey" unique="true">
+            <column ascending="true" name="audit_log_id"/>
+         </index>
+         <index name="ix_audit_log_action_type" unique="false">
+            <column ascending="true" name="action_type"/>
+         </index>
+         <index name="ix_audit_log_create_dt" unique="false">
+            <column ascending="true" name="create_dt"/>
+         </index>
+         <index name="ix_audit_log_entity_id" unique="false">
+            <column ascending="true" name="entity_id"/>
+         </index>
+         <index name="ix_audit_log_log_type" unique="false">
+            <column ascending="true" name="log_type"/>
+         </index>
+      </table>
+      <table name="company" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="company_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <child column="company_id" foreignKey="company_mapping_potential_company_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="company_mapping_potential"/>
+            <child column="company_id" foreignKey="company_mapping_quality_company_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="company_mapping_quality"/>
+            <child column="company_id" foreignKey="document_company_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="document"/>
+            <child column="company_id" foreignKey="document_history_company_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="document_history"/>
+            <child column="company_id" foreignKey="user_company_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="company_name" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="contact_email" nullable="true" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="contact_phone" nullable="true" remarks="" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="status" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="5" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="6" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="company_id" sequenceNumberInPK="1"/>
+         <index name="company_pkey" unique="true">
+            <column ascending="true" name="company_id"/>
+         </index>
+         <index name="ix_company_company_name" unique="false">
+            <column ascending="true" name="company_name"/>
+         </index>
+      </table>
+      <table name="company_mapping_potential" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="company_mapping_potential_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="pca_rdl_potential_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="pca_rdl_potential_id" foreignKey="company_mapping_potential_pca_rdl_potential_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="pca_rdl_potential"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="company_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="company_id" foreignKey="company_mapping_potential_company_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="company"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="company_mapping_potential_name" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="company_mapping_potential_uri" nullable="true" remarks="" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="company_mapping_potential_return_type" nullable="true" remarks="" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="validation_status" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="corrections_log" nullable="true" remarks="" size="2147483647" type="json" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="create_by" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="user_id" foreignKey="company_mapping_potential_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="9" name="create_dt" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="10" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="11" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="company_mapping_potential_id" sequenceNumberInPK="1"/>
+         <index name="company_mapping_potential_pkey" unique="true">
+            <column ascending="true" name="company_mapping_potential_id"/>
+         </index>
+         <index name="idx_company_mapping_potential" unique="false">
+            <column ascending="true" name="company_id"/>
+            <column ascending="true" name="pca_rdl_potential_id"/>
+         </index>
+      </table>
+      <table name="company_mapping_quality" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="company_mapping_quality_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="pca_rdl_quality_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="pca_rdl_quality_id" foreignKey="company_mapping_quality_pca_rdl_quality_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="pca_rdl_quality"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="company_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="company_id" foreignKey="company_mapping_quality_company_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="company"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="company_mapping_quality_name" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="company_mapping_quality_uri" nullable="true" remarks="" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="company_mapping_quality_data_type" nullable="true" remarks="" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="company_mapping_quality_unit_type" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="validation_status" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="corrections_log" nullable="true" remarks="" size="2147483647" type="json" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="create_by" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="user_id" foreignKey="company_mapping_quality_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="10" name="create_dt" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="11" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="12" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="company_mapping_quality_id" sequenceNumberInPK="1"/>
+         <index name="company_mapping_quality_pkey" unique="true">
+            <column ascending="true" name="company_mapping_quality_id"/>
+         </index>
+         <index name="idx_company_mapping_quality" unique="false">
+            <column ascending="true" name="company_id"/>
+            <column ascending="true" name="pca_rdl_quality_id"/>
+         </index>
+      </table>
+      <table name="document" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="document_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <child column="document_id" foreignKey="document_history_document_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="document_history"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="company_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="company_id" foreignKey="document_company_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="company"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="document_name" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="document_version_latest" nullable="true" remarks="" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="status" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="5" name="create_dt" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="create_by" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="user_id" foreignKey="document_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="7" name="update_dt" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="update_by" nullable="true" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="user_id" foreignKey="document_update_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="9" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="10" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="document_id" sequenceNumberInPK="1"/>
+         <index name="document_pkey" unique="true">
+            <column ascending="true" name="document_id"/>
+         </index>
+         <index name="idx_company_document" unique="false">
+            <column ascending="true" name="company_id"/>
+            <column ascending="true" name="status"/>
+         </index>
+         <index name="ix_document_company_id" unique="false">
+            <column ascending="true" name="company_id"/>
+         </index>
+         <index name="uk_company_document_name" unique="true">
+            <column ascending="true" name="company_id"/>
+            <column ascending="true" name="document_name"/>
+         </index>
+      </table>
+      <table name="document_history" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="document_history_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <child column="previous_history_id" foreignKey="document_history_previous_history_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="document_history"/>
+            <child column="document_history_id" foreignKey="pca_rdl_ontology_document_history_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="pca_rdl_ontology"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="document_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="document_id" foreignKey="document_history_document_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="document"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="company_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="company_id" foreignKey="document_history_company_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="company"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="document_version" nullable="false" remarks="" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="previous_history_id" nullable="true" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="document_history_id" foreignKey="document_history_previous_history_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="document_history"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="content_json" nullable="false" remarks="" size="2147483647" type="json" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="ontology_version" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="create_by" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="user_id" foreignKey="document_history_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="create_dt" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="9" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="10" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="document_history_id" sequenceNumberInPK="1"/>
+         <index name="document_history_pkey" unique="true">
+            <column ascending="true" name="document_history_id"/>
+         </index>
+         <index name="idx_document_history_document_version" unique="false">
+            <column ascending="true" name="document_id"/>
+            <column ascending="true" name="document_version"/>
+         </index>
+         <index name="ix_document_history_create_dt" unique="false">
+            <column ascending="true" name="create_dt"/>
+         </index>
+         <index name="ix_document_history_document_id" unique="false">
+            <column ascending="true" name="document_id"/>
+         </index>
+         <index name="uk_document_version" unique="true">
+            <column ascending="true" name="document_id"/>
+            <column ascending="true" name="document_version"/>
+         </index>
+      </table>
+      <table name="ontology_file" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="file_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="file_name" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="file_path" nullable="false" remarks="" size="1024" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="created_by" nullable="true" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="user_id" foreignKey="ontology_file_created_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="created_by_name" nullable="true" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="5" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="6" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="file_id" sequenceNumberInPK="1"/>
+         <index name="ontology_file_pkey" unique="true">
+            <column ascending="true" name="file_id"/>
+         </index>
+      </table>
+      <table name="pca_rdl_ontology" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="pca_rdl_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <child column="pca_rdl_id" foreignKey="pca_rdl_potential_pca_rdl_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="pca_rdl_potential"/>
+            <child column="pca_rdl_id" foreignKey="pca_rdl_quality_pca_rdl_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="pca_rdl_quality"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="document_history_id" nullable="true" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="document_history_id" foreignKey="pca_rdl_ontology_document_history_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="document_history"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="pca_rdl_class" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="pca_rdl_class_uri" nullable="false" remarks="" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="pca_rdl_ontology_version" nullable="false" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="create_by" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="user_id" foreignKey="pca_rdl_ontology_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="6" name="create_dt" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="7" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="pca_rdl_id" sequenceNumberInPK="1"/>
+         <index name="pca_rdl_ontology_pkey" unique="true">
+            <column ascending="true" name="pca_rdl_id"/>
+         </index>
+         <index name="idx_pca_rdl_ontology_history" unique="false">
+            <column ascending="true" name="document_history_id"/>
+         </index>
+         <index name="ix_pca_rdl_ontology_document_history_id" unique="false">
+            <column ascending="true" name="document_history_id"/>
+         </index>
+         <index name="ix_pca_rdl_ontology_pca_rdl_class_uri" unique="false">
+            <column ascending="true" name="pca_rdl_class_uri"/>
+         </index>
+         <index name="uk_pca_rdl_ontology_class_version" unique="true">
+            <column ascending="true" name="pca_rdl_class_uri"/>
+            <column ascending="true" name="document_history_id"/>
+         </index>
+      </table>
+      <table name="pca_rdl_potential" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="pca_rdl_potential_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <child column="pca_rdl_potential_id" foreignKey="company_mapping_potential_pca_rdl_potential_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="company_mapping_potential"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="pca_rdl_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="pca_rdl_id" foreignKey="pca_rdl_potential_pca_rdl_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="pca_rdl_ontology"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="pca_rdl_potential_name" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="pca_rdl_potential_uri" nullable="true" remarks="" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="pca_rdl_potential_return_type" nullable="true" remarks="" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="create_by" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="user_id" foreignKey="pca_rdl_potential_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="6" name="create_dt" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="7" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="pca_rdl_potential_id" sequenceNumberInPK="1"/>
+         <index name="pca_rdl_potential_pkey" unique="true">
+            <column ascending="true" name="pca_rdl_potential_id"/>
+         </index>
+         <index name="idx_pca_rdl_potential_uri" unique="false">
+            <column ascending="true" name="pca_rdl_potential_uri"/>
+         </index>
+         <index name="uk_pca_rdl_potential_uri" unique="true">
+            <column ascending="true" name="pca_rdl_id"/>
+            <column ascending="true" name="pca_rdl_potential_uri"/>
+         </index>
+      </table>
+      <table name="pca_rdl_quality" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="pca_rdl_quality_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <child column="pca_rdl_quality_id" foreignKey="company_mapping_quality_pca_rdl_quality_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="company_mapping_quality"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="pca_rdl_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="pca_rdl_id" foreignKey="pca_rdl_quality_pca_rdl_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="pca_rdl_ontology"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="pca_rdl_quality_name" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="pca_rdl_quality_uri" nullable="true" remarks="" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="pca_rdl_quality_data_type" nullable="true" remarks="" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="pca_rdl_quality_unit_type" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="create_by" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="user_id" foreignKey="pca_rdl_quality_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="user"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="7" name="create_dt" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="9" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="pca_rdl_quality_id" sequenceNumberInPK="1"/>
+         <index name="pca_rdl_quality_pkey" unique="true">
+            <column ascending="true" name="pca_rdl_quality_id"/>
+         </index>
+         <index name="idx_pca_rdl_quality_uri" unique="false">
+            <column ascending="true" name="pca_rdl_quality_uri"/>
+         </index>
+         <index name="uk_pca_rdl_quality_uri" unique="true">
+            <column ascending="true" name="pca_rdl_id"/>
+            <column ascending="true" name="pca_rdl_quality_uri"/>
+         </index>
+      </table>
+      <table name="system_config" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="config_key" nullable="false" remarks="" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="config_value" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="2" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="3" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="config_key" sequenceNumberInPK="1"/>
+         <index name="system_config_pkey" unique="true">
+            <column ascending="true" name="config_key"/>
+         </index>
+      </table>
+      <table name="user" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="user_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <child column="user_id" foreignKey="audit_log_user_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="audit_log"/>
+            <child column="create_by" foreignKey="company_mapping_potential_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="company_mapping_potential"/>
+            <child column="create_by" foreignKey="company_mapping_quality_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="company_mapping_quality"/>
+            <child column="create_by" foreignKey="document_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="document"/>
+            <child column="update_by" foreignKey="document_update_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="document"/>
+            <child column="create_by" foreignKey="document_history_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="document_history"/>
+            <child column="created_by" foreignKey="ontology_file_created_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="ontology_file"/>
+            <child column="create_by" foreignKey="pca_rdl_ontology_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="pca_rdl_ontology"/>
+            <child column="create_by" foreignKey="pca_rdl_potential_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="pca_rdl_potential"/>
+            <child column="create_by" foreignKey="pca_rdl_quality_create_by_fkey" implied="false" onDeleteCascade="false" schema="public" table="pca_rdl_quality"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="company_id" nullable="false" remarks="" size="36" type="varchar" typeCode="12">
+            <parent column="company_id" foreignKey="user_company_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="company"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="email" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="full_name" nullable="true" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="password_hash" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="role" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="status" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="7" name="last_login" nullable="true" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="created_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="9" name="updated_at" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <primaryKey column="user_id" sequenceNumberInPK="1"/>
+         <index name="user_pkey" unique="true">
+            <column ascending="true" name="user_id"/>
+         </index>
+         <index name="ix_user_email" unique="true">
+            <column ascending="true" name="email"/>
+         </index>
+      </table>
+   </tables>
+</database>

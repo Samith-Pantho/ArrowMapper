@@ -36,7 +36,7 @@ echo "Running backend test suite with coverage..."
   echo
   echo '```text'
   cd "$BACKEND_DIR" && "$PYTHON_BIN" -m pytest \
-    --cov=app --cov-report=term-missing --cov-report="json:$COVERAGE_JSON" \
+    --cov=app --cov-branch --cov-report=term-missing --cov-report="json:$COVERAGE_JSON" \
     --junit-xml="$JUNIT_XML" -v 2>&1
   test_status=$?
   echo '```'

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { DocumentDashboard } from '../pages/DocumentDashboard';
@@ -15,8 +15,33 @@ jest.mock('../api/client', () => ({
     getDocuments: jest.fn(),
     createDocument: jest.fn(),
     exportDocument: jest.fn(),
+    deleteDocument: jest.fn(),
   },
 }));
+
+// jsdom does no real layout, so MUI DataGrid measures every element at 0x0 and
+// only virtualizes in the first few columns (see the note further down). Give
+// elements a realistic size so the grid renders every column, including the
+// rightmost "actions" column the Copy/Download/Archive icon buttons live in —
+// same technique as CompanyManagement.test.jsx.
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+    configurable: true,
+    get() { return 3000; },
+  });
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+    configurable: true,
+    get() { return 800; },
+  });
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get() { return 3000; },
+  });
+  Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+    configurable: true,
+    get() { return 800; },
+  });
+});
 
 const AUTH_STATE = {
   user: { user_id: 'u1', full_name: 'Test User', company_name: 'Acme' },
@@ -43,7 +68,29 @@ beforeEach(() => {
   jest.clearAllMocks();
   useAuthStore.setState(AUTH_STATE);
   documentsAPI.getDocuments.mockResolvedValue(ONE_DOC_RESPONSE);
+  global.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
+  global.URL.revokeObjectURL = jest.fn();
+  Object.defineProperty(window.navigator, 'clipboard', {
+    value: { writeText: jest.fn().mockResolvedValue(undefined) },
+    writable: true,
+    configurable: true,
+  });
 });
+
+function copyButtonForRow(rowName) {
+  const row = screen.getByText(rowName).closest('[role="row"]');
+  return within(row).getByTestId('ContentCopyIcon').closest('button');
+}
+
+function downloadButtonForRow(rowName) {
+  const row = screen.getByText(rowName).closest('[role="row"]');
+  return within(row).getByTestId('DownloadIcon').closest('button');
+}
+
+function archiveButtonForRow(rowName) {
+  const row = screen.getByText(rowName).closest('[role="row"]');
+  return within(row).getByTestId('DeleteOutlineIcon').closest('button');
+}
 
 function renderDashboard() {
   return render(
@@ -61,14 +108,13 @@ describe('DocumentDashboard', () => {
     renderDashboard();
 
     await waitFor(() => expect(documentsAPI.getDocuments).toHaveBeenCalled());
-    // jsdom has no real layout engine, so MUI DataGrid's column virtualization only
-    // renders the columns that fit a 0-width viewport (the fixed-width ones); the
-    // flex-based columns further right (Company, Author) never mount here. Assert on
-    // the columns that reliably render plus the row data itself.
     expect(await screen.findByText('Doc One')).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Title' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Status' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Version' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Last Modified' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Company' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Author' })).toBeInTheDocument();
   });
 
   test('renders the quick filter chips', async () => {
@@ -249,18 +295,6 @@ describe('DocumentDashboard', () => {
     expect(screen.getByLabelText('To')).toHaveValue('');
   });
 
-  // Note: the "actions" column (Copy JSON / Download JSON buttons), and the
-  // Last Modified / Company / Author columns, never mount in this jsdom test
-  // environment. MUI DataGrid v6 sizes itself from `getComputedStyle(mainEl).width`
-  // (see @mui/x-data-grid's useGridDimensions), and jsdom performs no real layout,
-  // so that always resolves to 0 and only the few leftmost columns whose combined
-  // width fits are virtualized in — matching the pre-existing comment on the first
-  // test in this file. handleCopyDocument/handleDownloadDocument/triggerJsonDownload
-  // are only reachable from those action buttons, so they can't be exercised via
-  // real user interaction here without destabilizing the grid for every other test
-  // (verified: forcing a wider getBoundingClientRect on .MuiDataGrid* elements does
-  // not change the outcome, since sizing goes through getComputedStyle instead).
-
   test('Cancel resets the new document dialog fields', async () => {
     const user = userEvent.setup();
     renderDashboard();
@@ -331,5 +365,280 @@ describe('DocumentDashboard', () => {
     await user.click(screen.getByRole('button', { name: /^create$/i }));
 
     expect(await screen.findByText('Failed to create document.')).toBeInTheDocument();
+  });
+
+  describe('row actions (copy / download / archive)', () => {
+    test('copying a document JSON writes it to the clipboard and shows a confirmation', async () => {
+      const user = userEvent.setup();
+      // userEvent's own setup() installs its own clipboard stub on navigator.clipboard,
+      // which replaces whatever was assigned in beforeEach — so spy on it *after* setup().
+      const writeTextSpy = jest.spyOn(window.navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+      documentsAPI.exportDocument.mockResolvedValue({ data: { document_id: 'd1', foo: 'bar' } });
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(copyButtonForRow('Doc One'));
+
+      await waitFor(() => expect(documentsAPI.exportDocument).toHaveBeenCalledWith('d1'));
+      await waitFor(() =>
+        expect(writeTextSpy).toHaveBeenCalledWith(
+          JSON.stringify({ document_id: 'd1', foo: 'bar' }, null, 2)
+        )
+      );
+      expect(await screen.findByText('JSON copied to clipboard')).toBeInTheDocument();
+    });
+
+    test('shows a failure message when copying JSON fails', async () => {
+      const user = userEvent.setup();
+      documentsAPI.exportDocument.mockRejectedValue(new Error('network down'));
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(copyButtonForRow('Doc One'));
+
+      expect(await screen.findByText('Failed to copy JSON')).toBeInTheDocument();
+    });
+
+    test('downloading a document JSON creates and revokes an object URL', async () => {
+      const user = userEvent.setup();
+      documentsAPI.exportDocument.mockResolvedValue({ data: { document_id: 'd1', foo: 'bar' } });
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(downloadButtonForRow('Doc One'));
+
+      await waitFor(() => expect(documentsAPI.exportDocument).toHaveBeenCalledWith('d1'));
+      await waitFor(() => expect(global.URL.createObjectURL).toHaveBeenCalled());
+      const blobArg = global.URL.createObjectURL.mock.calls[0][0];
+      expect(blobArg).toBeInstanceOf(Blob);
+      expect(global.URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
+    });
+
+    test('shows a failure message when downloading JSON fails', async () => {
+      const user = userEvent.setup();
+      documentsAPI.exportDocument.mockRejectedValue(new Error('network down'));
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(downloadButtonForRow('Doc One'));
+
+      expect(await screen.findByText('Failed to download JSON')).toBeInTheDocument();
+    });
+
+    test('clicking a row action button does not navigate to the document detail page', async () => {
+      const user = userEvent.setup();
+      documentsAPI.exportDocument.mockResolvedValue({ data: { document_id: 'd1' } });
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(copyButtonForRow('Doc One'));
+
+      await waitFor(() => expect(documentsAPI.exportDocument).toHaveBeenCalled());
+      expect(screen.queryByText('Document Detail Page')).not.toBeInTheDocument();
+    });
+
+    test('opening the archive dialog shows a confirmation with the document name', async () => {
+      const user = userEvent.setup();
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(archiveButtonForRow('Doc One'));
+
+      expect(screen.getByText('Archive Document')).toBeInTheDocument();
+      expect(screen.getByText(/are you sure you want to archive/i)).toBeInTheDocument();
+      expect(within(screen.getByRole('dialog')).getByText('Doc One')).toBeInTheDocument();
+    });
+
+    test('cancelling the archive dialog leaves the document in place', async () => {
+      const user = userEvent.setup();
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(archiveButtonForRow('Doc One'));
+      await user.click(screen.getByRole('button', { name: /^cancel$/i }));
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(documentsAPI.deleteDocument).not.toHaveBeenCalled();
+      expect(screen.getByText('Doc One')).toBeInTheDocument();
+    });
+
+    test('the copy-confirmation snackbar auto-dismisses itself after its timeout', async () => {
+      jest.useFakeTimers({ legacyFakeTimers: false });
+      const user = userEvent.setup({ delay: null, advanceTimers: jest.advanceTimersByTime });
+      documentsAPI.exportDocument.mockResolvedValue({ data: { document_id: 'd1' } });
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(copyButtonForRow('Doc One'));
+      expect(await screen.findByText('JSON copied to clipboard')).toBeInTheDocument();
+
+      act(() => { jest.advanceTimersByTime(3000); });
+      await waitFor(() => expect(screen.queryByText('JSON copied to clipboard')).not.toBeInTheDocument());
+      jest.useRealTimers();
+    });
+
+    test('pressing Escape while not archiving closes the confirm dialog via the Dialog onClose', async () => {
+      const user = userEvent.setup();
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(archiveButtonForRow('Doc One'));
+      expect(screen.getByText('Archive Document')).toBeInTheDocument();
+
+      await user.keyboard('{Escape}');
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(documentsAPI.deleteDocument).not.toHaveBeenCalled();
+    });
+
+    test('pressing Escape while archiving is in flight does not close the confirm dialog', async () => {
+      const user = userEvent.setup();
+      let resolveDelete;
+      documentsAPI.deleteDocument.mockReturnValue(new Promise((resolve) => { resolveDelete = resolve; }));
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(archiveButtonForRow('Doc One'));
+      await user.click(screen.getByRole('button', { name: /^archive$/i }));
+
+      await user.keyboard('{Escape}');
+      expect(screen.getByText('Archive Document')).toBeInTheDocument();
+
+      resolveDelete({});
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    test('confirming archive removes the row and shows a confirmation toast', async () => {
+      const user = userEvent.setup();
+      documentsAPI.deleteDocument.mockResolvedValue({});
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(archiveButtonForRow('Doc One'));
+      await user.click(screen.getByRole('button', { name: /^archive$/i }));
+
+      await waitFor(() => expect(documentsAPI.deleteDocument).toHaveBeenCalledWith('d1'));
+      expect(await screen.findByText('"Doc One" archived.')).toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(screen.queryByText('Doc One')).not.toBeInTheDocument();
+      // The last row was removed, so the grid switches to the empty-state message
+      // instead of the "Showing N documents" caption (which only renders alongside the grid).
+      expect(await screen.findByText('No documents found')).toBeInTheDocument();
+    });
+
+    test('shows the API-provided error message when archiving fails', async () => {
+      const user = userEvent.setup();
+      documentsAPI.deleteDocument.mockRejectedValue({
+        response: { data: { detail: 'Cannot archive a published document.' } },
+      });
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(archiveButtonForRow('Doc One'));
+      await user.click(screen.getByRole('button', { name: /^archive$/i }));
+
+      expect(await screen.findByText('Cannot archive a published document.')).toBeInTheDocument();
+      // The archive confirm dialog stays open on failure and also displays the document
+      // name in its own text, so "Doc One" now matches both the dialog and the grid row —
+      // scope to the (still-present, aria-hidden while the dialog is open) grid.
+      expect(within(screen.getByRole('grid', { hidden: true })).getByText('Doc One')).toBeInTheDocument();
+    });
+
+    test('shows a generic error message when archiving fails without a detail', async () => {
+      const user = userEvent.setup();
+      documentsAPI.deleteDocument.mockRejectedValue(new Error('boom'));
+      renderDashboard();
+      await screen.findByText('Doc One');
+
+      await user.click(archiveButtonForRow('Doc One'));
+      await user.click(screen.getByRole('button', { name: /^archive$/i }));
+
+      expect(await screen.findByText('Failed to archive document.')).toBeInTheDocument();
+    });
+  });
+
+  describe('status chips and document type label', () => {
+    test('renders draft and archived status chips with an outlined variant', async () => {
+      documentsAPI.getDocuments.mockResolvedValueOnce({
+        data: {
+          items: [
+            { document_id: 'd-draft', document_name: 'Draft Doc', status: 'draft', current_version: '1.0', last_modified: '2026-01-01T00:00:00Z', company_name: 'Acme', author_name: 'Test User' },
+            { document_id: 'd-arch', document_name: 'Archived Doc', status: 'archived', current_version: '1.0', last_modified: '2026-01-01T00:00:00Z', company_name: 'Acme', author_name: 'Test User' },
+          ],
+          total: 2,
+        },
+      });
+      renderDashboard();
+
+      expect(await screen.findByText('Draft')).toBeInTheDocument();
+      expect(screen.getByText('Archived')).toBeInTheDocument();
+    });
+
+    test('renders a capitalized document type caption under the title when present', async () => {
+      documentsAPI.getDocuments.mockResolvedValueOnce({
+        data: {
+          items: [{
+            document_id: 'd-typed', document_name: 'Typed Doc', status: 'active', document_type: 'test_report',
+            current_version: '1.0', last_modified: '2026-01-01T00:00:00Z', company_name: 'Acme', author_name: 'Test User',
+          }],
+          total: 1,
+        },
+      });
+      renderDashboard();
+
+      expect(await screen.findByText('Test report')).toBeInTheDocument();
+    });
+  });
+
+  describe('activeFilter chips (My Documents / Company Templates)', () => {
+    const mineDoc = {
+      document_id: 'd-mine', document_name: 'Mine Doc', status: 'active',
+      current_version: '1.0', last_modified: '2026-01-01T00:00:00Z',
+      company_name: 'OtherCo', author_name: 'Test User',
+    };
+    const othersDoc = {
+      document_id: 'd-others', document_name: 'Others Doc', status: 'active',
+      current_version: '1.0', last_modified: '2026-01-01T00:00:00Z',
+      company_name: 'OtherCo', author_name: 'Someone Else',
+    };
+    const companyDoc = {
+      document_id: 'd-company', document_name: 'Company Doc', status: 'active',
+      current_version: '1.0', last_modified: '2026-01-01T00:00:00Z',
+      company_name: 'Acme', author_name: 'Someone Else',
+    };
+
+    test('the My Documents chip filters to documents authored by the current user', async () => {
+      const user = userEvent.setup();
+      documentsAPI.getDocuments.mockResolvedValueOnce({ data: { items: [mineDoc, othersDoc], total: 2 } });
+      renderDashboard();
+      await screen.findByText('Mine Doc');
+
+      await user.click(screen.getByText('My Documents'));
+
+      expect(screen.getByText('Mine Doc')).toBeInTheDocument();
+      expect(screen.queryByText('Others Doc')).not.toBeInTheDocument();
+    });
+
+    test('the Company Templates chip filters to documents from the current user\'s company', async () => {
+      const user = userEvent.setup();
+      documentsAPI.getDocuments.mockResolvedValueOnce({ data: { items: [companyDoc, othersDoc], total: 2 } });
+      renderDashboard();
+      await screen.findByText('Company Doc');
+
+      await user.click(screen.getByText('Company Templates'));
+
+      expect(screen.getByText('Company Doc')).toBeInTheDocument();
+      expect(screen.queryByText('Others Doc')).not.toBeInTheDocument();
+    });
+  });
+
+  test('shows the empty state when no documents match, and hides it while a new fetch is loading', async () => {
+    documentsAPI.getDocuments.mockResolvedValueOnce({ data: { items: [], total: 0 } });
+    renderDashboard();
+
+    expect(await screen.findByText('No documents found')).toBeInTheDocument();
+    expect(
+      screen.getByText(/try adjusting your filters or create a new document/i)
+    ).toBeInTheDocument();
   });
 });

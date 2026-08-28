@@ -177,6 +177,25 @@ describe('OntologyBuilder - initial load & class browsing', () => {
     expect(screen.getByText('Pump')).toBeInTheDocument();
     expect(toast.error).not.toHaveBeenCalled();
   });
+
+  test('highlights an unselected class that is already mapped in GraphDB', async () => {
+    ontologyAPI.getMappedClasses.mockResolvedValue({ data: { mapped_classes: ['http://pca/class/Valve'] } });
+    await renderBuilder();
+
+    const valveItem = within(classListPanel()).getByText('Valve').closest('.MuiListItemButton-root');
+    expect(valveItem).toHaveStyle({ backgroundColor: 'rgba(76,175,80,0.10)' });
+  });
+
+  test('tolerates classes/qualities/activities/mapped-classes responses missing their expected fields', async () => {
+    ontologyAPI.getPcaClasses.mockResolvedValue({ data: {} });
+    ontologyAPI.getAllQualities.mockResolvedValue({ data: {} });
+    ontologyAPI.getAllActivities.mockResolvedValue({ data: {} });
+    ontologyAPI.getMappedClasses.mockResolvedValue({ data: {} });
+    render(<OntologyBuilder />);
+
+    expect(await screen.findByText('No classes found.')).toBeInTheDocument();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
 });
 
 describe('OntologyBuilder - selecting a class & property tables', () => {
@@ -220,6 +239,19 @@ describe('OntologyBuilder - selecting a class & property tables', () => {
 
     expect(screen.getByText('No qualities found.')).toBeInTheDocument();
     expect(screen.getByText('No activities found.')).toBeInTheDocument();
+  });
+
+  test('a quality with no symbol renders an em dash in the Symbol column', async () => {
+    const user = userEvent.setup();
+    ontologyAPI.getAllQualities.mockResolvedValue({
+      data: { qualities: [{ quality: 'http://pca/quality/Q3', label: 'Torque', symbol: null, uom: null, uomLabel: null, uomSymbol: null }] },
+    });
+    await renderBuilder();
+
+    await selectClass(user, 'Pump');
+
+    const row = screen.getByText('Torque').closest('tr');
+    expect(within(row).getAllByText('—').length).toBeGreaterThan(0);
   });
 
   test('clicking a quality row toggles its checked state and the Q count', async () => {
@@ -278,6 +310,10 @@ describe('OntologyBuilder - selecting a class & property tables', () => {
 
     await toggleRowByText(user, 'Start');
     expect(screen.getByText('1 A')).toBeInTheDocument();
+
+    // Click again to uncheck it — exercises toggleActivity's delete branch.
+    await toggleRowByText(user, 'Start');
+    expect(screen.getByText('0 A')).toBeInTheDocument();
   });
 
   test('Select All / None in the Qualities section header selects/clears every quality', async () => {
@@ -337,6 +373,16 @@ describe('OntologyBuilder - selecting a class & property tables', () => {
     // Switching back to Qualities exercises its own onActivate handler.
     await user.click(screen.getByText('Qualities'));
     expect(screen.getByText('Flow Rate')).toBeInTheDocument();
+  });
+
+  test('tolerates a getClassMappings response missing its qualities/activities fields', async () => {
+    const user = userEvent.setup();
+    ontologyAPI.getClassMappings.mockResolvedValue({ data: {} });
+    await renderBuilder();
+
+    await selectClass(user, 'Pump');
+    expect(screen.getByText('0 Q')).toBeInTheDocument();
+    expect(screen.getByText('0 A')).toBeInTheDocument();
   });
 
   test('a failed getClassMappings call is non-critical', async () => {
@@ -409,6 +455,29 @@ describe('OntologyBuilder - saving and managing mapped classes', () => {
     expect(within(rightPanel()).getByText('Pump')).toBeInTheDocument();
     expect(screen.getByText('Q:2')).toBeInTheDocument();
     expect(within(rightPanel()).getByText('1')).toBeInTheDocument(); // Mapped Classes count chip stays at 1
+  });
+
+  test('re-saving one mapped class leaves a sibling mapped class untouched', async () => {
+    const user = userEvent.setup();
+    await renderBuilder();
+    await selectClass(user, 'Pump');
+    await toggleRowByText(user, 'Flow Rate');
+    await user.click(screen.getByRole('button', { name: 'Save to Mapping' }));
+
+    await selectClass(user, 'Valve');
+    await toggleRowByText(user, 'Start');
+    await user.click(screen.getByRole('button', { name: 'Save to Mapping' }));
+    expect(within(rightPanel()).getByText('Valve')).toBeInTheDocument();
+
+    // Re-select and re-save Pump with an extra property — Valve's mapping
+    // (the sibling) must survive the update-in-place .map() untouched.
+    await selectClass(user, 'Pump');
+    await toggleRowByText(user, 'Pressure');
+    await user.click(screen.getByRole('button', { name: 'Save to Mapping' }));
+
+    const valveRow = within(rightPanel()).getByText('Valve').closest('div');
+    expect(within(valveRow).getByText('A:1')).toBeInTheDocument();
+    expect(within(valveRow).getByText('Q:0')).toBeInTheDocument();
   });
 
   test('expanding a mapped class row reveals its quality/activity details', async () => {
@@ -487,6 +556,19 @@ describe('OntologyBuilder - saving and managing mapped classes', () => {
 
     await user.click(screen.getByTestId('ChevronRightOutlinedIcon').closest('button'));
     expect(screen.getByText('Mapped Classes')).toBeInTheDocument();
+  });
+
+  test('the collapsed right panel still shows a count chip once classes are mapped', async () => {
+    const user = userEvent.setup();
+    await renderBuilder();
+    await selectClass(user, 'Pump');
+    await toggleRowByText(user, 'Flow Rate');
+    await user.click(screen.getByRole('button', { name: 'Save to Mapping' }));
+
+    await user.click(screen.getByTestId('ChevronLeftOutlinedIcon').closest('button'));
+
+    expect(screen.queryByText('Mapped Classes')).not.toBeInTheDocument();
+    expect(screen.getByText('1')).toBeInTheDocument();
   });
 
   test('Generate Ontology button is disabled while no classes are mapped', async () => {
@@ -580,6 +662,20 @@ describe('OntologyBuilder - Generate Ontology dialog', () => {
     expect(await screen.findByText('Done.')).toBeInTheDocument();
   });
 
+  test('pressing Enter with a blank name does not call generateOntology', async () => {
+    const user = userEvent.setup();
+    await renderBuilder();
+    await saveOneMapping(user);
+    await user.click(screen.getByRole('button', { name: /generate ontology/i }));
+
+    // Enter is handled by the field's own onKeyDown, independent of the (disabled)
+    // Process button, so this exercises handleProcess's own blank-name guard directly.
+    await user.click(screen.getByLabelText('Ontology Name'));
+    await user.keyboard('{Enter}');
+
+    expect(ontologyAPI.generateOntology).not.toHaveBeenCalled();
+  });
+
   test('a failed generate shows the server error inside the dialog and re-enables Process', async () => {
     const user = userEvent.setup();
     ontologyAPI.generateOntology.mockRejectedValue({ response: { data: { detail: 'Name already exists.' } } });
@@ -645,6 +741,23 @@ describe('OntologyBuilder - Generate Ontology dialog', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Download failed.'));
   });
 
+  test('Download is a no-op when the generate response has no file_id', async () => {
+    const user = userEvent.setup();
+    ontologyAPI.generateOntology.mockResolvedValue({
+      data: { file_name: 'pump.ttl', message: 'Done.' }, // no file_id
+    });
+    await renderBuilder();
+    await saveOneMapping(user);
+    await user.click(screen.getByRole('button', { name: /generate ontology/i }));
+    await user.type(screen.getByLabelText('Ontology Name'), 'pump');
+    await user.click(screen.getByRole('button', { name: 'Process' }));
+    await screen.findByText('Done.');
+
+    await user.click(screen.getByRole('button', { name: /download \.ttl/i }));
+
+    expect(ontologyAPI.downloadOntologyFile).not.toHaveBeenCalled();
+  });
+
   test('Cancel closes the dialog without side effects when no file was generated', async () => {
     const user = userEvent.setup();
     await renderBuilder();
@@ -679,6 +792,29 @@ describe('OntologyBuilder - Generate Ontology dialog', () => {
 });
 
 describe('OntologyBuilder - Previous Ontologies dialog', () => {
+  // jsdom does no real layout, so MUI DataGrid measures every element at 0x0 and
+  // only virtualizes in the first few columns. Give elements a realistic size so
+  // the grid renders every column, including the rightmost "actions" column the
+  // per-row Download button lives in — same technique as CompanyManagement.test.jsx.
+  beforeAll(() => {
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get() { return 3000; },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get() { return 800; },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get() { return 3000; },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      configurable: true,
+      get() { return 800; },
+    });
+  });
+
   test('opens, fetches the first page of files, and lists them', async () => {
     const user = userEvent.setup();
     ontologyAPI.listFiles.mockResolvedValue({
@@ -707,16 +843,44 @@ describe('OntologyBuilder - Previous Ontologies dialog', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Failed to load ontology files.'));
   });
 
-  // NOTE: the per-row Download button lives in the DataGrid's rightmost "actions"
-  // column. jsdom has no real layout engine, and MUI DataGrid's virtualization only
-  // mounts columns that fit its measured (0-width, in jsdom) viewport — the same
-  // documented limitation DocumentDashboard.test.jsx works around by asserting only on
-  // columns that reliably mount. That column (and PreviousOntologiesDialog's own
-  // handleDownload it wires to) is therefore not exercisable from here; row data
-  // rendering and the dialog's own fetch/error paths are covered by the other tests
-  // in this describe block, and the download mechanics themselves (blob creation,
-  // anchor click, URL revocation) are already covered via GenerateDialog's Download
-  // button test above.
+  test('tolerates a listFiles response with no files/total fields', async () => {
+    const user = userEvent.setup();
+    ontologyAPI.listFiles.mockResolvedValue({ data: {} });
+    await renderBuilder();
+
+    await user.click(screen.getByRole('button', { name: /previous ontologies/i }));
+
+    await waitFor(() => expect(ontologyAPI.listFiles).toHaveBeenCalled());
+    expect(screen.queryByText('ontology_v1.ttl')).not.toBeInTheDocument();
+  });
+
+  test('clicking a row Download button downloads that file, showing a spinner while in flight', async () => {
+    const user = userEvent.setup();
+    ontologyAPI.listFiles.mockResolvedValue({
+      data: {
+        files: [{ file_id: 'f1', file_name: 'ontology_v1.ttl', created_by_name: 'Samith Pantho', created_at: '2026-01-01T10:00:00Z' }],
+        total: 1,
+      },
+    });
+    let resolveDownload;
+    ontologyAPI.downloadOntologyFile.mockReturnValue(new Promise((resolve) => { resolveDownload = resolve; }));
+    await renderBuilder();
+
+    await user.click(screen.getByRole('button', { name: /previous ontologies/i }));
+    await screen.findByText('ontology_v1.ttl');
+
+    const downloadBtn = screen.getByRole('button', { name: /^download$/i });
+    await user.click(downloadBtn);
+
+    expect(ontologyAPI.downloadOntologyFile).toHaveBeenCalledWith('f1');
+    expect(downloadBtn).toBeDisabled();
+    expect(within(downloadBtn).getByRole('progressbar')).toBeInTheDocument();
+
+    resolveDownload({ data: 'ttl-content' });
+    await waitFor(() => expect(downloadBtn).toBeEnabled());
+    expect(global.URL.createObjectURL).toHaveBeenCalled();
+  });
+
   test('lists multiple pages of files by reflecting the row/created-by data for each file', async () => {
     ontologyAPI.listFiles.mockResolvedValue({
       data: {

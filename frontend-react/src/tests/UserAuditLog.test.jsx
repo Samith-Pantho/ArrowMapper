@@ -15,6 +15,29 @@ jest.mock('../api/client', () => ({
   },
 }));
 
+// jsdom does no real layout, so MUI DataGrid measures every element at 0x0 and
+// only virtualizes in the first few columns (see the note further down). Give
+// elements a realistic size so the grid renders every column, including
+// Details/message and IP Address — same technique as CompanyManagement.test.jsx.
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+    configurable: true,
+    get() { return 1200; },
+  });
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+    configurable: true,
+    get() { return 800; },
+  });
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get() { return 1200; },
+  });
+  Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+    configurable: true,
+    get() { return 800; },
+  });
+});
+
 const AUTH_STATE = {
   user: { user_id: 'u1', full_name: 'Test User', company_name: 'Acme' },
   isAuthenticated: true,
@@ -56,12 +79,6 @@ function renderPage() {
     </MemoryRouter>
   );
 }
-
-// NOTE: jsdom has no real layout engine, so MUI DataGrid's column virtualization only
-// mounts a small leading window of columns (here: Timestamp, Type, Action) regardless of
-// container size; the later columns (Details/message, IP Address) never mount in tests.
-// Assertions below only rely on the columns that reliably render, per the DocumentDashboard
-// test's established convention.
 
 describe('UserAuditLog', () => {
   test('fetches logs, actions, and types on mount and renders the grid', async () => {
@@ -215,6 +232,30 @@ describe('UserAuditLog', () => {
     expect(await screen.findByText('LOGIN')).toBeInTheDocument();
   });
 
+  test('tolerates responses that resolve without the expected actions/types fields', async () => {
+    auditAPI.getActions.mockResolvedValue({ data: {} });
+    auditAPI.getTypes.mockResolvedValue({ data: {} });
+    renderPage();
+
+    await waitFor(() => expect(auditAPI.getLogs).toHaveBeenCalled());
+    expect(await screen.findByText('LOGIN')).toBeInTheDocument();
+  });
+
+  test('clearing the From/To date filters and applying omits from_date/to_date from the request', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await waitFor(() => expect(auditAPI.getLogs).toHaveBeenCalledTimes(1));
+
+    await user.clear(screen.getByLabelText('From'));
+    await user.clear(screen.getByLabelText('To'));
+    await user.click(screen.getByRole('button', { name: /apply/i }));
+
+    await waitFor(() => expect(auditAPI.getLogs).toHaveBeenCalledTimes(2));
+    const lastCallParams = auditAPI.getLogs.mock.calls[1][0];
+    expect(lastCallParams).not.toHaveProperty('from_date');
+    expect(lastCallParams).not.toHaveProperty('to_date');
+  });
+
   test('renders a fallback dash for an unmapped log type', async () => {
     auditAPI.getLogs.mockResolvedValue({
       data: {
@@ -235,6 +276,33 @@ describe('UserAuditLog', () => {
 
     expect(await screen.findByText('DELETE')).toBeInTheDocument();
     expect(screen.getByText('unknown-type')).toBeInTheDocument();
-    expect(screen.getByText('—')).toBeInTheDocument();
+    // timestamp is null -> dash; message is '' -> dash too.
+    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(2);
+  });
+
+  test('falls back to an "info" chip label when logType is falsy', async () => {
+    auditAPI.getLogs.mockResolvedValue({
+      data: {
+        logs: [{
+          audit_log_id: 'a3', timestamp: '2026-01-05T10:00:00Z', logType: '',
+          actionType: 'LOGIN', message: 'ok', ipAddress: '10.0.0.1',
+        }],
+        total: 1,
+      },
+    });
+    renderPage();
+
+    expect(await screen.findByText('info')).toBeInTheDocument();
+  });
+
+  test('the type filter dropdown falls back to a default-colored chip for an unmapped type', async () => {
+    const user = userEvent.setup();
+    auditAPI.getTypes.mockResolvedValue({ data: { types: ['success', 'other'] } });
+    renderPage();
+    await waitFor(() => expect(auditAPI.getTypes).toHaveBeenCalled());
+
+    await user.click(screen.getByRole('combobox', { name: 'Type' }));
+
+    expect(await screen.findByRole('option', { name: 'other' })).toBeInTheDocument();
   });
 });

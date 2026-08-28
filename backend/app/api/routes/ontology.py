@@ -292,25 +292,4 @@ async def list_ontology_files(
     current_admin: User = Depends(get_admin_user),
 ):
     """List previously generated ontology files, newest first."""
-    from app.models.models import OntologyFile
-    from sqlalchemy import desc as _desc
-    total = db.query(OntologyFile).count()
-    files = (
-        db.query(OntologyFile)
-        .order_by(_desc(OntologyFile.created_at))
-        .offset(skip)
-        .limit(limit)
-        .all()
-    )
-    return {
-        "total": total,
-        "files": [
-            {
-                "file_id": f.file_id,
-                "file_name": f.file_name,
-                "created_at": f.created_at.isoformat() if f.created_at else None,
-                "created_by_name": f.created_by_name,
-            }
-            for f in files
-        ],
-    }
+    return OntologyService.list_ontology_files(db, skip, limit)

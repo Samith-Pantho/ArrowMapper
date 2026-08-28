@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MappingTable } from '../components/editor/MappingTable';
 
@@ -275,6 +275,18 @@ describe('MappingTable', () => {
       expect(lastCallRows[0].returnType).toBe('i');
     });
 
+    test('typing into the internal name field calls onRowsChange', async () => {
+      const user = userEvent.setup();
+      const onRowsChange = jest.fn();
+      render(<MappingTable type="activity" rows={[activityRows[1]]} onRowsChange={onRowsChange} />);
+
+      const inputs = screen.getAllByRole('textbox');
+      await user.type(inputs[0], 'n'); // internalName is the first editable text field
+
+      const lastCallRows = onRowsChange.mock.calls[onRowsChange.mock.calls.length - 1][0];
+      expect(lastCallRows[0].internalName).toBe('n');
+    });
+
     test('typing into the internal URI field calls onRowsChange', async () => {
       const user = userEvent.setup();
       const onRowsChange = jest.fn();
@@ -433,6 +445,151 @@ describe('MappingTable', () => {
 
       const otherCellInFocusedRow = screen.getByText('T').closest('td');
       expect(otherCellInFocusedRow).toHaveStyle({ backgroundColor: '#fef9c3 !important' });
+    });
+  });
+
+  describe('row-level validation (onValidateRow)', () => {
+    test('quality: blurring the internal name field calls onValidateRow with the quality payload', async () => {
+      const onValidateRow = jest.fn().mockResolvedValue({ errors: [], warnings: [] });
+      render(<MappingTable type="quality" rows={[qualityRows[1]]} onRowsChange={jest.fn()} onValidateRow={onValidateRow} />);
+
+      const inputs = screen.getAllByRole('textbox');
+      fireEvent.blur(inputs[0]);
+
+      await waitFor(() =>
+        expect(onValidateRow).toHaveBeenCalledWith({
+          row_id: 'q2',
+          type: 'Quality',
+          company_mapping_quality_name: '',
+          company_mapping_quality_uri: '',
+          company_mapping_quality_data_type: '',
+          company_mapping_quality_unit: '',
+        })
+      );
+    });
+
+    test('quality: blurring the internal URI, unit, and data-type fields each trigger validation', async () => {
+      const onValidateRow = jest.fn().mockResolvedValue({ errors: [], warnings: [] });
+      render(<MappingTable type="quality" rows={[qualityRows[1]]} onRowsChange={jest.fn()} onValidateRow={onValidateRow} />);
+
+      const inputs = screen.getAllByRole('textbox');
+      fireEvent.blur(inputs[1]); // internalUri
+      fireEvent.blur(inputs[2]); // internalUnit
+      fireEvent.blur(screen.getByRole('combobox')); // dataType select
+
+      await waitFor(() => expect(onValidateRow).toHaveBeenCalledTimes(3));
+    });
+
+    test('shows a loading spinner while validation is in-flight, then clears it on resolve', async () => {
+      let resolveValidation;
+      const pending = new Promise((resolve) => {
+        resolveValidation = resolve;
+      });
+      const onValidateRow = jest.fn().mockReturnValue(pending);
+      render(<MappingTable type="quality" rows={[qualityRows[1]]} onRowsChange={jest.fn()} onValidateRow={onValidateRow} />);
+
+      const inputs = screen.getAllByRole('textbox');
+      fireEvent.blur(inputs[0]);
+
+      // Loading is tracked per row, so every field's badge shows a spinner at once.
+      expect((await screen.findAllByRole('progressbar')).length).toBeGreaterThan(0);
+      resolveValidation({ errors: [], warnings: [] });
+      await waitFor(() => expect(screen.queryAllByRole('progressbar')).toHaveLength(0));
+    });
+
+    test('shows an error icon only beside the field a returned error matches', async () => {
+      const onValidateRow = jest.fn().mockResolvedValue({
+        errors: [{ field: 'name', message: 'Name is required' }],
+        warnings: [],
+      });
+      render(<MappingTable type="quality" rows={[qualityRows[1]]} onRowsChange={jest.fn()} onValidateRow={onValidateRow} />);
+
+      const inputs = screen.getAllByRole('textbox');
+      fireEvent.blur(inputs[0]);
+
+      expect(await screen.findByTestId('ErrorOutlineIcon')).toBeInTheDocument();
+      expect(screen.getAllByTestId('ErrorOutlineIcon')).toHaveLength(1);
+    });
+
+    test('shows a warning icon for a matching field warning', async () => {
+      const onValidateRow = jest.fn().mockResolvedValue({
+        errors: [],
+        warnings: [{ field: 'uri', message: 'URI looks unusual' }],
+      });
+      render(<MappingTable type="quality" rows={[qualityRows[1]]} onRowsChange={jest.fn()} onValidateRow={onValidateRow} />);
+
+      const inputs = screen.getAllByRole('textbox');
+      fireEvent.blur(inputs[1]);
+
+      expect(await screen.findByTestId('WarningAmberIcon')).toBeInTheDocument();
+    });
+
+    test('a data_type error applies the error style to the data-type select', async () => {
+      const onValidateRow = jest.fn().mockResolvedValue({
+        errors: [{ field: 'data_type', message: 'Unsupported type' }],
+        warnings: [],
+      });
+      render(<MappingTable type="quality" rows={[qualityRows[1]]} onRowsChange={jest.fn()} onValidateRow={onValidateRow} />);
+
+      const inputs = screen.getAllByRole('textbox');
+      fireEvent.blur(inputs[0]);
+
+      await screen.findByTestId('ErrorOutlineIcon');
+      expect(screen.getByRole('combobox').closest('.MuiInputBase-root')).toHaveClass('Mui-error');
+    });
+
+    test('clears validation state without throwing when onValidateRow rejects', async () => {
+      const onValidateRow = jest.fn().mockRejectedValue(new Error('network down'));
+      render(<MappingTable type="quality" rows={[qualityRows[1]]} onRowsChange={jest.fn()} onValidateRow={onValidateRow} />);
+
+      const inputs = screen.getAllByRole('textbox');
+      fireEvent.blur(inputs[0]);
+
+      await waitFor(() => expect(onValidateRow).toHaveBeenCalled());
+      await waitFor(() => expect(screen.queryByRole('progressbar')).not.toBeInTheDocument());
+      expect(screen.queryByTestId('ErrorOutlineIcon')).not.toBeInTheDocument();
+    });
+
+    test('is a no-op when no onValidateRow prop is supplied', () => {
+      render(<MappingTable type="quality" rows={[qualityRows[1]]} onRowsChange={jest.fn()} />);
+      const inputs = screen.getAllByRole('textbox');
+      expect(() => fireEvent.blur(inputs[0])).not.toThrow();
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    });
+
+    test('activity: blurring internal fields calls onValidateRow with the activity payload', async () => {
+      const onValidateRow = jest.fn().mockResolvedValue({ errors: [], warnings: [] });
+      render(<MappingTable type="activity" rows={[activityRows[1]]} onRowsChange={jest.fn()} onValidateRow={onValidateRow} />);
+
+      const inputs = screen.getAllByRole('textbox');
+      fireEvent.blur(inputs[0]); // internalName
+
+      await waitFor(() =>
+        expect(onValidateRow).toHaveBeenCalledWith({
+          row_id: 'a2',
+          type: 'Activity',
+          company_mapping_potential_name: '',
+          company_mapping_potential_uri: '',
+          company_mapping_potential_return_type: '',
+        })
+      );
+
+      fireEvent.blur(inputs[1]); // internalUri
+      fireEvent.blur(inputs[2]); // returnType
+      await waitFor(() => expect(onValidateRow).toHaveBeenCalledTimes(3));
+    });
+
+    test('activity: shows an error icon for a matching return_type field error', async () => {
+      const onValidateRow = jest.fn().mockResolvedValue({
+        errors: [{ field: 'return_type', message: 'Unknown type' }],
+        warnings: [],
+      });
+      render(<MappingTable type="activity" rows={[activityRows[1]]} onRowsChange={jest.fn()} onValidateRow={onValidateRow} />);
+
+      const inputs = screen.getAllByRole('textbox');
+      fireEvent.blur(inputs[2]);
+
+      expect(await screen.findByTestId('ErrorOutlineIcon')).toBeInTheDocument();
     });
   });
 });

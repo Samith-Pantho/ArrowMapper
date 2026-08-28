@@ -15,12 +15,18 @@ jest.mock('../api/client', () => ({
   },
 }));
 
+function infoButtonForRow(rowName) {
+  const row = screen.getByText(rowName).closest('[role="row"]');
+  return within(row).getByTestId('InfoOutlinedIcon').closest('button');
+}
+
 jest.mock('react-hot-toast', () => ({ error: jest.fn(), success: jest.fn() }));
 
 // The enlarged layout dimensions below make the DataGrid render every column,
 // which is more DOM work per render than the default 0x0 jsdom layout; give
-// these interaction-heavy tests some headroom over the 5s default.
-jest.setTimeout(20000);
+// these interaction-heavy tests some headroom over the 5s default (and over a
+// loaded machine running the full suite together).
+jest.setTimeout(30000);
 
 // jsdom does no real layout, so MUI DataGrid measures every element at 0x0 and
 // only virtualizes in the first few columns (see DocumentDashboard.test.jsx).
@@ -461,5 +467,87 @@ describe('CompanyManagement', () => {
     // grid row. MUI marks the rest of the app aria-hidden while the dialog is
     // open, so pass `hidden: true` to still reach the (still-present) grid row.
     expect(within(screen.getByRole('grid', { hidden: true })).getByText('Acme Corp')).toBeInTheDocument();
+  });
+
+  describe('company detail dialog', () => {
+    test('clicking the company name shows a loading spinner then the fetched details', async () => {
+      const user = userEvent.setup();
+      let resolveDetail;
+      companiesAPI.getCompany.mockReturnValue(new Promise((resolve) => { resolveDetail = resolve; }));
+      renderPage();
+      await screen.findByText('Acme Corp');
+
+      await user.click(screen.getByRole('button', { name: 'Acme Corp' }));
+
+      expect(companiesAPI.getCompany).toHaveBeenCalledWith('c1');
+      expect(screen.getByText('Company Details')).toBeInTheDocument();
+      expect(screen.getByRole('progressbar')).toBeInTheDocument();
+
+      resolveDetail({
+        data: {
+          company_name: 'Acme Corp', contact_email: 'contact@acme.com', contact_phone: '555-1234',
+          status: 'active', created_at: '2026-01-05T10:00:00Z',
+        },
+      });
+
+      await waitFor(() => expect(screen.queryByRole('progressbar')).not.toBeInTheDocument());
+      const dialog = screen.getByRole('dialog');
+      expect(within(dialog).getByText('active')).toBeInTheDocument();
+      expect(within(dialog).getByText(new Date('2026-01-05T10:00:00Z').toLocaleString())).toBeInTheDocument();
+    });
+
+    test('opening details from the info icon button also fetches and shows them', async () => {
+      const user = userEvent.setup();
+      companiesAPI.getCompany.mockResolvedValue({
+        data: { company_name: 'Beta LLC', contact_email: null, contact_phone: null, status: 'active', created_at: null },
+      });
+      renderPage();
+      await screen.findByText('Beta LLC');
+
+      await user.click(infoButtonForRow('Beta LLC'));
+
+      expect(companiesAPI.getCompany).toHaveBeenCalledWith('c2');
+      const dialog = await screen.findByRole('dialog');
+      // Missing email/phone/created_at all fall back to an em dash.
+      expect(within(dialog).getAllByText('—').length).toBeGreaterThanOrEqual(3);
+    });
+
+    test('shows the API-provided error message when loading details fails', async () => {
+      const user = userEvent.setup();
+      companiesAPI.getCompany.mockRejectedValue({ response: { data: { detail: 'Company not found.' } } });
+      renderPage();
+      await screen.findByText('Acme Corp');
+
+      await user.click(screen.getByRole('button', { name: 'Acme Corp' }));
+
+      expect(await screen.findByText('Company not found.')).toBeInTheDocument();
+    });
+
+    test('shows a generic error message when loading details fails without a detail', async () => {
+      const user = userEvent.setup();
+      companiesAPI.getCompany.mockRejectedValue(new Error('boom'));
+      renderPage();
+      await screen.findByText('Acme Corp');
+
+      await user.click(screen.getByRole('button', { name: 'Acme Corp' }));
+
+      expect(await screen.findByText('Failed to load company details.')).toBeInTheDocument();
+    });
+
+    test('closing the detail dialog clears its state', async () => {
+      const user = userEvent.setup();
+      companiesAPI.getCompany.mockResolvedValue({
+        data: { company_name: 'Acme Corp', contact_email: 'contact@acme.com', contact_phone: '555-1234', status: 'active' },
+      });
+      renderPage();
+      await screen.findByText('Acme Corp');
+
+      await user.click(screen.getByRole('button', { name: 'Acme Corp' }));
+      await screen.findByText('Company Details');
+
+      await user.click(screen.getByRole('button', { name: /^close$/i }));
+
+      await waitFor(() => expect(screen.queryByText('Company Details')).not.toBeInTheDocument());
+    });
   });
 });

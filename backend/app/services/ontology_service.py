@@ -229,7 +229,7 @@ class OntologyService:
             "# ================================================================",
             "",
             "@prefix rdl: <http://rds.posccaesar.org/ontology/plm/rdl/> .",
-            "@prefix ido: <http://rds.posccaesar.org/ontology/lis14/rdl/> .",
+            "@prefix lis: <http://rds.posccaesar.org/ontology/lis14/rdl/> .",
             "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
             "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
             "",
@@ -246,14 +246,14 @@ class OntologyService:
             for q in qualities:
                 lines.append(f"<{class_uri}> rdfs:subClassOf [")
                 lines.append(f"    a owl:Restriction ;")
-                lines.append(f"    owl:onProperty ido:hasQuality ;")
+                lines.append(f"    owl:onProperty lis:hasQuality ;")
                 lines.append(f"    owl:someValuesFrom <{q['uri']}>  # {q.get('label', '')}")
                 lines.append(f"] .")
                 total_restrictions += 1
             for a in activities:
                 lines.append(f"<{class_uri}> rdfs:subClassOf [")
                 lines.append(f"    a owl:Restriction ;")
-                lines.append(f"    owl:onProperty ido:participatesIn ;")
+                lines.append(f"    owl:onProperty lis:participantIn ;")
                 lines.append(f"    owl:someValuesFrom <{a['uri']}>  # {a.get('label', '')}")
                 lines.append(f"] .")
                 total_restrictions += 1
@@ -295,3 +295,29 @@ class OntologyService:
         """Retrieve ontology file record by ID."""
         from app.models.models import OntologyFile
         return db.query(OntologyFile).filter(OntologyFile.file_id == file_id).first()
+
+    @staticmethod
+    def list_ontology_files(db: Session, skip: int = 0, limit: int = 10) -> dict:
+        """List previously generated ontology files, newest first, with total count."""
+        from app.models.models import OntologyFile
+        from sqlalchemy import desc as _desc
+        total = db.query(OntologyFile).count()
+        files = (
+            db.query(OntologyFile)
+            .order_by(_desc(OntologyFile.created_at))
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+        return {
+            "total": total,
+            "files": [
+                {
+                    "file_id": f.file_id,
+                    "file_name": f.file_name,
+                    "created_at": f.created_at.isoformat() if f.created_at else None,
+                    "created_by_name": f.created_by_name,
+                }
+                for f in files
+            ],
+        }

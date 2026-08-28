@@ -28,7 +28,6 @@ class QualityRow(BaseModel):
     internalUri: str = ""
     internalUnit: str = ""
     dataType: str = ""
-    confidence: Optional[float] = None
     status: str = ""
 
 
@@ -39,7 +38,6 @@ class ActivityRow(BaseModel):
     internalName: str = ""
     internalUri: str = ""
     returnType: str = ""
-    confidence: Optional[float] = None
     status: str = ""
 
 

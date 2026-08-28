@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-08-04T22:06:08.651231",
+  "timestamp": "2026-08-28T01:23:30.739901",
   "data_source": "Centrifugal_pump_20260721_125134.ttl",
   "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064",
   "class_name": "Centrifugal Pump",
   "total_qualities_in_ttl": 48,
-  "total_activities_in_ttl": 22,
+  "total_activities_in_ttl": 21,
   "planted_error_rows": 20,
   "correctly_detected": 20,
   "detection_rate": "100%",

@@ -100,6 +100,94 @@ def _map_potential(db: Session, potential: PCArdlPotential, company: Company, na
     return mapping
 
 
+class TestGetMyClasses:
+    """ComparisonService.get_my_classes — used by the route handler that used
+    to run this query inline."""
+
+    def test_returns_classes_grouped_with_versions(self, test_db: Session):
+        company = _make_company(test_db, "Company A")
+        history = _make_document_version(test_db, company)
+        _make_pca_class(test_db, history, "Centrifugal Pump", "http://x/Pump")
+
+        result = ComparisonService.get_my_classes(test_db, company.company_id)
+
+        assert len(result) == 1
+        assert result[0]["class_uri"] == "http://x/Pump"
+        assert len(result[0]["versions"]) == 1
+        assert result[0]["versions"][0]["version"] == "1.0"
+
+    def test_returns_empty_list_for_company_with_no_classes(self, test_db: Session):
+        company = _make_company(test_db, "Empty Co")
+
+        result = ComparisonService.get_my_classes(test_db, company.company_id)
+
+        assert result == []
+
+
+class TestGetClassVersions:
+    """ComparisonService.get_class_versions"""
+
+    def test_returns_versions_for_matching_class_and_company(self, test_db: Session):
+        company = _make_company(test_db, "Company A")
+        history = _make_document_version(test_db, company)
+        _make_pca_class(test_db, history, "Centrifugal Pump", "http://x/Pump")
+
+        result = ComparisonService.get_class_versions(test_db, "http://x/Pump", company.company_id)
+
+        assert len(result) == 1
+        assert result[0]["version"] == "1.0"
+
+    def test_returns_empty_list_when_class_not_present(self, test_db: Session):
+        company = _make_company(test_db, "Company A")
+        _make_document_version(test_db, company)
+
+        result = ComparisonService.get_class_versions(test_db, "http://x/DoesNotExist", company.company_id)
+
+        assert result == []
+
+
+class TestGetVersionClassData:
+    """ComparisonService.get_version_class_data"""
+
+    def test_history_not_found_returns_empty_result(self, test_db: Session):
+        result = ComparisonService.get_version_class_data(test_db, "does-not-exist", "http://x/Pump")
+
+        assert result == {"qualities": [], "activities": [], "found": False}
+
+    def test_ontology_not_found_returns_empty_result(self, test_db: Session):
+        company = _make_company(test_db, "Company A")
+        history = _make_document_version(test_db, company)
+
+        result = ComparisonService.get_version_class_data(test_db, history.document_history_id, "http://x/DoesNotExist")
+
+        assert result == {"qualities": [], "activities": [], "found": False}
+
+    def test_found_returns_qualities_and_activities_with_mappings(self, test_db: Session):
+        company = _make_company(test_db, "Company A")
+        history = _make_document_version(test_db, company)
+        pca = _make_pca_class(test_db, history, "Centrifugal Pump", "http://x/Pump")
+        quality = _make_quality(test_db, pca, "pressure", "http://x/Pressure")
+        potential = _make_potential(test_db, pca, "Start", "http://x/Start")
+        _map_quality(
+            test_db, quality, company, "InternalPressure",
+            company_mapping_quality_uri="http://internal/Pressure",
+            company_mapping_quality_data_type="xsd:float",
+            company_mapping_quality_unit_type="bar",
+        )
+        _map_potential(
+            test_db, potential, company, "InternalStart",
+            company_mapping_potential_return_type="bool",
+        )
+
+        result = ComparisonService.get_version_class_data(test_db, history.document_history_id, "http://x/Pump")
+
+        assert result["found"] is True
+        assert len(result["qualities"]) == 1
+        assert result["qualities"][0]["internal_name"] == "InternalPressure"
+        assert len(result["activities"]) == 1
+        assert result["activities"][0]["internal_name"] == "InternalStart"
+
+
 class TestComparisonExport:
     """ComparisonService.get_comparison_export — grouped by class, matched by PCA
     property URI across companies, mirroring the Cross-Company Comparison screen."""

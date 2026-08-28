@@ -6,6 +6,7 @@ from typing import Optional, Tuple
 from app.models.models import User, Company, AuditLog
 from app.shared.auth_utils import hash_password, verify_password, generate_tokens
 from app.shared.time_utils import utcnow
+from app.infrastructure.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -20,22 +21,24 @@ class AuthService:
         # instead of a sentinel string that violates AuditLog.user_id's foreign key.
         user = db.query(User).filter(User.email == email).first()
 
-        # Check rate limiting
-        rate_limit_minutes = 15
-        recent_attempts = db.query(AuditLog).filter(
-            AuditLog.action_type == "USER_LOGIN",
-            AuditLog.log_type == "error",
-            AuditLog.ip_address == ip_address,
-            AuditLog.create_dt >= utcnow() - timedelta(minutes=rate_limit_minutes)
-        ).count()
+        # Check rate limiting (thresholds come from environment variables:
+        # RATE_LIMIT_ENABLED, RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW_SECONDS)
+        if settings.rate_limit_enabled:
+            recent_attempts = db.query(AuditLog).filter(
+                AuditLog.action_type == "USER_LOGIN",
+                AuditLog.log_type == "error",
+                AuditLog.ip_address == ip_address,
+                AuditLog.create_dt >= utcnow() - timedelta(seconds=settings.rate_limit_window_seconds)
+            ).count()
 
-        if recent_attempts >= 5:
-            logger.warning(f"Rate limit exceeded for IP: {ip_address}")
-            return None, {
-                "error": "rate_limited",
-                "message": "Too many login attempts. Try again in 15 minutes.",
-                "user_id": user.user_id if user else None,
-            }
+            if recent_attempts >= settings.rate_limit_requests:
+                window_minutes = settings.rate_limit_window_seconds // 60
+                logger.warning(f"Rate limit exceeded for IP: {ip_address}")
+                return None, {
+                    "error": "rate_limited",
+                    "message": f"Too many login attempts. Try again in {window_minutes} minutes.",
+                    "user_id": user.user_id if user else None,
+                }
 
         if not user or not verify_password(password, user.password_hash):
             logger.warning(f"Failed login attempt for {email}")

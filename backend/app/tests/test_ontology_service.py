@@ -303,7 +303,7 @@ class TestOntologyGeneration:
         assert record is not None
         content = (ontology_storage_dir / record.file_name).read_text(encoding="utf-8")
         assert "a owl:Restriction" in content
-        assert "owl:onProperty ido:hasQuality" in content
+        assert "owl:onProperty lis:hasQuality" in content
         assert f"owl:someValuesFrom <{PRESSURE_URI}>" in content
         assert "1 OWL restrictions" in result["message"]
 
@@ -322,7 +322,7 @@ class TestOntologyGeneration:
         record = test_db.query(OntologyFile).filter(OntologyFile.file_id == result["file_id"]).first()
         content = (ontology_storage_dir / record.file_name).read_text(encoding="utf-8")
         assert "a owl:Restriction" in content
-        assert "owl:onProperty ido:participatesIn" in content
+        assert "owl:onProperty lis:participantIn" in content
         assert f"owl:someValuesFrom <{PUMPING_URI}>" in content
         assert "1 OWL restrictions" in result["message"]
 
@@ -340,8 +340,8 @@ class TestOntologyGeneration:
 
         record = test_db.query(OntologyFile).filter(OntologyFile.file_id == result["file_id"]).first()
         content = (ontology_storage_dir / record.file_name).read_text(encoding="utf-8")
-        assert "owl:onProperty ido:hasQuality" in content
-        assert "owl:onProperty ido:participatesIn" in content
+        assert "owl:onProperty lis:hasQuality" in content
+        assert "owl:onProperty lis:participantIn" in content
         assert "2 OWL restrictions" in result["message"]
 
     def test_generate_ontology_file_empty_selection(self, test_db, ontology_storage_dir):
@@ -382,6 +382,42 @@ class TestFileOperations:
         result = OntologyService.get_ontology_file("nonexistent-file-id", test_db)
 
         assert result is None
+
+
+class TestListOntologyFiles:
+    """OntologyService.list_ontology_files"""
+
+    def test_returns_total_and_files_newest_first(self, test_db):
+        older = OntologyFile(file_name="older.ttl", file_path="/tmp/older.ttl", created_by_name="Tester")
+        test_db.add(older)
+        test_db.commit()
+        test_db.refresh(older)
+
+        newer = OntologyFile(file_name="newer.ttl", file_path="/tmp/newer.ttl", created_by_name="Tester")
+        test_db.add(newer)
+        test_db.commit()
+        test_db.refresh(newer)
+
+        result = OntologyService.list_ontology_files(test_db, skip=0, limit=10)
+
+        assert result["total"] == 2
+        assert [f["file_name"] for f in result["files"]] == ["newer.ttl", "older.ttl"]
+
+    def test_respects_skip_and_limit(self, test_db):
+        for i in range(3):
+            record = OntologyFile(file_name=f"file{i}.ttl", file_path=f"/tmp/file{i}.ttl", created_by_name="Tester")
+            test_db.add(record)
+            test_db.commit()
+
+        result = OntologyService.list_ontology_files(test_db, skip=1, limit=1)
+
+        assert result["total"] == 3
+        assert len(result["files"]) == 1
+
+    def test_empty_when_no_files(self, test_db):
+        result = OntologyService.list_ontology_files(test_db, skip=0, limit=10)
+
+        assert result == {"total": 0, "files": []}
 
 
 class TestUpload:

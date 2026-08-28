@@ -45,7 +45,7 @@ OUTPUT_DIR = "ontology_verification_output"
 
 CLASS_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"  # Centrifugal Pump
 HAS_QUALITY = "http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality"
-PARTICIPATES_IN = "http://rds.posccaesar.org/ontology/lis14/rdl/participatesIn"
+PARTICIPANT_IN = "http://rds.posccaesar.org/ontology/lis14/rdl/participantIn"
 PRESSURE_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596"
 
 checks = []  # high-level pass/fail checks across all parts A–C
@@ -94,7 +94,7 @@ def parse_ttl(path: str):
             continue
         if str(on_prop) == HAS_QUALITY:
             expected_qualities.add(str(target))
-        elif str(on_prop) == PARTICIPATES_IN:
+        elif str(on_prop) == PARTICIPANT_IN:
             expected_activities.add(str(target))
 
     return expected_qualities, expected_activities
@@ -124,7 +124,7 @@ def query_graphdb_restrictions():
         graphs.add(b["g"]["value"])
         if prop == HAS_QUALITY:
             stored_qualities.add(target)
-        elif prop == PARTICIPATES_IN:
+        elif prop == PARTICIPANT_IN:
             stored_activities.add(target)
     return stored_qualities, stored_activities, graphs
 
@@ -170,7 +170,7 @@ def generate_diagrams(rows, summary, output_dir):
 
     # Diagram 1: THREE-WAY counts — TTL vs GraphDB (SPARQL) vs API
     fig, ax = plt.subplots(figsize=(9, 5))
-    cats = ["Qualities\n(ido:hasQuality)", "Activities\n(ido:participatesIn)"]
+    cats = ["Qualities\n(lis:hasQuality)", "Activities\n(lis:participantIn)"]
     ttl_vals = [summary["expected_qualities"], summary["expected_activities"]]
     gdb_vals = [summary["stored_qualities"], summary["stored_activities"]]
     api_vals = [summary["api_qualities"], summary["api_activities"]]
@@ -359,14 +359,14 @@ def main():
                   else "MISSING_IN_GRAPHDB" if uri in exp_q
                   else "EXTRA_IN_GRAPHDB")
         rows.append({"uri": uri, "label": labels.get(uri, "?"), "type": "Quality",
-                     "predicate": "ido:hasQuality", "status": status,
+                     "predicate": "lis:hasQuality", "status": status,
                      "in_pca_core": in_core.get(uri, False)})
     for uri in sorted(exp_a | sto_a):
         status = ("OK" if uri in exp_a and uri in sto_a
                   else "MISSING_IN_GRAPHDB" if uri in exp_a
                   else "EXTRA_IN_GRAPHDB")
         rows.append({"uri": uri, "label": labels.get(uri, "?"), "type": "Activity",
-                     "predicate": "ido:participatesIn", "status": status,
+                     "predicate": "lis:participantIn", "status": status,
                      "in_pca_core": in_core.get(uri, False)})
 
     table = [[r["label"], r["type"], r["predicate"],

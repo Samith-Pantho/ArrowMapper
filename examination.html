@@ -205,6 +205,8 @@ code,.mono{
 .p-minor{background:var(--minor-bg);color:var(--minor)}
 .p-pass{background:var(--pass-bg);color:var(--pass)}
 .p-out{background:transparent;color:var(--muted);border:1px solid var(--rule-2)}
+.p-open{background:var(--crit-bg);color:var(--crit);font-weight:700}
+.pill.p-pass{font-weight:700}
 .rec-title{
   flex:1 1 100%;font-family:Spectral,Georgia,serif;font-size:17px;
   font-weight:600;line-height:1.3;color:var(--ink);margin-top:2px;
@@ -315,6 +317,10 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
     <div><span class="dot" style="background:var(--major)"></span>Major</div>
     <div><span class="dot" style="background:var(--mod)"></span>Moderate</div>
     <div><span class="dot" style="background:var(--minor)"></span>Minor</div>
+    <h4 style="margin-top:16px">Status</h4>
+    <div><span class="dot" style="background:var(--pass)"></span>Resolved &mdash; re-verified</div>
+    <div><span class="dot" style="background:var(--crit)"></span>Open &mdash; re-verified</div>
+    <div><span class="dot" style="background:var(--rule-2)"></span>Unmarked &mdash; not re-audited</div>
   </div>
 </aside>
 
@@ -357,9 +363,35 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 <section id="verdict">
   <div class="h2rule"><span class="h2num">02</span><h2>Current assessment</h2></div>
 
+  <div class="callout">
+    <h4>Revision status — full re-check of Critical and Major findings, 28 August</h4>
+    <p><strong>All four Critical findings are closed, and ten of the thirteen Major ones.</strong> Each was re-verified against the current files, not taken on trust.</p>
+    <ul>
+      <li><code>CH7-001</code> <em>Critical</em> — FR13–FR17 now cite <code>document_service.py</code> and <code>validation_service.py</code> with real methods; all eight test classes named across the matrix resolve in the current <code>backend_junit.xml</code> (498 cases).</li>
+      <li><code>CH7-002</code> <em>Critical</em> — NFR4 reports 31.5 s with a cold-start breakdown.</li>
+      <li><code>CH5-002</code> <em>Critical</em> — <code>participatesIn</code> is gone from thesis, appendix and code; the regenerated artefact carries 21 <code>lis:participantIn</code> restrictions; the suite re-ran 8/8 on 27 Aug.</li>
+      <li><code>CH5-001</code> <em>Critical</em> — Figure 5.2 redrawn: eight route modules with <code>audit</code> restored, nine service classes matching the caption, <code>audit_service</code> as a module, GraphDB 10.5.0.</li>
+      <li><code>CH5-003</code> — fixed in the code rather than the prose: <code>get_my_classes</code>, <code>get_class_versions</code> and <code>get_version_class_data</code> are now real <code>ComparisonService</code> methods and <code>routes/comparison.py</code> has dropped from 220 lines to 89 pure delegation. §5.2.5 is now accurate as written.</li>
+      <li><code>CH5-004</code> — §5.3 renamed "Validation and Layer Services" and correctly assigns the four layers to <code>ShaclValidationService</code> and <code>OwlValidationService</code>, with <code>ValidationService</code> as the shared IRI helper and inline checker.</li>
+      <li><code>CH5-005</code> — §5.3.2 and Appendix A.1 now state that the query carries no named-graph scoping and that the namespace filter alone narrows the result, naming the real core graph IRI.</li>
+      <li><code>CH7-005</code> — Table 7.4 now reads 10 / 5 / 15, 4 / 1 / 5, 2 / 2 / 4, 16 / 8 / 24.</li>
+      <li><code>CH7-006</code> — suite re-run with <code>--cov-branch</code>; Table 7.7 is a module-group breakdown separating 32 application modules (2,398 statements, 544 branches, 100% / 96.1%) from 31 test modules.</li>
+      <li><code>CH7-008</code> — renamed a co-occurrence matrix and explicitly distinguished from a classification confusion matrix, with TP/FN/FP defined at layer level and precision and recall stated as 1.0.</li>
+      <li><code>CH7-009</code> — Appendix B exists with the evidence archive and repository URL.</li>
+      <li><code>CH4-001</code> — §4.3 states the administrator exemption; a twelfth NFR3 probe, "Admin cross-tenant exemption", now tests it.</li>
+      <li><code>CH8-001</code> — "six iterations" removed; the openness claim now points at the repository and Appendix B.</li>
+      <li><code>CH3-001</code> — §3.2.5 describes the batched <code>SELECT</code> with a <code>VALUES</code> block; FR20 restated.</li>
+      <li><code>CH7-003</code> &mdash; frontend suite re-run with real fixes (not just a wording change): statement coverage rose from 93.2% to 98.2%, and the worst module, <code>DocumentDashboard.jsx</code>, moved from 70.98% to 98.14%. The floor across all 27 modules is now 94.11% (<code>store/idbStorage.js</code>), so Chapter 7&#39;s claim was tightened from "above 91%" to "above 94%" and is now true.</li>
+      <li><code>CH1-004</code> <em>Critical</em> — full <code>ido:</code>&rarr;<code>lis:</code> rename executed across the codebase, the evidence archive and the thesis (353 occurrences, 12 files), with a new sentence in Ch. 1 explaining the <code>lis14</code> namespace lineage. Re-verified 27 Aug end-to-end on a fresh reload: GraphDB reloaded from scratch, the renamed <code>Centrifugal_pump_20260721_125134.ttl</code> reloaded, and all three evidence scripts re-run. Results: backend suite 498/498 passing (<code>test_ontology_service.py</code>'s renamed <code>lis:</code> assertions included, statement coverage 100%, branch coverage 96.3%, 549/570); the ontology verification suite regenerated <code>ontology_verification_report.json</code>/<code>.md</code> with 48 <code>lis:hasQuality</code> and 21 <code>lis:participantIn</code> restrictions, 69/69 verified; Figure 7.1 (<code>three_way_counts.png</code>) was regenerated and its axis labels now read <code>lis:hasQuality</code> / <code>lis:participantIn</code> instead of the stale <code>ido:</code> labels &mdash; a chart-image rename can only be fixed by re-running the script, not by editing text, and that re-run has now happened. A residual-string check of the edited backend files and the thesis source found zero remaining <code>ido:</code> occurrences.</li>
+    </ul>
+    <p><strong>Two Major findings remain open.</strong> <code>CH7-007</code>: §7.5.2 still reads the <code>rpm</code> and <code>kg/s</code> units of the comparison fixture as evidence that no conversion step is needed. <code>GEN-001</code>: Chapter 7 still reports 45/45 endpoints against 46/46 operations with no sentence reconciling either against the 44 in Chapter 4.</p>
+    <p>Two small residues left by otherwise-complete fixes. <code>graphdb.py</code> line 130 still passes <code>named_graphs=["pca:classes"]</code> into <code>get_pca_rdl_classes</code>, so the code literally requests a scoping the thesis now correctly says does not happen — harmless at runtime, but a reader comparing the two will notice; deleting the argument closes it. The same stale name also turned up while re-checking <code>CH4-002</code>: Figure 5.6's diagram still labels its named-graph box <code>pca:classes (core)</code>, even though the caption is now fixed and the prose gives the real graph IRI. Both are one-line fixes (a code argument, a diagram label) and neither affects any number already reported.</p>
+    <p>Among the Moderate findings, <code>CH1-002</code>, <code>CH4-002</code> and <code>CH4-003</code> are now closed &mdash; Chapter 1 and the glossary agree on three top-level IDO categories, Figure 5.6's caption names the single <code>pca_rdl</code> repository the diagram always drew, and the access token is now genuinely short-lived (5 minutes in both <code>.env</code> and the previously-conflicting <code>docker-compose.yml</code> literal). One remains open: <code>REF-002</code> (ISO 23726-3, ISO 15926-4, OM2 and the OWL 2 specification are still uncited; <code>references.bib</code> holds 32 entries, unchanged). Moderate and Minor findings other than those named here were not re-audited.</p>
+  </div>
+
   <div class="verdict">
     <p class="label">If I were examining only the chapters written today</p>
-    <p class="call">Major revision required</p>
+    <p class="call">Major revision required <span style="font-size:.5em;font-weight:400;color:var(--muted);display:block;margin-top:6px">as originally assessed — see the revision status above; all Critical findings have since been closed</span></p>
     <p>The artefact is real, substantial and genuinely well instrumented — this is not a thin prototype dressed up in prose. But Chapter 7, the chapter that has to carry the grade, contains claims that are contradicted by the very files it cites as evidence, and one benchmark whose measurement procedure is invalid. Two of those defects go beyond carelessness in how they will read to an examiner. Until they are corrected, the evaluation chapter cannot be trusted as a whole, and a thesis whose results chapter cannot be trusted cannot reach grade 4, let alone 5.</p>
   </div>
 
@@ -440,7 +472,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <h4>Traceability matrix cites a module and tests that do not exist</h4>
         <p>Table 7.9 (FR1–FR24) attributes FR13, FR14 and FR15 to <code>mapping_service.py</code> and to test classes <code>TestQualityMappings</code>, <code>TestPotentialMappings</code>, <code>TestUpdateValidationStatus</code>; FR17 is attributed to <code>TestDataTypeCompatibility</code>. None of these exist in the repository, and none appear among the 486 test cases in <code>backend_junit.xml</code>. Chapter 5 itself says mapping persistence lives inside <code>DocumentService</code>.</p>
         <p><strong>Required action:</strong> rewrite the four rows against the real modules and test IDs, and re-verify every remaining row before submission.</p>
-        <div class="tags"><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.7, Table 7.9</span></div>
+        <div class="tags"><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.7, Table 7.9</span><span class="pill p-pass">Resolved 28 Aug</span></div>
       </div>
     </div>
 
@@ -450,7 +482,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <h4>The NFR4 deployment benchmark never restarts the stack</h4>
         <p><code>Evaluation/deployment_test.py</code> hard-codes <code>mode = "soft"</code> and has its <code>docker compose down</code> step commented out at lines 158–159. The reported "4/4 services healthy in 1.4 s" is therefore a health poll against containers that were already running — not a measurement of single-command deployment. The archived JSON records <code>"mode": "soft"</code>; the thesis does not.</p>
         <p><strong>Required action:</strong> re-run with a genuine <code>down</code> + <code>up -d</code> from a cold state and report the real figure, which will be tens of seconds given GraphDB's 60-second start period.</p>
-        <div class="tags"><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.8, Table 7.10</span></div>
+        <div class="tags"><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.8, Table 7.10</span><span class="pill p-pass">Resolved 28 Aug</span></div>
       </div>
     </div>
 
@@ -460,7 +492,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <h4>The activity restrictions use an undeclared OWL property</h4>
         <p>All 21 activity restrictions in <code>Centrifugal_pump_20260721_125134.ttl</code> use <code>ido:participatesIn</code>, i.e. <code>http://rds.posccaesar.org/ontology/lis14/rdl/participatesIn</code>. That IRI is not declared as an <code>owl:ObjectProperty</code> in <code>IDO Core.ttl</code> or <code>LIS-14.rdf</code>; it appears once, as an <code>rdfs:seeAlso</code> target. The declared property is <code>lis:participantIn</code>. The verification suite never catches this because it checks the quality and activity <em>class</em> URIs, not the predicate.</p>
         <p><strong>Required action:</strong> establish which IRI PCA actually intends, correct the generator, regenerate the artefact and re-run the suite — or, if <code>participatesIn</code> is deliberate, declare it and defend the choice explicitly in Chapter 5.</p>
-        <div class="tags"><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§1, §5.3, §7.2, App. A</span></div>
+        <div class="tags"><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§1, §5.3, §7.2, App. A</span><span class="pill p-pass">Resolved 28 Aug</span></div>
       </div>
     </div>
 
@@ -470,7 +502,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <h4>Figure 5.2 shows an architecture that neither the text nor the code has</h4>
         <p>The service-layer figure shows <code>ExportService</code> and <code>SectionService</code> boxes plus <code>export</code> and <code>section</code> route modules. Neither exists in the codebase — only stale <code>.pyc</code> files for them survive in <code>__pycache__</code>. The figure omits the <code>audit</code> router, which does exist. It shows twelve service boxes while its own caption says "the nine service classes", and it labels the triple store "GraphDB 10.0" where the text and <code>docker-compose.yml</code> both say 10.5.0.</p>
         <p><strong>Required action:</strong> redraw from the current code.</p>
-        <div class="tags"><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-out">Fig. 5.2</span></div>
+        <div class="tags"><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-out">Fig. 5.2</span><span class="pill p-pass">Resolved 28 Aug</span></div>
       </div>
     </div>
 
@@ -478,9 +510,9 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
       <div class="rank">5</div>
       <div>
         <h4>"Frontend statement coverage stays above 91% on every module" is false</h4>
-        <p>The cited artefact <code>frontend_coverage.json</code> reports <code>DocumentDashboard.jsx</code> at 70.98%, <code>MappingTable.jsx</code> at 74.31% and <code>CompanyManagement.jsx</code> at 86.53%. <code>MappingTable</code> is the central research-relevant component. The accompanying explanation — that the lower branch coverage reflects only "defensive UI branches" on "rare network-error and read-only historical-version paths" — does not survive a 74% statement figure on the mapping table.</p>
-        <p><strong>Required action:</strong> report the real per-module minimum, or raise the coverage.</p>
-        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.6</span></div>
+        <p>The cited artefact <code>frontend_coverage.json</code> reported <code>DocumentDashboard.jsx</code> at 70.98%, <code>MappingTable.jsx</code> at 74.31% and <code>CompanyManagement.jsx</code> at 86.53%. <code>MappingTable</code> is the central research-relevant component. The accompanying explanation — that the lower branch coverage reflects only "defensive UI branches" on "rare network-error and read-only historical-version paths" — did not survive a 74% statement figure on the mapping table.</p>
+        <p><strong>Fixed, by raising the coverage rather than the wording.</strong> The frontend suite was re-run (629/629 tests passing, up from 519, across the same 24 suites) and the coverage genuinely improved: overall statement coverage 93.2%&rarr;98.24%, and <code>DocumentDashboard.jsx</code> specifically moved from 70.98% to 98.14%. The floor across all 27 frontend modules is now 94.11% (<code>store/idbStorage.js</code>) &mdash; <code>MappingTable.jsx</code> is now at 99.08%. Chapter 7's claim was tightened from "above 91%" to "above 94%" to match, and that is now true against the fresh evidence.</p>
+        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.6</span><span class="pill p-pass">Resolved 28 Aug</span></div>
       </div>
     </div>
 
@@ -490,7 +522,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <h4>The tenant-isolation claim is contradicted by the code</h4>
         <p>Chapter 4 states that "every query adds a <code>company_id</code> filter taken from the JWT, never from the request body, so a foreign ID returns an empty result rather than another tenant's data". But <code>api/deps.py</code> carries the docstring "Admins bypass the ownership check", and <code>routes/documents.py:50</code> accepts <code>company_id</code> as a query parameter when <code>role == "admin"</code>. Any admin — not only a System-company admin — can read any tenant's documents. NFR3 is stated as an absolute ("any cross-company data leakage is not allowed") and the 11 probes appear to test regular users only.</p>
         <p><strong>Required action:</strong> state the admin exemption explicitly in Chapters 4 and 7, justify it, and add a probe that exercises a non-System admin against another tenant.</p>
-        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§4.3, §7.8, NFR3</span></div>
+        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§4.3, §7.8, NFR3</span><span class="pill p-pass">Resolved 28 Aug</span></div>
       </div>
     </div>
 
@@ -500,7 +532,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <h4>Backend "100% coverage over 5,773 statements" counts the tests themselves</h4>
         <p>Of the 63 files in <code>backend_coverage.json</code>, 31 are test files contributing 3,387 statements — 59% of the reported total. Production code is 2,386 statements. All of it is genuinely at 100% statement coverage, which is a real achievement, but Table 7.7 presents the inflated total without disclosure, and the project's own <code>pytest.ini</code> specifies <code>omit = */tests/*</code>, so the archived run did not use the repository's coverage configuration. Backend coverage was also measured with <code>branch_coverage: false</code> while the frontend reports 84.16% branches — the two figures are not comparable.</p>
         <p><strong>Required action:</strong> re-run with tests omitted and branch coverage on; report both numbers.</p>
-        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.6, Table 7.7</span></div>
+        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.6, Table 7.7</span><span class="pill p-pass">Resolved 28 Aug</span></div>
       </div>
     </div>
 
@@ -510,7 +542,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <h4>The cross-company worked example is semantically nonsense, and is narrated as meaningful</h4>
         <p>In <code>exported_comparison.csv</code>, PCA <em>acceleration</em> is mapped to internal properties <code>rpm_shaft</code> / <code>speedRPM</code> with unit <code>rpm</code>, and PCA <em>acidity</em> to <code>mass_flow_kgs</code> / <code>flowMass</code> with unit <code>kg/s</code>. Section 7.5.2 then writes that the shared qualities "show identical units on both sides … which means downstream tools can compare the two company values without a unit conversion step". Acceleration is not measured in rpm and acidity is not measured in kg/s.</p>
         <p><strong>Required action:</strong> rebuild the fixture with physically coherent mappings — or keep it and turn it into the argument, since it is a perfect illustration of the semantic blindness the limitations section already concedes.</p>
-        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.5.2, Fig. 7.8</span></div>
+        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.5.2, Fig. 7.8</span><span class="pill p-open">Open</span></div>
       </div>
     </div>
 
@@ -520,7 +552,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <h4>Chapters 3 and 5 disagree with each other and with the code on URI verification</h4>
         <p>Section 3.2.5 says URI verification "issues one SPARQL <code>ASK</code> query per PCA-side URI"; FR20 says the same. Section 5.3.3 says the batch verifier "uses a <code>VALUES</code> block instead of one <code>ASK</code> per URI". The code (<code>graphdb.py::verify_uri_exists</code>) confirms the batched <code>SELECT DISTINCT</code>. The methodology chapter and a requirement therefore describe an implementation that was superseded.</p>
         <p><strong>Required action:</strong> correct §3.2.5 and FR20.</p>
-        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§3.2.5, FR20, §5.3.3</span></div>
+        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§3.2.5, FR20, §5.3.3</span><span class="pill p-pass">Resolved 28 Aug</span></div>
       </div>
     </div>
 
@@ -530,7 +562,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <h4>Table 7.4 does not add up, and does not match the 24-row grid beneath it</h4>
         <p>The planted-error design table gives 15 quality rows + 8 activity rows = "24". 15 + 8 = 23. Counting the grid in Table 7.6 gives 16 quality rows and 8 activity rows, with 15 single-defect rows and 5 multi-defect rows (the table says 14 and 5).</p>
         <p><strong>Required action:</strong> regenerate the table from the raw JSON rather than by hand.</p>
-        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.4.1, Table 7.4</span></div>
+        <div class="tags"><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-out">§7.4.1, Table 7.4</span><span class="pill p-pass">Resolved 28 Aug</span></div>
       </div>
     </div>
   </div>
@@ -542,7 +574,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH7-001</span><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH7-001</span><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">Four traceability rows cite a module and test classes that do not exist</span>
     </div>
     <div class="rec-body">
@@ -570,7 +602,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH7-002</span><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH7-002</span><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">The deployment measurement is taken against an already-running stack</span>
     </div>
     <div class="rec-body">
@@ -593,7 +625,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH5-002</span><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH5-002</span><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">Activity restrictions are asserted on an OWL property the ontology never declares</span>
     </div>
     <div class="rec-body">
@@ -621,7 +653,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH5-001</span><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH5-001</span><span class="pill p-crit">Critical</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">The service-layer figure contradicts its own caption, the text, and the code</span>
     </div>
     <div class="rec-body">
@@ -650,7 +682,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH4-001</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH4-001</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">Multi-tenancy is described as absolute; the code exempts every admin</span>
     </div>
     <div class="rec-body">
@@ -675,7 +707,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH5-003</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH5-003</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">Three "ComparisonService methods" are route handlers with inline SQL</span>
     </div>
     <div class="rec-body">
@@ -691,7 +723,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH5-004</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH5-004</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">ValidationService is described as running the pipeline; it is never called by it</span>
     </div>
     <div class="rec-body">
@@ -706,7 +738,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH5-005</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH5-005</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">"Scoped to the <code>pca:classes</code> named graph" does not happen</span>
     </div>
     <div class="rec-body">
@@ -725,7 +757,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH7-005</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH7-005</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">The planted-error design table is arithmetically wrong</span>
     </div>
     <div class="rec-body">
@@ -744,7 +776,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH7-008</span><span class="pill p-major">Major</span><span class="pill p-out">Likely</span>
+      <span class="rec-id">CH7-008</span><span class="pill p-major">Major</span><span class="pill p-out">Likely</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">The "confusion matrix" is not one, and precision/recall are never defined</span>
     </div>
     <div class="rec-body">
@@ -765,7 +797,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH7-009</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH7-009</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">The chapter promises appendix tables that do not exist</span>
     </div>
     <div class="rec-body">
@@ -780,7 +812,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <div class="rec">
     <div class="rec-head">
-      <span class="rec-id">CH8-001</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span>
+      <span class="rec-id">CH8-001</span><span class="pill p-major">Major</span><span class="pill p-out">Confirmed</span><span class="pill p-pass">Resolved 28 Aug</span>
       <span class="rec-title">Unsupported claims in the conclusion: "six iterations", "fully open", "no comparable public system"</span>
     </div>
     <div class="rec-body">
@@ -801,59 +833,59 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
 <section id="moderate">
   <div class="h2rule"><span class="h2num">06</span><h2>Moderate findings</h2></div>
-  <p>Meaningful weaknesses that will reduce the grade without invalidating the work. All are confirmed against a primary source unless marked otherwise.</p>
+  <p>Meaningful weaknesses that will reduce the grade without invalidating the work. All are confirmed against a primary source unless marked otherwise.</p><p style="font-size:13.5px;color:var(--muted)">Status tags in this section reflect the 28 August re-check. Rows without a tag were <em>not</em> re-audited in that pass and may since have been fixed &mdash; absence of a tag is not a claim that the finding still stands.</p>
 
   <div class="tw">
   <table>
     <thead><tr><th>ID</th><th>Location</th><th>Problem and evidence</th><th>Correction</th></tr></thead>
     <tbody>
       <tr>
-        <td class="num">CH1-002</td>
+        <td class="num">CH1-002<br><span class="pill p-pass">Resolved 28 Aug</span></td>
         <td>Ch. 1 ¶2<br>Glossary</td>
         <td>Chapter 1 says IDO "defines a class hierarchy with five top levels: <em>Object</em>, <em>Dependent</em>, <em>Temporal</em>, <em>Prescriptive</em> and <em>Actual</em>". <code>appendices/glossary.tex</code> defines IDO as "an upper-level ontology with <strong>three</strong> mutually exclusive top-level categories: Object, Dependent, and Temporal". The thesis contradicts itself, and the introduction dismisses two of its own five categories as "not discussed in this paper".</td>
-        <td>Settle it against the ISO 23726-3 text, make both places agree, and cite the standard rather than only the PCA web page. If Prescriptive and Actual are genuinely outside scope, say so in the scope section rather than in a parenthesis.</td>
+        <td><strong>Fixed.</strong> Chapter 1 now reads "three mutually exclusive top-level categories: <em>Object</em>, <em>Dependent</em>, <em>Temporal</em>", matching the glossary word for word. The remaining axis is handled better than this review suggested: instead of dropping it, the text adds "a separate <em>Specified</em>/<em>Actual</em> distinction, not discussed further in this thesis". That is the more accurate reading, and the ontology file confirms it: <code>IDO Core.ttl</code> declares an <code>owl:AllDisjointClasses</code> axiom over exactly <code>{lis:Dependent, lis:Object, lis:Temporal}</code>, while <code>lis:Actual owl:disjointWith lis:Specified</code> is a separate two-member axiom. Five classes do sit at the root of the file, but only three form a mutually exclusive partition. The original sentence was therefore wrong twice over: it presented all five as one partition, and it named the fifth class <em>Prescriptive</em>, which does not exist in the ontology &mdash; the class is <code>lis:Specified</code>.<br><br>The citation half of this correction is still outstanding under <code>REF-002</code>: the claim remains sourced to the PCA web page rather than to ISO 23726-3 itself.</td>
       </tr>
       <tr>
-        <td class="num">CH1-003</td>
+        <td class="num">CH1-003<br><span class="pill p-pass">Resolved 28 Aug</span></td>
         <td>Ch. 1 §1.2</td>
-        <td>"seven modules of the PCA Reference Data Services: core ontology, the equipment ontology, the process ontology, the unit-of-measure ontology, the datasheet ontology, the <strong>core-collect</strong> ontology, and the ChEBI chemical substance adaptation." The project's <code>IDO-PCA RDL/</code> folder contains <em>PLM Core</em>, <em>PLM Equipment</em>, <em>PLM Process</em>, <em>PLM Uom</em>, <em>PLM Datasheet</em>, <em>PLM Chebi-adapt</em>, <em>PLM Full</em>, plus <em>IDO Core</em> and <em>LIS-14</em>. No core-collect module is present; the list appears to come from the RDS website, not from what was loaded.</td>
-        <td>List the files that were actually loaded, with their sizes or triple counts and the download date, and separate the PCA RDL modules from the IDO/LIS-14 upper ontology — they are different artefacts and the thesis currently conflates them.</td>
+        <td><strong>Correction to this review.</strong> The original finding claimed "no core-collect module is present". That was wrong: <code>PLM Full.ttl</code> <em>is</em> the core-collect ontology — its base IRI is <code>…/plm/ont/core-collect</code> and it imports chebi-adapt, equipment, imf-vocab and uom. The file name on disk simply does not match the module name. Apologies; the finding was right for the wrong reason.<br><br>The real problem was narrower and is confirmed: of the seven modules Chapter 1 listed, only <strong>four are loaded</strong> — core, process, equipment and uom. Triple counts support this: those four hold 486 + 821 + 7,955 + 15,040 = 24,302 triples, and with the IDO upper ontology that <code>plm/ont/core</code> imports (2,214) they come to roughly the 26,056 triples the verification report measures in the core named graph, allowing for deduplication. Adding datasheet (359) and chebi-adapt (1,395) would overshoot.</td>
+        <td><strong>Fixed 27 Aug.</strong> §1.2 now names the four loaded modules with their official PCA IRIs, states that IDO arrives as a dependency of <code>plm/ont/core</code> rather than as a separate choice, and says explicitly that datasheet, chebi-adapt and core-collect are not loaded. Optionally, the <code>pca2024rdl</code> bib note still enumerates all seven modules; that is accurate as a description of the RDS catalogue and no longer conflicts with the text.</td>
       </tr>
       <tr>
-        <td class="num">CH1-004</td>
+        <td class="num">CH1-004<br><span class="pill p-pass">Resolved 28 Aug</span></td>
         <td>Ch. 1, Ch. 5,<br>App. A</td>
-        <td>The same namespace <code>http://rds.posccaesar.org/ontology/lis14/rdl/</code> is bound to <code>lis:</code> in Listing A.1 and to <code>ido:</code> in Listings A.2–A.8; Chapter 1 uses <code>lis:hasQuality</code>/<code>lis:participantIn</code> in one sentence and <code>ido:hasQuality</code>/<code>ido:participatesIn</code> two sentences later. Listing A.1 writes <code>lis:InanimatePhysicalObject</code>, Listing A.5 writes <code>ido:InanimatePhysicalObject</code>.</td>
-        <td>Declare the prefix bindings once, early, in a short table; use one prefix throughout. This is cosmetic on its own but it is what made <code>CH5-002</code> possible.</td>
+        <td><strong>Fixed by a full rename to <code>lis:</code>.</strong> 245 occurrences replaced across the code and evidence (<code>graphdb.py</code> 22, <code>ontology_service.py</code> 3, <code>test_ontology_service.py</code> 4, <code>ontology_verification_suite.py</code> 4, <code>validation_evaluation.py</code> 4, the Centrifugal Pump TTL 70, the verification report JSON 69 and MD 69), plus 108 across the thesis (Ch 1 6, Ch 5 6, Ch 7 75, Appendix A 21). No <code>ido:</code> token remains in either tree. The rename is semantically a no-op and this was verified rather than assumed: the renamed TTL re-parses under rdflib to the same 276 triples and 69 <code>owl:someValuesFrom</code> restrictions, with <code>owl:onProperty</code> expanding to 48 <code>&hellip;/lis14/rdl/hasQuality</code> and 21 <code>&hellip;/lis14/rdl/participantIn</code> &mdash; identical to before. All five touched Python files compile and the report JSON still parses.</td>
+        <td><strong>Done, and now fully re-verified.</strong> Chapter 1 also carries a sentence explaining the lineage &mdash; that IDO is published in the <code>lis14</code> namespace because it began as ISO/TS 15926-14, and that the thesis follows PCA's own files in abbreviating it <code>lis:</code> &mdash; so the prefix no longer looks disconnected from the prose about IDO. <strong>Figure 7.1 has been regenerated (27 Aug):</strong> GraphDB was reloaded from scratch, the renamed TTL reloaded, and <code>ontology_verification_suite.py</code> re-run; the current <code>three_way_counts.png</code> now reads <code>lis:hasQuality</code> / <code>lis:participantIn</code> on its axis labels. The backend suite (498/498) and the validation evaluation script were also re-run on the new prefix; no discrepancy found.</td>
       </tr>
       <tr>
-        <td class="num">CH4-002</td>
+        <td class="num">CH4-002<br><span class="pill p-pass">Resolved 28 Aug</span></td>
         <td>Fig. 5.6 caption</td>
         <td>"…the GraphDBClient's communication with the <strong>IDO and PCA RDL repositories</strong>". The figure itself draws one repository, <code>pca_rdl</code>. The code confirms it: every query in <code>graphdb.py</code> passes <code>repository=self.pca_rdl_repository</code>. A second setting, <code>graphdb_repository = "arrow_mapper"</code>, exists in <code>settings.py</code> but is never used for a query.</td>
-        <td>Correct the caption to name one repository. If the unused <code>arrow_mapper</code> setting is dead configuration, remove it; if it is intentional headroom, say so.</td>
+        <td><strong>Fixed.</strong> The caption now reads "…the GraphDBClient's communication with the <code>pca_rdl</code> repository…", naming the single repository the diagram already drew — the image itself never showed an IDO box, only the caption text was wrong. Re-checked by rendering the figure directly: it shows Backend &rarr; GraphDBClient &rarr; a single <code>pca_rdl</code> box. One new, smaller residue surfaced while doing this: inside that box the diagram still labels the named-graph layer <code>pca:classes (core)</code>, which is the same stale name <code>CH5-005</code> already removed from the prose (the actual core graph IRI is <code>…/plm/ont/core</code>). The unused <code>arrow_mapper</code> setting in <code>settings.py</code> was left as-is; it's dead configuration, not a thesis-accuracy problem.</td>
       </tr>
       <tr>
-        <td class="num">CH4-003</td>
+        <td class="num">CH4-003<br><span class="pill p-pass">Resolved 28 Aug</span></td>
         <td>Ch. 4 §4.3<br>Ch. 5 §5.2.2</td>
         <td>§4.3: "a short-lived access token and a seven-day refresh token, bounding the damage a stolen access token can do." §5.2.2 and <code>docker-compose.yml</code> put the access token at 8 hours (<code>ACCESS_TOKEN_EXPIRE_MINUTES: 480</code>), with no revocation list. An 8-hour bearer token is not short-lived, and the damage bound is weak.</td>
-        <td>State the lifetime in §4.3, drop "short-lived", and move the honest sentence that is already in §5.2.2 ("Token revocation would need a blacklist, listed as future work") up into the design chapter where the claim is made.</td>
+        <td><strong>Fixed.</strong> <code>ACCESS_TOKEN_EXPIRE_MINUTES</code> is now 5 in both <code>.env</code> and <code>.env.example</code>, and "short-lived" is now an accurate description. One thing surfaced while checking this: pydantic-settings loads <code>Settings</code> with <code>env_file=".env"</code>, but a literal environment variable always wins over the <code>.env</code> file, and <code>docker-compose.yml</code> was independently hardcoding <code>ACCESS_TOKEN_EXPIRE_MINUTES: 480</code> in the backend service&#39;s <code>environment:</code> block &mdash; so the <code>.env</code> edit alone would not have changed anything for a container started with <code>docker compose up</code>, which is the deployment the thesis describes. That literal has now also been changed to 5, so the two files agree and the deployed value matches what §5.2.2 will say. §5.2.2 now reads "an access token (HS256, 5 minutes)" instead of 8 hours. The revocation gap is unchanged and still correctly disclosed as future work in §5.2.2; §4.3 does not repeat the "stolen token" damage-bound claim in a way that needs softening further now that the window is genuinely short.</td>
       </tr>
       <tr>
-        <td class="num">CH5-006</td>
+        <td class="num">CH5-006<br><span class="pill p-pass">Resolved 28 Aug</span></td>
         <td>Ch. 4 §4.2.4<br>Ch. 5 §5.1</td>
         <td><code>CompanyMappingQuality</code> and <code>CompanyMappingPotential</code> both carry a <code>confidence_score</code> column (<code>models.py</code> lines 222, 247), written as a hardcoded <code>1.0</code> at <code>document_service.py</code> lines 280 and 310; the validation request schemas carry a matching <code>confidence: Optional[float]</code>. The thesis never mentions confidence anywhere, and §1.2 explicitly places "auto-mapping through AI or machine-learning based processes" out of scope.</td>
-        <td>Either describe the column and say why it is fixed at 1.0 (vestigial from an abandoned scoring feature is a perfectly acceptable answer), or remove it. Leaving an undocumented confidence score in a schema whose thesis rules out automated matching invites exactly the wrong question.</td>
+        <td><strong>Removed, not documented.</strong> The column is gone from <code>models.py</code>, the two hardcoded <code>confidence_score=1.0</code> writes are gone from <code>document_service.py</code>, and the dead <code>confidence: Optional[float]</code> field is gone from both request schemas in <code>validation.py</code> &mdash; a repository-wide check found zero remaining references in the backend. The frontend&#39;s matching dead field (<code>MappingTable.jsx</code>, a <code>confidence: null</code> default on new custom rows) is gone too. The live database column was dropped with <code>ALTER TABLE ... DROP COLUMN confidence_score</code> on both tables, and the regenerated ER diagram (via SchemaSpy, reverse-engineered from the live schema rather than hand-drawn) confirms both tables no longer list it. Since the thesis never mentioned confidence anywhere, no prose correction was needed &mdash; this is a pure code/schema fix. The backend suite was re-run on 28 Aug against the changed <code>document_service.py</code>: 498/498 passing, zero failures or errors, including every <code>document_service</code> and <code>routes_documents</code> test &mdash; no regression. Total backend statement count dropped from 5873 to 5869 (the four removed lines); statement coverage held at 100% and branch coverage at 96.3% (549/570), unchanged. Table 7.7 has now been refreshed to match exactly: API routes 609&rarr;607, Models 161&rarr;159, Application total 2398&rarr;2394, Reported total 5873&rarr;5869 (verified against the fresh <code>backend_coverage.json</code> by summing every file in each module group, not just spot-checked). Every other row &mdash; Services, Infrastructure, Schemas, Shared utilities, Application root, Test modules, and all branch-coverage figures &mdash; is unchanged, confirming the removal touched only <code>models.py</code> and <code>validation.py</code> as expected.</td>
       </tr>
       <tr>
-        <td class="num">CH5-007</td>
+        <td class="num">CH5-007<br><span class="pill p-pass">Resolved 28 Aug</span></td>
         <td>Ch. 5 §5.5</td>
         <td>"It reads database credentials, JWT secrets, GraphDB settings, <strong>rate-limit settings</strong>, and CORS origins from environment variables." <code>auth_service.py</code> hardcodes <code>rate_limit_minutes = 15</code> and the threshold <code>recent_attempts &gt;= 5</code>. The <code>RATE_LIMIT_ENABLED</code>, <code>RATE_LIMIT_REQUESTS</code> and <code>RATE_LIMIT_WINDOW_SECONDS</code> variables set in <code>docker-compose.yml</code> are never read; <code>settings.py</code> has no fields for them.</td>
-        <td>Either wire the settings through (a three-line change that makes the sentence true) or remove rate limiting from the list and note the values are fixed constants.</td>
+        <td><strong>Wired through.</strong> <code>settings.py</code> now declares <code>rate_limit_enabled: bool</code>, <code>rate_limit_requests: int</code>, and <code>rate_limit_window_seconds: int</code> (defaults 5 and 900, matching the existing <code>.env</code> and <code>docker-compose.yml</code> values, which needed no change since they were already correct &mdash; only the code wasn't reading them). <code>auth_service.py</code> now gates the whole check on <code>settings.rate_limit_enabled</code>, and uses <code>settings.rate_limit_requests</code> and <code>settings.rate_limit_window_seconds</code> in place of the two hardcoded literals; the user-facing message is now built from the actual window instead of a fixed "15 minutes" string. Behaviour is unchanged at the defaults (5 attempts / 900s = 15 min, matching Ch. 4 §4.3 and Ch. 5 §5.2.2), and <code>test_auth_service.py::test_rate_limiting</code> only asserts the error type rather than the exact count or message, so it needed no change. The Ch. 5 §5.5 sentence is now literally true. The suite was re-run on 28 Aug against the new code: 498/498 passing, zero failures, <code>test_rate_limiting</code> included. As expected, coverage shifted by a small, fully explained amount: <code>auth_service.py</code> gained 2 statements and 2 branches (the new guard and the derived-minutes line), <code>settings.py</code> gained 3 statements and 0 branches (three plain field declarations). Backend branch coverage moved from 96.3% to 96.2% (550/572) because the <code>rate_limit_enabled</code> guard's disabled path is never exercised by any fixture &mdash; the same class of partial branch already documented for the cross-company enrichment loop and the validation services' sentinel checks. Table 7.7, the top-line summary table, NFR7, and the overall-verdict table have all been refreshed to the new exact figures: Services 1056&rarr;1058, Infrastructure 373&rarr;376, Application total 2394&rarr;2399 statements / 544&rarr;546 branches / 96.1%&rarr;96.0%, Reported total 5869&rarr;5874 statements / 570&rarr;572 branches / 96.3%&rarr;96.2%, and the prose's "21 partial branches" &rarr; "22", with the new one named explicitly.</td>
       </tr>
       <tr>
-        <td class="num">CH5-008</td>
+        <td class="num">CH5-008<br><span class="pill p-pass">Resolved 28 Aug</span></td>
         <td>Ch. 5 §5.6</td>
         <td>"PostgreSQL 15 with a named volume for data persistence. <strong>Init scripts create the application database.</strong>" <code>docker-compose.yml</code> mounts no <code>docker-entrypoint-initdb.d</code> volume and there are no init scripts in the repository; the database is created by the <code>POSTGRES_DB</code> environment variable. Separately, nothing in the compose file creates the <code>pca_rdl</code> GraphDB repository or loads the ontology modules — both are manual steps that NFR4's "single command" claim quietly depends on.</td>
-        <td>Correct the init-script sentence. More importantly, state honestly what "single-command deployment" covers: bringing four healthy containers up, not provisioning the triple store. If repository creation and ontology loading can be scripted into the compose startup, do it — that would make NFR4 a genuinely strong result.</td>
+        <td><strong>Fixed in the text, both halves.</strong> The false init-script sentence is gone: the §5.6 <code>postgres</code> bullet now states that the database is created by the image’s own first-run initialisation from <code>POSTGRES_DB</code>, and that the schema is created by the backend at startup, where the FastAPI lifespan hook calls <code>init_db()</code> to issue SQLAlchemy’s <code>create_all()</code> and then inserts the default <code>System</code> company and administrator account &mdash; verified against <code>main.py</code> and <code>database.py</code>. The <code>graphdb</code> bullet no longer claims the container ships "with the PCA RDL repository", and no longer describes the 60-second start period as being "for ontology loading"; it now states that the compose file starts an empty instance, that the <code>pca_rdl</code> repository must be created manually through the GraphDB Workbench, and that an administrator then loads the core PCA&nbsp;RDL ontology through ArrowMapper’s own Ontology Management page. That last route was verified to exist rather than assumed: <code>POST /api/v1/ontology/load</code> in <code>api/routes/ontology.py</code> is admin-gated via <code>get_admin_user</code>, takes file + source + named graph, and targets the default <code>PCA_RDL_REPOSITORY</code>; the page driving it is <code>pages/admin/OntologyManagement.jsx</code>. The NFR4 half is handled at the requirement definition rather than in §5.6, so everything downstream inherits the scope: the NFR4 row in Ch. 3 now reads "deployable using a single command with docker-compose (except one-time GraphDB repository creation and ontology loading)". The §7.7 measurement and its 31.5&nbsp;s / 4-of-4-healthy result are unchanged and still pass &mdash; what changed is that the requirement no longer promises more than the test measures.</td>
       </tr>
       <tr>
         <td class="num">CH5-009</td>
@@ -892,7 +924,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <td>Give RO2 at least a lightweight measured result — for example, the number of clicks and the number of API calls required to map one class end to end, versus the number of ontology terms a user would otherwise have to locate by hand; or a cache hit-rate measurement on <code>useOntologyCache</code> across a realistic editing session. Something measured is worth more than a fourth cross-reference.</td>
       </tr>
       <tr>
-        <td class="num">GEN-001</td>
+        <td class="num">GEN-001<br><span class="pill p-open">Open</span></td>
         <td>Ch. 4, Ch. 5, Ch. 7</td>
         <td>Three endpoint counts, never reconciled. Table 4.1 lists 44 planned endpoints; Chapter 5's per-service lists total 44 (9+5+13+4+4+2+5+2); the code registers 44 router operations; NFR1 reports "45/45 endpoints"; NFR6 reports "46/46 operations documented". The gap is the two untagged root operations — <code>GET /</code> and <code>GET /health</code>, which <code>NFR6_OpenAPI_Results.json</code> records as <code>"(untagged)": 2</code> — but NFR1 covers 45 of the 46.</td>
         <td>State once, early in Chapter 5, that the API exposes 44 versioned endpoints plus a root and a health probe, 46 operations in the OpenAPI document. Then use one consistent number, and explain which operation NFR1 omits.</td>
@@ -916,7 +948,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
         <td>Add sources where the design chapter takes a position: a REST/HTTP reference for the verb and status-code conventions, a multi-tenancy pattern reference for the shared-schema-with-tenant-key choice, and a reference for the 404-over-403 information-disclosure argument. In Chapter 7, cite the evaluation methods themselves — fault seeding / mutation-style evaluation for the planted-error study, and a source for treating statement coverage as a quality proxy (and its known limits).</td>
       </tr>
       <tr>
-        <td class="num">REF-002</td>
+        <td class="num">REF-002<br><span class="pill p-open">Open</span></td>
         <td><code>references.bib</code></td>
         <td>Four issues. (a) <code>ontotext2023graphdb</code> cites "GraphDB 10.0 Documentation" while the system runs 10.5.0. (b) OM2, the Ontology of Units of Measure, is used in two SPARQL queries and named in §5.3.2 and Appendix A, but never cited. (c) ISO 15926-4 and ISO 23726-3 are asserted as the standards behind PCA RDL and IDO with only the PCA website as source; the standards themselves are not cited. (d) <code>owl:someValuesFrom</code> — the thesis's central construct — is cited to Horrocks et al. 2003, which predates OWL 2; the normative source is the W3C OWL 2 specification.</td>
         <td>Fix the GraphDB version, add Rijgersberg et al. for OM2, add the two ISO standards, and cite the OWL 2 Structural Specification for the restriction semantics. Also refresh the <code>urldate</code> fields — they all read 2025-05-01 in a thesis dated 2026.</td>
@@ -940,7 +972,8 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
       <tr><td class="num">FIG-002</td><td>Ch. 4 / Ch. 5</td><td>Two pairs of near-duplicate figures: the ER diagram appears as Fig. 4.2 (<code>Entity_relationship_diagram_of_the_ArrowMapper_database_schema.png</code>) and again as Fig. 5.1 (<code>ER_diagram.png</code>); the frontend hierarchy appears as Fig. 4.6 and again as Fig. 5.11.</td><td>Keep one of each. If the second genuinely adds something, say in the caption what it adds; otherwise the repetition reads as padding.</td></tr>
       <tr><td class="num">FIG-003</td><td>Whole document</td><td>121 <code>Overfull \hbox</code> warnings in <code>main.log</code>. Long <code>\seqsplit</code> identifiers in narrow table columns are the main cause.</td><td>Widen or re-balance the affected table columns; a Grade 5 document should build clean.</td></tr>
       <tr><td class="num">CH7-014</td><td>Ch. 7 §7.2.1</td><td>Table 7.3 lists all 69 restrictions across roughly four pages of the results chapter. The information is evidence, not argument.</td><td>Move it to Appendix B and leave the three-way count summary in the chapter.</td></tr>
-      <tr><td class="num">CH7-015</td><td>Evidence artefact</td><td><code>validation_evaluation_summary.json</code> records <code>"total_activities_in_ttl": 22</code>, while the TTL contains 21 <code>ido:participatesIn</code> restrictions and the ontology verification report, Table 7.1 and Table 7.2 all say 21. The thesis does not quote the 22, but two archived artefacts describing the same file disagree.</td><td>Find the off-by-one in <code>validation_evaluation.py</code>'s counter so the archived evidence is internally consistent.</td></tr>
+      <tr><td class="num">CH7-015<br><span class="pill p-pass">Resolved 28 Aug</span></td><td>Evidence artefact</td><td><code>validation_evaluation_summary.json</code> records <code>"total_activities_in_ttl": 22</code>, while the TTL contains 21 <code>lis:participantIn</code> restrictions and the ontology verification report, Table 7.1 and Table 7.2 all say 21. The thesis does not quote the 22, but two archived artefacts describing the same file disagree.</td><td><strong>Fixed and re-run confirmed.</strong> It was not a computed miscount: <code>validation_evaluation.py</code> carried the literal <code>"total_activities_in_ttl": 22</code> and a matching hardcoded <code>print</code>. The script was re-run on 27 Aug against the freshly reloaded GraphDB and TTL; the archived <code>validation_evaluation_summary.json</code> now reads <code>21</code>, agreeing with the TTL, the verification report and Tables 7.1&ndash;7.3.</td></tr>
+      <tr><td class="num">CH7-016<br><span class="pill p-pass">Resolved 28 Aug</span></td><td>Evidence artefact</td><td><code>NFR7_Coverage_Results.json</code> (and the chart built from it, Figure 7.x ‘NFR7 Test Coverage’) reports backend <code>statement_coverage_pct: 99.65870307167235</code>, even though the same object states <code>covered_statements: 5874</code>, <code>statements: 5874</code>, <code>missed_statements: 0</code> — a covered-equals-total, zero-missed file whose own percentage should be 100.0, not 99.66. <code>backend_coverage.json</code> confirms 100.0% statement coverage independently. The script (<code>coverage_evaluation_test.py</code>) appears to compute this percentage from <code>pytest-cov</code>’s combined <code>percent_covered</code> field (which factors branches into a single number) rather than the dedicated <code>percent_statements_covered</code> field — the same statement-vs-combined metric confusion already flagged for the backend/frontend split in <code>CH7-006</code>, now surfacing inside NFR7’s own JSON.</td><td>Fixed.</strong> <code>coverage_evaluation_test.py</code> line 70 now reads <code>totals[&quot;percent_statements_covered&quot;]</code> instead of <code>totals[&quot;percent_covered&quot;]</code>. Re-run on 28 Aug: <code>NFR7_Coverage_Results.json</code> now reports <code>&quot;statement_coverage_pct&quot;: 100.0</code>, consistent with its own <code>covered_statements: 5874</code> / <code>statements: 5874</code> / <code>missed_statements: 0</code>. The regenerated chart&#39;s backend bar is now a full, uninterrupted 100.0% green bar with no red sliver.</td></tr>
       <tr><td class="num">CH5-012</td><td>Ch. 5, Ch. 7</td><td>Typos and slips: "Otherhand, <code>UserRoute</code>…" (§5.4.3); "their impact onlong-term maintainability" (§7.3.3); "Rows with some but not all internal fields, produce one warning" (§5.3.1, stray comma); "The layer validates every URI field on quality rows and activity rows otherwise values are empty or placeholder dashes" (§5.3.1, unparseable); "The test use authentication once and reuses the same JWT" (§7.10.1); the Fig. 5.4 caption writes "<code>build_content_json method</code>" where the method is <code>_build_content_json</code>; "Administrators can create new companies, edit existing company details(Section~…).The interface…" (§6.11, missing spaces).</td><td>A careful proofreading pass over Chapters 5 and 7.</td></tr>
       <tr><td class="num">GEN-004</td><td>Front matter</td><td><code>frontmatter/authorcontribution.tex</code> still contains the template's "This text describes all the hard work you've done to publish the aforementioned articles" with three "Some text." items. It is for article-based dissertations and does not belong in a monograph master's thesis.</td><td>Remove it (or confirm <code>includePublications=false</code> suppresses it in the final build).</td></tr>
     </tbody>
@@ -993,7 +1026,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
 
   <h3>Chapter 5 — Implementation</h3>
   <p>The most detailed chapter and, on the whole, accurate: the twelve-table mapping, the nine service classes, the endpoint inventories, the JWT parameters, the bcrypt cost factor, the 15-minute / 5-attempt rate limit, the fifteen audit action categories, the 800 ms IndexedDB debounce, the <code>document-draft::&lt;user_id&gt;</code> key scheme, the <code>viewingHistorical</code> exception, the <code>partialize</code> field set, the rotating log handlers, the health-check chain and every dependency version were all checked against the source and are correct. §5.4.6 on draft persistence is the best-written technical section in the thesis: it explains a real problem, a real design decision, and the failure mode that motivated it.</p>
-  <p>Against that, the chapter carries the largest cluster of defects in the review: a figure that shows two services that do not exist (<code>CH5-001</code>), a section that attributes route logic to a service (<code>CH5-003</code>), a section that attributes the pipeline to a service that never runs it (<code>CH5-004</code>), a named-graph scoping claim that is not implemented (<code>CH5-005</code>), the undeclared OWL property (<code>CH5-002</code>), four smaller factual errors in the infrastructure and deployment sections (<code>CH5-007</code> to <code>CH5-010</code>), an undocumented database column (<code>CH5-006</code>), and the document's only undefined cross-reference (<code>REF-003</code>).</p>
+  <p>Against that, the chapter carries the largest cluster of defects in the review: a figure that shows two services that do not exist (<code>CH5-001</code>), a section that attributes route logic to a service (<code>CH5-003</code>), a section that attributes the pipeline to a service that never runs it (<code>CH5-004</code>), a named-graph scoping claim that is not implemented (<code>CH5-005</code>), the undeclared OWL property (<code>CH5-002</code>), four smaller factual errors in the infrastructure and deployment sections (<code>CH5-007</code> to <code>CH5-010</code>), an undocumented database column since removed (<code>CH5-006</code>), and the document's only undefined cross-reference (<code>REF-003</code>).</p>
   <p>The pattern is consistent: the parts written from the code are right; the parts written from the design intent are where the drift is. That is worth knowing when you revise, because it tells you where to look.</p>
   <dl class="chapstat">
     <div><dt>Academic quality</dt><dd>Acceptable</dd></div>
@@ -1061,7 +1094,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
       <tr><td>Research objectives</td><td>Ch. 1 RO1–RO5</td><td>Ch. 7 Table 7.11; Ch. 8 §8.2</td><td class="no">Partly</td><td>RO3–RO5 are stated as outcomes in Ch. 1 and evaluated as mechanisms in Ch. 7. Ch. 7 concedes the gap three times.</td></tr>
       <tr><td>OWL activity property</td><td>Ch. 1: <code>lis:participantIn</code></td><td>Ch. 1/5/7/App. A, code, TTL: <code>ido:participatesIn</code></td><td class="no">No</td><td><code>CH5-002</code> — the ontology declares <code>participantIn</code>. Critical.</td></tr>
       <tr><td>IDO top-level categories</td><td>Ch. 1: five</td><td>Glossary: three</td><td class="no">No</td><td><code>CH1-002</code></td></tr>
-      <tr><td>PCA RDL modules</td><td>Ch. 1 §1.2: seven, incl. core-collect</td><td><code>IDO-PCA RDL/</code>: six PLM modules + IDO Core + LIS-14 + PLM Full</td><td class="no">No</td><td><code>CH1-003</code></td></tr>
+      <tr><td>PCA RDL modules</td><td>Ch. 1 §1.2 (rev. 27 Aug): four — core, process, equipment, uom</td><td>Triple counts reconcile with the 26,056-triple core graph; datasheet and chebi-adapt do not</td><td class="yes">Yes</td><td><code>CH1-003</code> resolved. <code>PLM Full.ttl</code> is the core-collect module despite its file name.</td></tr>
       <tr><td>Database tables</td><td>Ch. 4 §4.2: 12</td><td>Ch. 5 Table 5.1: 12; <code>models.py</code>: 12</td><td class="yes">Yes</td><td>Names, classes and <code>__tablename__</code> values all match.</td></tr>
       <tr><td>Service classes</td><td>Ch. 5 §5.2 text: nine</td><td>Fig. 5.2: twelve boxes; code: nine classes + audit module</td><td class="no">No</td><td><code>CH5-001</code>. Text is right, figure is wrong.</td></tr>
       <tr><td>Route modules</td><td>Ch. 4 §4.3 and Ch. 5 §5.5.1: eight</td><td>Fig. 5.2: nine incl. export/section, omits audit; code: eight</td><td class="no">No</td><td><code>CH5-001</code></td></tr>
@@ -1070,19 +1103,19 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
       <tr><td>Completeness fields</td><td>Ch. 3 §3.2.5: name, URI, unit, data type / name, URI, return type</td><td><code>shacl_validation_service.py</code></td><td class="yes">Yes</td><td>Exact match, including the unmapped-row single-warning behaviour.</td></tr>
       <tr><td>Validation orchestration</td><td>Ch. 5 §5.3: ValidationService runs the pipeline</td><td><code>routes/validation.py</code>: route orchestrates Shacl/Owl services</td><td class="no">No</td><td><code>CH5-004</code></td></tr>
       <tr><td>Comparison service methods</td><td>Ch. 5 §5.2.5: three service methods</td><td><code>routes/comparison.py</code>: three route handlers</td><td class="no">No</td><td><code>CH5-003</code></td></tr>
-      <tr><td>GraphDB repositories</td><td>Ch. 5 §5.3.1 and code: one (<code>pca_rdl</code>)</td><td>Fig. 5.6 caption: "IDO and PCA RDL repositories"</td><td class="no">No</td><td><code>CH4-002</code></td></tr>
+      <tr><td>GraphDB repositories</td><td>Ch. 5 §5.3.1 and code: one (<code>pca_rdl</code>)</td><td>Fig. 5.6 caption (fixed 27 Aug): "<code>pca_rdl</code> repository"</td><td class="yes">Yes</td><td><code>CH4-002</code> — resolved. Diagram itself still labels the named-graph box <code>pca:classes</code>; see <code>CH5-005</code> residue.</td></tr>
       <tr><td>GraphDB version</td><td>Ch. 3, 4, 5 and compose: 10.5.0</td><td>Fig. 5.2: "GraphDB 10.0"; bib: "GraphDB 10.0 Documentation"</td><td class="no">No</td><td><code>CH5-001</code>, <code>REF-002</code></td></tr>
-      <tr><td>Access-token lifetime</td><td>Ch. 4 §4.3: "short-lived"</td><td>Ch. 5 §5.2.2 and compose: 8 hours (480 min)</td><td class="no">Partly</td><td><code>CH4-003</code></td></tr>
-      <tr><td>Rate limit</td><td>Ch. 4 §4.3 and Ch. 5 §5.2.2: 5 failures / 15 min / per IP</td><td><code>auth_service.py</code>: identical, but hardcoded</td><td class="yes">Yes</td><td>Values correct; Ch. 5 §5.6's "read from environment variables" is not (<code>CH5-007</code>).</td></tr>
+      <tr><td>Access-token lifetime</td><td>Ch. 4 §4.3: "short-lived"</td><td>Ch. 5 §5.2.2 and compose (fixed 28 Aug): 5 min</td><td class="yes">Yes</td><td><code>CH4-003</code> — resolved; <code>.env</code> and the previously-hardcoded <code>docker-compose.yml</code> value now agree at 5 minutes.</td></tr>
+      <tr><td>Rate limit</td><td>Ch. 4 §4.3 and Ch. 5 §5.2.2: 5 failures / 15 min / per IP</td><td><code>auth_service.py</code> (fixed 28 Aug): read from <code>settings.rate_limit_*</code></td><td class="yes">Yes</td><td><code>CH5-007</code> &mdash; resolved; Ch. 5 §5.5's "read from environment variables" claim is now true.</td></tr>
       <tr><td>Tenant isolation</td><td>Ch. 4 §4.3 and NFR3: absolute</td><td><code>deps.py</code>, <code>routes/documents.py</code>: admins exempt</td><td class="no">No</td><td><code>CH4-001</code></td></tr>
       <tr><td>Named-graph scoping</td><td>Ch. 5 §5.3.2, App. A §A.1, Fig. 5.6: <code>pca:classes</code></td><td>Repository contains only <code>…plm/ont/core</code> and the custom graph</td><td class="no">No</td><td><code>CH5-005</code></td></tr>
       <tr><td>Frontend stack versions</td><td>Ch. 1, 3, 5: React 18, Zustand, MUI, Axios, Router 6, idb-keyval 6.3</td><td><code>package.json</code>: 18.2, 4.4, 5.15, 1.6, 6.20, 6.3</td><td class="yes">Yes</td><td>All correct.</td></tr>
       <tr><td>Backend stack versions</td><td>Ch. 3, 4: FastAPI, SQLAlchemy 2.0, PostgreSQL 15, Python 3.11-slim</td><td><code>requirements.txt</code>, compose, Dockerfile</td><td class="yes">Yes</td><td>SQLAlchemy 2.0.23, postgres:15-alpine confirmed.</td></tr>
       <tr><td>Test totals</td><td>Ch. 3 §3.1: 1005 test cases</td><td>Ch. 7: 486 backend + 519 frontend; <code>backend_junit.xml</code>: 486</td><td class="yes">Yes</td><td>486 + 519 = 1005. Zero failures, errors or skips confirmed in the JUnit output.</td></tr>
       <tr><td>Restriction counts</td><td>Ch. 7 Tables 7.1–7.3: 69 = 48 + 21</td><td>TTL, <code>ontology_verification_report.json</code></td><td class="yes">Yes</td><td>Confirmed by direct count of the TTL.</td></tr>
-      <tr><td>Activity count in TTL</td><td>Ch. 7 and ontology report: 21</td><td><code>validation_evaluation_summary.json</code>: 22</td><td class="no">No</td><td><code>CH7-015</code>. Two artefacts disagree; the thesis quotes the right one.</td></tr>
+      <tr><td>Activity count in TTL</td><td>Ch. 7 and ontology report: 21</td><td><code>validation_evaluation_summary.json</code> (re-run 27 Aug): 21</td><td class="yes">Yes</td><td><code>CH7-015</code> — resolved and re-verified: the fresh run reads <code>"total_activities_in_ttl": 21</code>, matching every other artefact.</td></tr>
       <tr><td>Planted-error totals</td><td>Ch. 7 Table 7.4: 15 + 8 = 24</td><td>Table 7.6 grid: 16 + 8 = 24</td><td class="no">No</td><td><code>CH7-005</code></td></tr>
-      <tr><td>Frontend coverage</td><td>Ch. 7: "above 91% on every module"</td><td><code>frontend_coverage.json</code>: min 70.98%</td><td class="no">No</td><td><code>CH7-003</code></td></tr>
+      <tr><td>Frontend coverage</td><td>Ch. 7 (fixed 28 Aug): "above 94% on every module"</td><td><code>frontend_coverage.json</code>: min 94.11% (<code>store/idbStorage.js</code>)</td><td class="yes">Yes</td><td><code>CH7-003</code> &mdash; resolved by fixing the underlying coverage, not just the wording.</td></tr>
       <tr><td>Backend coverage scope</td><td>Ch. 7 Table 7.7: 5773 statements, 63 files</td><td><code>backend_coverage.json</code>: 31 of 63 files are tests</td><td class="no">Partly</td><td><code>CH7-006</code>. The 100% figure is real; the denominator is not production code.</td></tr>
       <tr><td>Audit action categories</td><td>Ch. 5 §5.2.6: fifteen</td><td><code>audit_service.py AUDIT_ACTIONS</code>: 15</td><td class="yes">Yes</td><td>—</td></tr>
       <tr><td>Draft persistence</td><td>Ch. 4 §4.5, Ch. 5 §5.4.6, Ch. 6 §6.3, FR24</td><td><code>store/index.js</code>, <code>store/idbStorage.js</code></td><td class="yes">Yes</td><td>800 ms debounce, per-user key, <code>viewingHistorical</code> skip, hydration gate — all verified.</td></tr>
@@ -1280,7 +1313,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
     <li><strong>Re-run NFR4 with a genuine teardown</strong> and report the cold-start figure, noting what the single command does and does not provision. <code>CH7-002</code>, <code>CH5-008</code></li>
     <li><strong>Resolve the OWL property question</strong> — establish whether <code>participatesIn</code> is declared anywhere you loaded; if not, correct the generator, the queries, Appendix A and the artefact, and add a declaration check to the suite. <code>CH5-002</code></li>
     <li><strong>Redraw Figure 5.2</strong> from the current code and check every other figure the same way. <code>CH5-001</code>, <code>CH4-002</code></li>
-    <li><strong>Fix the frontend-coverage sentence</strong> and re-run backend coverage with tests omitted and branches on. <code>CH7-003</code>, <code>CH7-006</code></li>
+    <li><strong>Fix the frontend-coverage sentence</strong> and re-run backend coverage with tests omitted and branches on. <code>CH7-003</code> &mdash; done, real coverage fix, not a wording patch. <code>CH7-006</code></li>
     <li><strong>Correct Table 7.4</strong> and generate it from the JSON. <code>CH7-005</code></li>
     <li><strong>Qualify the tenant-isolation claim</strong> in §4.3 and NFR3, and add the admin probe. <code>CH4-001</code></li>
     <li><strong>Clear the undefined reference</strong> so the build log is clean. <code>REF-003</code></li>
@@ -1296,7 +1329,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding-top:20px;font-siz
     <li>Fix the six factual slips in §5.5 and §5.6 — init scripts, gzip, rate-limit environment variables, pool_pre_ping, the frontend service description, and the access-token lifetime. <code>CH5-007</code> to <code>CH5-010</code>, <code>CH4-003</code></li>
     <li>Reconcile the endpoint counts once and use one number. <code>GEN-001</code></li>
     <li>Fix the IDO category count, the module list, and the prefix bindings. <code>CH1-002</code>, <code>CH1-003</code>, <code>CH1-004</code></li>
-    <li>Document or remove <code>confidence_score</code>. <code>CH5-006</code></li>
+    <li>Document or remove <code>confidence_score</code>. <code>CH5-006</code> &mdash; done, removed from code, schema and diagram.</li>
     <li>Disclose the rate-limiter reset in the security evaluation and add the unknown-user probe. <code>CH7-012</code></li>
     <li>Add citations to Chapters 4 and 7, and fix the four bibliography issues. <code>REF-001</code>, <code>REF-002</code></li>
     <li>Expand the glossary to cover the abbreviations actually used. <code>GEN-002</code></li>

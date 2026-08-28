@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { DocumentWorkspace } from '../pages/DocumentWorkspace';
@@ -76,6 +76,17 @@ jest.mock('../components/editor/OntologySection', () => ({
         )}
       >
         {`Load Section ${section.id}`}
+      </button>
+      <button
+        onClick={() => onSectionLoaded(
+          section.id,
+          section.pcaClass?.classUri || 'http://x/C1',
+          [{}], // row missing pcaUri/internalName entirely
+          [{}],
+          // autoQIds/autoAIds omitted entirely (undefined, not just empty arrays)
+        )}
+      >
+        {`Load Section (sparse) ${section.id}`}
       </button>
     </div>
   ),
@@ -968,6 +979,525 @@ describe('DocumentWorkspace — tabs, navigation, and autosave', () => {
         (s) => s.pcaClass?.classUri === 'http://x/C1'
       );
       expect(section).toBeTruthy();
+    });
+  });
+});
+
+describe('DocumentWorkspace — document loading: draft resumption branches', () => {
+  test('resumes a locally persisted draft as-is when it matches the server version, and save/export payloads fall back correctly for sparse class labels and metadata', async () => {
+    const user = userEvent.setup();
+    documentsAPI.getDocument.mockResolvedValue({ data: { document_id: 'd1' } }); // no document_name/current_version
+    // getLatestVersion stays rejected (beforeEach default) => serverVersion resolves to null,
+    // matching the seeded lastKnownVersion below — this is what makes the draft "resumable".
+    useDocumentStore.setState({
+      documentId: 'd1',
+      lastKnownVersion: null,
+      viewingHistorical: false,
+      validationResults: null,
+      sections: [{
+        id: 'section1',
+        pcaClass: { classUri: 'http://x/C1', classLabel: '' }, // falsy label -> falls back to the URI
+        errorCount: 0,
+        warningCount: 0,
+        qualities: [
+          {
+            id: 'q1', pcaName: 'Q1', pcaUri: 'http://x/q1', symbol: 'T',
+            uomLabel: 'Kelvin', uomSymbol: 'K',
+            internalName: 'IQ1', internalUri: 'http://int/q1', dataType: 'float', internalUnit: 'K',
+          },
+          { id: 'q2', pcaName: 'Q2', pcaUri: 'http://x/q2', internalName: '' }, // no mapping -> [] branch
+        ],
+        activities: [
+          { id: 'a1', pcaName: 'A1', pcaUri: 'http://x/a1', internalName: '' }, // no mapping -> [] branch
+        ],
+      }],
+    });
+    validationAPI.validateAll.mockResolvedValue({
+      data: {
+        overall_status: 'pass',
+        owl: { violations: [] }, shacl: { violations: [] },
+        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        sections: [],
+      },
+    });
+    versionsAPI.saveVersion.mockResolvedValue({ data: { version: '1.1' } });
+
+    // Capture the anchor DocumentWorkspace creates for export, to inspect its filename fallback.
+    const realCreateElement = document.createElement.bind(document);
+    let lastAnchor = null;
+    jest.spyOn(document, 'createElement').mockImplementation((tag) => {
+      const el = realCreateElement(tag);
+      if (tag === 'a') lastAnchor = el;
+      return el;
+    });
+
+    renderWorkspace();
+
+    // The draft is used verbatim — no stub/collapse rewrite, so the section's real data
+    // (from the seeded store, not a fresh server fetch) is what renders immediately.
+    // The draft is used verbatim — its section (id 'section1') is present immediately,
+    // no stub/collapse rewrite and no "Load Section" click needed.
+    await screen.findByTestId('ontology-section');
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /validate/i }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => expect(versionsAPI.saveVersion).toHaveBeenCalledTimes(1));
+    const body = versionsAPI.saveVersion.mock.calls[0][1];
+    expect(body.content_json.Title).toBe(''); // documentMeta.document_name fallback
+    expect(body.content_json.Version).toBe(''); // documentMeta.current_version fallback
+    const savedSection = body.content_json.Ontologydata[0];
+    expect(savedSection.PCA_RDL_Class).toBe('http://x/C1'); // classLabel || classUri fallback
+    expect(savedSection.Mapped_Data.Quality[0].unit).toBe('Kelvin (K)'); // combined uomLabel+uomSymbol
+    expect(savedSection.Mapped_Data.Quality[0].symbol).toBe('T');
+    expect(savedSection.Mapped_Data.Quality[1].company_mapping_quality).toEqual([]); // no internalName -> []
+    expect(savedSection.Mapped_Data.Activities[0].company_mapping_potential).toEqual([]); // no internalName -> []
+
+    await waitFor(() => expect(screen.getByText(/save confirmed/i)).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Export From Dialog' }));
+
+    expect(lastAnchor).toBeTruthy();
+    expect(lastAnchor.download).toBe('document_export.json'); // documentMeta.document_name fallback to 'document'
+    expect(global.URL.createObjectURL).toHaveBeenCalled();
+    const blobArg = global.URL.createObjectURL.mock.calls[
+      global.URL.createObjectURL.mock.calls.length - 1
+    ][0];
+    const text = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsText(blobArg);
+    });
+    const parsed = JSON.parse(text);
+    expect(parsed.Title).toBe(''); // documentMeta.document_name is never set, even after save
+    // documentMeta.current_version was updated to '1.1' by the save that just completed,
+    // so export's fallback (documentMeta?.current_version || '') now resolves truthy.
+    expect(parsed.Version).toBe('1.1');
+    expect(parsed.Ontologydata[0].PCA_RDL_Class).toBe('http://x/C1');
+
+    document.createElement.mockRestore();
+  });
+
+  test('falls back to empty companyId/companyName in save and export payloads when the user has no company info', async () => {
+    const user = userEvent.setup();
+    useAuthStore.setState({
+      user: { user_id: 'u1' }, // no company_id / company_name
+      isAuthenticated: true, isRestoring: false,
+    });
+    validationAPI.validateAll.mockResolvedValue({
+      data: {
+        overall_status: 'pass',
+        owl: { violations: [] }, shacl: { violations: [] },
+        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        sections: [],
+      },
+    });
+    versionsAPI.saveVersion.mockResolvedValue({ data: { version: '1.1' } });
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+    await user.click(screen.getByRole('button', { name: 'Load Section section1' }));
+    await user.click(screen.getByRole('button', { name: /validate/i }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => expect(versionsAPI.saveVersion).toHaveBeenCalledTimes(1));
+    const body = versionsAPI.saveVersion.mock.calls[0][1];
+    const savedSection = body.content_json.Ontologydata.find((s) => s.PCA_RDL_Class_URI === 'http://x/C1');
+    expect(savedSection.Mapped_Data.Quality[0].company_mapping_quality[0].company_id).toBe('');
+    expect(savedSection.Mapped_Data.Activities[0].company_mapping_potential[0].company_id).toBe('');
+
+    await waitFor(() => expect(screen.getByText(/save confirmed/i)).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Export From Dialog' }));
+
+    const blobArg = global.URL.createObjectURL.mock.calls[
+      global.URL.createObjectURL.mock.calls.length - 1
+    ][0];
+    const text = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsText(blobArg);
+    });
+    const parsed = JSON.parse(text);
+    const exportedSection = parsed.Ontologydata.find((s) => s.PCA_RDL_Class_URI === 'http://x/C1');
+    expect(exportedSection.Mapped_Data.Quality[0].company_mapping_quality[0].company_id).toBe('');
+  });
+
+  test('the saved version falls back to the existing document version when the server response omits one', async () => {
+    const user = userEvent.setup();
+    validationAPI.validateAll.mockResolvedValue({
+      data: {
+        overall_status: 'pass',
+        owl: { violations: [] }, shacl: { violations: [] },
+        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        sections: [],
+      },
+    });
+    versionsAPI.saveVersion.mockResolvedValue({ data: {} }); // no version field
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+    await user.click(screen.getByRole('button', { name: /validate/i }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => expect(versionsAPI.saveVersion).toHaveBeenCalledTimes(1));
+    // documentMeta.current_version ('1.0', from the default getDocument mock) is the fallback
+    await waitFor(() => expect(screen.getByText('v1.0')).toBeInTheDocument());
+    expect(useDocumentStore.getState().lastKnownVersion).toBeNull(); // res.data.version ?? null
+  });
+
+  test('a locally persisted draft for a stale server version is discarded with a toast, and the fresh server copy loads instead', async () => {
+    versionsAPI.getLatestVersion.mockResolvedValue({
+      data: { version: '2.0', content_json: buildOntologydata() },
+    });
+    useDocumentStore.setState({
+      documentId: 'd1',
+      lastKnownVersion: '1.0', // stale — server has since moved to 2.0
+      viewingHistorical: false,
+      validationResults: null,
+      sections: [{
+        id: 'stale-section', pcaClass: null, errorCount: 0, warningCount: 0, qualities: [], activities: [],
+      }],
+    });
+    const toast = require('react-hot-toast');
+    renderWorkspace();
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(
+      'A newer version was saved elsewhere. Reloaded the latest version.'
+    ));
+    // Fresh server content rendered, not the stale draft's placeholder section
+    expect(await screen.findByText('Class One')).toBeInTheDocument();
+    expect(screen.queryByText('stale-section')).not.toBeInTheDocument();
+  });
+});
+
+describe('DocumentWorkspace — comparison target: workspace-resolution fallback branches', () => {
+  const version2 = { document_history_id: 'v2', version: '2.0', created_dt: '2024-02-01T00:00:00Z' };
+  const version1 = { document_history_id: 'v1', version: '1.0', created_dt: '2024-01-01T00:00:00Z' };
+
+  beforeEach(() => {
+    versionsAPI.getVersions.mockResolvedValue({ data: { versions: [version2, version1] } });
+  });
+
+  test('a section that was added but never expanded/loaded compares via the "no data yet" fallback without crashing', async () => {
+    const user = userEvent.setup();
+    versionsAPI.getVersion.mockResolvedValue({ data: { version: '1.0', content_json: buildEmptyOntologydata() } });
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    await user.click(screen.getByRole('button', { name: /add ontology section/i }));
+    const sections = await screen.findAllByTestId('ontology-section');
+    const newSection = sections[1];
+    await user.click(within(newSection).getByRole('button', { name: /simulate edit/i }));
+
+    await user.click(screen.getByTestId('ChevronRightIcon').closest('button'));
+    await user.click(screen.getByRole('button', { name: 'Compare v1' }));
+
+    expect(await screen.findByText(/Compare Dialog:/)).toBeInTheDocument();
+  });
+
+  test('a loaded section with no explicit row selection compares via the internalName-mapped-rows fallback', async () => {
+    const user = userEvent.setup();
+    versionsAPI.getVersion.mockResolvedValue({ data: { version: '1.0', content_json: buildEmptyOntologydata() } });
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    await user.click(screen.getByRole('button', { name: 'Load Section section1' }));
+
+    await user.click(screen.getByTestId('ChevronRightIcon').closest('button'));
+    await user.click(screen.getByRole('button', { name: 'Compare v1' }));
+
+    expect(await screen.findByText(/Compare Dialog:/)).toBeInTheDocument();
+  });
+
+  test('base/target comparison versions with empty content_json and no version label resolve without crashing', async () => {
+    const user = userEvent.setup();
+    versionsAPI.getVersion.mockImplementation((docId, verId) => {
+      if (verId === 'v1') return Promise.resolve({ data: { content_json: {} } }); // no Ontologydata/sections, no version
+      if (verId === 'v2') return Promise.resolve({ data: { content_json: {} } });
+      return Promise.reject(new Error('unknown version'));
+    });
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    await user.click(screen.getByTestId('ChevronRightIcon').closest('button'));
+    await user.click(screen.getByRole('button', { name: 'Compare v1' }));
+    expect(await screen.findByText(/Compare Dialog:/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Change Target' }));
+    // targetLabel falls back to `v${targetVersionId}` since the response has no `.version`;
+    // versionOptions[0] (what the mock's "Change Target" always picks) is v2 here.
+    await waitFor(() => expect(screen.getByText('Compare Dialog: v1.0 vs vv2')).toBeInTheDocument());
+  });
+
+  test('selecting a comparison base version with a numerically higher number than the target reports isLeftNewer', async () => {
+    const user = userEvent.setup();
+    // versionOptions (and the mock's "Change Target" button) always resolve to the FIRST
+    // entry of versionHistory — put the lowest version number there so picking a higher
+    // version as the base (v3) and leaving the mock's default target (v1) makes base > target.
+    const version3 = { document_history_id: 'v3', version: '3.0', created_dt: '2024-03-01T00:00:00Z' };
+    versionsAPI.getVersions.mockResolvedValue({ data: { versions: [version1, version3, version2] } });
+    versionsAPI.getVersion.mockResolvedValue({ data: { version: '1.0', content_json: buildEmptyOntologydata() } });
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    await user.click(screen.getByTestId('ChevronRightIcon').closest('button'));
+    await user.click(screen.getByRole('button', { name: 'Compare v3' })); // base = v3 (3.0)
+
+    expect(await screen.findByText('Compare Dialog: v3.0 vs Current workspace')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Change Target' })); // targets versionOptions[0] = v1 (1.0)
+
+    await waitFor(() => expect(screen.getByText('left-newer')).toBeInTheDocument());
+  });
+
+  test('sectionsFromContentJson tolerates missing Quality, legacy Potential-only activities, and unmatched/empty company mappings', async () => {
+    const user = userEvent.setup();
+    const sparseContentJson = {
+      Title: 'Sparse', Version: '1.0',
+      Ontologydata: [
+        {
+          // No "Quality" key at all, and "Activities" is absent too — falls back to legacy "Potential".
+          PCA_RDL_Class: 'Sparse Class', PCA_RDL_Class_URI: 'http://x/Sparse',
+          Mapped_Data: {
+            Potential: [
+              {
+                // No URI -> generated fallback id; mapping only has an unmatched company -> [0] fallback.
+                pca_rdl_function_name: 'Legacy Act', pca_rdl_function_uri: '',
+                company_mapping_potential: [{ company_id: 'other-co', company_mapping_potential_name: 'OtherAct' }],
+              },
+              {
+                // No mapping at all -> ownMapping is undefined -> internalName/uri/returnType fall back to ''.
+                pca_rdl_function_name: 'No Mapping Act', pca_rdl_function_uri: 'http://x/nma',
+                company_mapping_potential: [],
+              },
+            ],
+          },
+        },
+        {
+          // Neither Quality nor Activities/Potential present at all.
+          PCA_RDL_Class: 'Empty Mapped Data', PCA_RDL_Class_URI: 'http://x/Empty',
+          Mapped_Data: {},
+        },
+      ],
+      Metadata: {},
+    };
+    versionsAPI.getVersions.mockResolvedValue({ data: { versions: [version1, version2] } });
+    versionsAPI.getVersion.mockResolvedValue({ data: { version: '1.0', content_json: sparseContentJson } });
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    await user.click(screen.getByTestId('ChevronRightIcon').closest('button'));
+    await user.click(screen.getByRole('button', { name: 'Compare v1' }));
+
+    expect(await screen.findByText(/Compare Dialog:/)).toBeInTheDocument();
+  });
+
+  test('buildFilteredSections and loadComparisonTarget include unselected custom rows via the !pcaUri fallback, and save/export use the empty-URI fallback for them', async () => {
+    const user = userEvent.setup();
+    useDocumentStore.setState({
+      documentId: 'd1',
+      lastKnownVersion: null,
+      viewingHistorical: false,
+      validationResults: null,
+      sections: [{
+        id: 'section1',
+        pcaClass: { classUri: 'http://x/C1', classLabel: 'Test Class' },
+        errorCount: 0, warningCount: 0,
+        qualities: [
+          { id: 'q1', pcaName: 'Q1', pcaUri: 'http://x/q1', internalName: 'IQ1' },
+          { id: 'q2', pcaName: 'Q2', pcaUri: 'http://x/q2', internalName: 'IQ2' },
+          { id: 'q3', pcaName: 'Custom Q', pcaUri: '', internalName: 'CustomQ' }, // custom item, no pcaUri
+        ],
+        activities: [
+          { id: 'a1', pcaName: 'A1', pcaUri: 'http://x/a1', internalName: 'IA1' },
+          { id: 'a2', pcaName: 'Custom A', pcaUri: '', internalName: 'CustomA' }, // custom item, no pcaUri
+        ],
+      }],
+    });
+    versionsAPI.getVersions.mockResolvedValue({ data: { versions: [version1, version2] } });
+    versionsAPI.getVersion.mockResolvedValue({ data: { version: '1.0', content_json: buildEmptyOntologydata() } });
+    validationAPI.validateAll.mockResolvedValue({
+      data: {
+        overall_status: 'pass',
+        owl: { violations: [] }, shacl: { violations: [] },
+        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        sections: [],
+      },
+    });
+    versionsAPI.saveVersion.mockResolvedValue({ data: { version: '1.1' } });
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    // The mock's selection buttons always pick exactly q1/a1 — q2/a2 are excluded, but the
+    // custom (no-pcaUri) q3/a2... wait, a2 here IS the custom row — it stays excluded from
+    // selection but must still be *included* in the filtered output via `!a.pcaUri`.
+    await user.click(screen.getByRole('button', { name: 'Select Quality section1' }));
+    await user.click(screen.getByRole('button', { name: 'Select Activity section1' }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /validate/i }));
+
+    await waitFor(() => expect(validationAPI.validateAll).toHaveBeenCalled());
+    const validatePayload = validationAPI.validateAll.mock.calls[0][0];
+    const validatedSection = validatePayload.sections.find((s) => s.id === 'section1');
+    expect(validatedSection.qualities.map((q) => q.id).sort()).toEqual(['q1', 'q3']);
+    expect(validatedSection.activities.map((a) => a.id).sort()).toEqual(['a1', 'a2']);
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => expect(versionsAPI.saveVersion).toHaveBeenCalledTimes(1));
+    const body = versionsAPI.saveVersion.mock.calls[0][1];
+    const savedSection = body.content_json.Ontologydata[0];
+    const savedQ3 = savedSection.Mapped_Data.Quality.find((q) => q.pca_rdl_quality_name === 'Custom Q');
+    expect(savedQ3.pca_rdl_quality_uri).toBe(''); // pcaUri || '' fallback
+    const savedA2 = savedSection.Mapped_Data.Activities.find((a) => a.pca_rdl_function_name === 'Custom A');
+    expect(savedA2.pca_rdl_function_uri).toBe('');
+
+    await waitFor(() => expect(screen.getByText(/save confirmed/i)).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Export From Dialog' }));
+    const blobArg = global.URL.createObjectURL.mock.calls[
+      global.URL.createObjectURL.mock.calls.length - 1
+    ][0];
+    const text = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsText(blobArg);
+    });
+    const parsed = JSON.parse(text);
+    const exportedQ3 = parsed.Ontologydata[0].Mapped_Data.Quality.find((q) => q.pca_rdl_quality_name === 'Custom Q');
+    expect(exportedQ3.pca_rdl_quality_uri).toBe('');
+
+    // Same custom rows flow through loadComparisonTarget's workspace-target resolution too
+    // (qIds/aIds truthy branch), exercising its own `|| !q.pcaUri` fallback.
+    // Validate has opened the validation panel, which now also renders a ChevronRightIcon
+    // (its own collapse toggle) — the left sidebar's is first in the DOM.
+    await user.click(screen.getAllByTestId('ChevronRightIcon')[0].closest('button'));
+    await user.click(screen.getByRole('button', { name: 'Compare v1' }));
+    expect(await screen.findByText(/Compare Dialog:/)).toBeInTheDocument();
+  });
+});
+
+describe('DocumentWorkspace — remaining loading/save fallback branches', () => {
+  test('handleSectionLoaded tolerates rows missing pcaUri/internalName and an omitted auto-selection', async () => {
+    const user = userEvent.setup();
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+    await user.click(screen.getByRole('button', { name: 'Load Section (sparse) section1' }));
+
+    await waitFor(() => {
+      const section = useDocumentStore.getState().sections.find((s) => s.id === 'section1');
+      expect(section.qualities).toHaveLength(1);
+      expect(section.qualities[0].pcaUri).toBeUndefined();
+    });
+  });
+
+  test('the saved version falls back to an empty string when both the response and the existing document version are missing', async () => {
+    const user = userEvent.setup();
+    documentsAPI.getDocument.mockResolvedValue({ data: { document_id: 'd1' } }); // no current_version
+    validationAPI.validateAll.mockResolvedValue({
+      data: {
+        overall_status: 'pass',
+        owl: { violations: [] }, shacl: { violations: [] },
+        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        sections: [],
+      },
+    });
+    versionsAPI.saveVersion.mockResolvedValue({ data: {} }); // no version field
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+    await user.click(screen.getByRole('button', { name: /validate/i }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => expect(versionsAPI.saveVersion).toHaveBeenCalledTimes(1));
+    // savedVersion resolves to '' — falsy, so the confirmation dialog never opens
+    expect(screen.queryByText(/save confirmed/i)).not.toBeInTheDocument();
+    expect(useDocumentStore.getState().lastKnownVersion).toBeNull();
+  });
+
+  test('loadVersionHistory tolerates a response with no versions field', async () => {
+    versionsAPI.getVersions.mockResolvedValue({ data: {} });
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+    await waitFor(() => expect(versionsAPI.getVersions).toHaveBeenCalled());
+  });
+
+  test('an initial document load in legacy sections format with a sparse (no qualities/activities) section builds mappings without crashing', async () => {
+    versionsAPI.getLatestVersion.mockResolvedValue({
+      data: {
+        version: '2.0',
+        content_json: {
+          sections: [
+            // No qualities/activities keys at all — forces the `?? 0` / `|| []` fallbacks;
+            // placed first so hasContent's .some() must evaluate past it to the next section.
+            { id: 'legacy-sparse', pcaClass: { classUri: 'http://x/Sparse', classLabel: 'Sparse' } },
+            {
+              id: 'legacy-full', pcaClass: { classUri: 'http://x/Full', classLabel: 'Full' },
+              qualities: [{ id: 'fq1', pcaUri: 'http://x/fq1', internalName: 'F1' }], activities: [],
+            },
+          ],
+        },
+      },
+    });
+    renderWorkspace();
+
+    const sections = await screen.findAllByTestId('ontology-section');
+    expect(sections).toHaveLength(2);
+  });
+
+  describe('historical version snapshot: unparseable/sparse content and missing labels', () => {
+    const version2 = { document_history_id: 'v2', version: '2.0', created_dt: '2024-02-01T00:00:00Z' };
+    const version1 = { document_history_id: 'v1', version: '1.0', created_dt: '2024-01-01T00:00:00Z' };
+
+    beforeEach(() => {
+      versionsAPI.getVersions.mockResolvedValue({ data: { versions: [version2, version1] } });
+    });
+
+    test('a version with content_json that has neither Ontologydata nor sections falls back to an empty section list', async () => {
+      const user = userEvent.setup();
+      versionsAPI.getVersion.mockResolvedValue({ data: { content_json: {} } });
+      renderWorkspace();
+      await screen.findByTestId('ontology-section');
+
+      await user.click(screen.getByTestId('ChevronRightIcon').closest('button'));
+      await user.click(screen.getByRole('button', { name: 'Select v1' }));
+
+      await waitFor(() => expect(versionsAPI.getVersion).toHaveBeenCalledWith('d1', 'v1'));
+      expect(await screen.findByText(/viewing historical version/i)).toBeInTheDocument();
+    });
+
+    test('a version in legacy sections format with a sparse section and no version label falls back to the raw version id', async () => {
+      const user = userEvent.setup();
+      versionsAPI.getVersion.mockResolvedValue({
+        data: {
+          content_json: {
+            sections: [
+              { id: 'legacy-sparse', pcaClass: { classUri: 'http://x/LS', classLabel: 'Legacy Sparse' } },
+            ],
+          },
+        },
+      });
+      renderWorkspace();
+      await screen.findByTestId('ontology-section');
+
+      await user.click(screen.getByTestId('ChevronRightIcon').closest('button'));
+      await user.click(screen.getByRole('button', { name: 'Select v1' }));
+
+      await waitFor(() => expect(versionsAPI.getVersion).toHaveBeenCalledWith('d1', 'v1'));
+      // version/document_version both missing on the response -> falls back to the raw versionId
+      expect(await screen.findByText(/viewing historical version vv1/i)).toBeInTheDocument();
     });
   });
 });

@@ -6,24 +6,24 @@
 
 ## Backend (pytest-cov)
 
-- Statement coverage: **100.0%** (5773/5773 statements) — PASS
-- Tests: 486 passed, 0 failed, 0 errors, 0 skipped (486 total)
+- Statement coverage: **100.0%** (5874/5874 statements) — PASS
+- Tests: 498 passed, 0 failed, 0 errors, 0 skipped (498 total)
 
 ## Frontend (Jest/Istanbul)
 
-- Statement coverage: **93.2%** (2328/2497 statements) — PASS
-- Branch coverage: 84.2%
-- Function coverage: 93.1%
-- Line coverage: 95.4%
+- Statement coverage: **98.2%** (2523/2568 statements) — PASS
+- Branch coverage: 94.5%
+- Function coverage: 99.0%
+- Line coverage: 99.6%
 - Test suites: 24/24 passed
-- Tests: 519 passed, 0 failed (519 total)
+- Tests: 629 passed, 0 failed (629 total)
 
 ## Combined verdict
 
 | Suite | Statement coverage | Target | Result |
 |-------|--------------------|--------|--------|
 | Backend | 100.0% | ≥80% | PASS |
-| Frontend | 93.2% | ≥80% | PASS |
-| **Combined (mean)** | **96.6%** | ≥80% | **PASS** |
+| Frontend | 98.2% | ≥80% | PASS |
+| **Combined (mean)** | **99.1%** | ≥80% | **PASS** |
 
 Combined figure is the unweighted mean of the two suites' statement coverage; the overall verdict requires *both* suites individually meet the target, not just the mean.

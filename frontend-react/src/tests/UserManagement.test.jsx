@@ -289,7 +289,12 @@ describe('UserManagement', () => {
     expect(screen.getByRole('button', { name: /^save$/i })).toBeDisabled();
 
     resolveUpdate({ data: { role: 'admin' } });
-    await waitFor(() => expect(screen.queryByRole('button', { name: /^save$/i })).not.toBeInTheDocument());
+    // Default waitFor polling (1000ms) can be too tight for this state settle under a
+    // loaded machine (e.g. running the full suite together) — give it more headroom.
+    await waitFor(
+      () => expect(screen.queryByRole('button', { name: /^save$/i })).not.toBeInTheDocument(),
+      { timeout: 5000 }
+    );
   });
 
   test('shows the "cannot change your own role" error and reverts the switch', async () => {

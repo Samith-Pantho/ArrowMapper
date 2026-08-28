@@ -375,3 +375,27 @@ class TestOntologyRoutes:
         response = test_client.get(f"/api/v1/ontology/download/{uuid.uuid4()}", headers=auth_headers)
 
         assert response.status_code == 403
+
+    def test_list_ontology_files_returns_total_and_files(self, test_client: TestClient, test_db: Session):
+        company = _make_company(test_db)
+        admin = _make_user(test_db, company, role="admin")
+        record = OntologyFile(
+            file_name="listed.ttl",
+            file_path="/tmp/listed.ttl",
+            created_by=admin.user_id,
+            created_by_name=admin.full_name,
+        )
+        test_db.add(record)
+        test_db.commit()
+
+        response = test_client.get("/api/v1/ontology/files", headers=_headers_for(admin))
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["total"] == 1
+        assert data["files"][0]["file_name"] == "listed.ttl"
+
+    def test_list_ontology_files_requires_admin(self, test_client: TestClient, auth_headers):
+        response = test_client.get("/api/v1/ontology/files", headers=auth_headers)
+
+        assert response.status_code == 403

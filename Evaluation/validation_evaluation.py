@@ -43,14 +43,14 @@ OUTPUT_DIR = "validation_evaluation_output"
 CENTRIFUGAL_PUMP_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
 CENTRIFUGAL_PUMP_NAME = "Centrifugal Pump"
 
-# Applicable qualities (from TTL — owl:someValuesFrom via ido:hasQuality)
+# Applicable qualities (from TTL — owl:someValuesFrom via lis:hasQuality)
 PRESSURE_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596"
 TEMPERATURE_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601"
 FLOW_RATE_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003606"
 POWER_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003595"
 MASS_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003589"
 
-# Applicable activities (from TTL — owl:someValuesFrom via ido:participatesIn)
+# Applicable activities (from TTL — owl:someValuesFrom via lis:participantIn)
 PUMPING_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000011"
 MEASURING_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004135"
 TRANSPORTING_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000009"
@@ -737,8 +737,8 @@ def main():
     print(f"SUMMARY — Centrifugal Pump (PCA_100004064)")
     print(f"{'=' * 70}")
     print(f"  Data source:        Centrifugal_pump_20260721_125134.ttl")
-    print(f"  Qualities in TTL:   48 (ido:hasQuality restrictions)")
-    print(f"  Activities in TTL:  22 (ido:participatesIn restrictions)")
+    print(f"  Qualities in TTL:   48 (lis:hasQuality restrictions)")
+    print(f"  Activities in TTL:  21 (lis:participantIn restrictions)")
     print(f"  Planted-error rows: {total_errors}")
     print(f"  Correctly detected: {detected}/{total_errors}")
     print(f"  Clean rows:         {clean_correct}/{len(clean_rows)} correct, {false_positives} false positives")
@@ -766,7 +766,7 @@ def main():
         "class_uri": CENTRIFUGAL_PUMP_URI,
         "class_name": CENTRIFUGAL_PUMP_NAME,
         "total_qualities_in_ttl": 48,
-        "total_activities_in_ttl": 22,
+        "total_activities_in_ttl": 21,
         "planted_error_rows": total_errors,
         "correctly_detected": detected,
         "detection_rate": f"{detected/total_errors*100:.0f}%",

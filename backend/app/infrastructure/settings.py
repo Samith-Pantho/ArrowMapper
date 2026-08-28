@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     # File Storage
     ontology_files_dir: str = "/app/storage/ontology_files"
 
+    # Rate limiting
+    rate_limit_enabled: bool = True
+    rate_limit_requests: int = 5
+    rate_limit_window_seconds: int = 900
+
     # Logging
     log_level: str = "INFO"
     log_format: str = "json"

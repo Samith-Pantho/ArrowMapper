@@ -149,6 +149,36 @@ describe('CrossCompanyComparison', () => {
     expect(await screen.findByText(/no mapped classes found for your company/i)).toBeInTheDocument();
   });
 
+  test('tolerates a getMyClasses response with no "data" field at all', async () => {
+    comparisonAPI.getMyClasses.mockResolvedValue({});
+    renderPage();
+
+    expect(await screen.findByText(/no mapped classes found for your company/i)).toBeInTheDocument();
+  });
+
+  test('tolerates a getCompaniesPublic response with no "data" field, leaving no company options', async () => {
+    const user = userEvent.setup();
+    authAPI.getCompaniesPublic.mockResolvedValue({});
+    renderPage();
+    await screen.findByText('Centrifugal Pump');
+    await expandClass(user, 'Centrifugal Pump');
+    await screen.findByText('Quality Properties');
+
+    await user.click(screen.getByLabelText(/compare with/i));
+
+    expect(screen.queryByRole('option', { name: 'Beta Corp' })).not.toBeInTheDocument();
+  });
+
+  test('falls back to "My Company" as the own-company label when the user has no company_name', async () => {
+    useAuthStore.setState({ ...AUTH_STATE, user: { ...AUTH_STATE.user, company_name: undefined } });
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Centrifugal Pump');
+    await expandClass(user, 'Centrifugal Pump');
+
+    expect((await screen.findAllByText('My Company')).length).toBeGreaterThan(0);
+  });
+
   test('renders the class list with version count chips', async () => {
     comparisonAPI.getMyClasses.mockResolvedValue({ data: [PUMP_CLASS, VALVE_CLASS] });
     renderPage();
@@ -238,6 +268,131 @@ describe('CrossCompanyComparison', () => {
     expect(await screen.findByText(/no mapped properties found in the selected version/i)).toBeInTheDocument();
   });
 
+  test('a PCA URI ending in a separator falls back to the full URI as its link label', async () => {
+    const user = userEvent.setup();
+    comparisonAPI.getVersionClassData.mockResolvedValue({
+      data: {
+        qualities: [{
+          pca_uri: 'http://pca.rdl/prop/trailing/', pca_name: 'Trailing Prop',
+          internal_name: '', internal_uri: '', data_type: '', internal_unit: '',
+        }],
+        activities: [],
+      },
+    });
+    renderPage();
+    await screen.findByText('Centrifugal Pump');
+
+    await expandClass(user, 'Centrifugal Pump');
+
+    // uriLabel's last-path-segment split yields '' for a trailing separator, so it
+    // falls back to rendering the whole URI as the link text.
+    expect(await screen.findByRole('link', { name: 'http://pca.rdl/prop/trailing/' })).toBeInTheDocument();
+  });
+
+  test('a version with no creation date shows a blank date instead of crashing', async () => {
+    const user = userEvent.setup();
+    comparisonAPI.getMyClasses.mockResolvedValue({
+      data: [{ ...PUMP_CLASS, versions: [{ ...PUMP_CLASS.versions[0], create_dt: null }] }],
+    });
+    renderPage();
+    await screen.findByText('Centrifugal Pump');
+    await expandClass(user, 'Centrifugal Pump');
+
+    await user.click(screen.getByText(/pump doc: v1\.0/i));
+    expect(await screen.findByRole('option', { name: /Pump Doc: v1\.0/ })).toBeInTheDocument();
+  });
+
+  test('quality/activity rows missing a pca_uri (or set to "-") are excluded, others still render', async () => {
+    const user = userEvent.setup();
+    comparisonAPI.getVersionClassData.mockResolvedValue({
+      data: {
+        qualities: [
+          { pca_uri: '-', pca_name: 'Invalid Prop', internal_name: 'ShouldNotAppear' },
+          { pca_uri: 'http://pca.rdl/prop/valid', pca_name: 'Valid Prop', internal_name: 'Valid1' },
+        ],
+        activities: [],
+      },
+    });
+    renderPage();
+    await screen.findByText('Centrifugal Pump');
+
+    await expandClass(user, 'Centrifugal Pump');
+
+    expect(await screen.findByText('Valid Prop')).toBeInTheDocument();
+    expect(screen.queryByText('Invalid Prop')).not.toBeInTheDocument();
+  });
+
+  test('selecting an own version with no version_id (malformed data) does not fetch data for it', async () => {
+    const user = userEvent.setup();
+    comparisonAPI.getMyClasses.mockResolvedValue({
+      data: [{
+        ...PUMP_CLASS,
+        versions: [
+          PUMP_CLASS.versions[0],
+          { doc_id: 'own-doc', version_id: undefined, version: '3.0', doc_name: 'Pump Doc', create_dt: '2026-03-01T00:00:00Z' },
+        ],
+      }],
+    });
+    renderPage();
+    await screen.findByText('Centrifugal Pump');
+    await expandClass(user, 'Centrifugal Pump');
+    await waitFor(() => expect(comparisonAPI.getVersionClassData).toHaveBeenCalledTimes(1));
+
+    await user.click(screen.getByText(/pump doc: v1\.0/i));
+    await user.click(await screen.findByRole('option', { name: /Pump Doc: v3\.0/ }));
+
+    // loadOwnData's own `if (!versionId) return;` guard blocks the fetch for a
+    // version entry that has no version_id.
+    expect(comparisonAPI.getVersionClassData).toHaveBeenCalledTimes(1);
+  });
+
+  test('auto-selecting a comparison company\'s first version skips fetching data when it has no version_id', async () => {
+    const user = userEvent.setup();
+    comparisonAPI.getClassVersions.mockResolvedValue({
+      data: [{ doc_id: 'beta-doc', version_id: undefined, version: '1.0', doc_name: 'Beta Pump Doc', create_dt: '2026-01-10T00:00:00Z' }],
+    });
+    renderPage();
+    await screen.findByText('Centrifugal Pump');
+    await expandClass(user, 'Centrifugal Pump');
+    await screen.findByText('Quality Properties');
+    comparisonAPI.getVersionClassData.mockClear();
+
+    await user.click(screen.getByLabelText(/compare with/i));
+    await user.click(await screen.findByRole('option', { name: 'Beta Corp' }));
+
+    await waitFor(() => expect(comparisonAPI.getClassVersions).toHaveBeenCalled());
+    // loadSlotData's own `if (!versionId) return;` guard blocks the auto-fetch.
+    expect(comparisonAPI.getVersionClassData).not.toHaveBeenCalled();
+  });
+
+  test('a property present only in a comparison company\'s data shows N/A in the own-company column', async () => {
+    const user = userEvent.setup();
+    comparisonAPI.getClassVersions.mockResolvedValue({
+      data: [{ doc_id: 'beta-doc', version_id: 'bv1', version: '1.0', doc_name: 'Beta Pump Doc', create_dt: '2026-01-10T00:00:00Z' }],
+    });
+    comparisonAPI.getVersionClassData
+      .mockResolvedValueOnce({ data: OWN_DATA }) // own company's fetch
+      .mockResolvedValueOnce({
+        data: {
+          qualities: [{
+            pca_uri: 'http://pca.rdl/prop/beta-only', pca_name: 'Beta Only Prop',
+            internal_name: 'BetaOnlyVal', internal_uri: '', data_type: '', internal_unit: '',
+          }],
+          activities: [],
+        },
+      }); // Beta slot's fetch
+    renderPage();
+    await screen.findByText('Centrifugal Pump');
+    await expandClass(user, 'Centrifugal Pump');
+    await screen.findByText('Quality Properties');
+
+    await user.click(screen.getByLabelText(/compare with/i));
+    await user.click(await screen.findByRole('option', { name: 'Beta Corp' }));
+
+    const row = await screen.findByText('Beta Only Prop').then((el) => el.closest('tr'));
+    expect(within(row).getAllByText('N/A').length).toBeGreaterThan(0);
+  });
+
   test('a failed own-data fetch leaves the table unrendered without crashing', async () => {
     const user = userEvent.setup();
     comparisonAPI.getVersionClassData.mockRejectedValue(new Error('boom'));
@@ -294,7 +449,9 @@ describe('CrossCompanyComparison', () => {
 
   test('a comparison company with no versions shows "No related data found"', async () => {
     const user = userEvent.setup();
-    comparisonAPI.getClassVersions.mockResolvedValue({ data: [] });
+    // Response has no "data" field at all (not just an empty array) — exercises
+    // getClassVersions' own `res.data || []` fallback, not just an empty result.
+    comparisonAPI.getClassVersions.mockResolvedValue({});
     renderPage();
     await screen.findByText('Centrifugal Pump');
     await expandClass(user, 'Centrifugal Pump');
@@ -415,6 +572,27 @@ describe('CrossCompanyComparison', () => {
     await user.click(deleteButtons[deleteButtons.length - 1]);
 
     await waitFor(() => expect(screen.getAllByLabelText(/compare with/i)).toHaveLength(1));
+  });
+
+  test('selecting a company on one slot leaves a sibling slot untouched', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Centrifugal Pump');
+    await expandClass(user, 'Centrifugal Pump');
+    await screen.findByText('Quality Properties');
+
+    await user.click(screen.getByRole('button', { name: /add company/i }));
+    const inputs = screen.getAllByLabelText(/compare with/i);
+    expect(inputs).toHaveLength(2);
+
+    await user.click(inputs[0]);
+    await user.click(await screen.findByRole('option', { name: 'Beta Corp' }));
+
+    await waitFor(() => expect(comparisonAPI.getClassVersions).toHaveBeenCalledTimes(1));
+    // The second slot's Autocomplete must still be empty — updateSlot's map() only
+    // touches the matching slot id, leaving its sibling's state object as-is.
+    const stillEmptyInputs = screen.getAllByLabelText(/compare with/i);
+    expect(stillEmptyInputs[1]).toHaveValue('');
   });
 
   test('the "Add Company" button disappears once four comparison slots are present', async () => {

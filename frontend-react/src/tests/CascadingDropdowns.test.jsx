@@ -132,6 +132,20 @@ describe('CascadingDropdowns', () => {
     expect(await screen.findByRole('option', { name: 'http://x/NoLabel' })).toBeInTheDocument();
   });
 
+  test('matches a plain string pcaClass value against an option\'s classUri', async () => {
+    // isOptionEqualToValue falls back to comparing against the raw value itself
+    // when it isn't an object with a classUri (value?.classUri ?? value) — cover
+    // that fallback by passing a bare URI string instead of a class object.
+    const user = userEvent.setup();
+    render(<CascadingDropdowns pcaClass={'http://x/C2'} setPcaClass={jest.fn()} />);
+
+    await waitFor(() => expect(ontologyAPI.getMappedClassesWithLabels).toHaveBeenCalled());
+    await user.click(screen.getByLabelText(/pca rdl class/i));
+
+    const option = await screen.findByRole('option', { name: 'Class Two' });
+    expect(option).toHaveAttribute('aria-selected', 'true');
+  });
+
   test('reuses the cache and does not refetch on a second mount for the same key', async () => {
     const { unmount } = render(<CascadingDropdowns pcaClass={null} setPcaClass={jest.fn()} />);
     await waitFor(() => expect(ontologyAPI.getMappedClassesWithLabels).toHaveBeenCalledTimes(1));

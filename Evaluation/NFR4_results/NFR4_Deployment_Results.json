@@ -3,17 +3,21 @@
     "mode": "soft",
     "single_deploy_command": "docker compose up -d",
     "all_containers_healthy": true,
-    "time_to_healthy_s": 1.4,
-    "deploy_command_issue_time_s": 1.9,
+    "time_to_healthy_s": 11.3,
+    "deploy_command_issue_time_s": 20.2,
     "services_passed": 4,
     "services_total": 4,
     "overall_pass": true
   },
   "steps": [
     {
+      "step": "docker compose down",
+      "returncode": 0
+    },
+    {
       "step": "docker compose up -d",
       "returncode": 0,
-      "issue_time_s": 1.9
+      "issue_time_s": 20.2
     }
   ],
   "services": [
@@ -52,7 +56,25 @@
   ],
   "health_poll_history": [
     {
-      "elapsed_s": 1.4,
+      "elapsed_s": 0.5,
+      "statuses": {
+        "arrow_mapper_postgres": "healthy",
+        "arrow_mapper_graphdb": "healthy",
+        "arrow_mapper_backend": "healthy",
+        "arrow_mapper_frontend": "starting"
+      }
+    },
+    {
+      "elapsed_s": 5.9,
+      "statuses": {
+        "arrow_mapper_postgres": "healthy",
+        "arrow_mapper_graphdb": "healthy",
+        "arrow_mapper_backend": "healthy",
+        "arrow_mapper_frontend": "starting"
+      }
+    },
+    {
+      "elapsed_s": 11.3,
       "statuses": {
         "arrow_mapper_postgres": "healthy",
         "arrow_mapper_graphdb": "healthy",

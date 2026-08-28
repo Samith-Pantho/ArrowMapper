@@ -134,7 +134,7 @@ export const MappingTable = ({
     onRowsChange?.(rows.map((r) => (r.id === id ? { ...r, [field]: val } : r)));
 
   const addRow = () => {
-    const base = { id: `custom-${Date.now()}`, pcaName: '', pcaUri: '', confidence: null, status: '' };
+    const base = { id: `custom-${Date.now()}`, pcaName: '', pcaUri: '', status: '' };
     const extra =
       type === 'quality'
         ? { symbol: '', uom: '', uomLabel: '', uomSymbol: '', internalName: '', internalUri: '', internalUnit: '', dataType: '' }

@@ -67,7 +67,7 @@ def parse_backend(coverage_data, results_data):
         "statements": stmts,
         "missed_statements": totals["missing_lines"],
         "covered_statements": covered,
-        "statement_coverage_pct": float(totals["percent_covered"]),
+        "statement_coverage_pct": float(totals["percent_statements_covered"]),
         "tests_passed": summary["passed"],
         "tests_failed": summary["failures"],
         "tests_errors": summary["errors"],

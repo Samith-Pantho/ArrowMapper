@@ -66,6 +66,21 @@ def docker_compose_cmd():
     return ["docker-compose"]
 
 
+def container_running(container):
+    """True if the container currently exists and is in a running state."""
+    r = subprocess.run(
+        ["docker", "inspect", "--format", "{{.State.Running}}", container],
+        capture_output=True, text=True,
+    )
+    if r.returncode != 0:
+        return False
+    return r.stdout.strip() == "true"
+
+
+def any_service_running():
+    return any(container_running(s["container"]) for s in SERVICES)
+
+
 def container_health(container):
     """Docker healthcheck status string ('healthy'/'unhealthy'/'starting'), or raw state if no healthcheck."""
     r = subprocess.run(
@@ -154,10 +169,14 @@ def main():
 
     steps_log = []
 
-    
-    #print("\n Stopping containers (docker-compose down, volumes kept)...")
-    #r1 = run(compose_cmd + ["down"])
-    #steps_log.append({"step": "down", "returncode": r1.returncode})
+    print("\nChecking whether related containers are already up...")
+    if any_service_running():
+        print("Containers detected running — stopping them first (docker-compose down, volumes kept)...")
+        r1 = run(compose_cmd + ["down"])
+        steps_log.append({"step": " ".join(compose_cmd + ["down"]), "returncode": r1.returncode})
+    else:
+        print("No related containers currently running — skipping down step.")
+
     up_cmd = compose_cmd + ["up", "-d"]
 
     print(f"\n Single-command deploy: {' '.join(up_cmd)}")

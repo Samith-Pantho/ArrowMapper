@@ -1,4 +1,5 @@
-import { useAuthStore, useDocumentStore, useOntologyCache } from '../store/index';
+import { renderHook, waitFor } from '@testing-library/react';
+import { useAuthStore, useDocumentStore, useOntologyCache, useDocumentDraftHydrated } from '../store/index';
 import { authAPI } from '../api/client';
 
 jest.mock('../api/client', () => ({
@@ -77,6 +78,15 @@ describe('useAuthStore', () => {
     );
   });
 
+  test('login failure with no response detail falls back to a generic "Login failed" message', async () => {
+    authAPI.login.mockRejectedValue(new Error('network down'));
+
+    const ok = await useAuthStore.getState().login('a@a.com', 'pw');
+
+    expect(ok).toBe(false);
+    expect(useAuthStore.getState().error).toBe('Login failed');
+  });
+
   test('logout clears user/tokens and removes the stored session', async () => {
     authAPI.logout.mockResolvedValue({});
     useAuthStore.setState({
@@ -133,6 +143,20 @@ describe('useAuthStore', () => {
     expect(sessionStorage.getItem('refresh_token')).toBe('new-refresh');
   });
 
+  test('restoreAuth optimistically sets isSystemAdmin=false for an admin outside the System company', async () => {
+    sessionStorage.setItem('refresh_token', 'old-refresh');
+    sessionStorage.setItem('user', JSON.stringify({ user_id: 'u1', role: 'admin', company_name: 'Acme' }));
+    authAPI.refresh.mockResolvedValue({
+      data: { access_token: 'new-access', refresh_token: 'new-refresh' },
+    });
+
+    await useAuthStore.getState().restoreAuth();
+
+    const state = useAuthStore.getState();
+    expect(state.isAdmin).toBe(true);
+    expect(state.isSystemAdmin).toBe(false);
+  });
+
   test('restoreAuth with an expired/failing refresh clears the session', async () => {
     sessionStorage.setItem('refresh_token', 'old-refresh');
     sessionStorage.setItem('user', JSON.stringify({ user_id: 'u1' }));
@@ -153,6 +177,15 @@ describe('useAuthStore', () => {
     const state = useAuthStore.getState();
     expect(state.isRestoring).toBe(false);
     expect(state.isAuthenticated).toBe(false);
+  });
+
+  test('setAccessToken updates the token and derives isAuthenticated from its presence', () => {
+    useAuthStore.getState().setAccessToken('tok-1');
+    expect(useAuthStore.getState().accessToken).toBe('tok-1');
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+
+    useAuthStore.getState().setAccessToken(null);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 
   test('setSession (used by signup) hydrates the full auth state', () => {
@@ -193,6 +226,30 @@ describe('useAuthStore', () => {
 
     expect(useAuthStore.getState().isSystemAdmin).toBe(true);
   });
+
+  test('a sessionStorage read failure while resolving the draft key falls back to the anonymous key', async () => {
+    // getDraftStorageKey() reads sessionStorage synchronously ahead of restoreAuth()
+    // finishing, and is defensively wrapped in try/catch — simulate a storage read
+    // failure (private browsing, quota errors, etc.) to cover that fallback.
+    const originalGetItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = jest.fn(function (key) {
+      if (key === 'user') throw new Error('storage disabled');
+      return originalGetItem.call(this, key);
+    });
+
+    authAPI.login.mockResolvedValue({
+      data: { access_token: 'a', refresh_token: 'r', user: { user_id: 'u1', role: 'user' } },
+    });
+
+    try {
+      await useAuthStore.getState().login('a@a.com', 'pw');
+      await waitFor(() =>
+        expect(useDocumentStore.persist.getOptions().name).toBe('document-draft::anonymous')
+      );
+    } finally {
+      Storage.prototype.getItem = originalGetItem;
+    }
+  });
 });
 
 describe('useDocumentStore', () => {
@@ -226,6 +283,33 @@ describe('useDocumentStore', () => {
     useDocumentStore.getState().removeSection('s1');
 
     expect(useDocumentStore.getState().sections).toEqual([{ id: 's2' }]);
+  });
+
+  test('openDocument stamps the document/sections and defaults a missing version to null', () => {
+    useDocumentStore.getState().openDocument('doc-1', [{ id: 's1' }], undefined);
+
+    const state = useDocumentStore.getState();
+    expect(state.documentId).toBe('doc-1');
+    expect(state.sections).toEqual([{ id: 's1' }]);
+    expect(state.lastKnownVersion).toBeNull();
+  });
+
+  test('setSavedVersion updates only the version marker', () => {
+    useDocumentStore.setState({ lastKnownVersion: '1.0' });
+
+    useDocumentStore.getState().setSavedVersion('2.0');
+    expect(useDocumentStore.getState().lastKnownVersion).toBe('2.0');
+
+    useDocumentStore.getState().setSavedVersion(undefined);
+    expect(useDocumentStore.getState().lastKnownVersion).toBeNull();
+  });
+
+  test('setViewingHistorical toggles the flag', () => {
+    useDocumentStore.getState().setViewingHistorical(true);
+    expect(useDocumentStore.getState().viewingHistorical).toBe(true);
+
+    useDocumentStore.getState().setViewingHistorical(false);
+    expect(useDocumentStore.getState().viewingHistorical).toBe(false);
   });
 
   test('applyValidationResults sets section counts and per-row status from violations', () => {
@@ -310,6 +394,47 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
     expect(section.warningCount).toBe(3);
   });
 
+  test('falls back to "id"/"sectionId" and errors/warnings=0 when a results.sections entry omits fields', () => {
+    useDocumentStore.setState({
+      sections: [{ id: 's1', qualities: [], activities: [] }, { id: 's2', qualities: [], activities: [] }],
+    });
+
+    useDocumentStore.getState().applyValidationResults({
+      // s1 keyed via "id" instead of "section_id", with no errors/warnings fields at all.
+      sections: [{ id: 's1' }],
+    });
+
+    const sections = useDocumentStore.getState().sections;
+    expect(sections.find((s) => s.id === 's1')).toMatchObject({ errorCount: 0, warningCount: 0 });
+  });
+
+  test('a results.sections entry with no id field at all is skipped, leaving the real section at zero', () => {
+    useDocumentStore.setState({
+      sections: [{ id: 's1', qualities: [], activities: [], errorCount: 5, warningCount: 5 }],
+    });
+
+    useDocumentStore.getState().applyValidationResults({
+      sections: [{ errors: 9, warnings: 9 }],
+    });
+
+    // The unidentified entry is skipped (sectionId undefined), so sectionCounts never
+    // gains its own key from it — but results.sections being an array with length still
+    // short-circuits deriveSectionCountsFromValidation, which then seeds every real
+    // section (from the sections param) at a zero-count default rather than falling
+    // back to the section's own prior errorCount/warningCount.
+    expect(useDocumentStore.getState().sections[0]).toMatchObject({ errorCount: 0, warningCount: 0 });
+  });
+
+  test('a section with neither prior counts nor any matching violations defaults to zero', () => {
+    useDocumentStore.setState({
+      sections: [{ id: 's1', qualities: [], activities: [] }],
+    });
+
+    useDocumentStore.getState().applyValidationResults({ owl: { violations: [] } });
+
+    expect(useDocumentStore.getState().sections[0]).toMatchObject({ errorCount: 0, warningCount: 0 });
+  });
+
   test('reads violations from a layer "errors" array when "violations" is absent', () => {
     useDocumentStore.setState({
       sections: [{ id: 's1', qualities: [], activities: [] }],
@@ -351,6 +476,122 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
     const section = useDocumentStore.getState().sections[0];
     expect(section.warningCount).toBe(1);
     expect(section.errorCount).toBe(0);
+  });
+
+  test('applyValidationResults tolerates a section with no qualities/activities arrays at all', () => {
+    useDocumentStore.setState({ sections: [{ id: 's1' }] });
+
+    expect(() =>
+      useDocumentStore.getState().applyValidationResults({ owl: { violations: [] } })
+    ).not.toThrow();
+    expect(useDocumentStore.getState().sections[0].qualities).toEqual([]);
+    expect(useDocumentStore.getState().sections[0].activities).toEqual([]);
+  });
+
+  test('a null/undefined validationResults produces zero counts for every section', () => {
+    useDocumentStore.setState({
+      sections: [{ id: 's1', qualities: [], activities: [], errorCount: 9, warningCount: 9 }],
+    });
+
+    useDocumentStore.getState().applyValidationResults(null);
+
+    const section = useDocumentStore.getState().sections[0];
+    // Falls back to the section's own prior errorCount/warningCount (9), not 0,
+    // since deriveSectionCountsFromValidation short-circuits to {} for null input.
+    expect(section.errorCount).toBe(9);
+    expect(section.warningCount).toBe(9);
+  });
+
+  test.each([
+    ['sectionId', 'severity_level'],
+    ['section', 'level'],
+    ['section_key', 'status'],
+    ['sectionKey', undefined],
+  ])('normalizeViolation reads the section id from "%s" and severity from "%s" (defaulting to error)', (sectionKey, severityKey) => {
+    useDocumentStore.setState({
+      sections: [{ id: 's1', qualities: [], activities: [] }],
+    });
+    const violation = { [sectionKey]: 's1' };
+    if (severityKey) violation[severityKey] = 'warning';
+
+    useDocumentStore.getState().applyValidationResults({ violations: [violation] });
+
+    const section = useDocumentStore.getState().sections[0];
+    if (severityKey) {
+      expect(section.warningCount).toBe(1);
+    } else {
+      // No severity field on the violation at all -> normalizeViolation defaults to 'error'.
+      expect(section.errorCount).toBe(1);
+    }
+  });
+
+  test('a violation with no recognized section-id field is skipped without affecting any count', () => {
+    useDocumentStore.setState({
+      sections: [{ id: 's1', qualities: [], activities: [] }],
+    });
+
+    useDocumentStore.getState().applyValidationResults({
+      violations: [{ severity: 'error' }],
+    });
+
+    expect(useDocumentStore.getState().sections[0]).toMatchObject({ errorCount: 0, warningCount: 0 });
+  });
+
+  test('a later error on the same row upgrades an existing warning status', () => {
+    useDocumentStore.setState({
+      sections: [{ id: 's1', qualities: [{ id: 'q1' }], activities: [] }],
+    });
+
+    useDocumentStore.getState().applyValidationResults({
+      owl: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'warning' }] },
+      shacl: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'error' }] },
+      uri: { violations: [] },
+    });
+
+    expect(useDocumentStore.getState().sections[0].qualities[0].status).toBe('error');
+  });
+
+  test('a later warning on the same row does not downgrade an existing error status', () => {
+    useDocumentStore.setState({
+      sections: [{ id: 's1', qualities: [{ id: 'q1' }], activities: [] }],
+    });
+
+    useDocumentStore.getState().applyValidationResults({
+      owl: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'error' }] },
+      shacl: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'warning' }] },
+      uri: { violations: [] },
+    });
+
+    expect(useDocumentStore.getState().sections[0].qualities[0].status).toBe('error');
+  });
+
+  test('a row with no violation but internal data is marked valid; one with neither keeps its prior status', () => {
+    useDocumentStore.setState({
+      sections: [{
+        id: 's1',
+        qualities: [
+          { id: 'q1', internalName: 'temp', status: 'unmapped' },
+          { id: 'q2', status: 'unmapped' },
+        ],
+        activities: [],
+      }],
+    });
+
+    useDocumentStore.getState().applyValidationResults({ owl: { violations: [] } });
+
+    const [q1, q2] = useDocumentStore.getState().sections[0].qualities;
+    expect(q1.status).toBe('valid');
+    expect(q2.status).toBe('unmapped');
+  });
+});
+
+describe('useDocumentDraftHydrated', () => {
+  test('reflects the store\'s persist hydration status', async () => {
+    await waitFor(() => expect(useDocumentStore.persist.hasHydrated()).toBe(true));
+
+    const { result } = renderHook(() => useDocumentDraftHydrated());
+
+    expect(result.current).toBe(true);
   });
 });
 

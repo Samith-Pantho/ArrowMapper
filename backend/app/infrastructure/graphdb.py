@@ -139,12 +139,12 @@ class GraphDBClient:
         query = """
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+        PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
         PREFIX rdl: <http://rds.posccaesar.org/ontology/plm/rdl/>
         PREFIX om2: <http://www.ontology-of-units-of-measure.org/resource/om-2/>
 
         SELECT ?quality ?label ?symbol ?uom ?uomLabel ?uomSymbol WHERE {
-            ?quality rdfs:subClassOf ido:PhysicalQuantity .
+            ?quality rdfs:subClassOf lis:PhysicalQuantity .
             ?quality rdfs:label ?label .
             OPTIONAL { ?quality om2:symbol ?symbol . }
             OPTIONAL {
@@ -166,10 +166,10 @@ class GraphDBClient:
         """Fetch all Activity subclasses from the PCA RDL repository."""
         query = """
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+        PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
 
         SELECT ?activity ?label WHERE {
-            ?activity rdfs:subClassOf ido:Activity .
+            ?activity rdfs:subClassOf lis:Activity .
             ?activity rdfs:label ?label .
         }
         ORDER BY ?label
@@ -241,13 +241,13 @@ class GraphDBClient:
         query = f"""
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+        PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
         PREFIX om2: <http://www.ontology-of-units-of-measure.org/resource/om-2/>
 
         SELECT DISTINCT ?quality ?label ?symbol ?uom ?uomLabel ?uomSymbol WHERE {{
             <{class_uri}> rdfs:subClassOf ?r .
             ?r a owl:Restriction .
-            ?r owl:onProperty ido:hasQuality .
+            ?r owl:onProperty lis:hasQuality .
             ?r owl:someValuesFrom ?quality .
             ?quality rdfs:label ?label .
             OPTIONAL {{ ?quality om2:symbol ?symbol . }}
@@ -270,12 +270,12 @@ class GraphDBClient:
         query = f"""
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+        PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
 
         SELECT DISTINCT ?activity ?label WHERE {{
             <{class_uri}> rdfs:subClassOf ?r .
             ?r a owl:Restriction .
-            ?r owl:onProperty ido:participatesIn .
+            ?r owl:onProperty lis:participantIn .
             ?r owl:someValuesFrom ?activity .
             ?activity rdfs:label ?label .
         }} ORDER BY ?label
@@ -357,11 +357,11 @@ class GraphDBClient:
         # Count equipment classes (subclasses of InanimatePhysicalObject with plm: prefix)
         pca_class_count_query = """
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+        PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
         PREFIX plm: <http://rds.posccaesar.org/ontology/plm/rdl/>
         SELECT (COUNT(DISTINCT ?c) AS ?count)
         WHERE {
-            ?c rdfs:subClassOf ido:InanimatePhysicalObject .
+            ?c rdfs:subClassOf lis:InanimatePhysicalObject .
             ?c rdfs:label ?label .
             FILTER(STRSTARTS(STR(?c), STR(plm:)))
         }
@@ -370,10 +370,10 @@ class GraphDBClient:
         # Count qualities (PhysicalQuantity subclasses)
         pca_qualities_query = """
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+        PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
         SELECT (COUNT(DISTINCT ?q) AS ?count)
         WHERE {
-            ?q rdfs:subClassOf ido:PhysicalQuantity .
+            ?q rdfs:subClassOf lis:PhysicalQuantity .
             ?q rdfs:label ?label .
         }
         """
@@ -381,10 +381,10 @@ class GraphDBClient:
         # Count activities (Activity subclasses)
         pca_activities_query = """
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+        PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
         SELECT (COUNT(DISTINCT ?a) AS ?count)
         WHERE {
-            ?a rdfs:subClassOf ido:Activity .
+            ?a rdfs:subClassOf lis:Activity .
             ?a rdfs:label ?label .
         }
         """
@@ -436,12 +436,12 @@ class GraphDBClient:
         qualities_query = f"""
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+        PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
         SELECT (COUNT(DISTINCT ?quality) AS ?count) WHERE {{
             GRAPH <{named_graph_uri}> {{
                 ?class rdfs:subClassOf ?r .
                 ?r a owl:Restriction .
-                ?r owl:onProperty ido:hasQuality .
+                ?r owl:onProperty lis:hasQuality .
                 ?r owl:someValuesFrom ?quality .
             }}
         }}
@@ -449,12 +449,12 @@ class GraphDBClient:
         activities_query = f"""
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+        PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
         SELECT (COUNT(DISTINCT ?activity) AS ?count) WHERE {{
             GRAPH <{named_graph_uri}> {{
                 ?class rdfs:subClassOf ?r .
                 ?r a owl:Restriction .
-                ?r owl:onProperty ido:participatesIn .
+                ?r owl:onProperty lis:participantIn .
                 ?r owl:someValuesFrom ?activity .
             }}
         }}
@@ -548,13 +548,13 @@ class GraphDBClient:
             query = f"""
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
             PREFIX owl: <http://www.w3.org/2002/07/owl#>
-            PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+            PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
 
             SELECT DISTINCT ?class ?quality WHERE {{
                 VALUES (?class ?quality) {{ {values_block} }}
                 ?class rdfs:subClassOf ?r .
                 ?r a owl:Restriction .
-                ?r owl:onProperty ido:hasQuality .
+                ?r owl:onProperty lis:hasQuality .
                 ?r owl:someValuesFrom ?quality .
             }}
             """
@@ -567,13 +567,13 @@ class GraphDBClient:
             query = f"""
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
             PREFIX owl: <http://www.w3.org/2002/07/owl#>
-            PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+            PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
 
             SELECT DISTINCT ?class ?activity WHERE {{
                 VALUES (?class ?activity) {{ {values_block} }}
                 ?class rdfs:subClassOf ?r .
                 ?r a owl:Restriction .
-                ?r owl:onProperty ido:participatesIn .
+                ?r owl:onProperty lis:participantIn .
                 ?r owl:someValuesFrom ?activity .
             }}
             """

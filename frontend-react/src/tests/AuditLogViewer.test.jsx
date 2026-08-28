@@ -14,6 +14,29 @@ jest.mock('../api/client', () => ({
   },
 }));
 
+// jsdom does no real layout, so MUI DataGrid measures every element at 0x0 and
+// only virtualizes in the first few columns (see the note further down). Give
+// elements a realistic size so the grid renders every column, including
+// Action, Details/message, and IP Address — same technique as CompanyManagement.test.jsx.
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+    configurable: true,
+    get() { return 3000; },
+  });
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+    configurable: true,
+    get() { return 800; },
+  });
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get() { return 3000; },
+  });
+  Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+    configurable: true,
+    get() { return 800; },
+  });
+});
+
 const ONE_LOG_RESPONSE = {
   data: {
     logs: [
@@ -56,14 +79,10 @@ function renderPage() {
   );
 }
 
-// NOTE: jsdom has no real layout engine, so MUI DataGrid's column virtualization only
-// mounts a small leading window of columns (here: Timestamp, User, Type) regardless of
-// container size; the later columns (Action, Details/message, IP Address) never mount in
-// tests. Assertions below only rely on the columns that reliably render, per the
-// DocumentDashboard test's established convention. Filter dropdown queries use
-// getByRole('combobox', { name }) rather than getByLabelText because the DataGrid's own
-// column headers share the same visible text ("Action", "Type", "User") as the filter
-// labels, which makes plain label-text queries ambiguous.
+// Filter dropdown queries use getByRole('combobox', { name }) rather than
+// getByLabelText because the DataGrid's own column headers share the same visible
+// text ("Action", "Type", "User") as the filter labels, which makes plain
+// label-text queries ambiguous.
 
 describe('AuditLogViewer', () => {
   test('fetches logs, actions, types, and users on mount and renders the grid', async () => {
@@ -244,5 +263,56 @@ describe('AuditLogViewer', () => {
 
     expect(await screen.findByText('unknown-type')).toBeInTheDocument();
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+  });
+
+  test('falls back to an "info" chip label when logType is falsy', async () => {
+    auditAPI.getLogs.mockResolvedValue({
+      data: {
+        logs: [{
+          audit_log_id: 'a3', timestamp: '2026-01-05T10:00:00Z', user_name: 'Jonathan Doe', logType: '',
+          actionType: 'LOGIN', message: 'ok', ipAddress: '10.0.0.1',
+        }],
+        total: 1,
+      },
+    });
+    renderPage();
+
+    expect(await screen.findByText('info')).toBeInTheDocument();
+  });
+
+  test('tolerates responses that resolve without the expected actions/types/users fields', async () => {
+    auditAPI.getActions.mockResolvedValue({ data: {} });
+    auditAPI.getTypes.mockResolvedValue({ data: {} });
+    auditAPI.getUsers.mockResolvedValue({ data: undefined });
+    renderPage();
+
+    await waitFor(() => expect(auditAPI.getLogs).toHaveBeenCalled());
+    expect(await screen.findByText('success')).toBeInTheDocument();
+  });
+
+  test('clearing the From/To date filters and applying omits from_date/to_date from the request', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await waitFor(() => expect(auditAPI.getLogs).toHaveBeenCalledTimes(1));
+
+    await user.clear(screen.getByLabelText('From'));
+    await user.clear(screen.getByLabelText('To'));
+    await user.click(screen.getByRole('button', { name: /apply/i }));
+
+    await waitFor(() => expect(auditAPI.getLogs).toHaveBeenCalledTimes(2));
+    const lastCallParams = auditAPI.getLogs.mock.calls[1][0];
+    expect(lastCallParams).not.toHaveProperty('from_date');
+    expect(lastCallParams).not.toHaveProperty('to_date');
+  });
+
+  test('the type filter dropdown falls back to a default-colored chip for an unmapped type', async () => {
+    const user = userEvent.setup();
+    auditAPI.getTypes.mockResolvedValue({ data: { types: ['success', 'other'] } });
+    renderPage();
+    await waitFor(() => expect(auditAPI.getTypes).toHaveBeenCalled());
+
+    await user.click(screen.getByRole('combobox', { name: 'Type' }));
+
+    expect(await screen.findByRole('option', { name: 'other' })).toBeInTheDocument();
   });
 });

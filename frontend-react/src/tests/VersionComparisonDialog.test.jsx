@@ -233,6 +233,89 @@ describe('VersionComparisonDialog — section diffs', () => {
     expect(screen.getByText('NewerVal')).toBeInTheDocument();
     expect(screen.getByText('OlderVal')).toBeInTheDocument();
   });
+
+  test('with isLeftNewer=true, a fully removed section shows "Not present" on the right (older/target) side', () => {
+    // Mirror of the isLeftNewer=true "added" case above, but for "removed": with
+    // isLeftNewer=true, base is treated as newer — an empty base + populated
+    // target means the section only exists in the older data, i.e. "removed".
+    const target = [section('s1', 'http://x/C1', 'Class One')];
+    renderDialog({ baseSections: [], targetSections: target, isLeftNewer: true });
+
+    expect(screen.getByText('Class One')).toBeInTheDocument();
+    expect(screen.getByText('Removed')).toBeInTheDocument();
+    expect(screen.getByText('Not present')).toBeInTheDocument();
+  });
+
+  test('sections/rows with no pcaClass or pcaUri fall back to positional/id-based keys', () => {
+    // pcaClass: null on both sides -> getPcaUri/getPcaLabel fall back to the
+    // section's own id; rows with no pcaUri fall back to a positional key so
+    // diffRowSet can still match/add/remove them by list position.
+    const base = [{
+      id: 'no-pca-section', pcaClass: null,
+      qualities: [
+        { pcaUri: '', pcaName: 'Q1', internalName: 'Old' },
+        { pcaUri: '', pcaName: 'Q2ToRemove', internalName: 'X' },
+      ],
+      activities: [],
+    }];
+    const target = [{
+      id: 'no-pca-section', pcaClass: null,
+      qualities: [{ pcaUri: '', pcaName: 'Q1', internalName: 'New' }],
+      activities: [],
+    }];
+    renderDialog({ baseSections: base, targetSections: target });
+
+    expect(screen.getAllByText('no-pca-section').length).toBeGreaterThan(0);
+    expect(screen.getByText('Modified')).toBeInTheDocument();
+    expect(screen.getByText('Old')).toBeInTheDocument();
+    expect(screen.getByText('New')).toBeInTheDocument();
+    expect(screen.getByText('X')).toBeInTheDocument();
+  });
+
+  test('a removed section with a string pcaClass and no qualities/activities fields at all renders without crashing', () => {
+    const base = [{ id: 's1', pcaClass: 'http://x/StringClassRemoved' }];
+    renderDialog({ baseSections: base, targetSections: [] });
+
+    expect(screen.getByText('http://x/StringClassRemoved')).toBeInTheDocument();
+    expect(screen.getByText('Removed')).toBeInTheDocument();
+    expect(screen.getByText('No properties or activities.')).toBeInTheDocument();
+  });
+
+  test('an unchanged section with no qualities/activities fields at all is filtered out of view', () => {
+    const cls = { id: 's1', pcaClass: { classUri: 'http://x/C1', classLabel: 'Class One' } };
+    renderDialog({ baseSections: [cls], targetSections: [{ ...cls }] });
+
+    expect(screen.getByText('No changes between these versions.')).toBeInTheDocument();
+    expect(screen.queryByText('Class One')).not.toBeInTheDocument();
+  });
+
+  test('with isLeftNewer=true, a section mixing added, removed, and modified rows renders all three correctly', () => {
+    // isLeftNewer=true swaps which prop is "older" vs "newer" for diffing: base
+    // becomes newer, target becomes older. q1 is modified on both sides, q2 only
+    // exists in base (newer) -> added, q3 only exists in target (older) -> removed.
+    const base = [section('s1', 'http://x/C1', 'Class One', [
+      q('q1', 'Temp', 'NewerVal'), q('q2', 'OnlyInNewer', 'NewOnly'),
+    ], [])];
+    const target = [section('s1', 'http://x/C1', 'Class One', [
+      q('q1', 'Temp', 'OlderVal'), q('q3', 'OnlyInOlder', 'OldOnly'),
+    ], [])];
+    renderDialog({ baseSections: base, targetSections: target, isLeftNewer: true });
+
+    expect(screen.getByText('Modified')).toBeInTheDocument();
+    expect(screen.getByText('NewerVal')).toBeInTheDocument();
+    expect(screen.getByText('OlderVal')).toBeInTheDocument();
+    expect(screen.getByText('NewOnly')).toBeInTheDocument();
+    expect(screen.getByText('OldOnly')).toBeInTheDocument();
+  });
+
+  test('renders correctly when isLeftNewer is omitted (defaults to false)', () => {
+    const { isLeftNewer, ...propsWithoutIsLeftNewer } = baseProps;
+    const target = [section('s1', 'http://x/C1', 'Class One', [q('q1', 'Temp', 'v')], [])];
+    render(<VersionComparisonDialog {...propsWithoutIsLeftNewer} targetSections={target} />);
+
+    expect(screen.getByText('Class One')).toBeInTheDocument();
+    expect(screen.getByText('Added')).toBeInTheDocument();
+  });
 });
 
 // ─── Summary counts ────────────────────────────────────────────────────────────
@@ -309,6 +392,34 @@ describe('VersionComparisonDialog — compare-with select', () => {
   test('shows the matching version label as the selected value when targetType is version', () => {
     renderDialog({ targetType: 'version', targetVersionId: 'v2' });
     expect(within(screen.getByRole('combobox')).getByText('Version 2.0')).toBeInTheDocument();
+  });
+
+  test('renders without crashing when targetType is version but no targetVersionId is selected yet', () => {
+    renderDialog({ targetType: 'version', targetVersionId: null });
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
+  });
+});
+
+describe('VersionComparisonDialog — shortened header labels', () => {
+  test('falls back to "Base"/"Target" when the labels are empty', () => {
+    const target = [section('s1', 'http://x/C1', 'Class One', [q('q1', 'Temp', 'v')], [])];
+    renderDialog({ baseLabel: '', targetLabel: '', targetSections: target });
+
+    // The column header group rows render "← {shortBase}" / "→ {shortTarget}".
+    expect(screen.getByText(/← Base/)).toBeInTheDocument();
+    expect(screen.getByText(/→ Target/)).toBeInTheDocument();
+  });
+
+  test('shortens a "workspace"/"draft" label to "Live" in the table headers', () => {
+    const target = [section('s1', 'http://x/C1', 'Class One', [q('q1', 'Temp', 'v')], [])];
+    renderDialog({
+      baseLabel: 'Current workspace (latest + unsaved)',
+      targetLabel: 'Local draft',
+      targetSections: target,
+    });
+
+    expect(screen.getByText(/← Live/)).toBeInTheDocument();
+    expect(screen.getByText(/→ Live/)).toBeInTheDocument();
   });
 });
 

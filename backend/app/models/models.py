@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, JSON, DateTime, ForeignKey, UniqueConstraint, Index, Float, Text
+from sqlalchemy import Column, String, JSON, DateTime, ForeignKey, UniqueConstraint, Index, Text
 from sqlalchemy.orm import relationship
 import uuid
 
@@ -219,7 +219,6 @@ class CompanyMappingQuality(BaseModel):
     company_mapping_quality_uri = Column(String(500), nullable=True)
     company_mapping_quality_data_type = Column(String(100), nullable=True)
     company_mapping_quality_unit_type = Column(String(50), nullable=True)
-    confidence_score = Column(Float, default=1.0)
     validation_status = Column(String(50), default="valid")
     corrections_log = Column(JSON, nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
@@ -244,7 +243,6 @@ class CompanyMappingPotential(BaseModel):
     company_mapping_potential_name = Column(String(255), nullable=False)
     company_mapping_potential_uri = Column(String(500), nullable=True)
     company_mapping_potential_return_type = Column(String(100), nullable=True)
-    confidence_score = Column(Float, default=1.0)
     validation_status = Column(String(50), default="valid")
     corrections_log = Column(JSON, nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)

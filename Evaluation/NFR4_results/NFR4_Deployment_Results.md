@@ -4,7 +4,7 @@
 **Deploy command:** `docker compose up -d`
 
 **Result:** 4/4 services healthy — PASS
-**Time to all-healthy:** 1.4s
+**Time to all-healthy:** 11.3s
 
 | Service | Container | Port | Docker Health | Probe | Status |
 |---------|-----------|------|----------------|-------|--------|

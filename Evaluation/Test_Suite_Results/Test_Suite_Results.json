@@ -22,8 +22,8 @@
     {
       "module": "api/routes",
       "display_name": "routes",
-      "statements": 632,
-      "covered_statements": 632,
+      "statements": 607,
+      "covered_statements": 607,
       "coverage_pct": 100.0,
       "file_count": 9,
       "pass": true
@@ -31,8 +31,8 @@
     {
       "module": "infrastructure",
       "display_name": "infra",
-      "statements": 373,
-      "covered_statements": 373,
+      "statements": 376,
+      "covered_statements": 376,
       "coverage_pct": 100.0,
       "file_count": 4,
       "pass": true
@@ -40,8 +40,8 @@
     {
       "module": "models",
       "display_name": "models",
-      "statements": 161,
-      "covered_statements": 161,
+      "statements": 159,
+      "covered_statements": 159,
       "coverage_pct": 100.0,
       "file_count": 2,
       "pass": true
@@ -58,8 +58,8 @@
     {
       "module": "services",
       "display_name": "services",
-      "statements": 1021,
-      "covered_statements": 1021,
+      "statements": 1058,
+      "covered_statements": 1058,
       "coverage_pct": 100.0,
       "file_count": 10,
       "pass": true
@@ -76,8 +76,8 @@
     {
       "module": "tests",
       "display_name": "tests",
-      "statements": 3103,
-      "covered_statements": 3103,
+      "statements": 3191,
+      "covered_statements": 3191,
       "coverage_pct": 100.0,
       "file_count": 29,
       "pass": true
@@ -94,39 +94,39 @@
   ],
   "frontend_modules": [
     {
-      "module": "components/editor",
-      "display_name": "components/editor",
-      "statements": 527,
-      "covered_statements": 482,
-      "coverage_pct": 91.5,
-      "file_count": 7,
+      "module": "pages",
+      "display_name": "pages",
+      "statements": 977,
+      "covered_statements": 957,
+      "coverage_pct": 98.0,
+      "file_count": 6,
       "pass": true
     },
     {
-      "module": "pages",
-      "display_name": "pages",
-      "statements": 960,
-      "covered_statements": 881,
-      "coverage_pct": 91.8,
-      "file_count": 6,
+      "module": "components/editor",
+      "display_name": "components/editor",
+      "statements": 527,
+      "covered_statements": 517,
+      "coverage_pct": 98.1,
+      "file_count": 7,
       "pass": true
     },
     {
       "module": "pages/admin",
       "display_name": "pages/admin",
       "statements": 669,
-      "covered_statements": 628,
-      "coverage_pct": 93.9,
+      "covered_statements": 657,
+      "coverage_pct": 98.2,
       "file_count": 6,
       "pass": true
     },
     {
       "module": "store",
       "display_name": "store",
-      "statements": 131,
-      "covered_statements": 127,
-      "coverage_pct": 96.9,
-      "file_count": 1,
+      "statements": 185,
+      "covered_statements": 182,
+      "coverage_pct": 98.4,
+      "file_count": 2,
       "pass": true
     },
     {

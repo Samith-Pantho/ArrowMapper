@@ -2,17 +2,30 @@
 """
 ArrowMapper Company Data Isolation Test
 =========================================
-NFR3 verification: "No company can access another company's data."
+NFR3 verification: "No standard user shall be able to read or write data
+belonging to another company."
+
+Administrators are a deliberate, documented exception to that rule (Section 4.3
+of the thesis): ontology loading, company management, and cross-tenant audit
+review all require an admin to see across tenants. Probe 12 below exists to
+prove that exemption is real and to state its expected result explicitly,
+rather than leaving it as an unstated assumption behind the other eleven
+"must be blocked" probes.
 
 Fully automated against the live running system:
   1. Logs in as admin, picks two real (non-admin-owned) companies.
-  2. Signs up a throwaway user in each company.
-  3. Each throwaway user creates a throwaway document.
-  4. Company A's user then probes Company B's resources (and vice versa
-     where relevant) across every endpoint that touches company-owned data.
-  5. Each probe's actual result is recorded — no assumptions, only what the
+  2. Signs up a throwaway user in each company, plus a third throwaway user
+     in Company A that is then promoted to the "admin" role.
+  3. The two standard-user throwaways each create a throwaway document.
+  4. Company A's standard user then probes Company B's resources (and vice
+     versa where relevant) across every endpoint that touches company-owned
+     data — these must all be blocked.
+  5. Company A's *admin* user then requests Company B's document directly —
+     this must succeed (200), proving the documented exemption behaves as
+     described rather than as an unstated gap.
+  6. Each probe's actual result is recorded — no assumptions, only what the
      live system actually returns.
-  6. Cleans up the throwaway documents it created.
+  7. Cleans up the throwaway documents it created.
 
 Usage:
     python company_isolation_test.py
@@ -60,7 +73,8 @@ def fetch_two_companies(admin_headers, user):
 
 
 def signup_throwaway_user(company_id, label):
-    """Create a fresh, disposable user in the given company and return its auth headers."""
+    """Create a fresh, disposable user in the given company and return its
+    auth headers, email, and user_id (the user_id is needed by promote_to_admin)."""
     email = f"nfr3-{label.lower()}-{uuid.uuid4().hex[:8]}@example.com"
     resp = requests.post(f"{BASE_URL}/api/v1/auth/signup", json={
         "email": email,
@@ -69,8 +83,25 @@ def signup_throwaway_user(company_id, label):
         "company_id": company_id,
     })
     resp.raise_for_status()
-    token = resp.json()["access_token"]
-    return {"Authorization": f"Bearer {token}"}, email
+    data = resp.json()
+    token = data["access_token"]
+    user_id = data["user"]["user_id"]
+    return {"Authorization": f"Bearer {token}"}, email, user_id
+
+
+def promote_to_admin(system_admin_headers, user_id):
+    """Promote a throwaway user to the 'admin' role via the System-admin-only
+    role endpoint. get_current_user() re-queries the User row from the database
+    on every request rather than trusting the role embedded in the JWT, so the
+    existing (pre-promotion) bearer token for this user starts authorizing as
+    an admin immediately after this call returns — no re-login required."""
+    resp = requests.patch(
+        f"{BASE_URL}/api/v1/users/{user_id}/role",
+        headers=system_admin_headers,
+        json={"role": "admin"},
+    )
+    resp.raise_for_status()
+    return resp.json()
 
 
 def create_throwaway_document(headers, label):
@@ -94,8 +125,11 @@ def probe(method, path, headers, json_body=None):
     return r.status_code, body
 
 
-def build_tests(company_a, company_b, doc_a, ver_a, doc_b, ver_b, headers_a):
-    """Every probe is fired by Company A's user, targeting Company B's resources."""
+def build_tests(company_a, company_b, doc_a, ver_a, doc_b, ver_b, headers_a, headers_admin_a):
+    """Probes 1-11 are fired by Company A's *standard* user, targeting Company B's
+    resources, and must all be blocked. Probe 12 is fired by a separate user who
+    also belongs to Company A but holds the "admin" role, targeting the same
+    Company B document — per NFR3 and Section 4.3, this one must succeed."""
     return [
         {
             "id": "doc_detail_leak",
@@ -174,6 +208,17 @@ def build_tests(company_a, company_b, doc_a, ver_a, doc_b, ver_b, headers_a):
             "description": "Company A user's own-class comparison view loads without error",
             "method": "GET", "path": "/api/v1/comparison/my-classes",
             "headers": headers_a, "kind": "ok_200",
+        },
+        {
+            "id": "admin_exemption_allowed",
+            "name": "Admin cross-tenant exemption",
+            "description": (
+                "An admin belonging to Company A requests Company B's document directly. "
+                "Administrators are deliberately exempt from tenant scoping (Section 4.3) — "
+                "expected result: HTTP 200, not blocked, unlike every probe above."
+            ),
+            "method": "GET", "path": f"/api/v1/documents/{doc_b}",
+            "headers": headers_admin_a, "kind": "ok_200",
         },
     ]
 
@@ -322,17 +367,24 @@ def main():
     print(f"Company A: {company_a['company_name']} ({company_a['company_id']})")
     print(f"Company B: {company_b['company_name']} ({company_b['company_id']})\n")
 
-    headers_a, email_a = signup_throwaway_user(company_a["company_id"], "A")
-    headers_b, email_b = signup_throwaway_user(company_b["company_id"], "B")
+    headers_a, email_a, user_id_a = signup_throwaway_user(company_a["company_id"], "A")
+    headers_b, email_b, user_id_b = signup_throwaway_user(company_b["company_id"], "B")
     print(f"Created throwaway user {email_a} in Company A")
     print(f"Created throwaway user {email_b} in Company B\n")
+
+    # A separate throwaway user, kept apart from headers_a on purpose: headers_a must
+    # stay an ordinary "user" for probes 1-11 (the "must be blocked" checks), so the
+    # admin-exemption probe gets its own principal that is promoted to admin instead.
+    headers_admin_a, email_admin_a, user_id_admin_a = signup_throwaway_user(company_a["company_id"], "A-Admin")
+    promote_to_admin(admin_headers, user_id_admin_a)
+    print(f"Created throwaway user {email_admin_a} in Company A and promoted it to admin\n")
 
     doc_a, ver_a = create_throwaway_document(headers_a, "A")
     doc_b, ver_b = create_throwaway_document(headers_b, "B")
     print(f"Company A document: {doc_a}")
     print(f"Company B document: {doc_b}\n")
 
-    tests = build_tests(company_a, company_b, doc_a, ver_a, doc_b, ver_b, headers_a)
+    tests = build_tests(company_a, company_b, doc_a, ver_a, doc_b, ver_b, headers_a, headers_admin_a)
     results = run_all(tests)
 
     table_data = [[r["name"], f"{r['method']} {r['path']}", r["status_code"], "PASS" if r["pass"] else "FAIL"]

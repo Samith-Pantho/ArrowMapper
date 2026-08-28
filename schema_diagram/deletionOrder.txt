@@ -1,0 +1,12 @@
+system_config
+company_mapping_quality
+company_mapping_potential
+ontology_file
+audit_log
+pca_rdl_quality
+pca_rdl_potential
+pca_rdl_ontology
+document_history
+document
+user
+company
