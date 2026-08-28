@@ -30,7 +30,6 @@ class GraphDBClient:
     async def query_sparql(
         self, 
         query: str, 
-        named_graphs: Optional[List[str]] = None,
         repository: Optional[str] = None
     ) -> Dict[str, Any]:
         """Execute a SPARQL SELECT/ASK query against a given repository."""
@@ -39,9 +38,6 @@ class GraphDBClient:
                 "query": query,
                 "format": "json"
             }
-            
-            if named_graphs:
-                params["named-graphs-query"] = named_graphs
             
             endpoint = self._get_repo_endpoint(repository)
             async with httpx.AsyncClient(timeout=self.timeout) as client:
@@ -127,7 +123,7 @@ class GraphDBClient:
         """
         
         try:
-            result = await self.query_sparql(query, named_graphs=["pca:classes"], repository=self.pca_rdl_repository)
+            result = await self.query_sparql(query, repository=self.pca_rdl_repository)
             bindings = result.get("results", {}).get("bindings", [])
             return [self._parse_binding(b) for b in bindings]
         except Exception as e:

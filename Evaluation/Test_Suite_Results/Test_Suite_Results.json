@@ -31,8 +31,8 @@
     {
       "module": "infrastructure",
       "display_name": "infra",
-      "statements": 376,
-      "covered_statements": 376,
+      "statements": 374,
+      "covered_statements": 374,
       "coverage_pct": 100.0,
       "file_count": 4,
       "pass": true
@@ -76,8 +76,8 @@
     {
       "module": "tests",
       "display_name": "tests",
-      "statements": 3191,
-      "covered_statements": 3191,
+      "statements": 3183,
+      "covered_statements": 3183,
       "coverage_pct": 100.0,
       "file_count": 29,
       "pass": true

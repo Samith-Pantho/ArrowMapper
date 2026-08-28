@@ -37,16 +37,6 @@ class TestQuerySparql:
         assert result == {"results": {"bindings": [{"x": {"value": "1"}}]}}
 
     @pytest.mark.asyncio
-    async def test_query_sparql_with_named_graphs(self):
-        client = MagicMock()
-        client.get = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": []}}))
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
-            await graphdb_client.query_sparql("SELECT * WHERE { ?s ?p ?o }", named_graphs=["g1", "g2"])
-
-        call_kwargs = client.get.call_args.kwargs
-        assert call_kwargs["params"]["named-graphs-query"] == ["g1", "g2"]
-
-    @pytest.mark.asyncio
     async def test_query_sparql_http_error(self):
         client = MagicMock()
         error = httpx.HTTPStatusError("server error", request=MagicMock(), response=MagicMock())

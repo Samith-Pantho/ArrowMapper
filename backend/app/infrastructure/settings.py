@@ -27,7 +27,7 @@ class Settings(BaseSettings):
 
     # Authentication
     secret_key: str = "your-secret-key-change-in-production"
-    access_token_expire_minutes: int = 480
+    access_token_expire_minutes: int = 5
     refresh_token_expire_days: int = 7
     algorithm: str = "HS256"
     bcrypt_rounds: int = 12

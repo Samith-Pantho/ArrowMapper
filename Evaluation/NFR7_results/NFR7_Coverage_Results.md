@@ -6,8 +6,8 @@
 
 ## Backend (pytest-cov)
 
-- Statement coverage: **100.0%** (5874/5874 statements) — PASS
-- Tests: 498 passed, 0 failed, 0 errors, 0 skipped (498 total)
+- Statement coverage: **100.0%** (5864/5864 statements) — PASS
+- Tests: 497 passed, 0 failed, 0 errors, 0 skipped (497 total)
 
 ## Frontend (Jest/Istanbul)
 

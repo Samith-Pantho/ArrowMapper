@@ -9,7 +9,7 @@ configfile: pytest.ini
 testpaths: app/tests
 plugins: anyio-3.7.1, asyncio-1.4.0, cov-7.1.0, respx-0.23.1
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collecting ... collected 498 items
+collecting ... collected 497 items
 
 app/tests/integration/test_api.py::TestAuthEndpoints::test_login_success PASSED [  0%]
 app/tests/integration/test_api.py::TestAuthEndpoints::test_login_invalid_credentials PASSED [  0%]
@@ -179,21 +179,20 @@ app/tests/test_document_service.py::TestDocumentService::test_get_documents_comp
 app/tests/test_document_service.py::TestDocumentService::test_get_documents_status_filter PASSED [ 33%]
 app/tests/test_document_service.py::TestDocumentService::test_get_documents_search_filter PASSED [ 33%]
 app/tests/test_document_service.py::TestDocumentService::test_get_documents_valid_date_range_filter PASSED [ 33%]
-app/tests/test_document_service.py::TestDocumentService::test_get_documents_invalid_date_range_is_ignored PASSED [ 33%]
+app/tests/test_document_service.py::TestDocumentService::test_get_documents_invalid_date_range_is_ignored PASSED [ 34%]
 app/tests/test_document_service.py::TestDocumentService::test_get_document_not_found PASSED [ 34%]
 app/tests/test_document_service.py::TestDocumentService::test_get_document_version_success_by_history_id_and_version_number PASSED [ 34%]
 app/tests/test_document_service.py::TestDocumentService::test_get_document_version_not_found PASSED [ 34%]
 app/tests/test_document_service.py::TestDocumentService::test_get_latest_document_version_not_found PASSED [ 34%]
-app/tests/test_document_service.py::TestDocumentService::test_save_document_version_document_not_found PASSED [ 34%]
+app/tests/test_document_service.py::TestDocumentService::test_save_document_version_document_not_found PASSED [ 35%]
 app/tests/test_document_service.py::TestDocumentService::test_save_document_version_wrong_company_raises_permission_error PASSED [ 35%]
 app/tests/test_document_service.py::TestDocumentService::test_save_document_version_with_no_prior_history PASSED [ 35%]
 app/tests/test_document_service.py::TestDocumentService::test_save_document_version_commit_false_flushes_only PASSED [ 35%]
 app/tests/test_document_service.py::TestDocumentService::test_save_document_version_error_is_rolled_back_and_reraised PASSED [ 35%]
-app/tests/test_document_service.py::TestDocumentService::test_canonical_to_sections_handles_sentinel_uri_empty_mappings_and_potential_key PASSED [ 35%]
+app/tests/test_document_service.py::TestDocumentService::test_canonical_to_sections_handles_sentinel_uri_empty_mappings_and_potential_key PASSED [ 36%]
 app/tests/test_document_service.py::TestDocumentService::test_save_and_rebuild_document_with_full_ontology_data PASSED [ 36%]
 app/tests/test_document_service.py::TestDocumentService::test_archive_document_exception_is_handled PASSED [ 36%]
 app/tests/test_graphdb_client.py::TestQuerySparql::test_query_sparql_success PASSED [ 36%]
-app/tests/test_graphdb_client.py::TestQuerySparql::test_query_sparql_with_named_graphs PASSED [ 36%]
 app/tests/test_graphdb_client.py::TestQuerySparql::test_query_sparql_http_error PASSED [ 36%]
 app/tests/test_graphdb_client.py::TestQuerySparql::test_query_sparql_timeout PASSED [ 37%]
 app/tests/test_graphdb_client.py::TestQuerySparql::test_query_sparql_unexpected_error PASSED [ 37%]
@@ -259,87 +258,87 @@ app/tests/test_graphdb_client.py::TestExtractClassUrisFromTtl::test_no_matches_r
 app/tests/test_graphdb_client.py::TestDeleteClassMappingsFromCustomGraphs::test_empty_class_uris_returns_immediately PASSED [ 49%]
 app/tests/test_graphdb_client.py::TestDeleteClassMappingsFromCustomGraphs::test_no_custom_graphs_found PASSED [ 49%]
 app/tests/test_graphdb_client.py::TestDeleteClassMappingsFromCustomGraphs::test_graphs_query_error_treated_as_no_custom_graphs PASSED [ 49%]
-app/tests/test_graphdb_client.py::TestDeleteClassMappingsFromCustomGraphs::test_success_deletes_from_custom_graphs PASSED [ 50%]
+app/tests/test_graphdb_client.py::TestDeleteClassMappingsFromCustomGraphs::test_success_deletes_from_custom_graphs PASSED [ 49%]
 app/tests/test_graphdb_client.py::TestDeleteClassMappingsFromCustomGraphs::test_delete_query_error_raises PASSED [ 50%]
 app/tests/test_graphdb_client.py::TestParseBinding::test_parse_binding_extracts_values PASSED [ 50%]
 app/tests/test_graphdb_client.py::TestParseBinding::test_parse_binding_handles_missing_value_key PASSED [ 50%]
 app/tests/test_logging_setup.py::TestJSONFormatter::test_json_formatter_output PASSED [ 50%]
-app/tests/test_logging_setup.py::TestJSONFormatter::test_json_formatter_with_exception PASSED [ 51%]
+app/tests/test_logging_setup.py::TestJSONFormatter::test_json_formatter_with_exception PASSED [ 50%]
 app/tests/test_logging_setup.py::TestJSONFormatter::test_json_formatter_with_extra PASSED [ 51%]
 app/tests/test_logging_setup.py::TestPlainFormatter::test_plain_formatter_output PASSED [ 51%]
 app/tests/test_logging_setup.py::TestSetupLogging::test_setup_logging_creates_handlers PASSED [ 51%]
 app/tests/test_logging_setup.py::TestSetupLogging::test_setup_logging_uses_plain_formatter_when_not_json PASSED [ 51%]
-app/tests/test_main.py::TestSeedAdminUser::test_seed_admin_user_creates_admin PASSED [ 52%]
+app/tests/test_main.py::TestSeedAdminUser::test_seed_admin_user_creates_admin PASSED [ 51%]
 app/tests/test_main.py::TestSeedAdminUser::test_seed_admin_user_skips_existing PASSED [ 52%]
 app/tests/test_main.py::TestSeedAdminUser::test_seed_admin_user_handles_exception PASSED [ 52%]
 app/tests/test_main.py::TestLifespan::test_lifespan_runs_startup_and_shutdown PASSED [ 52%]
 app/tests/test_main.py::TestRootAndHealth::test_root_endpoint PASSED     [ 52%]
-app/tests/test_main.py::TestRootAndHealth::test_health_endpoint PASSED   [ 53%]
+app/tests/test_main.py::TestRootAndHealth::test_health_endpoint PASSED   [ 52%]
 app/tests/test_main.py::TestConftestEventLoopFixture::test_event_loop_fixture_provides_a_loop PASSED [ 53%]
 app/tests/test_models.py::TestModelCreation::test_company_creation PASSED [ 53%]
 app/tests/test_models.py::TestModelCreation::test_company_uuid_auto_generated PASSED [ 53%]
 app/tests/test_models.py::TestModelCreation::test_user_creation PASSED   [ 53%]
-app/tests/test_models.py::TestModelCreation::test_user_email_unique_constraint PASSED [ 54%]
+app/tests/test_models.py::TestModelCreation::test_user_email_unique_constraint PASSED [ 53%]
 app/tests/test_models.py::TestModelCreation::test_audit_log_creation PASSED [ 54%]
 app/tests/test_models.py::TestModelCreation::test_document_creation PASSED [ 54%]
 app/tests/test_models.py::TestModelCreation::test_document_history_creation PASSED [ 54%]
 app/tests/test_models.py::TestModelCreation::test_ontology_file_creation PASSED [ 54%]
-app/tests/test_models.py::TestModelRelationships::test_company_user_relationship PASSED [ 55%]
+app/tests/test_models.py::TestModelRelationships::test_company_user_relationship PASSED [ 54%]
 app/tests/test_models.py::TestModelRelationships::test_user_audit_log_relationship PASSED [ 55%]
 app/tests/test_ontology_service.py::TestVersionManagement::test_refresh_pca_rdl_version_success PASSED [ 55%]
 app/tests/test_ontology_service.py::TestVersionManagement::test_refresh_pca_rdl_version_graphdb_unavailable PASSED [ 55%]
 app/tests/test_ontology_service.py::TestVersionManagement::test_get_cached_version_from_db PASSED [ 55%]
-app/tests/test_ontology_service.py::TestVersionManagement::test_get_cached_version_fallback_to_graphdb PASSED [ 56%]
+app/tests/test_ontology_service.py::TestVersionManagement::test_get_cached_version_fallback_to_graphdb PASSED [ 55%]
 app/tests/test_ontology_service.py::TestVersionManagement::test_get_cached_version_fallback_to_settings PASSED [ 56%]
 app/tests/test_ontology_service.py::TestClassPropertyRetrieval::test_get_pca_classes_success PASSED [ 56%]
 app/tests/test_ontology_service.py::TestClassPropertyRetrieval::test_get_pca_classes_graphdb_error PASSED [ 56%]
 app/tests/test_ontology_service.py::TestNamedGraphOperations::test_get_named_graphs_success PASSED [ 56%]
-app/tests/test_ontology_service.py::TestNamedGraphOperations::test_get_named_graphs_graphdb_error PASSED [ 57%]
+app/tests/test_ontology_service.py::TestNamedGraphOperations::test_get_named_graphs_graphdb_error PASSED [ 56%]
 app/tests/test_ontology_service.py::TestNamedGraphOperations::test_get_custom_ontology_status_success PASSED [ 57%]
 app/tests/test_ontology_service.py::TestNamedGraphOperations::test_get_custom_ontology_status_unknown_graph PASSED [ 57%]
 app/tests/test_ontology_service.py::TestNamedGraphOperations::test_get_custom_ontology_status_graphdb_error PASSED [ 57%]
 app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_all_qualities PASSED [ 57%]
-app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_all_qualities_graphdb_error PASSED [ 58%]
+app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_all_qualities_graphdb_error PASSED [ 57%]
 app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_all_activities PASSED [ 58%]
 app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_all_activities_graphdb_error PASSED [ 58%]
 app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_all_mapped_classes PASSED [ 58%]
 app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_all_mapped_classes_graphdb_error PASSED [ 58%]
-app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_all_mapped_classes_with_labels PASSED [ 59%]
+app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_all_mapped_classes_with_labels PASSED [ 58%]
 app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_all_mapped_classes_with_labels_graphdb_error PASSED [ 59%]
 app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_class_mappings_success PASSED [ 59%]
 app/tests/test_ontology_service.py::TestMappedClassOperations::test_get_class_mappings_graphdb_error PASSED [ 59%]
 app/tests/test_ontology_service.py::TestUriVerification::test_verify_uris_all_exist PASSED [ 59%]
-app/tests/test_ontology_service.py::TestUriVerification::test_verify_uris_some_missing PASSED [ 60%]
+app/tests/test_ontology_service.py::TestUriVerification::test_verify_uris_some_missing PASSED [ 59%]
 app/tests/test_ontology_service.py::TestUriVerification::test_verify_uris_empty_list PASSED [ 60%]
 app/tests/test_ontology_service.py::TestCheckClassPropertyApplicability::test_check_class_property_applicability_delegates_to_graphdb PASSED [ 60%]
 app/tests/test_ontology_service.py::TestOntologyGeneration::test_generate_ontology_file_quality_restrictions PASSED [ 60%]
 app/tests/test_ontology_service.py::TestOntologyGeneration::test_generate_ontology_file_activity_restrictions PASSED [ 60%]
-app/tests/test_ontology_service.py::TestOntologyGeneration::test_generate_ontology_file_mixed PASSED [ 61%]
+app/tests/test_ontology_service.py::TestOntologyGeneration::test_generate_ontology_file_mixed PASSED [ 60%]
 app/tests/test_ontology_service.py::TestOntologyGeneration::test_generate_ontology_file_empty_selection PASSED [ 61%]
 app/tests/test_ontology_service.py::TestFileOperations::test_get_ontology_file_found PASSED [ 61%]
 app/tests/test_ontology_service.py::TestFileOperations::test_get_ontology_file_not_found PASSED [ 61%]
 app/tests/test_ontology_service.py::TestListOntologyFiles::test_returns_total_and_files_newest_first PASSED [ 61%]
-app/tests/test_ontology_service.py::TestListOntologyFiles::test_respects_skip_and_limit PASSED [ 62%]
+app/tests/test_ontology_service.py::TestListOntologyFiles::test_respects_skip_and_limit PASSED [ 61%]
 app/tests/test_ontology_service.py::TestListOntologyFiles::test_empty_when_no_files PASSED [ 62%]
 app/tests/test_ontology_service.py::TestUpload::test_load_ontology_success PASSED [ 62%]
 app/tests/test_ontology_service.py::TestUpload::test_load_ontology_invalid_file PASSED [ 62%]
 app/tests/test_ontology_service.py::TestUpload::test_load_ontology_missing_source_and_named_graph PASSED [ 62%]
-app/tests/test_ontology_service.py::TestUpload::test_load_ontology_whitespace_only_named_graph PASSED [ 63%]
+app/tests/test_ontology_service.py::TestUpload::test_load_ontology_whitespace_only_named_graph PASSED [ 62%]
 app/tests/test_ontology_service.py::TestUpload::test_load_ontology_graphdb_unavailable PASSED [ 63%]
 app/tests/test_ontology_service.py::TestStatus::test_get_ontology_status_connected PASSED [ 63%]
 app/tests/test_ontology_service.py::TestStatus::test_get_ontology_status_disconnected PASSED [ 63%]
 app/tests/test_owl_validation_service.py::TestValidateIriFormat::test_valid_iri_no_violations PASSED [ 63%]
-app/tests/test_owl_validation_service.py::TestValidateIriFormat::test_invalid_internal_uri_detected PASSED [ 64%]
+app/tests/test_owl_validation_service.py::TestValidateIriFormat::test_invalid_internal_uri_detected PASSED [ 63%]
 app/tests/test_owl_validation_service.py::TestValidateIriFormat::test_invalid_pca_uri_detected PASSED [ 64%]
 app/tests/test_owl_validation_service.py::TestValidateIriFormat::test_invalid_uom_detected PASSED [ 64%]
 app/tests/test_owl_validation_service.py::TestValidateIriFormat::test_dash_uom_skipped PASSED [ 64%]
 app/tests/test_owl_validation_service.py::TestValidateIriFormat::test_multiple_invalid_fields_same_row PASSED [ 64%]
-app/tests/test_owl_validation_service.py::TestValidateIriFormat::test_activity_invalid_iri_detected PASSED [ 65%]
+app/tests/test_owl_validation_service.py::TestValidateIriFormat::test_activity_invalid_iri_detected PASSED [ 64%]
 app/tests/test_owl_validation_service.py::TestValidateDomainRange::test_applicable_quality_no_violation PASSED [ 65%]
 app/tests/test_owl_validation_service.py::TestValidateDomainRange::test_inapplicable_quality_violation PASSED [ 65%]
 app/tests/test_owl_validation_service.py::TestValidateDomainRange::test_applicable_activity_no_violation PASSED [ 65%]
 app/tests/test_owl_validation_service.py::TestValidateDomainRange::test_inapplicable_activity_violation PASSED [ 65%]
-app/tests/test_owl_validation_service.py::TestValidateDomainRange::test_section_without_pca_uri_skipped PASSED [ 66%]
+app/tests/test_owl_validation_service.py::TestValidateDomainRange::test_section_without_pca_uri_skipped PASSED [ 65%]
 app/tests/test_owl_validation_service.py::TestValidateDomainRange::test_domain_range_graphdb_unavailable PASSED [ 66%]
 app/tests/test_routes_audit.py::TestAuditRoutes::test_get_audit_users_admin_success PASSED [ 66%]
 app/tests/test_routes_audit.py::TestAuditRoutes::test_get_audit_users_forbidden_for_non_admin PASSED [ 66%]
@@ -529,7 +528,7 @@ app/api/routes/ontology.py                     143      0      8      0   100%
 app/api/routes/users.py                         40      0      6      0   100%
 app/api/routes/validation.py                    77      0     10      1    99%   101->99
 app/infrastructure/database.py                  25      0      2      0   100%
-app/infrastructure/graphdb.py                  269      0     40      1    99%   492->488
+app/infrastructure/graphdb.py                  267      0     38      1    99%   488->484
 app/infrastructure/logging.py                   44      0     10      0   100%
 app/infrastructure/settings.py                  38      0      4      0   100%
 app/main.py                                     57      0      4      1    98%   29->43
@@ -560,7 +559,7 @@ app/tests/test_comparison_service.py           162      0      0      0   100%
 app/tests/test_database.py                      32      0      0      0   100%
 app/tests/test_deps.py                         103      0      0      0   100%
 app/tests/test_document_service.py             232      0      2      0   100%
-app/tests/test_graphdb_client.py               470      0      2      0   100%
+app/tests/test_graphdb_client.py               462      0      2      0   100%
 app/tests/test_logging_setup.py                 78      0      8      0   100%
 app/tests/test_main.py                          68      0      0      0   100%
 app/tests/test_models.py                       110      0      0      0   100%
@@ -580,7 +579,7 @@ app/tests/test_shacl_validation_service.py     118      0      0      0   100%
 app/tests/test_user_service.py                  81      0      2      0   100%
 app/tests/test_validation_service.py           146      0      0      0   100%
 ----------------------------------------------------------------------------------------
-TOTAL                                         5874      0    572     22    99%
+TOTAL                                         5864      0    570     22    99%
 Coverage JSON written to file /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/Test_coverage/backend_coverage.json
-======================= 498 passed in 330.41s (0:05:30) ========================
+======================= 497 passed in 333.29s (0:05:33) ========================
 ```

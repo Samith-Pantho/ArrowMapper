@@ -11,12 +11,12 @@ Granular companion to NFR7's combined verdict: modules are re-aggregated from th
 | app root | 100.0% | 59/59 | 2 | PASS |
 | api | 100.0% | 43/43 | 2 | PASS |
 | routes | 100.0% | 607/607 | 9 | PASS |
-| infra | 100.0% | 376/376 | 4 | PASS |
+| infra | 100.0% | 374/374 | 4 | PASS |
 | models | 100.0% | 159/159 | 2 | PASS |
 | schemas | 100.0% | 52/52 | 1 | PASS |
 | services | 100.0% | 1058/1058 | 10 | PASS |
 | shared | 100.0% | 45/45 | 2 | PASS |
-| tests | 100.0% | 3191/3191 | 29 | PASS |
+| tests | 100.0% | 3183/3183 | 29 | PASS |
 | tests/integration | 100.0% | 284/284 | 2 | PASS |
 
 ## Frontend
