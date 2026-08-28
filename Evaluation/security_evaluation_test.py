@@ -2,7 +2,8 @@
 """
 ArrowMapper Security Evaluation
 ===================================
-Automates the 6 checks from Results_and_Evaluation_Planning.md §4.2:
+Automates the security checks from Results_and_Evaluation_Planning.md §4.2 (the
+original six, plus an unknown-account companion to the rate-limit probe):
 
 | Test                     | Method                                            | Expected |
 |---------------------------|---------------------------------------------------|----------|
@@ -11,10 +12,11 @@ Automates the 6 checks from Results_and_Evaluation_Planning.md §4.2:
 | System admin isolation    | Admin of non-System company -> PATCH user role     | 403      |
 | Company data isolation    | User A -> GET company B's document                 | 403/404  |
 | Rate limiting             | Repeated failed logins -> blocked                  | 429      |
+| Rate limiting (unknown)   | Repeated failed logins for a non-existent email     | 429      |
 | Password hashing          | Passwords stored as bcrypt hash, not plaintext     | bcrypt   |
 
 Fully automated against the live running system, using real signup/login —
-no mocking. Check 6 (password hashing) additionally opens a direct,
+no mocking. The password-hashing check additionally opens a direct,
 read-only Postgres connection, since password_hash is never returned by
 any API endpoint (by design) and so can't be verified black-box via HTTP.
 
@@ -193,6 +195,48 @@ def check_rate_limiting():
     }
 
 
+def check_rate_limiting_unknown_user():
+    """Companion to check_rate_limiting: proves the per-IP lockout cannot be
+    sidestepped by enumerating accounts that do not exist. A failed login for
+    an unknown address still writes a USER_LOGIN/error audit row (with a NULL
+    user_id, see api/routes/auth.py), so the same per-IP threshold applies and
+    an attacker gains nothing by guessing addresses instead of passwords.
+
+    Note: the domain here must NOT be an RFC 2606 reserved name (.test/.example/
+    .invalid/.localhost, or example.com/.net/.org) — pydantic's EmailStr (via
+    the email-validator library) rejects those at the schema layer with a 422
+    before the request ever reaches the login handler's rate-limit bookkeeping,
+    which made this check false-fail regardless of the rate limiter's actual
+    behavior. A syntactically ordinary but nonexistent domain reaches the real
+    "Incorrect email or password" path instead, same as it would in the wild."""
+    email = f"nonexistent-{uuid.uuid4().hex[:12]}@nonexistent-{uuid.uuid4().hex[:10]}.com"
+    statuses = []
+    blocked_at = None
+    try:
+        for i in range(1, RATE_LIMIT_ATTEMPTS + 1):
+            r = requests.post(f"{BASE_URL}/api/v1/auth/login", json={"email": email, "password": "wrong-password"})
+            statuses.append(r.status_code)
+            if r.status_code == 429 and blocked_at is None:
+                blocked_at = i
+    finally:
+        _reset_login_rate_limit()
+    passed = blocked_at is not None
+    evidence = (
+        f"Unknown address blocked (HTTP 429) at attempt {blocked_at}/{RATE_LIMIT_ATTEMPTS}"
+        if passed else f"Never blocked across {RATE_LIMIT_ATTEMPTS} attempts; statuses={statuses}"
+    )
+    return {
+        "id": "rate_limiting_unknown_user",
+        "name": "Rate limiting (unknown account)",
+        "description": (
+            f"{RATE_LIMIT_ATTEMPTS} failed logins from the same IP for an email address that does not exist"
+        ),
+        "expected": "429 — the per-IP threshold applies regardless of whether the account exists",
+        "evidence": evidence,
+        "pass": passed,
+    }
+
+
 def check_password_hashing(email):
     description = "Direct DB read: user.password_hash must be a bcrypt hash, never the plaintext password"
     try:
@@ -300,6 +344,7 @@ def main():
         check_system_admin_isolation(non_system_admin_headers, user_b_id),
         check_company_data_isolation(headers_a, doc_b_id),
         check_rate_limiting(),
+        check_rate_limiting_unknown_user(),
         check_password_hashing(email_a),
     ]
 

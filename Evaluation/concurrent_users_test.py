@@ -2,7 +2,7 @@
 """
 ArrowMapper API Concurrency Benchmark
 ======================================
-Fires CONCURRENT_USERS simultaneous requests at each of the 44 API endpoints.
+Fires CONCURRENT_USERS simultaneous requests at each of the 45 API endpoints.
 NFR2 verification: "System supports 20+ concurrent users"
 
 Usage:

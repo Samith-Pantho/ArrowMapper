@@ -6,11 +6,19 @@ NFR4 verification: "The entire system can be deployed with a single command
 (`docker-compose up`), starting all services and bringing them to a healthy
 state without manual intervention."
 
-Modes:  Soft restart test: `docker-compose down` (stop, keep volumes) +
-        `docker-compose up -d` (no rebuild). Safe to run repeatedly;
-        still proves the one-command bring-up + healthcheck behaviour.
+Modes (both run in a single invocation, hard first then soft — see main()):
+  Hard mode: full teardown-and-rebuild. `docker compose down -v --rmi all
+        --remove-orphans` (removes containers, named volumes, and images)
+        + `docker compose build --no-cache` (rebuilds from scratch, no
+        cached layers) + `docker compose up -d`. Destructive — wipes
+        Postgres/GraphDB data volumes. Proves the system stands up cleanly
+        with nothing pre-existing.
+  Soft mode: restart test. `docker compose down` (stop, keep volumes) +
+        `docker compose up -d` (no rebuild, reuses images from hard mode).
+        Safe to run repeatedly; proves the one-command bring-up +
+        healthcheck behaviour on top of already-built images.
 
-Measures:
+Measures (per mode):
   - wall-clock time from the single "up" command to every container
     reporting "healthy" (or timeout)
   - per-service Docker healthcheck status (`docker inspect`)
@@ -31,6 +39,7 @@ import os
 import socket
 import subprocess
 import time
+from datetime import datetime
 
 import requests
 
@@ -128,54 +137,55 @@ def wait_for_all_healthy(timeout_s=HEALTH_TIMEOUT_S):
     return False, round(time.time() - start, 1), history
 
 
-def generate_markdown_report(result, path):
-    summary = result["summary"]
-    lines = [
-        "# NFR4: Single-Command Deployment — Results",
-        "",
-        f"**Mode:** `{summary['mode']}`",
-        f"**Deploy command:** `{summary['single_deploy_command']}`",
-        "",
-        f"**Result:** {summary['services_passed']}/{summary['services_total']} services healthy — "
-        f"{'PASS' if summary['overall_pass'] else 'FAIL'}",
-        f"**Time to all-healthy:** {summary['time_to_healthy_s']}s"
-        + ("" if summary["all_containers_healthy"] else " (timed out before all containers reported healthy)"),
-        "",
-        "| Service | Container | Port | Docker Health | Probe | Status |",
-        "|---------|-----------|------|----------------|-------|--------|",
-    ]
-    for s in result["services"]:
-        status = "PASS" if s["pass"] else "**FAIL**"
-        lines.append(
-            f"| {s['name']} | {s['container']} | {s['port']} | {s['docker_health_status']} "
-            f"| {s['probe']} | {status} |"
-        )
-    lines += [
-        "",
-        f"**Total containers:** {summary['services_total']} | **Deploy command:** `{summary['single_deploy_command']}`",
-    ]
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-    print(f"Markdown report saved to {path}")
+def teardown_soft(compose_cmd, steps_log):
+    """Soft mode: only stop if something's already running; volumes/images kept."""
+    print("\nChecking whether related containers are already up...")
+    if any_service_running():
+        print("Containers detected running — stopping them first (docker compose down, volumes kept)...")
+        down_cmd = compose_cmd + ["down"]
+        r = run(down_cmd)
+        steps_log.append({"step": " ".join(down_cmd), "returncode": r.returncode})
+    else:
+        print("No related containers currently running — skipping down step.")
 
 
-def main():
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    compose_cmd = docker_compose_cmd()
-    mode = "soft"
+def teardown_hard(compose_cmd, steps_log):
+    """Hard mode: unconditionally remove containers, named volumes, and images,
+    then rebuild every buildable service from scratch (no cache) before starting up."""
+    print("\nHard mode: removing all containers, volumes, and images...")
+    down_cmd = compose_cmd + ["down", "-v", "--rmi", "all", "--remove-orphans"]
+    r_down = run(down_cmd)
+    steps_log.append({"step": " ".join(down_cmd), "returncode": r_down.returncode})
+    if r_down.returncode != 0:
+        print("docker compose down failed:")
+        print(r_down.stderr[-2000:])
+
+    build_cmd = compose_cmd + ["build", "--no-cache"]
+    print(f"\nRebuilding images from scratch: {' '.join(build_cmd)}")
+    r_build = run(build_cmd)
+    steps_log.append({"step": " ".join(build_cmd), "returncode": r_build.returncode})
+    if r_build.returncode != 0:
+        print("docker compose build failed:")
+        print(r_build.stderr[-2000:])
+
+
+def run_deployment_test(mode, compose_cmd):
+    """Run one full deployment test (teardown appropriate to `mode`, single-command
+    up, wait-for-healthy, per-service probes) and return its result dict."""
+    mode_start_dt = datetime.now()
     print("=" * 70)
     print(f"ArrowMapper Single-Command Deployment Benchmark (NFR4) — mode: {mode}")
+    print(f"Started at: {mode_start_dt.isoformat(timespec='seconds')}")
     print("=" * 70)
 
     steps_log = []
 
-    print("\nChecking whether related containers are already up...")
-    if any_service_running():
-        print("Containers detected running — stopping them first (docker-compose down, volumes kept)...")
-        r1 = run(compose_cmd + ["down"])
-        steps_log.append({"step": " ".join(compose_cmd + ["down"]), "returncode": r1.returncode})
+    teardown_start = time.time()
+    if mode == "hard":
+        teardown_hard(compose_cmd, steps_log)
     else:
-        print("No related containers currently running — skipping down step.")
+        teardown_soft(compose_cmd, steps_log)
+    teardown_duration_s = round(time.time() - teardown_start, 1)
 
     up_cmd = compose_cmd + ["up", "-d"]
 
@@ -216,25 +226,91 @@ def main():
     total = len(service_results)
     passed = sum(1 for s in service_results if s["pass"])
 
+    mode_end_dt = datetime.now()
+    total_duration_s = round((mode_end_dt - mode_start_dt).total_seconds(), 1)
+
     summary = {
         "mode": mode,
+        "started_at": mode_start_dt.isoformat(timespec="seconds"),
+        "finished_at": mode_end_dt.isoformat(timespec="seconds"),
+        "teardown_duration_s": teardown_duration_s,
         "single_deploy_command": " ".join(up_cmd),
         "all_containers_healthy": all_healthy,
         "time_to_healthy_s": time_to_healthy_s,
         "deploy_command_issue_time_s": deploy_issue_time,
+        "total_duration_s": total_duration_s,
         "services_passed": passed,
         "services_total": total,
         "overall_pass": all_healthy and passed == total,
     }
 
-    print(f"\n{passed}/{total} services healthy & reachable | time to healthy: {time_to_healthy_s}s "
+    print(f"\n[{mode}] {passed}/{total} services healthy & reachable | time to healthy: {time_to_healthy_s}s "
+          f"| total mode duration: {total_duration_s}s | finished at: {summary['finished_at']} "
           f"| NFR4: {'PASS' if summary['overall_pass'] else 'FAIL'}")
 
-    result = {
+    return {
         "summary": summary,
         "steps": steps_log,
         "services": service_results,
         "health_poll_history": health_history,
+    }
+
+
+def generate_markdown_report(results_by_mode, path):
+    lines = [
+        "# NFR4: Single-Command Deployment — Results",
+        "",
+        "Both modes below were run in this order within a single invocation: "
+        "**hard** (full teardown + rebuild-from-scratch) first, then **soft** "
+        "(restart on top of the images the hard run just built).",
+    ]
+    for mode, result in results_by_mode.items():
+        summary = result["summary"]
+        lines += [
+            "",
+            f"## {mode.capitalize()} mode",
+            "",
+            f"**Started at:** {summary['started_at']} | **Finished at:** {summary['finished_at']}",
+            f"**Deploy command:** `{summary['single_deploy_command']}`",
+            "",
+            f"**Result:** {summary['services_passed']}/{summary['services_total']} services healthy — "
+            f"{'PASS' if summary['overall_pass'] else 'FAIL'}",
+            f"**Teardown/rebuild duration:** {summary['teardown_duration_s']}s",
+            f"**Time to all-healthy:** {summary['time_to_healthy_s']}s"
+            + ("" if summary["all_containers_healthy"] else " (timed out before all containers reported healthy)"),
+            f"**Total mode duration:** {summary['total_duration_s']}s",
+            "",
+            "| Service | Container | Port | Docker Health | Probe | Status |",
+            "|---------|-----------|------|----------------|-------|--------|",
+        ]
+        for s in result["services"]:
+            status = "PASS" if s["pass"] else "**FAIL**"
+            lines.append(
+                f"| {s['name']} | {s['container']} | {s['port']} | {s['docker_health_status']} "
+                f"| {s['probe']} | {status} |"
+            )
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"Markdown report saved to {path}")
+
+
+def main():
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    compose_cmd = docker_compose_cmd()
+
+    # Hard mode first (full teardown + rebuild from scratch), then soft mode
+    # (restart on top of what hard mode just built) — both in one invocation.
+    results_by_mode = {
+        "hard": run_deployment_test("hard", compose_cmd),
+        "soft": run_deployment_test("soft", compose_cmd),
+    }
+
+    overall_pass = all(r["summary"]["overall_pass"] for r in results_by_mode.values())
+    print(f"\n{'=' * 70}\nOverall NFR4 (hard + soft): {'PASS' if overall_pass else 'FAIL'}\n{'=' * 70}")
+
+    result = {
+        "overall_pass": overall_pass,
+        "modes": results_by_mode,
     }
 
     json_path = os.path.join(OUTPUT_DIR, "NFR4_Deployment_Results.json")
@@ -242,7 +318,7 @@ def main():
         json.dump(result, f, indent=2)
     print(f"Results saved to {json_path}")
 
-    generate_markdown_report(result, path=os.path.join(OUTPUT_DIR, "NFR4_Deployment_Results.md"))
+    generate_markdown_report(results_by_mode, path=os.path.join(OUTPUT_DIR, "NFR4_Deployment_Results.md"))
 
 
 if __name__ == "__main__":

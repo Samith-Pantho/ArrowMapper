@@ -37,7 +37,15 @@
       "name": "Rate limiting",
       "description": "6 failed logins from the same IP in a row",
       "expected": "429 once the per-IP failed-attempt threshold is exceeded",
-      "evidence": "Blocked (HTTP 429) at attempt 6/6",
+      "evidence": "Blocked (HTTP 429) at attempt 5/6",
+      "pass": true
+    },
+    {
+      "id": "rate_limiting_unknown_user",
+      "name": "Rate limiting (unknown account)",
+      "description": "6 failed logins from the same IP for an email address that does not exist",
+      "expected": "429 \u2014 the per-IP threshold applies regardless of whether the account exists",
+      "evidence": "Unknown address blocked (HTTP 429) at attempt 6/6",
       "pass": true
     },
     {
@@ -50,8 +58,8 @@
     }
   ],
   "summary": {
-    "total_checks": 6,
-    "passed": 6,
+    "total_checks": 7,
+    "passed": 7,
     "failed": 0,
     "overall_pass": true
   }

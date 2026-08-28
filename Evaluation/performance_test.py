@@ -2,7 +2,9 @@
 """
 ArrowMapper API Response Time Benchmark
 ========================================
-Measures response times for all 58 API endpoints.
+Measures response times for the 45 API endpoints it exercises (every operation
+in the OpenAPI specification except the admin ontology upload POST /ontology/load,
+which would mutate the triple store).
 NFR1 verification: "Typical API requests < 200ms"
 
 Usage:
