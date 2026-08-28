@@ -222,19 +222,18 @@ export const DocumentWorkspace = () => {
     }
   }, [sections, computeInternalBaseline]);
 
-  // Build section payload with only selected rows; custom items (no pcaUri) always included
+  // Build section payload with only selected rows; custom items (no pcaUri) always included.
+  // No "nothing selected yet -> send everything" fallback: an untouched checkbox column
+  // renders every row unchecked, so it must filter down to nothing (bar customs), same as
+  // a column the user explicitly cleared.
   const buildFilteredSections = useCallback(() => {
     return sections.map((section) => {
-      const qIds = selectionMap[section.id]?.qualityIds;
-      const aIds = selectionMap[section.id]?.activityIds;
+      const qIds = selectionMap[section.id]?.qualityIds || new Set();
+      const aIds = selectionMap[section.id]?.activityIds || new Set();
       return {
         ...section,
-        qualities: (qIds && qIds.size > 0)
-          ? (section.qualities || []).filter((q) => qIds.has(q.id) || !q.pcaUri)
-          : (section.qualities || []),
-        activities: (aIds && aIds.size > 0)
-          ? (section.activities || []).filter((a) => aIds.has(a.id) || !a.pcaUri)
-          : (section.activities || []),
+        qualities: (section.qualities || []).filter((q) => qIds.has(q.id) || !q.pcaUri),
+        activities: (section.activities || []).filter((a) => aIds.has(a.id) || !a.pcaUri),
       };
     });
   }, [sections, selectionMap]);
