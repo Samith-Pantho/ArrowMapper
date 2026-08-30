@@ -70,7 +70,20 @@ OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "compariso
 CENTRIFUGAL_PUMP_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
 CENTRIFUGAL_PUMP_LABEL = "Centrifugal Pump"
 
-ROLES = ["rotational_speed", "mass_flow", "pressure", "outlet_temperature", "vibration_amplitude"]
+# Explicit, name-based role -> PCA quality label binding. Every label here is verified to
+# exist among the qualities Centrifugal Pump's ontology returns (see
+# Evaluation/ontology_verification_output/ontology_verification_report.json). Do not replace
+# this with a positional zip(ROLES, qualities) — the API returns qualities alphabetically, so
+# a positional binding pairs each role with whichever quality happens to sort into that slot
+# (e.g. "acceleration" for rotational_speed), producing a physically incoherent fixture even
+# though every row still passes the app's URI/domain-range checks (examiner finding CH7-007).
+ROLE_TO_PCA_LABEL = {
+    "rotational_speed":    "angular speed",
+    "mass_flow":           "mass flow",
+    "pressure":            "pressure",
+    "outlet_temperature":  "thermodynamic temperature",
+    "vibration_amplitude": "velocity",  # ISO 10816 measures vibration severity as a velocity (mm/s)
+}
 
 # Which roles each company maps, and the internal name/URI/unit/dataType they use.
 COMPANY_A_ROLES = ["rotational_speed", "mass_flow", "pressure", "outlet_temperature"]
@@ -153,23 +166,36 @@ def check_ontology_ready(headers):
     print(f"  Ontology status: {status_data.get('status')} ({status_data.get('pca_class_count', '?')} classes loaded)")
 
 
+def bind_roles(qualities):
+    """Bind logical roles to real qualities by exact PCA label match — never positionally.
+    Fails loudly (raises Prerequisite) rather than silently falling back to a positional
+    pairing, so a future ontology revision breaks the run instead of quietly producing a
+    fresh set of physically nonsensical pairings."""
+    by_label = {q["label"]: q for q in qualities}
+    bound, missing = {}, []
+    for role, label in ROLE_TO_PCA_LABEL.items():
+        q = by_label.get(label)
+        if q is None:
+            missing.append(label)
+            continue
+        bound[role] = {"pcaUri": q["quality"], "pcaName": q["label"]}
+        print(f"  Role '{role}' bound to {q['label']} ({q['quality']})")
+    if missing:
+        raise Prerequisite(
+            "Centrifugal Pump is missing the quality label(s) required for the worked "
+            f"example: {', '.join(missing)}. Confirm Centrifugal_pump_20260721_125134.ttl "
+            "is uploaded to GraphDB."
+        )
+    return bound
+
+
 def discover_roles(headers):
-    """Bind the five logical roles to real qualities PCA RDL marks applicable
-    to Centrifugal Pump, so pcaUri/pcaName are always valid against the live ontology."""
+    """Fetch Centrifugal Pump's applicable qualities and bind them to logical roles by label
+    (see bind_roles), so pcaUri/pcaName are always valid against the live ontology."""
     resp = request("GET", "/api/v1/ontology/class-mappings", headers=headers, params={"class_uri": CENTRIFUGAL_PUMP_URI})
     resp.raise_for_status()
     qualities = resp.json().get("qualities", [])
-    if len(qualities) < len(ROLES):
-        raise Prerequisite(
-            f"Centrifugal Pump only has {len(qualities)} applicable qualities loaded; need at least "
-            f"{len(ROLES)} to run the worked example. Confirm Centrifugal_pump_20260721_125134.ttl is "
-            f"uploaded to GraphDB."
-        )
-    bound = {}
-    for role, q in zip(ROLES, qualities):
-        bound[role] = {"pcaUri": q["quality"], "pcaName": q["label"]}
-        print(f"  Role '{role}' bound to {q['label']} ({q['quality']})")
-    return bound
+    return bind_roles(qualities)
 
 
 def create_document(headers, name):

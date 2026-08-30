@@ -1,33 +1,33 @@
 {
-  "timestamp": "2026-08-20T20:28:17.599903",
+  "timestamp": "2026-08-29T20:56:39.905458",
   "phases": {
     "setup": {
-      "company_id": "e3df4001-7891-4ed2-8c3c-a78e8d00fd12",
+      "company_id": "5a75d634-c9e3-45fc-96de-90608f5dc735",
       "company_created": false,
-      "user_email": "persistence-eval-fb50714e@example.com",
-      "user_id": "aa014d59-09d5-446d-835f-344458202be2",
-      "document_id": "8f02d901-f521-4d02-8f82-bc8eb72a3796",
-      "document_name": "Persistence Evaluation Doc 5a2af155",
+      "user_email": "persistence-eval-2acfe05e@example.com",
+      "user_id": "c36dc658-1039-416f-82f0-df269b16105e",
+      "document_id": "02a99a41-3bfa-4f19-9ff8-a4646528665e",
+      "document_name": "Persistence Evaluation Doc 3a522a85",
       "bound_roles": {
         "rotational_speed": {
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561",
-          "pcaName": "acceleration"
-        },
-        "mass_flow": {
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190",
-          "pcaName": "acidity"
-        },
-        "pressure": {
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817",
-          "pcaName": "angular acceleration"
-        },
-        "outlet_temperature": {
           "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
           "pcaName": "angular speed"
         },
-        "inlet_temperature": {
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565",
-          "pcaName": "angular velocity"
+        "mass_flow": {
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590",
+          "pcaName": "mass flow"
+        },
+        "pressure": {
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
+          "pcaName": "pressure"
+        },
+        "outlet_temperature": {
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601",
+          "pcaName": "thermodynamic temperature"
+        },
+        "inlet_flow_rate": {
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003606",
+          "pcaName": "volumetric flow rate"
         }
       }
     },
@@ -42,8 +42,8 @@
               },
               "qualities": [
                 {
-                  "pcaName": "acceleration",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561",
+                  "pcaName": "angular speed",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -55,8 +55,8 @@
                   "status": ""
                 },
                 {
-                  "pcaName": "acidity",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190",
+                  "pcaName": "mass flow",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -68,8 +68,8 @@
                   "status": ""
                 },
                 {
-                  "pcaName": "angular acceleration",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817",
+                  "pcaName": "pressure",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -81,8 +81,8 @@
                   "status": ""
                 },
                 {
-                  "pcaName": "angular speed",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
+                  "pcaName": "thermodynamic temperature",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -109,8 +109,8 @@
               },
               "qualities": [
                 {
-                  "pcaName": "acceleration",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561",
+                  "pcaName": "angular speed",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -122,8 +122,8 @@
                   "status": ""
                 },
                 {
-                  "pcaName": "acidity",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190",
+                  "pcaName": "mass flow",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -135,8 +135,8 @@
                   "status": ""
                 },
                 {
-                  "pcaName": "angular acceleration",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817",
+                  "pcaName": "pressure",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -148,8 +148,8 @@
                   "status": ""
                 },
                 {
-                  "pcaName": "angular speed",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
+                  "pcaName": "thermodynamic temperature",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -176,8 +176,8 @@
               },
               "qualities": [
                 {
-                  "pcaName": "acceleration",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561",
+                  "pcaName": "angular speed",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -189,8 +189,8 @@
                   "status": ""
                 },
                 {
-                  "pcaName": "acidity",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190",
+                  "pcaName": "mass flow",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -202,8 +202,8 @@
                   "status": ""
                 },
                 {
-                  "pcaName": "angular acceleration",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817",
+                  "pcaName": "pressure",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
@@ -215,15 +215,15 @@
                   "status": ""
                 },
                 {
-                  "pcaName": "angular velocity",
-                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565",
+                  "pcaName": "volumetric flow rate",
+                  "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003606",
                   "symbol": "",
                   "uom": "",
                   "uomLabel": "",
                   "uomSymbol": "",
-                  "internalName": "InletTemperature",
-                  "internalUri": "http://company-a.example.org/inlettemperature",
-                  "internalUnit": "degC",
+                  "internalName": "InletFlowRate",
+                  "internalUri": "http://company-a.example.org/inletflowrate",
+                  "internalUnit": "m3/h",
                   "dataType": "xsd:float",
                   "status": ""
                 }
@@ -235,32 +235,32 @@
       },
       "results": {
         "v1": {
-          "document_history_id": "95145dbe-4cea-41e4-bc0c-3fc3113afd37",
+          "document_history_id": "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04",
           "immutable_match": true,
           "sent_normalized": {
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561": {
-              "pcaName": "acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
+              "pcaName": "angular speed",
               "internalName": "RotationalSpeed",
               "internalUri": "http://company-a.example.org/rotationalspeed",
               "internalUnit": "rpm",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190": {
-              "pcaName": "acidity",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590": {
+              "pcaName": "mass flow",
               "internalName": "MassFlow",
               "internalUri": "http://company-a.example.org/massflow",
               "internalUnit": "kg/h",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817": {
-              "pcaName": "angular acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596": {
+              "pcaName": "pressure",
               "internalName": "Pressure",
               "internalUri": "http://company-a.example.org/pressure",
               "internalUnit": "bar",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
-              "pcaName": "angular speed",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601": {
+              "pcaName": "thermodynamic temperature",
               "internalName": "OutletTemperature",
               "internalUri": "http://company-a.example.org/outlettemperature",
               "internalUnit": "degC",
@@ -268,29 +268,29 @@
             }
           },
           "stored_normalized": {
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561": {
-              "pcaName": "acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
+              "pcaName": "angular speed",
               "internalName": "RotationalSpeed",
               "internalUri": "http://company-a.example.org/rotationalspeed",
               "internalUnit": "rpm",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190": {
-              "pcaName": "acidity",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590": {
+              "pcaName": "mass flow",
               "internalName": "MassFlow",
               "internalUri": "http://company-a.example.org/massflow",
               "internalUnit": "kg/h",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817": {
-              "pcaName": "angular acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596": {
+              "pcaName": "pressure",
               "internalName": "Pressure",
               "internalUri": "http://company-a.example.org/pressure",
               "internalUnit": "bar",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
-              "pcaName": "angular speed",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601": {
+              "pcaName": "thermodynamic temperature",
               "internalName": "OutletTemperature",
               "internalUri": "http://company-a.example.org/outlettemperature",
               "internalUnit": "degC",
@@ -299,32 +299,32 @@
           }
         },
         "v2": {
-          "document_history_id": "3417f247-283d-4bbb-b6da-c98076a19aee",
+          "document_history_id": "dcd7b607-773d-442c-921b-24e8e33932d2",
           "immutable_match": true,
           "sent_normalized": {
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561": {
-              "pcaName": "acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
+              "pcaName": "angular speed",
               "internalName": "RotationalSpeed",
               "internalUri": "http://company-a.example.org/rotationalspeed",
               "internalUnit": "rpm",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190": {
-              "pcaName": "acidity",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590": {
+              "pcaName": "mass flow",
               "internalName": "MassFlow",
               "internalUri": "http://company-a.example.org/massflow",
               "internalUnit": "kg/s",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817": {
-              "pcaName": "angular acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596": {
+              "pcaName": "pressure",
               "internalName": "Pressure",
               "internalUri": "http://company-a.example.org/pressure",
               "internalUnit": "bar",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
-              "pcaName": "angular speed",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601": {
+              "pcaName": "thermodynamic temperature",
               "internalName": "OutletTemperature",
               "internalUri": "http://company-a.example.org/outlettemperature",
               "internalUnit": "degC",
@@ -332,29 +332,29 @@
             }
           },
           "stored_normalized": {
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561": {
-              "pcaName": "acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
+              "pcaName": "angular speed",
               "internalName": "RotationalSpeed",
               "internalUri": "http://company-a.example.org/rotationalspeed",
               "internalUnit": "rpm",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190": {
-              "pcaName": "acidity",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590": {
+              "pcaName": "mass flow",
               "internalName": "MassFlow",
               "internalUri": "http://company-a.example.org/massflow",
               "internalUnit": "kg/s",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817": {
-              "pcaName": "angular acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596": {
+              "pcaName": "pressure",
               "internalName": "Pressure",
               "internalUri": "http://company-a.example.org/pressure",
               "internalUnit": "bar",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
-              "pcaName": "angular speed",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601": {
+              "pcaName": "thermodynamic temperature",
               "internalName": "OutletTemperature",
               "internalUri": "http://company-a.example.org/outlettemperature",
               "internalUnit": "degC",
@@ -363,65 +363,65 @@
           }
         },
         "v3": {
-          "document_history_id": "e20a1b81-fb67-4482-8167-ad827dddcef2",
+          "document_history_id": "e9a57888-a58c-4ddf-bfbc-0182aa21275b",
           "immutable_match": true,
           "sent_normalized": {
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561": {
-              "pcaName": "acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
+              "pcaName": "angular speed",
               "internalName": "RotationalSpeed",
               "internalUri": "http://company-a.example.org/rotationalspeed",
               "internalUnit": "rpm",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190": {
-              "pcaName": "acidity",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590": {
+              "pcaName": "mass flow",
               "internalName": "MassFlow",
               "internalUri": "http://company-a.example.org/massflow",
               "internalUnit": "kg/s",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817": {
-              "pcaName": "angular acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596": {
+              "pcaName": "pressure",
               "internalName": "Pressure",
               "internalUri": "http://company-a.example.org/pressure",
               "internalUnit": "bar",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565": {
-              "pcaName": "angular velocity",
-              "internalName": "InletTemperature",
-              "internalUri": "http://company-a.example.org/inlettemperature",
-              "internalUnit": "degC",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003606": {
+              "pcaName": "volumetric flow rate",
+              "internalName": "InletFlowRate",
+              "internalUri": "http://company-a.example.org/inletflowrate",
+              "internalUnit": "m3/h",
               "dataType": "xsd:float"
             }
           },
           "stored_normalized": {
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561": {
-              "pcaName": "acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
+              "pcaName": "angular speed",
               "internalName": "RotationalSpeed",
               "internalUri": "http://company-a.example.org/rotationalspeed",
               "internalUnit": "rpm",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190": {
-              "pcaName": "acidity",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590": {
+              "pcaName": "mass flow",
               "internalName": "MassFlow",
               "internalUri": "http://company-a.example.org/massflow",
               "internalUnit": "kg/s",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817": {
-              "pcaName": "angular acceleration",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596": {
+              "pcaName": "pressure",
               "internalName": "Pressure",
               "internalUri": "http://company-a.example.org/pressure",
               "internalUnit": "bar",
               "dataType": "xsd:float"
             },
-            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565": {
-              "pcaName": "angular velocity",
-              "internalName": "InletTemperature",
-              "internalUri": "http://company-a.example.org/inlettemperature",
-              "internalUnit": "degC",
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003606": {
+              "pcaName": "volumetric flow rate",
+              "internalName": "InletFlowRate",
+              "internalUri": "http://company-a.example.org/inletflowrate",
+              "internalUnit": "m3/h",
               "dataType": "xsd:float"
             }
           }
@@ -431,51 +431,51 @@
     "phase3_chain_reconstruction": {
       "all_versions": [
         {
-          "document_history_id": "e20a1b81-fb67-4482-8167-ad827dddcef2",
+          "document_history_id": "e9a57888-a58c-4ddf-bfbc-0182aa21275b",
           "version": "4.0",
-          "company_name": "Company A",
+          "company_name": "Company a",
           "author_name": "Persistence Evaluation User",
-          "created_dt": "2026-08-20T17:28:18.153519",
+          "created_dt": "2026-08-29T17:56:40.987981",
           "ontology_version": "0.9.1",
-          "previous_history_id": "3417f247-283d-4bbb-b6da-c98076a19aee"
+          "previous_history_id": "dcd7b607-773d-442c-921b-24e8e33932d2"
         },
         {
-          "document_history_id": "3417f247-283d-4bbb-b6da-c98076a19aee",
+          "document_history_id": "dcd7b607-773d-442c-921b-24e8e33932d2",
           "version": "3.0",
-          "company_name": "Company A",
+          "company_name": "Company a",
           "author_name": "Persistence Evaluation User",
-          "created_dt": "2026-08-20T17:28:18.118812",
+          "created_dt": "2026-08-29T17:56:40.921741",
           "ontology_version": "0.9.1",
-          "previous_history_id": "95145dbe-4cea-41e4-bc0c-3fc3113afd37"
+          "previous_history_id": "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04"
         },
         {
-          "document_history_id": "95145dbe-4cea-41e4-bc0c-3fc3113afd37",
+          "document_history_id": "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04",
           "version": "2.0",
-          "company_name": "Company A",
+          "company_name": "Company a",
           "author_name": "Persistence Evaluation User",
-          "created_dt": "2026-08-20T17:28:18.083794",
+          "created_dt": "2026-08-29T17:56:40.821015",
           "ontology_version": "0.9.1",
-          "previous_history_id": "1e5eaa30-c6cf-4309-91e2-035142f07b97"
+          "previous_history_id": "ae0210ed-61cc-44fa-8bf2-5725218888c3"
         },
         {
-          "document_history_id": "1e5eaa30-c6cf-4309-91e2-035142f07b97",
+          "document_history_id": "ae0210ed-61cc-44fa-8bf2-5725218888c3",
           "version": "1.0",
-          "company_name": "Company A",
+          "company_name": "Company a",
           "author_name": "Persistence Evaluation User",
-          "created_dt": "2026-08-20T17:28:18.069503",
+          "created_dt": "2026-08-29T17:56:40.777917",
           "ontology_version": "0.9.1",
           "previous_history_id": null
         }
       ],
       "observed_order": [
-        "e20a1b81-fb67-4482-8167-ad827dddcef2",
-        "3417f247-283d-4bbb-b6da-c98076a19aee",
-        "95145dbe-4cea-41e4-bc0c-3fc3113afd37"
+        "e9a57888-a58c-4ddf-bfbc-0182aa21275b",
+        "dcd7b607-773d-442c-921b-24e8e33932d2",
+        "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04"
       ],
       "expected_order": [
-        "e20a1b81-fb67-4482-8167-ad827dddcef2",
-        "3417f247-283d-4bbb-b6da-c98076a19aee",
-        "95145dbe-4cea-41e4-bc0c-3fc3113afd37"
+        "e9a57888-a58c-4ddf-bfbc-0182aa21275b",
+        "dcd7b607-773d-442c-921b-24e8e33932d2",
+        "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04"
       ],
       "chain_reconstruction": "PASS"
     },
@@ -483,40 +483,40 @@
       "rows": [
         {
           "role": "rotational_speed",
-          "pcaName": "acceleration",
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561",
+          "pcaName": "angular speed",
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
           "expected": "unchanged",
           "observed": "unchanged",
           "match": true
         },
         {
           "role": "mass_flow",
-          "pcaName": "acidity",
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190",
+          "pcaName": "mass flow",
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590",
           "expected": "unchanged",
           "observed": "unchanged",
           "match": true
         },
         {
           "role": "pressure",
-          "pcaName": "angular acceleration",
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817",
+          "pcaName": "pressure",
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
           "expected": "unchanged",
           "observed": "unchanged",
           "match": true
         },
         {
-          "role": "inlet_temperature",
-          "pcaName": "angular velocity",
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565",
+          "role": "inlet_flow_rate",
+          "pcaName": "volumetric flow rate",
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003606",
           "expected": "added",
           "observed": "added",
           "match": true
         },
         {
           "role": "outlet_temperature",
-          "pcaName": "angular speed",
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
+          "pcaName": "thermodynamic temperature",
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601",
           "expected": "removed",
           "observed": "removed",
           "match": true
@@ -526,33 +526,33 @@
     "phase5_audit_and_atomicity": {
       "success_audit_rows": [
         {
-          "audit_log_id": "46bcb265-a4b8-4900-9268-ab4611537a43",
-          "timestamp": "2026-08-20T17:28:18.176594",
-          "user_id": "aa014d59-09d5-446d-835f-344458202be2",
+          "audit_log_id": "77b87240-9c6b-43ac-91ba-4b91384dccd9",
+          "timestamp": "2026-08-29T17:56:41.017739",
+          "user_id": "c36dc658-1039-416f-82f0-df269b16105e",
           "user_name": "Persistence Evaluation User",
           "actionType": "DOCUMENT_UPDATE",
           "logType": "success",
-          "message": "Updated document \"Persistence Evaluation Doc 5a2af155\" to version 4.0",
+          "message": "Updated document \"Persistence Evaluation Doc 3a522a85\" to version 4.0",
           "ipAddress": null
         },
         {
-          "audit_log_id": "fe1b86f8-f067-4831-a22a-c8e6ae3cadd1",
-          "timestamp": "2026-08-20T17:28:18.140884",
-          "user_id": "aa014d59-09d5-446d-835f-344458202be2",
+          "audit_log_id": "5d9c1ee0-a9e7-4862-b062-3e06509f9b9a",
+          "timestamp": "2026-08-29T17:56:40.969378",
+          "user_id": "c36dc658-1039-416f-82f0-df269b16105e",
           "user_name": "Persistence Evaluation User",
           "actionType": "DOCUMENT_UPDATE",
           "logType": "success",
-          "message": "Updated document \"Persistence Evaluation Doc 5a2af155\" to version 3.0",
+          "message": "Updated document \"Persistence Evaluation Doc 3a522a85\" to version 3.0",
           "ipAddress": null
         },
         {
-          "audit_log_id": "207f0bcd-66d9-476f-a8fb-a9acb24e4d23",
-          "timestamp": "2026-08-20T17:28:18.106002",
-          "user_id": "aa014d59-09d5-446d-835f-344458202be2",
+          "audit_log_id": "be384d12-557c-427a-9ab8-fd4c086a3432",
+          "timestamp": "2026-08-29T17:56:40.900008",
+          "user_id": "c36dc658-1039-416f-82f0-df269b16105e",
           "user_name": "Persistence Evaluation User",
           "actionType": "DOCUMENT_UPDATE",
           "logType": "success",
-          "message": "Updated document \"Persistence Evaluation Doc 5a2af155\" to version 2.0",
+          "message": "Updated document \"Persistence Evaluation Doc 3a522a85\" to version 2.0",
           "ipAddress": null
         }
       ],
@@ -564,13 +564,13 @@
       "version_not_persisted": true,
       "error_audit_rows": [
         {
-          "audit_log_id": "1d8892c2-a1d1-4170-bebc-099a23adb88d",
-          "timestamp": "2026-08-20T17:28:18.243799",
-          "user_id": "aa014d59-09d5-446d-835f-344458202be2",
+          "audit_log_id": "f3c18656-c97d-42df-a128-8c9520048a43",
+          "timestamp": "2026-08-29T17:56:41.108610",
+          "user_id": "c36dc658-1039-416f-82f0-df269b16105e",
           "user_name": "Persistence Evaluation User",
           "actionType": "DOCUMENT_UPDATE",
           "logType": "error",
-          "message": "Failed to update document \"Persistence Evaluation Doc 5a2af155\" to version ",
+          "message": "Failed to update document \"Persistence Evaluation Doc 3a522a85\" to version ",
           "ipAddress": null
         }
       ],

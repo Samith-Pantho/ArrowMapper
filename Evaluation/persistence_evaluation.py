@@ -61,16 +61,32 @@ OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "persisten
 CENTRIFUGAL_PUMP_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
 CENTRIFUGAL_PUMP_LABEL = "Centrifugal Pump"
 
-# Logical roles the worked example plays through; each is bound at runtime to
-# a real quality that PCA RDL marks applicable to Centrifugal Pump, so the
-# script never depends on guessed URIs staying valid as the ontology evolves.
-ROLES = ["rotational_speed", "mass_flow", "pressure", "outlet_temperature", "inlet_temperature"]
+# Logical roles the worked example plays through, bound at runtime to a real quality by
+# exact PCA label match (see bind_roles) — never positionally. The API returns qualities
+# alphabetically, so a positional zip(ROLES, qualities) pairs each role with whichever
+# quality happens to sort into that slot, producing a physically incoherent fixture even
+# though every row still passes the app's URI/domain-range checks (examiner finding CH7-007).
+# Every label below was verified to exist among the qualities Centrifugal Pump's ontology
+# returns (see Evaluation/ontology_verification_output/ontology_verification_report.json).
+#
+# inlet_temperature originally collided with outlet_temperature on the same PCA label
+# ("thermodynamic temperature", returned once) — rebound to the distinct "volumetric flow
+# rate" quality and renamed throughout (role, internal name, unit) to inlet_flow_rate so the
+# row stays physically coherent rather than merely re-sourced while keeping temperature-shaped
+# internals.
+ROLE_TO_PCA_LABEL = {
+    "rotational_speed":    "angular speed",
+    "mass_flow":           "mass flow",
+    "pressure":            "pressure",
+    "outlet_temperature":  "thermodynamic temperature",
+    "inlet_flow_rate":     "volumetric flow rate",
+}
 ROLE_INTERNAL = {
     "rotational_speed": {"name": "RotationalSpeed", "unit": "rpm", "dtype": "xsd:float"},
     "mass_flow": {"name": "MassFlow", "unit": "kg/h", "dtype": "xsd:float"},
     "pressure": {"name": "Pressure", "unit": "bar", "dtype": "xsd:float"},
     "outlet_temperature": {"name": "OutletTemperature", "unit": "degC", "dtype": "xsd:float"},
-    "inlet_temperature": {"name": "InletTemperature", "unit": "degC", "dtype": "xsd:float"},
+    "inlet_flow_rate": {"name": "InletFlowRate", "unit": "m3/h", "dtype": "xsd:float"},
 }
 
 QUALITY_EDIT_FIELDS = ["internalName", "internalUri", "internalUnit", "dataType"]
@@ -140,23 +156,36 @@ def check_ontology_ready(headers):
     print(f"  Ontology status: {status_data.get('status')} ({status_data.get('pca_class_count', '?')} classes loaded)")
 
 
+def bind_roles(qualities):
+    """Bind logical roles to real qualities by exact PCA label match — never positionally.
+    Fails loudly (raises Prerequisite) rather than silently falling back to a positional
+    pairing, so a future ontology revision breaks the run instead of quietly producing a
+    fresh set of physically nonsensical pairings."""
+    by_label = {q["label"]: q for q in qualities}
+    bound, missing = {}, []
+    for role, label in ROLE_TO_PCA_LABEL.items():
+        q = by_label.get(label)
+        if q is None:
+            missing.append(label)
+            continue
+        bound[role] = {"pcaUri": q["quality"], "pcaName": q["label"]}
+        print(f"  Role '{role}' bound to {q['label']} ({q['quality']})")
+    if missing:
+        raise Prerequisite(
+            "Centrifugal Pump is missing the quality label(s) required for the worked "
+            f"example: {', '.join(missing)}. Confirm Centrifugal_pump_20260721_125134.ttl "
+            "is uploaded to GraphDB."
+        )
+    return bound
+
+
 def discover_roles(headers):
-    """Bind the five logical roles to real qualities PCA RDL marks applicable
-    to Centrifugal Pump, so pcaUri/pcaName are always valid against the live ontology."""
+    """Fetch Centrifugal Pump's applicable qualities and bind them to logical roles by label
+    (see bind_roles), so pcaUri/pcaName are always valid against the live ontology."""
     resp = request("GET", "/api/v1/ontology/class-mappings", headers=headers, params={"class_uri": CENTRIFUGAL_PUMP_URI})
     resp.raise_for_status()
     qualities = resp.json().get("qualities", [])
-    if len(qualities) < len(ROLES):
-        raise Prerequisite(
-            f"Centrifugal Pump only has {len(qualities)} applicable qualities loaded; need at least "
-            f"{len(ROLES)} to run the worked example. Confirm Centrifugal_pump_20260721_125134.ttl is "
-            f"uploaded to GraphDB."
-        )
-    bound = {}
-    for role, q in zip(ROLES, qualities):
-        bound[role] = {"pcaUri": q["quality"], "pcaName": q["label"]}
-        print(f"  Role '{role}' bound to {q['label']} ({q['quality']})")
-    return bound
+    return bind_roles(qualities)
 
 
 def create_document(headers, name):
@@ -322,7 +351,7 @@ def main():
         for q in v3_rows:
             if q["internalName"] == ROLE_INTERNAL["mass_flow"]["name"]:
                 q["internalUnit"] = "kg/s"
-        v3_rows.append(quality_row("inlet_temperature", bound_roles))
+        v3_rows.append(quality_row("inlet_flow_rate", bound_roles))
         v3_resp, v3_sent, v3_payload = save_version(headers, doc_id, v3_rows)
         v3_id = v3_resp["document_history_id"]
         print(f"  v3 saved -> {v3_id} (server version {v3_resp['version']})")
@@ -380,7 +409,7 @@ def main():
         print("\n[4/6] Classifying diff rows (v2 -> v3)...")
         expected_status = {
             "rotational_speed": "unchanged", "mass_flow": "unchanged", "pressure": "unchanged",
-            "outlet_temperature": "removed", "inlet_temperature": "added",
+            "outlet_temperature": "removed", "inlet_flow_rate": "added",
         }
         role_by_uri = {b["pcaUri"]: role for role, b in bound_roles.items()}
         observed_rows = diff_rows(stored_norms["v2"], stored_norms["v3"])

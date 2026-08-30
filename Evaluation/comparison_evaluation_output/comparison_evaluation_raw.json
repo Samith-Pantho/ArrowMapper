@@ -1,39 +1,39 @@
 {
-  "timestamp": "2026-08-20T20:35:20.648514",
+  "timestamp": "2026-08-29T21:00:49.498911",
   "phases": {
     "setup": {
-      "company_a_id": "e3df4001-7891-4ed2-8c3c-a78e8d00fd12",
+      "company_a_id": "5a75d634-c9e3-45fc-96de-90608f5dc735",
       "company_a_created": false,
-      "user_a_email": "comparison-eval-a-56b25b60@example.com",
-      "company_b_id": "970b585f-53f1-4bed-8792-19486b4842ed",
+      "user_a_email": "comparison-eval-a-8cee5d25@example.com",
+      "company_b_id": "42d2d8ac-53ad-40d8-8435-b6ac906a0048",
       "company_b_created": false,
-      "user_b_email": "comparison-eval-b-909656b0@example.com",
-      "doc_a_id": "937fd169-d2e5-4b34-b859-2baef7419a2f",
-      "doc_a_name": "Comparison Eval Doc A c0a90975",
-      "h_a": "f6638399-1c86-4154-b5ee-000b17a08d6c",
-      "doc_b_id": "f713509b-3b4e-49a4-891e-324e90a1df58",
-      "doc_b_name": "Comparison Eval Doc B f34a038d",
-      "h_b": "4ba852b4-9990-43b7-b698-85fb553e4aab",
+      "user_b_email": "comparison-eval-b-870044ab@example.com",
+      "doc_a_id": "ea52cea3-e1f1-47ce-8f45-95e41a2e2673",
+      "doc_a_name": "Comparison Eval Doc A 8ae031dd",
+      "h_a": "12b79439-bac3-4f45-83b9-29a1f6402da1",
+      "doc_b_id": "8bc337aa-7b17-44ca-bd7b-0b04d2d012aa",
+      "doc_b_name": "Comparison Eval Doc B 84a635b3",
+      "h_b": "3aef1e89-2cad-491f-b31d-2679a9785f94",
       "bound_roles": {
         "rotational_speed": {
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561",
-          "pcaName": "acceleration"
-        },
-        "mass_flow": {
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190",
-          "pcaName": "acidity"
-        },
-        "pressure": {
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817",
-          "pcaName": "angular acceleration"
-        },
-        "outlet_temperature": {
           "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
           "pcaName": "angular speed"
         },
+        "mass_flow": {
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590",
+          "pcaName": "mass flow"
+        },
+        "pressure": {
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
+          "pcaName": "pressure"
+        },
+        "outlet_temperature": {
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601",
+          "pcaName": "thermodynamic temperature"
+        },
         "vibration_amplitude": {
-          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565",
-          "pcaName": "angular velocity"
+          "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003604",
+          "pcaName": "velocity"
         }
       }
     },
@@ -44,88 +44,60 @@
           "class_label": "Centrifugal Pump",
           "versions": [
             {
-              "doc_id": "937fd169-d2e5-4b34-b859-2baef7419a2f",
-              "doc_name": "Comparison Eval Doc A c0a90975",
-              "version_id": "f6638399-1c86-4154-b5ee-000b17a08d6c",
+              "doc_id": "ea52cea3-e1f1-47ce-8f45-95e41a2e2673",
+              "doc_name": "Comparison Eval Doc A 8ae031dd",
+              "version_id": "12b79439-bac3-4f45-83b9-29a1f6402da1",
               "version": "2.0",
-              "create_dt": "2026-08-20T17:35:21.449948"
+              "create_dt": "2026-08-29T18:00:50.354573"
             },
             {
-              "doc_id": "92624964-a9ba-4759-882f-f31f55ba61fc",
-              "doc_name": "Comparison Eval Doc A f26cd58a",
-              "version_id": "f57d4238-d53f-4292-9936-299dccd65b16",
-              "version": "2.0",
-              "create_dt": "2026-08-20T17:35:07.012924"
-            },
-            {
-              "doc_id": "8f02d901-f521-4d02-8f82-bc8eb72a3796",
-              "doc_name": "Persistence Evaluation Doc 5a2af155",
-              "version_id": "e20a1b81-fb67-4482-8167-ad827dddcef2",
+              "doc_id": "02a99a41-3bfa-4f19-9ff8-a4646528665e",
+              "doc_name": "Persistence Evaluation Doc 3a522a85",
+              "version_id": "e9a57888-a58c-4ddf-bfbc-0182aa21275b",
               "version": "4.0",
-              "create_dt": "2026-08-20T17:28:18.153519"
+              "create_dt": "2026-08-29T17:56:40.987981"
             },
             {
-              "doc_id": "8f02d901-f521-4d02-8f82-bc8eb72a3796",
-              "doc_name": "Persistence Evaluation Doc 5a2af155",
-              "version_id": "3417f247-283d-4bbb-b6da-c98076a19aee",
+              "doc_id": "02a99a41-3bfa-4f19-9ff8-a4646528665e",
+              "doc_name": "Persistence Evaluation Doc 3a522a85",
+              "version_id": "dcd7b607-773d-442c-921b-24e8e33932d2",
               "version": "3.0",
-              "create_dt": "2026-08-20T17:28:18.118812"
+              "create_dt": "2026-08-29T17:56:40.921741"
             },
             {
-              "doc_id": "8f02d901-f521-4d02-8f82-bc8eb72a3796",
-              "doc_name": "Persistence Evaluation Doc 5a2af155",
-              "version_id": "95145dbe-4cea-41e4-bc0c-3fc3113afd37",
+              "doc_id": "02a99a41-3bfa-4f19-9ff8-a4646528665e",
+              "doc_name": "Persistence Evaluation Doc 3a522a85",
+              "version_id": "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04",
               "version": "2.0",
-              "create_dt": "2026-08-20T17:28:18.083794"
+              "create_dt": "2026-08-29T17:56:40.821015"
             },
             {
-              "doc_id": "455e40a6-c8cf-41b5-81e7-e456585a7fda",
-              "doc_name": "Persistence Evaluation Doc beeecfce",
-              "version_id": "b38382e6-63b5-4dd5-b0d2-7ee177c51150",
-              "version": "4.0",
-              "create_dt": "2026-08-20T17:28:05.937867"
-            },
-            {
-              "doc_id": "455e40a6-c8cf-41b5-81e7-e456585a7fda",
-              "doc_name": "Persistence Evaluation Doc beeecfce",
-              "version_id": "d5f1b037-3e8d-4fa7-8f7a-0d90a17051a1",
-              "version": "3.0",
-              "create_dt": "2026-08-20T17:28:05.902985"
-            },
-            {
-              "doc_id": "455e40a6-c8cf-41b5-81e7-e456585a7fda",
-              "doc_name": "Persistence Evaluation Doc beeecfce",
-              "version_id": "a68d0fc8-9705-4055-a838-626d7976be92",
+              "doc_id": "3c0aad56-c81c-47b0-8339-4e942d75203c",
+              "doc_name": "Guided mapping walkthrough 43a7bf89",
+              "version_id": "b1aad902-ded6-4f48-8caa-d7b72208babd",
               "version": "2.0",
-              "create_dt": "2026-08-20T17:28:05.849991"
+              "create_dt": "2026-08-28T13:59:01.411459"
             },
             {
-              "doc_id": "b7f52b8f-c4ef-4c53-8a3a-36e5758b354c",
-              "doc_name": "centrifugal-pump-spec-A",
-              "version_id": "53ac7815-485a-4cb7-8721-c7642002448c",
-              "version": "5.0",
-              "create_dt": "2026-08-11T01:29:42.688902"
-            },
-            {
-              "doc_id": "b7f52b8f-c4ef-4c53-8a3a-36e5758b354c",
-              "doc_name": "centrifugal-pump-spec-A",
-              "version_id": "171a4bf7-077f-4c97-868f-9d8ec5bb237f",
-              "version": "4.0",
-              "create_dt": "2026-08-11T01:29:26.207838"
-            },
-            {
-              "doc_id": "b7f52b8f-c4ef-4c53-8a3a-36e5758b354c",
-              "doc_name": "centrifugal-pump-spec-A",
-              "version_id": "25d55c06-0726-4ebf-95e4-6aca2b138f50",
-              "version": "3.0",
-              "create_dt": "2026-08-11T01:29:05.623284"
-            },
-            {
-              "doc_id": "b7f52b8f-c4ef-4c53-8a3a-36e5758b354c",
-              "doc_name": "centrifugal-pump-spec-A",
-              "version_id": "073cab91-82e2-490f-b744-afa4f38f11a6",
+              "doc_id": "536d422d-8528-4eb5-b8e7-3d0dd5c64875",
+              "doc_name": "Guided mapping walkthrough 854a3201",
+              "version_id": "3b393ba4-31ce-4d8f-9d0e-c6969d35f683",
               "version": "2.0",
-              "create_dt": "2026-08-11T01:28:42.176757"
+              "create_dt": "2026-08-28T13:25:47.437430"
+            },
+            {
+              "doc_id": "3aaded38-16a2-49b0-8d39-d2cc4700bd01",
+              "doc_name": "Guided mapping walkthrough 8c30c9a1",
+              "version_id": "73295636-bf20-4c7c-91e4-db2c01e4bc8f",
+              "version": "2.0",
+              "create_dt": "2026-08-28T12:59:41.143077"
+            },
+            {
+              "doc_id": "c67d9b60-848a-47bd-a7a1-8024c509f36d",
+              "doc_name": "Guided mapping walkthrough d62a1876",
+              "version_id": "4ee269ad-690b-437b-bf8a-e65c39c6b9cc",
+              "version": "2.0",
+              "create_dt": "2026-08-28T12:58:23.667491"
             }
           ]
         }
@@ -133,118 +105,69 @@
       "step1_pass": true,
       "step2_versions_company_a": [
         {
-          "doc_id": "937fd169-d2e5-4b34-b859-2baef7419a2f",
-          "doc_name": "Comparison Eval Doc A c0a90975",
-          "version_id": "f6638399-1c86-4154-b5ee-000b17a08d6c",
+          "doc_id": "ea52cea3-e1f1-47ce-8f45-95e41a2e2673",
+          "doc_name": "Comparison Eval Doc A 8ae031dd",
+          "version_id": "12b79439-bac3-4f45-83b9-29a1f6402da1",
           "version": "2.0",
-          "create_dt": "2026-08-20T17:35:21.449948"
+          "create_dt": "2026-08-29T18:00:50.354573"
         },
         {
-          "doc_id": "92624964-a9ba-4759-882f-f31f55ba61fc",
-          "doc_name": "Comparison Eval Doc A f26cd58a",
-          "version_id": "f57d4238-d53f-4292-9936-299dccd65b16",
-          "version": "2.0",
-          "create_dt": "2026-08-20T17:35:07.012924"
-        },
-        {
-          "doc_id": "8f02d901-f521-4d02-8f82-bc8eb72a3796",
-          "doc_name": "Persistence Evaluation Doc 5a2af155",
-          "version_id": "e20a1b81-fb67-4482-8167-ad827dddcef2",
+          "doc_id": "02a99a41-3bfa-4f19-9ff8-a4646528665e",
+          "doc_name": "Persistence Evaluation Doc 3a522a85",
+          "version_id": "e9a57888-a58c-4ddf-bfbc-0182aa21275b",
           "version": "4.0",
-          "create_dt": "2026-08-20T17:28:18.153519"
+          "create_dt": "2026-08-29T17:56:40.987981"
         },
         {
-          "doc_id": "8f02d901-f521-4d02-8f82-bc8eb72a3796",
-          "doc_name": "Persistence Evaluation Doc 5a2af155",
-          "version_id": "3417f247-283d-4bbb-b6da-c98076a19aee",
+          "doc_id": "02a99a41-3bfa-4f19-9ff8-a4646528665e",
+          "doc_name": "Persistence Evaluation Doc 3a522a85",
+          "version_id": "dcd7b607-773d-442c-921b-24e8e33932d2",
           "version": "3.0",
-          "create_dt": "2026-08-20T17:28:18.118812"
+          "create_dt": "2026-08-29T17:56:40.921741"
         },
         {
-          "doc_id": "8f02d901-f521-4d02-8f82-bc8eb72a3796",
-          "doc_name": "Persistence Evaluation Doc 5a2af155",
-          "version_id": "95145dbe-4cea-41e4-bc0c-3fc3113afd37",
+          "doc_id": "02a99a41-3bfa-4f19-9ff8-a4646528665e",
+          "doc_name": "Persistence Evaluation Doc 3a522a85",
+          "version_id": "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04",
           "version": "2.0",
-          "create_dt": "2026-08-20T17:28:18.083794"
+          "create_dt": "2026-08-29T17:56:40.821015"
         },
         {
-          "doc_id": "455e40a6-c8cf-41b5-81e7-e456585a7fda",
-          "doc_name": "Persistence Evaluation Doc beeecfce",
-          "version_id": "b38382e6-63b5-4dd5-b0d2-7ee177c51150",
-          "version": "4.0",
-          "create_dt": "2026-08-20T17:28:05.937867"
-        },
-        {
-          "doc_id": "455e40a6-c8cf-41b5-81e7-e456585a7fda",
-          "doc_name": "Persistence Evaluation Doc beeecfce",
-          "version_id": "d5f1b037-3e8d-4fa7-8f7a-0d90a17051a1",
-          "version": "3.0",
-          "create_dt": "2026-08-20T17:28:05.902985"
-        },
-        {
-          "doc_id": "455e40a6-c8cf-41b5-81e7-e456585a7fda",
-          "doc_name": "Persistence Evaluation Doc beeecfce",
-          "version_id": "a68d0fc8-9705-4055-a838-626d7976be92",
+          "doc_id": "3c0aad56-c81c-47b0-8339-4e942d75203c",
+          "doc_name": "Guided mapping walkthrough 43a7bf89",
+          "version_id": "b1aad902-ded6-4f48-8caa-d7b72208babd",
           "version": "2.0",
-          "create_dt": "2026-08-20T17:28:05.849991"
+          "create_dt": "2026-08-28T13:59:01.411459"
         },
         {
-          "doc_id": "b7f52b8f-c4ef-4c53-8a3a-36e5758b354c",
-          "doc_name": "centrifugal-pump-spec-A",
-          "version_id": "53ac7815-485a-4cb7-8721-c7642002448c",
-          "version": "5.0",
-          "create_dt": "2026-08-11T01:29:42.688902"
-        },
-        {
-          "doc_id": "b7f52b8f-c4ef-4c53-8a3a-36e5758b354c",
-          "doc_name": "centrifugal-pump-spec-A",
-          "version_id": "171a4bf7-077f-4c97-868f-9d8ec5bb237f",
-          "version": "4.0",
-          "create_dt": "2026-08-11T01:29:26.207838"
-        },
-        {
-          "doc_id": "b7f52b8f-c4ef-4c53-8a3a-36e5758b354c",
-          "doc_name": "centrifugal-pump-spec-A",
-          "version_id": "25d55c06-0726-4ebf-95e4-6aca2b138f50",
-          "version": "3.0",
-          "create_dt": "2026-08-11T01:29:05.623284"
-        },
-        {
-          "doc_id": "b7f52b8f-c4ef-4c53-8a3a-36e5758b354c",
-          "doc_name": "centrifugal-pump-spec-A",
-          "version_id": "073cab91-82e2-490f-b744-afa4f38f11a6",
+          "doc_id": "536d422d-8528-4eb5-b8e7-3d0dd5c64875",
+          "doc_name": "Guided mapping walkthrough 854a3201",
+          "version_id": "3b393ba4-31ce-4d8f-9d0e-c6969d35f683",
           "version": "2.0",
-          "create_dt": "2026-08-11T01:28:42.176757"
+          "create_dt": "2026-08-28T13:25:47.437430"
+        },
+        {
+          "doc_id": "3aaded38-16a2-49b0-8d39-d2cc4700bd01",
+          "doc_name": "Guided mapping walkthrough 8c30c9a1",
+          "version_id": "73295636-bf20-4c7c-91e4-db2c01e4bc8f",
+          "version": "2.0",
+          "create_dt": "2026-08-28T12:59:41.143077"
+        },
+        {
+          "doc_id": "c67d9b60-848a-47bd-a7a1-8024c509f36d",
+          "doc_name": "Guided mapping walkthrough d62a1876",
+          "version_id": "4ee269ad-690b-437b-bf8a-e65c39c6b9cc",
+          "version": "2.0",
+          "create_dt": "2026-08-28T12:58:23.667491"
         }
       ],
       "step2_versions_company_b": [
         {
-          "doc_id": "f713509b-3b4e-49a4-891e-324e90a1df58",
-          "doc_name": "Comparison Eval Doc B f34a038d",
-          "version_id": "4ba852b4-9990-43b7-b698-85fb553e4aab",
+          "doc_id": "8bc337aa-7b17-44ca-bd7b-0b04d2d012aa",
+          "doc_name": "Comparison Eval Doc B 84a635b3",
+          "version_id": "3aef1e89-2cad-491f-b31d-2679a9785f94",
           "version": "2.0",
-          "create_dt": "2026-08-20T17:35:21.507738"
-        },
-        {
-          "doc_id": "a0719ee8-9e98-4b2d-8994-eb21ef6c4e04",
-          "doc_name": "Comparison Eval Doc B d0e8faa2",
-          "version_id": "20d528a6-35e1-414d-af2b-03887bb37007",
-          "version": "2.0",
-          "create_dt": "2026-08-20T17:35:07.075583"
-        },
-        {
-          "doc_id": "96bd3e3b-a921-4b0f-a0f2-2492c7ae08de",
-          "doc_name": "centrifugal-pump-spec-B",
-          "version_id": "b8a42c4d-8503-4f3b-be5d-c92be90beca0",
-          "version": "3.0",
-          "create_dt": "2026-08-11T01:33:24.475235"
-        },
-        {
-          "doc_id": "96bd3e3b-a921-4b0f-a0f2-2492c7ae08de",
-          "doc_name": "centrifugal-pump-spec-B",
-          "version_id": "620a2de6-2875-4e1c-8247-d8c3dcfd5f80",
-          "version": "2.0",
-          "create_dt": "2026-08-11T01:32:53.977750"
+          "create_dt": "2026-08-29T18:00:50.431514"
         }
       ],
       "step2_h_a_present": true,
@@ -252,36 +175,36 @@
       "step3_data_a": {
         "qualities": [
           {
-            "pca_name": "acceleration",
-            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561",
+            "pca_name": "angular speed",
+            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
             "internal_name": "rpm_shaft",
             "internal_uri": "http://example.org/rpm_shaft",
             "data_type": "xsd:float",
             "internal_unit": "rpm"
           },
           {
-            "pca_name": "angular speed",
-            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
-            "internal_name": "temp_out",
-            "internal_uri": "http://example.org/temp_out",
+            "pca_name": "mass flow",
+            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590",
+            "internal_name": "mass_flow_kgs",
+            "internal_uri": "http://example.org/mass_flow_kgs",
             "data_type": "xsd:float",
-            "internal_unit": "degC"
+            "internal_unit": "kg/s"
           },
           {
-            "pca_name": "angular acceleration",
-            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817",
+            "pca_name": "pressure",
+            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
             "internal_name": "pressure_out",
             "internal_uri": "http://example.org/pressure_out",
             "data_type": "xsd:float",
             "internal_unit": "bar"
           },
           {
-            "pca_name": "acidity",
-            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190",
-            "internal_name": "mass_flow_kgs",
-            "internal_uri": "http://example.org/mass_flow_kgs",
+            "pca_name": "thermodynamic temperature",
+            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601",
+            "internal_name": "temp_out",
+            "internal_uri": "http://example.org/temp_out",
             "data_type": "xsd:float",
-            "internal_unit": "kg/s"
+            "internal_unit": "degC"
           }
         ],
         "activities": [],
@@ -290,28 +213,28 @@
       "step3_data_b": {
         "qualities": [
           {
-            "pca_name": "acceleration",
-            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561",
+            "pca_name": "angular speed",
+            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
             "internal_name": "speedRPM",
             "internal_uri": "http://example.org/speedrpm",
             "data_type": "xsd:float",
             "internal_unit": "rpm"
           },
           {
-            "pca_name": "angular velocity",
-            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565",
-            "internal_name": "vibrationAmp",
-            "internal_uri": "http://example.org/vibrationamp",
-            "data_type": "xsd:float",
-            "internal_unit": "mm/s"
-          },
-          {
-            "pca_name": "acidity",
-            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190",
+            "pca_name": "mass flow",
+            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590",
             "internal_name": "flowMass",
             "internal_uri": "http://example.org/flowmass",
             "data_type": "xsd:float",
             "internal_unit": "kg/s"
+          },
+          {
+            "pca_name": "velocity",
+            "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003604",
+            "internal_name": "vibrationAmp",
+            "internal_uri": "http://example.org/vibrationamp",
+            "data_type": "xsd:float",
+            "internal_unit": "mm/s"
           }
         ],
         "activities": [],
@@ -323,8 +246,8 @@
       "rows": [
         {
           "role": "rotational_speed",
-          "pca_name": "acceleration",
-          "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561",
+          "pca_name": "angular speed",
+          "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
           "company_a_internal": "rpm_shaft",
           "company_b_internal": "speedRPM",
           "expected_company_a_internal": "rpm_shaft",
@@ -332,29 +255,9 @@
           "match": true
         },
         {
-          "role": "outlet_temperature",
-          "pca_name": "angular speed",
-          "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
-          "company_a_internal": "temp_out",
-          "company_b_internal": "N/A",
-          "expected_company_a_internal": "temp_out",
-          "expected_company_b_internal": "N/A",
-          "match": true
-        },
-        {
-          "role": "pressure",
-          "pca_name": "angular acceleration",
-          "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817",
-          "company_a_internal": "pressure_out",
-          "company_b_internal": "N/A",
-          "expected_company_a_internal": "pressure_out",
-          "expected_company_b_internal": "N/A",
-          "match": true
-        },
-        {
           "role": "mass_flow",
-          "pca_name": "acidity",
-          "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190",
+          "pca_name": "mass flow",
+          "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590",
           "company_a_internal": "mass_flow_kgs",
           "company_b_internal": "flowMass",
           "expected_company_a_internal": "mass_flow_kgs",
@@ -362,9 +265,29 @@
           "match": true
         },
         {
+          "role": "pressure",
+          "pca_name": "pressure",
+          "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
+          "company_a_internal": "pressure_out",
+          "company_b_internal": "N/A",
+          "expected_company_a_internal": "pressure_out",
+          "expected_company_b_internal": "N/A",
+          "match": true
+        },
+        {
+          "role": "outlet_temperature",
+          "pca_name": "thermodynamic temperature",
+          "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601",
+          "company_a_internal": "temp_out",
+          "company_b_internal": "N/A",
+          "expected_company_a_internal": "temp_out",
+          "expected_company_b_internal": "N/A",
+          "match": true
+        },
+        {
           "role": "vibration_amplitude",
-          "pca_name": "angular velocity",
-          "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565",
+          "pca_name": "velocity",
+          "pca_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003604",
           "company_a_internal": "N/A",
           "company_b_internal": "vibrationAmp",
           "expected_company_a_internal": "N/A",
@@ -377,15 +300,15 @@
     "phase5_csv_export": {
       "export_items": [
         {
-          "company_id": "e3df4001-7891-4ed2-8c3c-a78e8d00fd12",
-          "document_id": "937fd169-d2e5-4b34-b859-2baef7419a2f",
-          "version_id": "f6638399-1c86-4154-b5ee-000b17a08d6c",
+          "company_id": "5a75d634-c9e3-45fc-96de-90608f5dc735",
+          "document_id": "ea52cea3-e1f1-47ce-8f45-95e41a2e2673",
+          "version_id": "12b79439-bac3-4f45-83b9-29a1f6402da1",
           "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
         },
         {
-          "company_id": "970b585f-53f1-4bed-8792-19486b4842ed",
-          "document_id": "f713509b-3b4e-49a4-891e-324e90a1df58",
-          "version_id": "4ba852b4-9990-43b7-b698-85fb553e4aab",
+          "company_id": "42d2d8ac-53ad-40d8-8435-b6ac906a0048",
+          "document_id": "8bc337aa-7b17-44ca-bd7b-0b04d2d012aa",
+          "version_id": "3aef1e89-2cad-491f-b31d-2679a9785f94",
           "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
         }
       ],
@@ -393,14 +316,14 @@
       "csv_column_set": [
         "PCA Name",
         "PCA URI",
-        "Company A - Internal Name",
-        "Company A - Internal URI",
-        "Company A - Data Type",
-        "Company A - Unit",
-        "Company B - Internal Name",
-        "Company B - Internal URI",
-        "Company B - Data Type",
-        "Company B - Unit"
+        "Company a - Internal Name",
+        "Company a - Internal URI",
+        "Company a - Data Type",
+        "Company a - Unit",
+        "Company b - Internal Name",
+        "Company b - Internal URI",
+        "Company b - Data Type",
+        "Company b - Unit"
       ],
       "csv_quality_data_row_count": 5,
       "csv_na_sentinel_count": 12,
