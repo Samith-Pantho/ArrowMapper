@@ -98,3 +98,4 @@ CLAUDE.md
 *.endpointdlp
 thesis_introduction_evaluation.md
 *.html
+graphify-out/*

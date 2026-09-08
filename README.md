@@ -27,6 +27,42 @@ Then visit:
 - FastAPI backend: `http://localhost:8000`
 - Swagger UI: `http://localhost:8000/docs`
 
+### One-time GraphDB provisioning
+
+`docker compose up -d` starts all four services, but GraphDB comes up empty: the compose
+file does not create the repository or load the reference data. Until this step is done
+the ontology endpoints return an empty list and the class picker in the UI stays blank.
+
+Do this once per machine, after the stack reports healthy:
+
+1. Open the GraphDB Workbench at `http://localhost:7200` and go to
+   **Setup -> Repositories -> Create -> GraphDB Repository**.
+2. Set **Repository ID** to `pca_rdl`. This must match `PCA_RDL_REPOSITORY` in `.env`,
+   which the backend reads at startup.
+3. Set **Ruleset** to `<RULESET>`. Leave the remaining settings at their defaults.
+4. Go to **Import -> RDF -> Upload RDF files** and upload the following four files from
+   `IDO-PCA RDL/`, all into the named graph
+   `http://rds.posccaesar.org/ontology/plm/ont/core`:
+
+   - `PLM Core.ttl`
+   - `PLM Equipment.ttl`
+   - `PLM Process.ttl`
+   - `PLM Uom.ttl`
+
+   Load them into that single named graph rather than one graph per file. The backend
+   queries cross module boundaries and do not name a graph.
+
+5. Verify the load. `GET http://localhost:8000/api/v1/ontology/classes` should return a
+   non-empty list, and the repository should hold roughly 24,000 triples.
+
+Company-specific ontologies are loaded afterwards through ArrowMapper's own Ontology
+Management page, which writes them into their own named graphs and leaves the PCA RDL
+core untouched.
+
+> **Note.** `docker compose down -v` removes the `graphdb_data` volume along with the
+> repository and its loaded modules, so this step has to be repeated after a volume
+> wipe. `docker compose down` without `-v` preserves it.
+
 ### Local Development
 
 #### Backend
