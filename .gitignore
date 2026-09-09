@@ -99,3 +99,6 @@ CLAUDE.md
 thesis_introduction_evaluation.md
 *.html
 graphify-out/*
+converted/evaluation-criteria.md
+converted/guidelines.md
+converted/tau-template.md
