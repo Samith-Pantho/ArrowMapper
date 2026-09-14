@@ -579,6 +579,152 @@ class TestDocumentService:
         assert DocumentService.get_export_json(test_db, "nonexistent-doc") is None
 
     # ------------------------------------------------------------------
+    # build_export_json / get_export_json — relational rebuild
+    # ------------------------------------------------------------------
+
+    def test_export_no_peer_leakage(self, test_db: Session, test_user, test_company):
+        """Two companies map the same PCA quality URI with different data types;
+        company A's export must only contain A's data_type."""
+        company_b = Company(
+            company_name="Peer Co", contact_email="peer@peer.com", status="active",
+            created_at=utcnow(), updated_at=utcnow(),
+        )
+        test_db.add(company_b)
+        test_db.commit()
+        test_db.refresh(company_b)
+
+        user_b = User(
+            email="peeruser@example.com", password_hash="hash", full_name="Peer User",
+            company_id=company_b.company_id, status="active", role="user",
+            created_at=utcnow(), updated_at=utcnow(),
+        )
+        test_db.add(user_b)
+        test_db.commit()
+        test_db.refresh(user_b)
+
+        doc_b = DocumentService.create_document(
+            test_db, "Peer Doc", company_b.company_id, user_b.user_id
+        )
+        DocumentService.save_document_version(
+            test_db, doc_b["document_id"], company_b.company_id, user_b.user_id,
+            {"sections": [{
+                "pcaClass": {"classUri": "http://x/classShared", "classLabel": "Shared Class"},
+                "qualities": [{
+                    "pcaUri": "http://x/qShared", "pcaName": "Shared Quality",
+                    "internalName": "PeerInternal", "internalUri": "http://peer/x",
+                    "dataType": "float", "internalUnit": "",
+                    "uomLabel": "", "uomSymbol": "", "symbol": "",
+                }],
+                "activities": [],
+            }]},
+        )
+
+        doc_a = DocumentService.create_document(
+            test_db, "Owner Doc", test_company.company_id, test_user.user_id
+        )
+        v2 = DocumentService.save_document_version(
+            test_db, doc_a["document_id"], test_company.company_id, test_user.user_id,
+            {"sections": [{
+                "pcaClass": {"classUri": "http://x/classShared", "classLabel": "Shared Class"},
+                "qualities": [{
+                    "pcaUri": "http://x/qShared", "pcaName": "Shared Quality",
+                    "internalName": "OwnerInternal", "internalUri": "http://owner/x",
+                    "dataType": "int", "internalUnit": "",
+                    "uomLabel": "", "uomSymbol": "", "symbol": "",
+                }],
+                "activities": [],
+            }]},
+        )
+
+        export = DocumentService.build_export_json(test_db, v2)
+        qualities = export["Ontologydata"][0]["Mapped_Data"]["Quality"]
+        assert len(qualities) == 1
+        assert qualities[0]["data_type"] == "int"
+
+    def test_export_blank_internal_name(self, test_db: Session, test_user, test_company):
+        document = DocumentService.create_document(
+            test_db, "Blank Internal Doc", test_company.company_id, test_user.user_id
+        )
+        version = DocumentService.save_document_version(
+            test_db, document["document_id"], test_company.company_id, test_user.user_id,
+            {"sections": [{
+                "pcaClass": {"classUri": "http://x/classBlank", "classLabel": "Blank Class"},
+                "qualities": [{
+                    "pcaUri": "http://x/qBlank", "pcaName": "Blank Quality",
+                    "internalName": "", "internalUri": "", "dataType": "",
+                    "internalUnit": "", "uomLabel": "", "uomSymbol": "", "symbol": "",
+                }],
+                "activities": [],
+            }]},
+        )
+
+        export = DocumentService.build_export_json(test_db, version)
+        quality = export["Ontologydata"][0]["Mapped_Data"]["Quality"][0]
+        assert quality["data_type"] is None
+        assert "custom_mapped_data" not in quality
+
+    def test_export_custom_row(self, test_db: Session, test_user, test_company):
+        document = DocumentService.create_document(
+            test_db, "Custom Row Doc", test_company.company_id, test_user.user_id
+        )
+        version = DocumentService.save_document_version(
+            test_db, document["document_id"], test_company.company_id, test_user.user_id,
+            {"sections": [{
+                "pcaClass": {"classUri": "http://x/classCustom", "classLabel": "Custom Class"},
+                "qualities": [{
+                    "pcaUri": "", "pcaName": "",
+                    "internalName": "CustomInternal", "internalUri": "http://owner/custom",
+                    "dataType": "bool", "internalUnit": "", "uomLabel": "", "uomSymbol": "", "symbol": "",
+                }],
+                "activities": [{
+                    "pcaUri": "", "pcaName": "",
+                    "internalName": "gm_custom_activity", "internalUri": None,
+                    "returnType": "void",
+                }],
+            }]},
+        )
+
+        export = DocumentService.build_export_json(test_db, version)
+        quality = export["Ontologydata"][0]["Mapped_Data"]["Quality"][0]
+        assert quality["pca_rdl_quality_name"] == "-"
+        assert quality["pca_rdl_quality_uri"] is None
+        assert quality["custom_mapped_data"]["company_mapping_quality_name"] == "CustomInternal"
+
+        potential = export["Ontologydata"][0]["Mapped_Data"]["Potential"][0]
+        assert potential["pca_rdl_function_name"] == "-"
+        assert potential["pca_rdl_function_uri"] is None
+        assert potential["custom_mapped_data"]["company_mapping_potential_name"] == "gm_custom_activity"
+
+    def test_export_empty_version(self, test_db: Session, test_user, test_company):
+        document = DocumentService.create_document(
+            test_db, "Empty Version Doc", test_company.company_id, test_user.user_id
+        )
+        export = DocumentService.get_export_json(test_db, document["document_id"])
+        assert export is not None
+        assert export["Ontologydata"] == []
+
+    def test_export_metadata(self, test_db: Session, test_user, test_company):
+        document = DocumentService.create_document(
+            test_db, "Metadata Doc", test_company.company_id, test_user.user_id
+        )
+
+        export_v1 = DocumentService.get_export_json(test_db, document["document_id"])
+        assert export_v1["Metadata"]["previous_version"] is None
+        assert export_v1["Metadata"]["created_by"] == "Test User"
+        assert export_v1["Metadata"]["created_date"] is not None
+
+        v2 = DocumentService.save_document_version(
+            test_db, document["document_id"], test_company.company_id, test_user.user_id,
+            {"sections": []},
+        )
+
+        export_v2 = DocumentService.build_export_json(test_db, v2)
+        assert export_v2["Metadata"]["previous_version"] == "1.0"
+        assert export_v2["Metadata"]["ontology_version"] == v2.ontology_version
+        assert export_v2["Version"] == "2.0"
+        assert export_v2["Title"] == "Metadata Doc"
+
+    # ------------------------------------------------------------------
     # archive_document — exception branch
     # ------------------------------------------------------------------
 

@@ -893,62 +893,106 @@ class DocumentService:
             raise
 
     @staticmethod
-    def build_export_json(version: "DocumentHistory") -> Dict[str, Any]:
+    def build_export_json(db: Session, version: "DocumentHistory") -> Dict[str, Any]:
         """Return the canonical export format for a document version.
 
-        IDO fields are omitted (not stored in current schema — set to null).
-        data_type / return_type come from the first available company mapping.
+        Built entirely from the version-scoped normalised tables, joined to the
+        exporting company's mapping rows only — no peer-company data, no
+        content_json.
         """
-        stored = version.content_json or {}
+        company_id = version.company_id
+
+        classes = (
+            db.query(PCArdlOntology)
+            .filter(PCArdlOntology.document_history_id == version.document_history_id)
+            .order_by(PCArdlOntology.create_dt, PCArdlOntology.pca_rdl_id)
+            .all()
+        )
 
         ontology_data = []
-        for item in stored.get("Ontologydata", []):
+        for pca_class in classes:
+            quality_rows = (
+                db.query(PCArdlQuality, CompanyMappingQuality)
+                .outerjoin(
+                    CompanyMappingQuality,
+                    (CompanyMappingQuality.pca_rdl_quality_id == PCArdlQuality.pca_rdl_quality_id)
+                    & (CompanyMappingQuality.company_id == company_id),
+                )
+                .filter(PCArdlQuality.pca_rdl_id == pca_class.pca_rdl_id)
+                .order_by(PCArdlQuality.create_dt, PCArdlQuality.pca_rdl_quality_id)
+                .all()
+            )
+
             qualities = []
-            for q in item.get("Mapped_Data", {}).get("Quality", []):
-                cm_list = q.get("company_mapping_quality") or []
-                cm = next((c for c in cm_list if c.get("company_mapping_quality_data_type")), cm_list[0] if cm_list else {})
-                raw_uri = q.get("pca_rdl_quality_uri") or ""
-                qualities.append({
-                    "pca_rdl_quality_name": q.get("pca_rdl_quality_name", ""),
-                    "pca_rdl_quality_uri": None if raw_uri == "-" else (raw_uri or None),
-                    "data_type": cm.get("company_mapping_quality_data_type"),
-                    "unit": q.get("unit"),
-                })
+            for pca_quality, cm in quality_rows:
+                quality_entry = {
+                    "pca_rdl_quality_name": pca_quality.pca_rdl_quality_name,
+                    "pca_rdl_quality_uri": pca_quality.pca_rdl_quality_uri,
+                    "data_type": cm.company_mapping_quality_data_type if cm else None,
+                    "unit": pca_quality.pca_rdl_quality_unit_type,
+                }
+                if pca_quality.pca_rdl_quality_uri is None and cm is not None:
+                    quality_entry["custom_mapped_data"] = {
+                        "company_mapping_quality_name": cm.company_mapping_quality_name,
+                        "company_mapping_quality_uri": cm.company_mapping_quality_uri,
+                        "company_mapping_quality_data_type": cm.company_mapping_quality_data_type,
+                    }
+                qualities.append(quality_entry)
+
+            potential_rows = (
+                db.query(PCArdlPotential, CompanyMappingPotential)
+                .outerjoin(
+                    CompanyMappingPotential,
+                    (CompanyMappingPotential.pca_rdl_potential_id == PCArdlPotential.pca_rdl_potential_id)
+                    & (CompanyMappingPotential.company_id == company_id),
+                )
+                .filter(PCArdlPotential.pca_rdl_id == pca_class.pca_rdl_id)
+                .order_by(PCArdlPotential.create_dt, PCArdlPotential.pca_rdl_potential_id)
+                .all()
+            )
 
             potentials = []
-            raw_activities = (
-                item.get("Mapped_Data", {}).get("Activities")
-                or item.get("Mapped_Data", {}).get("Potential") or []
-            )
-            for a in raw_activities:
-                cm_list = a.get("company_mapping_potential") or []
-                cm = next((c for c in cm_list if c.get("company_mapping_potential_return_type")), cm_list[0] if cm_list else {})
-                raw_uri = a.get("pca_rdl_function_uri") or ""
-                potentials.append({
-                    "pca_rdl_function_name": a.get("pca_rdl_function_name", ""),
-                    "pca_rdl_function_uri": None if raw_uri == "-" else (raw_uri or None),
-                    "return_type": cm.get("company_mapping_potential_return_type"),
-                })
+            for pca_potential, cm in potential_rows:
+                potential_entry = {
+                    "pca_rdl_function_name": pca_potential.pca_rdl_potential_name,
+                    "pca_rdl_function_uri": pca_potential.pca_rdl_potential_uri,
+                    "return_type": cm.company_mapping_potential_return_type if cm else None,
+                }
+                if pca_potential.pca_rdl_potential_uri is None and cm is not None:
+                    potential_entry["custom_mapped_data"] = {
+                        "company_mapping_potential_name": cm.company_mapping_potential_name,
+                        "company_mapping_potential_uri": cm.company_mapping_potential_uri,
+                        "company_mapping_potential_return_type": cm.company_mapping_potential_return_type,
+                    }
+                potentials.append(potential_entry)
 
             ontology_data.append({
-                "PCA_RDL_Class": item.get("PCA_RDL_Class", ""),
-                "PCA_RDL_Class_URI": item.get("PCA_RDL_Class_URI"),
+                "PCA_RDL_Class": pca_class.pca_rdl_class,
+                "PCA_RDL_Class_URI": pca_class.pca_rdl_class_uri,
                 "Mapped_Data": {
                     "Quality": qualities,
                     "Potential": potentials,
                 },
             })
 
-        metadata = stored.get("Metadata", {})
+        document = db.query(Document).filter(Document.document_id == version.document_id).first()
+        author = db.query(User).filter(User.user_id == version.create_by).first()
+        previous_version = None
+        if version.previous_history_id:
+            previous = db.query(DocumentHistory).filter(
+                DocumentHistory.document_history_id == version.previous_history_id
+            ).first()
+            previous_version = previous.document_version if previous else None
+
         return {
-            "Title": stored.get("Title", ""),
-            "Version": stored.get("Version", ""),
+            "Title": document.document_name if document else "",
+            "Version": version.document_version,
             "Ontologydata": ontology_data,
             "Metadata": {
-                "created_by": metadata.get("created_by"),
-                "created_date": metadata.get("created_date"),
-                "ontology_version": metadata.get("ontology_version"),
-                "previous_version": metadata.get("previous_version"),
+                "created_by": (author.full_name or author.email) if author else None,
+                "created_date": version.create_dt.isoformat() if version.create_dt else None,
+                "ontology_version": version.ontology_version,
+                "previous_version": previous_version,
             },
         }
 
@@ -969,7 +1013,7 @@ class DocumentService:
         if not version:
             return None
 
-        return DocumentService.build_export_json(version)
+        return DocumentService.build_export_json(db, version)
 
     @staticmethod
     def archive_document(db: Session, document_id: str, company_id: str, user_id: str) -> bool:
