@@ -97,6 +97,7 @@ async def save_document_version(
     current_user: User = Depends(get_current_user)
 ):
     try:
+        require_document_access(db, document_id, current_user)
         ontology_version = await OntologyService.get_cached_pca_rdl_version(db)
         version = DocumentService.save_document_version(
             db, document_id, current_user.company_id, current_user.user_id, request.content_json,
@@ -194,6 +195,7 @@ async def delete_document(
     current_user: User = Depends(get_current_user)
 ):
     try:
+        require_document_access(db, document_id, current_user)
         success = DocumentService.archive_document(
             db, document_id, current_user.company_id, current_user.user_id
         )
