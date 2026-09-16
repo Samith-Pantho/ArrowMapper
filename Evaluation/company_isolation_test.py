@@ -5,24 +5,25 @@ ArrowMapper Company Data Isolation Test
 NFR3 verification: "No standard user shall be able to read or write data
 belonging to another company."
 
-Administrators are a deliberate, documented exception to that rule (Section 4.3
-of the thesis): ontology loading, company management, and cross-tenant audit
-review all require an admin to see across tenants. Probe 12 below exists to
-prove that exemption is real and to state its expected result explicitly,
-rather than leaving it as an unstated assumption behind the other eleven
-"must be blocked" probes.
+Administrators see across tenants only where their own areas require it:
+ontology loading, company management, and cross-tenant audit review. They do
+not reach the document, comparison or validation routes at all — those are
+gated by get_standard_user, which refuses an administrator with 403. Probe 12
+below states that outcome explicitly rather than leaving it as an unstated
+assumption behind the other eleven "must be blocked" probes.
 
 Fully automated against the live running system:
-  1. Logs in as admin, picks two real (non-admin-owned) companies.
-  2. Signs up a throwaway user in each company, plus a third throwaway user
-     in Company A that is then promoted to the "admin" role.
-  3. The two standard-user throwaways each create a throwaway document.
+  1. Signs in as the two standard accounts, one per tenant; their own companies
+     become Company A and Company B.
+  2. Signs up one throwaway user in Company A that is promoted to the "admin"
+     role, used only by probe 12.
+  3. The two standard users each create a throwaway document.
   4. Company A's standard user then probes Company B's resources (and vice
      versa where relevant) across every endpoint that touches company-owned
      data — these must all be blocked.
   5. Company A's *admin* user then requests Company B's document directly —
-     this must succeed (200), proving the documented exemption behaves as
-     described rather than as an unstated gap.
+     this must be refused (403), since administrators are barred from the
+     document routes outright.
   6. Each probe's actual result is recorded — no assumptions, only what the
      live system actually returns.
   7. Cleans up the throwaway documents it created.
@@ -36,6 +37,7 @@ Prereqs: pip install requests tabulate matplotlib
 import os
 import json
 import uuid
+from urllib.parse import quote
 
 import requests
 from tabulate import tabulate
@@ -43,12 +45,22 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+PROBE_CLASS_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
 BASE_URL = "http://localhost:8000"
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "NFR3_results")
 
 # ─── UPDATE THESE WITH REAL VALUES ──────────────────────────
 LOGIN_EMAIL = "admin@admin.com"
 LOGIN_PASSWORD = "admin"
+# Probes 1-11 run as this standard account against the peer tenant's data: the
+# document and comparison routes they target are gated by get_standard_user and
+# refuse an administrator, so an admin principal could not reach them to be
+# blocked by tenant scoping.
+USER_EMAIL = "a@a.com"
+USER_PASSWORD = "a"
+PEER_EMAIL = "b@b.com"
+PEER_PASSWORD = "b"
+# Still needed for the Company A user that gets promoted to admin for probe 12.
 TEST_USER_PASSWORD = "Nfr3Test!2026"
 # ────────────────────────────────────────────────────────────
 
@@ -62,14 +74,22 @@ def get_admin_token():
     return data["access_token"], data["user"]
 
 
-def fetch_two_companies(admin_headers, user):
-    """Pick two real companies other than the admin's own (e.g. "System")."""
-    own_company_id = user["company_id"]
+def login_standard_user(email, password):
+    """Sign in as a standard (non-admin) account — one per tenant."""
+    resp = requests.post(f"{BASE_URL}/api/v1/auth/login", json={
+        "email": email, "password": password
+    })
+    resp.raise_for_status()
+    data = resp.json()
+    return {"Authorization": f"Bearer {data['access_token']}"}, data["user"]
+
+
+def fetch_company(admin_headers, company_id):
     companies = requests.get(f"{BASE_URL}/api/v1/companies/", headers=admin_headers).json()
-    others = [c for c in companies if c["company_id"] != own_company_id]
-    if len(others) < 2:
-        raise RuntimeError("Need at least 2 companies other than the admin's own to test isolation")
-    return others[0], others[1]
+    for c in companies:
+        if c["company_id"] == company_id:
+            return c
+    raise RuntimeError(f"Company {company_id} not found")
 
 
 def signup_throwaway_user(company_id, label):
@@ -129,7 +149,8 @@ def build_tests(company_a, company_b, doc_a, ver_a, doc_b, ver_b, headers_a, hea
     """Probes 1-11 are fired by Company A's *standard* user, targeting Company B's
     resources, and must all be blocked. Probe 12 is fired by a separate user who
     also belongs to Company A but holds the "admin" role, targeting the same
-    Company B document — per NFR3 and Section 4.3, this one must succeed."""
+    Company B document — it must be blocked too, because administrators are
+    refused by the document routes themselves."""
     return [
         {
             "id": "doc_detail_leak",
@@ -203,22 +224,31 @@ def build_tests(company_a, company_b, doc_a, ver_a, doc_b, ver_b, headers_a, hea
             "headers": headers_a, "kind": "audit_scoped",
         },
         {
-            "id": "comparison_scoping",
-            "name": "Comparison (my-classes)",
-            "description": "Company A user's own-class comparison view loads without error",
-            "method": "GET", "path": "/api/v1/comparison/my-classes",
+            "id": "comparison_carveout",
+            "name": "Comparison (peer version data)",
+            "description": (
+                "Company A user requests the mapping rows of Company B's document version. "
+                "Cross-company comparison is scoped by version and class rather than by "
+                "company (FR21), so this one is not blocked: expected HTTP 200."
+            ),
+            "method": "GET",
+            "path": (
+                f"/api/v1/comparison/version-class-data?version_id={ver_b}"
+                f"&class_uri={quote(PROBE_CLASS_URI, safe='')}"
+            ),
             "headers": headers_a, "kind": "ok_200",
         },
         {
-            "id": "admin_exemption_allowed",
-            "name": "Admin cross-tenant exemption",
+            "id": "admin_blocked_from_document_routes",
+            "name": "Admin barred from document routes",
             "description": (
                 "An admin belonging to Company A requests Company B's document directly. "
-                "Administrators are deliberately exempt from tenant scoping (Section 4.3) — "
-                "expected result: HTTP 200, not blocked, unlike every probe above."
+                "The document routes are gated by get_standard_user, which rejects any "
+                "administrator outright — so the cross-tenant read is refused before tenant "
+                "scoping is even consulted: expected HTTP 403."
             ),
             "method": "GET", "path": f"/api/v1/documents/{doc_b}",
-            "headers": headers_admin_a, "kind": "ok_200",
+            "headers": headers_admin_a, "kind": "blocked",
         },
     ]
 
@@ -361,16 +391,22 @@ def main():
     print("ArrowMapper Company Data Isolation Benchmark (NFR3)")
     print("=" * 70)
 
-    admin_token, user = get_admin_token()
+    admin_token, _ = get_admin_token()
     admin_headers = {"Authorization": f"Bearer {admin_token}"}
-    company_a, company_b = fetch_two_companies(admin_headers, user)
-    print(f"Company A: {company_a['company_name']} ({company_a['company_id']})")
-    print(f"Company B: {company_b['company_name']} ({company_b['company_id']})\n")
 
-    headers_a, email_a, user_id_a = signup_throwaway_user(company_a["company_id"], "A")
-    headers_b, email_b, user_id_b = signup_throwaway_user(company_b["company_id"], "B")
-    print(f"Created throwaway user {email_a} in Company A")
-    print(f"Created throwaway user {email_b} in Company B\n")
+    # Each side is whichever tenant its standard account belongs to: both drive the
+    # document and comparison routes, which refuse an administrator outright.
+    headers_a, user_a = login_standard_user(USER_EMAIL, USER_PASSWORD)
+    headers_b, user_b = login_standard_user(PEER_EMAIL, PEER_PASSWORD)
+    if user_a["company_id"] == user_b["company_id"]:
+        raise RuntimeError(
+            f"{USER_EMAIL} and {PEER_EMAIL} are both in company {user_a['company_id']}; "
+            "the isolation probes need two distinct tenants to cross."
+        )
+    company_a = fetch_company(admin_headers, user_a["company_id"])
+    company_b = fetch_company(admin_headers, user_b["company_id"])
+    print(f"Company A: {company_a['company_name']} ({company_a['company_id']}) — probing as {USER_EMAIL}")
+    print(f"Company B: {company_b['company_name']} ({company_b['company_id']}) — held by {PEER_EMAIL}\n")
 
     # A separate throwaway user, kept apart from headers_a on purpose: headers_a must
     # stay an ordinary "user" for probes 1-11 (the "must be blocked" checks), so the

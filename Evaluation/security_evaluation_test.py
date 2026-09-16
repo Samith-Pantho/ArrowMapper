@@ -39,6 +39,13 @@ OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Security_
 
 ADMIN_EMAIL = "admin@admin.com"
 ADMIN_PASSWORD = "admin"
+# Both tenants' standard accounts: Company A's side probes the document routes,
+# which are gated by get_standard_user and refuse an administrator outright.
+USER_EMAIL = "a@a.com"
+USER_PASSWORD = "a"
+PEER_EMAIL = "b@b.com"
+PEER_PASSWORD = "b"
+# Still needed for the Company A user that gets promoted to admin.
 TEST_USER_PASSWORD = "SecTest!2026"
 
 # Matches docker-compose.yml defaults; override via env var if your setup differs.
@@ -59,14 +66,30 @@ def get_admin_token():
     return data["access_token"], data["user"]
 
 
-def fetch_two_companies(admin_headers, user):
-    """Pick two real companies other than admin's own (e.g. "System")."""
-    own_company_id = user["company_id"]
+def login_standard_user(email, password):
+    """Sign in as a standard (non-admin) account — one per tenant."""
+    resp = requests.post(f"{BASE_URL}/api/v1/auth/login", json={
+        "email": email, "password": password
+    })
+    resp.raise_for_status()
+    data = resp.json()
+    return {"Authorization": f"Bearer {data['access_token']}"}, data["user"]
+
+
+def fetch_companies(admin_headers, company_a_id, company_b_id):
+    """Resolve both tenants' company records; each is a standard user's own company."""
+    if company_a_id == company_b_id:
+        raise RuntimeError(
+            f"{USER_EMAIL} and {PEER_EMAIL} are both in company {company_a_id}; "
+            "the isolation check needs two distinct tenants."
+        )
     companies = requests.get(f"{BASE_URL}/api/v1/companies/", headers=admin_headers).json()
-    others = [c for c in companies if c["company_id"] != own_company_id]
-    if len(others) < 2:
-        raise RuntimeError("Need at least 2 companies other than the admin's own to run this evaluation")
-    return others[0], others[1]
+    by_id = {c["company_id"]: c for c in companies}
+    if company_a_id not in by_id:
+        raise RuntimeError(f"Company {company_a_id} for {USER_EMAIL} not found")
+    if company_b_id not in by_id:
+        raise RuntimeError(f"Company {company_b_id} for {PEER_EMAIL} not found")
+    return by_id[company_a_id], by_id[company_b_id]
 
 
 def signup_user(company_id, label):
@@ -237,7 +260,7 @@ def check_rate_limiting_unknown_user():
     }
 
 
-def check_password_hashing(email):
+def check_password_hashing(email, plaintext):
     description = "Direct DB read: user.password_hash must be a bcrypt hash, never the plaintext password"
     try:
         conn = psycopg2.connect(DATABASE_URL)
@@ -265,7 +288,7 @@ def check_password_hashing(email):
 
     password_hash = row[0] or ""
     is_bcrypt = password_hash.startswith(("$2a$", "$2b$", "$2y$"))
-    is_plaintext = password_hash == TEST_USER_PASSWORD
+    is_plaintext = password_hash == plaintext
     passed = is_bcrypt and not is_plaintext
     return {
         "id": "password_hashing", "name": "Password hashing", "description": description,
@@ -310,20 +333,22 @@ def main():
     print("ArrowMapper Security Evaluation")
     print("=" * 70)
 
-    admin_token, admin_user = get_admin_token()
+    admin_token, _ = get_admin_token()
     admin_headers = {"Authorization": f"Bearer {admin_token}"}
-    company_a, company_b = fetch_two_companies(admin_headers, admin_user)
-    print(f"Company A: {company_a['company_name']} ({company_a['company_id']})")
-    print(f"Company B: {company_b['company_name']} ({company_b['company_id']})\n")
+    headers_a, user_a = login_standard_user(USER_EMAIL, USER_PASSWORD)
+    headers_b, user_b = login_standard_user(PEER_EMAIL, PEER_PASSWORD)
+    company_a, company_b = fetch_companies(admin_headers, user_a["company_id"], user_b["company_id"])
+    print(f"Company A: {company_a['company_name']} ({company_a['company_id']}) — acting as {USER_EMAIL}")
+    print(f"Company B: {company_b['company_name']} ({company_b['company_id']}) — acting as {PEER_EMAIL}\n")
 
-    # Users needed across the 6 checks:
-    #   user_a           — regular user in Company A (admin-only-endpoint check, company isolation)
-    #   user_b           — regular user in Company B (target for role-update / promoted to admin)
-    #   promotable_user  — second Company A user, promoted to admin (non-System admin isolation check)
-    email_a, user_a_id, headers_a = signup_user(company_a["company_id"], "A")
-    email_b, user_b_id, headers_b = signup_user(company_b["company_id"], "B")
+    # Principals across the 6 checks:
+    #   a@a.com          — regular user in Company A (admin-only-endpoint check, company isolation)
+    #   b@b.com          — regular user in Company B (owns the document A must not reach)
+    #   promotable_user  — throwaway Company A user, promoted to admin (non-System admin isolation check)
+    email_a = USER_EMAIL
+    user_b_id = user_b["user_id"]
     email_promo, user_promo_id, _ = signup_user(company_a["company_id"], "Promote")
-    print(f"Created throwaway users: {email_a}, {email_b}, {email_promo}\n")
+    print(f"Created throwaway user: {email_promo}\n")
 
     promote_resp = requests.patch(
         f"{BASE_URL}/api/v1/users/{user_promo_id}/role", headers=admin_headers, json={"role": "admin"}
@@ -345,7 +370,7 @@ def main():
         check_company_data_isolation(headers_a, doc_b_id),
         check_rate_limiting(),
         check_rate_limiting_unknown_user(),
-        check_password_hashing(email_a),
+        check_password_hashing(email_a, USER_PASSWORD),
     ]
 
     table_data = [[i, r["name"], r["expected"], r["evidence"], "PASS" if r["pass"] else "FAIL"]

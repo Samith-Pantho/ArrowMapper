@@ -53,7 +53,9 @@ class TestDocumentRoutes:
         assert response.status_code == 500
         assert response.json()["detail"] == "Internal server error"
 
-    def test_list_documents_admin_company_filter(self, test_client: TestClient, test_db: Session, auth_headers, test_company):
+    def test_list_documents_rejects_admin(self, test_client: TestClient, test_db: Session, auth_headers, test_company):
+        """The document routes are gated by get_standard_user, so an admin cannot
+        list another company's documents — nor reach the endpoint at all."""
         create_resp = test_client.post(
             "/api/v1/documents", headers=auth_headers, json={"document_name": "Filtered Doc"},
         )
@@ -68,9 +70,8 @@ class TestDocumentRoutes:
             params={"company_id": test_company.company_id},
         )
 
-        assert response.status_code == 200
-        data = response.json()
-        assert any(d["document_name"] == "Filtered Doc" for d in data["items"])
+        assert response.status_code == 403
+        assert response.json()["detail"] == "This endpoint is not available to administrators"
 
     def test_list_documents_propagates_http_exception(self, test_client: TestClient, auth_headers):
         with patch.object(DocumentService, "get_documents", side_effect=HTTPException(status_code=418, detail="teapot")):

@@ -74,7 +74,7 @@ async def get_audit_logs(
             q = q.filter(AuditLog.create_dt <= to_dt)
 
         total = q.count()
-        logs = q.order_by(desc(AuditLog.create_dt)).offset(skip).limit(limit).all()
+        logs = q.order_by(desc(AuditLog.create_dt), AuditLog.audit_log_id).offset(skip).limit(limit).all()
 
         return {
             "total": total,

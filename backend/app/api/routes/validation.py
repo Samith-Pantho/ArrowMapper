@@ -2,7 +2,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import Dict, Any, List, Optional
 
-from app.api.deps import get_current_user
+from app.api.deps import get_standard_user
 from app.models.models import User
 from app.services.owl_validation_service import OwlValidationService
 from app.services.shacl_validation_service import ShaclValidationService
@@ -61,7 +61,7 @@ class ValidateAllRequest(BaseModel):
 @router.post("/validate")
 async def validate_all(
     req: ValidateAllRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_standard_user),
 ):
     """
     4-layer validation pipeline:
@@ -182,7 +182,7 @@ def _layer_status(violations: List[Dict]) -> str:
 async def validate_inline_mappings(
     document_version_id: str,
     rows: List[Dict[str, Any]],
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_standard_user)
 ):
     try:
         validation_results = ValidationService.validate_inline_mappings(rows)

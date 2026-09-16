@@ -41,6 +41,16 @@ async def get_current_user(
         raise HTTPException(status_code=400, detail="Inactive user")
     return user
 
+async def get_standard_user(current_user: User = Depends(get_current_user)) -> User:
+    """User-only routes: administrators are redirected to the admin area in the
+    UI and have no business calling these directly."""
+    if current_user.role == "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This endpoint is not available to administrators",
+        )
+    return current_user
+
 async def get_admin_user(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="The user doesn't have enough privileges")
@@ -56,7 +66,11 @@ async def get_system_admin_user(current_user: User = Depends(get_admin_user)) ->
 
 
 def require_document_access(db: Session, document_id: str, current_user: User) -> Document:
-    """Fetch a document, enforcing company ownership. Admins bypass the ownership check."""
+    """Fetch a document, enforcing company ownership. Admins bypass the ownership check.
+
+    The admin branch is unreachable from the document routes, which are gated by
+    get_standard_user; it is retained for any future non-user caller.
+    """
     document = db.query(Document).filter(
         Document.document_id == document_id,
         Document.status == "active",

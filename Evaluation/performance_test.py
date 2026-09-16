@@ -31,22 +31,29 @@ OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "NFR1_resu
 # ─── UPDATE THESE WITH REAL VALUES ──────────────────────────
 LOGIN_EMAIL = "admin@admin.com"
 LOGIN_PASSWORD = "admin"
+# Document, comparison, validation and mapped-classes-with-labels endpoints are
+# gated by get_standard_user and answer 403 to an administrator, so they are
+# benchmarked with a regular account instead.
+USER_EMAIL = "a@a.com"
+USER_PASSWORD = "a"
 TEST_PCA_CLASS_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003585"
 TEST_NAMED_GRAPH_URI = "http://arrowmapper/custom-mappings/centrifugal-pump"
 # ────────────────────────────────────────────────────────────
 
 
-def get_auth_token():
+def get_auth_token(email=LOGIN_EMAIL, password=LOGIN_PASSWORD):
     resp = requests.post(f"{BASE_URL}/api/v1/auth/login", json={
-        "email": LOGIN_EMAIL, "password": LOGIN_PASSWORD
+        "email": email, "password": password
     })
     resp.raise_for_status()
     data = resp.json()
     return data["access_token"], data["refresh_token"], data["user"]
 
 
-def fetch_test_data(headers, user):
-    """Pull a real document/version/company to exercise instead of hardcoded IDs."""
+def fetch_test_data(headers, user, user_headers):
+    """Pull a real document/version/company to exercise instead of hardcoded IDs.
+
+    Document lookups go through user_headers: those routes are user-only."""
     own_company_id = user["company_id"]
     user_id = user["user_id"]
 
@@ -64,12 +71,12 @@ def fetch_test_data(headers, user):
         company_id = other_companies[0]["company_id"]
 
     # Find or create a document
-    documents_resp = requests.get(f"{BASE_URL}/api/v1/documents", headers=headers).json()
+    documents_resp = requests.get(f"{BASE_URL}/api/v1/documents", headers=user_headers).json()
     documents = documents_resp.get("items", [])
     if not documents:
         create_resp = requests.post(
             f"{BASE_URL}/api/v1/documents",
-            headers=headers,
+            headers=user_headers,
             json={"document_name": f"FetchSetupDoc_{int(time.time())}"}
         ).json()
         document_id = create_resp["document_id"]
@@ -77,20 +84,13 @@ def fetch_test_data(headers, user):
         document_id = documents[0]["document_id"]
 
     versions_resp = requests.get(
-        f"{BASE_URL}/api/v1/documents/{document_id}/versions", headers=headers
+        f"{BASE_URL}/api/v1/documents/{document_id}/versions", headers=user_headers
     ).json()
     versions = versions_resp.get("versions", [])
     if not versions:
-        # Save a version if none exists
-        save_resp = requests.post(
-            f"{BASE_URL}/api/v1/documents/{document_id}/versions",
-            headers=headers,
-            json={"content_json": {"sections": []}}
-        ) # Wait, is it POST or PUT? It is PUT in routes, wait, let's look at route PUT /{document_id}/versions
-        # Let's use PUT
         save_resp = requests.put(
             f"{BASE_URL}/api/v1/documents/{document_id}/versions",
-            headers=headers,
+            headers=user_headers,
             json={"content_json": {"sections": []}}
         ).json()
         document_version_id = save_resp["document_history_id"]
@@ -142,9 +142,10 @@ def measure(method, url, headers, json_body=None):
         return elapsed_ms, None, str(e)
 
 
-def run_benchmark(endpoints, headers):
+def run_benchmark(endpoints, headers, user_headers):
     results = []
     for ep in endpoints:
+        ep_headers = user_headers if ep.get("auth") == "user" else headers
         method = ep["method"]
         times = []
         status = None
@@ -157,7 +158,7 @@ def run_benchmark(endpoints, headers):
             
             if "setup_func" in ep:
                 try:
-                    setup_data = ep["setup_func"](headers, i)
+                    setup_data = ep["setup_func"](ep_headers, i)
                     if "path" in setup_data:
                         path = setup_data["path"]
                     if "body" in setup_data:
@@ -172,7 +173,7 @@ def run_benchmark(endpoints, headers):
                 body = body(i)
                 
             url = f"{BASE_URL}{path}"
-            elapsed, code, error = measure(method, url, headers, body)
+            elapsed, code, error = measure(method, url, ep_headers, body)
             times.append(elapsed)
             status = code
             if code is not None and 200 <= code < 400:
@@ -270,7 +271,10 @@ def main():
 
     token, refresh_token, user = get_auth_token()
     headers = {"Authorization": f"Bearer {token}"}
-    document_id, document_version_id, company_id, user_id, ontology_file_id, other_user_id = fetch_test_data(headers, user)
+    user_token, _, _ = get_auth_token(USER_EMAIL, USER_PASSWORD)
+    user_headers = {"Authorization": f"Bearer {user_token}"}
+    print(f"Admin: {LOGIN_EMAIL} | Standard user (user-only endpoints): {USER_EMAIL}")
+    document_id, document_version_id, company_id, user_id, ontology_file_id, other_user_id = fetch_test_data(headers, user, user_headers)
     print(f"Using document_id={document_id} document_version_id={document_version_id} "
           f"company_id={company_id} user_id={user_id} ontology_file_id={ontology_file_id} other_user_id={other_user_id}\n")
 
@@ -295,22 +299,22 @@ def main():
         # ─── Documents (9 endpoints) ───
         {"method": "POST", "path": "/api/v1/documents",
          "body": lambda i: {"document_name": f"PerfTest_{int(time.time())}_{i}"},
-         "label": "Create document", "category": "Documents"},
+         "label": "Create document", "category": "Documents", "auth": "user"},
         {"method": "GET", "path": "/api/v1/documents",
-         "label": "List documents", "category": "Documents"},
+         "label": "List documents", "category": "Documents", "auth": "user"},
         {"method": "GET", "path": f"/api/v1/documents/{document_id}",
-         "label": "Get document", "category": "Documents"},
+         "label": "Get document", "category": "Documents", "auth": "user"},
         {"method": "PUT", "path": f"/api/v1/documents/{document_id}/versions",
          "body": {"content_json": {"sections": []}},
-         "label": "Save document version", "category": "Documents"},
+         "label": "Save document version", "category": "Documents", "auth": "user"},
         {"method": "GET", "path": f"/api/v1/documents/{document_id}/versions",
-         "label": "Version history", "category": "Documents"},
+         "label": "Version history", "category": "Documents", "auth": "user"},
         {"method": "GET", "path": f"/api/v1/documents/{document_id}/versions/latest",
-         "label": "Latest version", "category": "Documents"},
+         "label": "Latest version", "category": "Documents", "auth": "user"},
         {"method": "GET", "path": f"/api/v1/documents/{document_id}/versions/{document_version_id}",
-         "label": "Specific version", "category": "Documents"},
+         "label": "Specific version", "category": "Documents", "auth": "user"},
         {"method": "GET", "path": f"/api/v1/documents/{document_id}/export",
-         "label": "Export document", "category": "Documents"},
+         "label": "Export document", "category": "Documents", "auth": "user"},
         {"method": "DELETE", "path": f"/api/v1/documents/{document_id}",
          "setup_func": lambda headers, i: {
              "path": f"/api/v1/documents/" + requests.post(
@@ -319,7 +323,7 @@ def main():
                  json={"document_name": f"DelDoc_{int(time.time())}_{i}"}
              ).json()["document_id"]
          },
-         "label": "Delete document", "category": "Documents"},
+         "label": "Delete document", "category": "Documents", "auth": "user"},
 
         # ─── Ontology (12 endpoints) ───
         {"method": "GET", "path": "/api/v1/ontology/status",
@@ -337,7 +341,7 @@ def main():
         {"method": "GET", "path": "/api/v1/ontology/mapped-classes",
          "label": "Mapped classes", "category": "Ontology"},
         {"method": "GET", "path": "/api/v1/ontology/mapped-classes-with-labels",
-         "label": "Mapped classes + labels", "category": "Ontology"},
+         "label": "Mapped classes + labels", "category": "Ontology", "auth": "user"},
         {"method": "GET", "path": f"/api/v1/ontology/class-mappings?class_uri={TEST_PCA_CLASS_URI}",
          "label": "Class mappings", "category": "Ontology"},
         {"method": "POST", "path": "/api/v1/ontology/generate",
@@ -354,22 +358,22 @@ def main():
          "body": [{"row_id": "r1", "type": "Quality",
                     "company_mapping_quality_name": "Test",
                     "company_mapping_quality_data_type": "xsd:string"}],
-         "label": "Validate inline", "category": "Validation"},
+         "label": "Validate inline", "category": "Validation", "auth": "user"},
         {"method": "POST", "path": "/api/v1/validation/validate",
          "body": {"sections": []},
-         "label": "Full validation (empty)", "category": "Validation"},
+         "label": "Full validation (empty)", "category": "Validation", "auth": "user"},
 
         # ─── Comparison (4 endpoints) ───
         {"method": "GET", "path": "/api/v1/comparison/my-classes",
-         "label": "My company classes", "category": "Comparison"},
+         "label": "My company classes", "category": "Comparison", "auth": "user"},
         {"method": "GET", "path": f"/api/v1/comparison/class-versions?class_uri={TEST_PCA_CLASS_URI}&company_id={company_id}",
-         "label": "Class versions", "category": "Comparison"},
+         "label": "Class versions", "category": "Comparison", "auth": "user"},
         {"method": "GET", "path": f"/api/v1/comparison/version-class-data?version_id={document_version_id}&class_uri={TEST_PCA_CLASS_URI}",
-         "label": "Version class data", "category": "Comparison"},
+         "label": "Version class data", "category": "Comparison", "auth": "user"},
         {"method": "POST", "path": "/api/v1/comparison/export",
          "body": {"items": [{"version_id": document_version_id, "class_uri": TEST_PCA_CLASS_URI,
                               "company_id": company_id, "document_id": document_id}]},
-         "label": "Export CSV", "category": "Comparison"},
+         "label": "Export CSV", "category": "Comparison", "auth": "user"},
 
         # ─── Companies (5 endpoints) ───
         {"method": "POST", "path": "/api/v1/companies/",
@@ -418,7 +422,7 @@ def main():
     ]
 
     print(f"\n{len(endpoints)} endpoints × {ITERATIONS} iterations = {len(endpoints) * ITERATIONS} requests\n")
-    results = run_benchmark(endpoints, headers)
+    results = run_benchmark(endpoints, headers, user_headers)
 
     table_data = []
     for r in results:

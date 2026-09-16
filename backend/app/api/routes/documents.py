@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from typing import Optional
 
-from app.api.deps import get_db, get_current_user, require_document_access
+from app.api.deps import get_db, get_standard_user, require_document_access
 from app.schemas.schemas import (
     DocumentResponse, DocumentCreate, DocumentVersionSaveRequest,
     PaginatedResponse
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/v1/documents", tags=["Documents"])
 async def create_document(
     request: DocumentCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_standard_user)
 ):
     try:
         ontology_version = await OntologyService.get_cached_pca_rdl_version(db)
@@ -41,17 +41,13 @@ async def list_documents(
     search: Optional[str] = Query(None, alias="q"),
     from_date: Optional[str] = Query(None),
     to_date: Optional[str] = Query(None),
-    company_id: Optional[str] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_standard_user)
 ):
     try:
-        effective_company_id = current_user.company_id
-        if company_id and current_user.role == "admin":
-            effective_company_id = company_id
         documents_payload = DocumentService.get_documents(
             db,
-            effective_company_id,
+            current_user.company_id,
             skip,
             limit,
             status_filter=status_filter,
@@ -75,7 +71,7 @@ async def list_documents(
 async def get_document(
     document_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_standard_user)
 ):
     try:
         require_document_access(db, document_id, current_user)
@@ -94,7 +90,7 @@ async def save_document_version(
     document_id: str,
     request: DocumentVersionSaveRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_standard_user)
 ):
     try:
         require_document_access(db, document_id, current_user)
@@ -120,7 +116,7 @@ async def save_document_version(
 async def get_document_versions(
     document_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_standard_user)
 ):
     try:
         require_document_access(db, document_id, current_user)
@@ -136,7 +132,7 @@ async def get_document_versions(
 async def get_latest_document_version(
     document_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_standard_user)
 ):
     try:
         require_document_access(db, document_id, current_user)
@@ -155,7 +151,7 @@ async def get_specific_document_version(
     document_id: str,
     version_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_standard_user)
 ):
     try:
         require_document_access(db, document_id, current_user)
@@ -174,7 +170,7 @@ async def export_document(
     document_id: str,
     version_id: Optional[str] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_standard_user)
 ):
     try:
         require_document_access(db, document_id, current_user)
@@ -192,7 +188,7 @@ async def export_document(
 async def delete_document(
     document_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_standard_user)
 ):
     try:
         require_document_access(db, document_id, current_user)

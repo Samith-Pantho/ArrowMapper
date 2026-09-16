@@ -33,7 +33,7 @@ class ComparisonService:
                 Document.company_id == company_id,
                 Document.status != "deleted",
             )
-            .order_by(desc(DocumentHistory.create_dt))
+            .order_by(desc(DocumentHistory.create_dt), DocumentHistory.document_history_id)
             .all()
         )
 
@@ -74,7 +74,7 @@ class ComparisonService:
                 Document.status != "deleted",
                 PCArdlOntology.pca_rdl_class_uri == class_uri,
             )
-            .order_by(desc(DocumentHistory.create_dt))
+            .order_by(desc(DocumentHistory.create_dt), DocumentHistory.document_history_id)
             .all()
         )
 

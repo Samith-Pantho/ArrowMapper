@@ -55,7 +55,11 @@ import requests
 BASE_URL = "http://localhost:8000"
 ADMIN_EMAIL = "admin@admin.com"
 ADMIN_PASSWORD = "admin"
-THROWAWAY_USER_PASSWORD = "PersistenceEval!2026"
+# The document routes are gated by get_standard_user and answer 403 to an
+# administrator, so they run as this regular account; the ontology and audit
+# reads around them stay on the admin account.
+USER_EMAIL = "a@a.com"
+USER_PASSWORD = "a"
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "persistence_evaluation_output")
 
 CENTRIFUGAL_PUMP_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
@@ -105,42 +109,15 @@ def request(method, path, headers=None, json_body=None, params=None, timeout=20)
         sys.exit(1)
 
 
-def get_admin_token():
-    resp = request("POST", "/api/v1/auth/login", json_body={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+def login(email, password):
+    resp = request("POST", "/api/v1/auth/login", json_body={"email": email, "password": password})
     if resp.status_code == 429:
         print("\n[ERROR] Login rate-limited: five failed attempts within 15 minutes trips a lockout.")
         print("        Wait 15 minutes and re-run, or use a different reference workstation.")
         sys.exit(2)
     resp.raise_for_status()
-    return resp.json()["access_token"]
-
-
-def get_or_create_company_a():
-    """Reuse an existing 'Company A' tenant if present; otherwise create one as admin."""
-    resp = request("GET", "/api/v1/auth/companies")
-    resp.raise_for_status()
-    for c in resp.json():
-        if c["company_name"].strip().lower() == "company a":
-            return c["company_id"], False
-
-    admin_token = get_admin_token()
-    admin_headers = {"Authorization": f"Bearer {admin_token}"}
-    resp = request("POST", "/api/v1/companies/", headers=admin_headers, json_body={"company_name": "Company A"})
-    resp.raise_for_status()
-    return resp.json()["company_id"], True
-
-
-def signup_throwaway_user(company_id):
-    email = f"persistence-eval-{uuid.uuid4().hex[:8]}@example.com"
-    resp = request("POST", "/api/v1/auth/signup", json_body={
-        "email": email,
-        "password": THROWAWAY_USER_PASSWORD,
-        "full_name": "Persistence Evaluation User",
-        "company_id": company_id,
-    })
-    resp.raise_for_status()
     body = resp.json()
-    return {"Authorization": f"Bearer {body['access_token']}"}, email, body["user"]["user_id"]
+    return {"Authorization": f"Bearer {body['access_token']}"}, body["user"]
 
 
 def check_ontology_ready(headers):
@@ -312,22 +289,24 @@ def main():
     failures = []
 
     try:
-        print("\n[1/6] Setup — Company A tenant + throwaway user...")
-        company_id, company_created = get_or_create_company_a()
-        headers, email, user_id = signup_throwaway_user(company_id)
-        print(f"  Company A: {company_id} ({'created' if company_created else 'reused existing'})")
-        print(f"  Throwaway user: {email}")
+        print("\n[1/6] Setup — signing in as the standard user and the admin...")
+        headers, user = login(USER_EMAIL, USER_PASSWORD)
+        admin_headers, _ = login(ADMIN_EMAIL, ADMIN_PASSWORD)
+        company_id = user["company_id"]
+        user_id = user["user_id"]
+        print(f"  Document routes run as {USER_EMAIL} (company {company_id})")
+        print(f"  Ontology and audit reads run as {ADMIN_EMAIL}")
 
-        check_ontology_ready(headers)
-        bound_roles = discover_roles(headers)
+        check_ontology_ready(admin_headers)
+        bound_roles = discover_roles(admin_headers)
 
         doc_name = f"Persistence Evaluation Doc {uuid.uuid4().hex[:8]}"
         doc_id = create_document(headers, doc_name)
         print(f"  Document created: {doc_id} ({doc_name})")
 
         raw["phases"]["setup"] = {
-            "company_id": company_id, "company_created": company_created,
-            "user_email": email, "user_id": user_id,
+            "company_id": company_id,
+            "user_email": USER_EMAIL, "user_id": user_id,
             "document_id": doc_id, "document_name": doc_name,
             "bound_roles": bound_roles,
         }
@@ -430,7 +409,7 @@ def main():
 
         # ─── Phase 5: Atomic save + audit-trail integration ─────────────
         print("\n[5/6] Checking audit trail + atomicity of a malformed save...")
-        success_rows = get_audit_rows(headers, doc_id, action_type="DOCUMENT_UPDATE", log_type="success")
+        success_rows = get_audit_rows(admin_headers, doc_id, action_type="DOCUMENT_UPDATE", log_type="success")
         audit_row_count = len(success_rows)
         all_saves_audited = audit_row_count == 3
         required_fields = ["audit_log_id", "timestamp", "user_id", "actionType", "logType", "ipAddress"]
@@ -452,7 +431,7 @@ def main():
         malformed_resp = request("PUT", f"/api/v1/documents/{doc_id}/versions", headers=headers, json_body=malformed_payload)
         versions_after_malformed = get_versions(headers, doc_id)
         version_not_persisted = len(versions_after_malformed) == len(versions_before_malformed)
-        error_rows = get_audit_rows(headers, doc_id, action_type="DOCUMENT_UPDATE", log_type="error")
+        error_rows = get_audit_rows(admin_headers, doc_id, action_type="DOCUMENT_UPDATE", log_type="error")
         malformed_save_rejected = malformed_resp.status_code >= 400
         atomic_pass = version_not_persisted and malformed_save_rejected and len(error_rows) >= 1
         print(f"  Malformed save HTTP status: {malformed_resp.status_code}")

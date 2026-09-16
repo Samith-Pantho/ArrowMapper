@@ -110,7 +110,7 @@ class DocumentService:
                                 CompanyMappingQuality.pca_rdl_quality_id.in_(quality_id_list),
                                 CompanyMappingQuality.company_id != company_id,
                             )
-                            .order_by(CompanyMappingQuality.create_dt.desc())
+                            .order_by(CompanyMappingQuality.create_dt.desc(), CompanyMappingQuality.company_mapping_quality_id.desc())
                             .all()
                         )
                         seen_companies: set = set()
@@ -173,7 +173,7 @@ class DocumentService:
                                 CompanyMappingPotential.pca_rdl_potential_id.in_(potential_id_list),
                                 CompanyMappingPotential.company_id != company_id,
                             )
-                            .order_by(CompanyMappingPotential.create_dt.desc())
+                            .order_by(CompanyMappingPotential.create_dt.desc(), CompanyMappingPotential.company_mapping_potential_id.desc())
                             .all()
                         )
                         seen_companies_p: set = set()
@@ -433,7 +433,10 @@ class DocumentService:
                 logger.warning(f"Invalid to_date passed to document listing: {to_date}")
 
         total = query.count()
-        documents = query.order_by(desc(Document.update_dt)).offset(skip).limit(limit).all()
+        documents = (
+            query.order_by(desc(Document.update_dt), Document.document_id)
+            .offset(skip).limit(limit).all()
+        )
 
         result = []
         for doc in documents:
@@ -476,7 +479,7 @@ class DocumentService:
             .outerjoin(User, User.user_id == DocumentHistory.create_by)
             .outerjoin(Company, Company.company_id == DocumentHistory.company_id)
             .filter(DocumentHistory.document_id == document_id)
-            .order_by(desc(DocumentHistory.create_dt))
+            .order_by(desc(DocumentHistory.create_dt), DocumentHistory.document_history_id)
             .all()
         )
 
@@ -607,7 +610,7 @@ class DocumentService:
                         db.query(CompanyMappingQuality, Company)
                         .join(Company, CompanyMappingQuality.company_id == Company.company_id)
                         .filter(CompanyMappingQuality.pca_rdl_quality_id.in_(quality_id_list))
-                        .order_by(CompanyMappingQuality.create_dt.desc())
+                        .order_by(CompanyMappingQuality.create_dt.desc(), CompanyMappingQuality.company_mapping_quality_id.desc())
                         .all()
                     ) if quality_id_list else []
                     seen: Dict[str, Any] = {}
@@ -679,7 +682,7 @@ class DocumentService:
                         db.query(CompanyMappingPotential, Company)
                         .join(Company, CompanyMappingPotential.company_id == Company.company_id)
                         .filter(CompanyMappingPotential.pca_rdl_potential_id.in_(potential_id_list))
-                        .order_by(CompanyMappingPotential.create_dt.desc())
+                        .order_by(CompanyMappingPotential.create_dt.desc(), CompanyMappingPotential.company_mapping_potential_id.desc())
                         .all()
                     ) if potential_id_list else []
                     seen_p: Dict[str, Any] = {}
@@ -747,7 +750,7 @@ class DocumentService:
         """Get the latest version rebuilt from normalized tables for the given company."""
         latest = db.query(DocumentHistory).filter(
             DocumentHistory.document_id == document_id
-        ).order_by(desc(DocumentHistory.create_dt)).first()
+        ).order_by(desc(DocumentHistory.create_dt), desc(DocumentHistory.document_history_id)).first()
 
         if not latest:
             return None
@@ -792,7 +795,7 @@ class DocumentService:
 
         latest = db.query(DocumentHistory).filter(
             DocumentHistory.document_id == document_id
-        ).order_by(desc(DocumentHistory.create_dt)).first()
+        ).order_by(desc(DocumentHistory.create_dt), desc(DocumentHistory.document_history_id)).first()
 
         if latest:
             version_parts = latest.document_version.split(".")
@@ -1008,7 +1011,7 @@ class DocumentService:
         else:
             version = db.query(DocumentHistory).filter(
                 DocumentHistory.document_id == document_id
-            ).order_by(desc(DocumentHistory.create_dt)).first()
+            ).order_by(desc(DocumentHistory.create_dt), desc(DocumentHistory.document_history_id)).first()
 
         if not version:
             return None

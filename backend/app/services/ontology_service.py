@@ -304,7 +304,7 @@ class OntologyService:
         total = db.query(OntologyFile).count()
         files = (
             db.query(OntologyFile)
-            .order_by(_desc(OntologyFile.created_at))
+            .order_by(_desc(OntologyFile.created_at), OntologyFile.file_id)
             .offset(skip)
             .limit(limit)
             .all()

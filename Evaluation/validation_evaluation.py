@@ -37,6 +37,10 @@ except ImportError:
 BASE_URL = "http://localhost:8000"
 LOGIN_EMAIL = "admin@admin.com"
 LOGIN_PASSWORD = "admin"
+# POST /validation/validate is gated by get_standard_user and answers 403 to an
+# administrator; the ontology lookups around it stay on the admin account.
+USER_EMAIL = "a@a.com"
+USER_PASSWORD = "a"
 OUTPUT_DIR = "validation_evaluation_output"
 
 # ─── Real URIs from Centrifugal_pump_20260721_125134.ttl ─────
@@ -81,9 +85,9 @@ def check_ontology_ready(headers):
           f"({status_data.get('pca_class_count', '?')} classes loaded)")
 
 
-def get_auth_token():
+def get_auth_token(email=LOGIN_EMAIL, password=LOGIN_PASSWORD):
     resp = requests.post(f"{BASE_URL}/api/v1/auth/login", json={
-        "email": LOGIN_EMAIL, "password": LOGIN_PASSWORD
+        "email": email, "password": password
     })
     resp.raise_for_status()
     return resp.json()["access_token"]
@@ -683,7 +687,9 @@ def main():
     print("\n[1/5] Authenticating...")
     token = get_auth_token()
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-    print("  Authenticated as admin@admin.com")
+    user_token = get_auth_token(USER_EMAIL, USER_PASSWORD)
+    user_headers = {"Authorization": f"Bearer {user_token}", "Content-Type": "application/json"}
+    print(f"  Authenticated as {LOGIN_EMAIL} (ontology lookups) and {USER_EMAIL} (validation)")
 
     check_ontology_ready(headers)
 
@@ -697,7 +703,7 @@ def main():
     print(f"  Sending to POST {BASE_URL}/api/v1/validation/validate ...")
     resp = requests.post(
         f"{BASE_URL}/api/v1/validation/validate",
-        headers=headers,
+        headers=user_headers,
         json=payload
     )
     resp.raise_for_status()

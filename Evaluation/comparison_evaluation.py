@@ -64,7 +64,13 @@ import requests
 BASE_URL = "http://localhost:8000"
 ADMIN_EMAIL = "admin@admin.com"
 ADMIN_PASSWORD = "admin"
-THROWAWAY_USER_PASSWORD = "ComparisonEval!2026"
+# The document and comparison routes are gated by get_standard_user and answer
+# 403 to an administrator, so both sides of the comparison run as regular
+# accounts — one per tenant, since a cross-company comparison needs two.
+USER_EMAIL = "a@a.com"
+USER_PASSWORD = "a"
+PEER_EMAIL = "b@b.com"
+PEER_PASSWORD = "b"
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "comparison_evaluation_output")
 
 CENTRIFUGAL_PUMP_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
@@ -115,42 +121,15 @@ def request(method, path, headers=None, json_body=None, params=None, timeout=20)
         sys.exit(1)
 
 
-def get_admin_token():
-    resp = request("POST", "/api/v1/auth/login", json_body={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+def login(email, password):
+    resp = request("POST", "/api/v1/auth/login", json_body={"email": email, "password": password})
     if resp.status_code == 429:
         print("\n[ERROR] Login rate-limited: five failed attempts within 15 minutes trips a lockout.")
         print("        Wait 15 minutes and re-run, or use a different reference workstation.")
         sys.exit(2)
     resp.raise_for_status()
-    return resp.json()["access_token"]
-
-
-def get_or_create_company(name):
-    """Reuse an existing tenant of this name if present; otherwise create one as admin."""
-    resp = request("GET", "/api/v1/auth/companies")
-    resp.raise_for_status()
-    for c in resp.json():
-        if c["company_name"].strip().lower() == name.strip().lower():
-            return c["company_id"], False
-
-    admin_token = get_admin_token()
-    admin_headers = {"Authorization": f"Bearer {admin_token}"}
-    resp = request("POST", "/api/v1/companies/", headers=admin_headers, json_body={"company_name": name})
-    resp.raise_for_status()
-    return resp.json()["company_id"], True
-
-
-def signup_throwaway_user(company_id, label):
-    email = f"comparison-eval-{label.lower()}-{uuid.uuid4().hex[:8]}@example.com"
-    resp = request("POST", "/api/v1/auth/signup", json_body={
-        "email": email,
-        "password": THROWAWAY_USER_PASSWORD,
-        "full_name": f"Comparison Evaluation User {label}",
-        "company_id": company_id,
-    })
-    resp.raise_for_status()
     body = resp.json()
-    return {"Authorization": f"Bearer {body['access_token']}"}, email, body["user"]["user_id"]
+    return {"Authorization": f"Bearer {body['access_token']}"}, body["user"]
 
 
 def check_ontology_ready(headers):
@@ -240,17 +219,23 @@ def main():
 
     try:
         # ─── Phase 1 & 2: Setup + seed both companies ────────────────────
-        print("\n[1/6] Setup — Company A + Company B tenants and users...")
-        company_a_id, a_created = get_or_create_company("Company A")
-        company_b_id, b_created = get_or_create_company("Company B")
-        headers_a, email_a, user_a_id = signup_throwaway_user(company_a_id, "A")
-        headers_b, email_b, user_b_id = signup_throwaway_user(company_b_id, "B")
-        print(f"  Company A: {company_a_id} ({'created' if a_created else 'reused existing'})")
-        print(f"  Company B: {company_b_id} ({'created' if b_created else 'reused existing'})")
-        print(f"  Throwaway users: {email_a} / {email_b}")
+        print("\n[1/6] Setup — signing in as both tenants' standard users...")
+        admin_headers, _ = login(ADMIN_EMAIL, ADMIN_PASSWORD)
+        headers_a, user_a = login(USER_EMAIL, USER_PASSWORD)
+        headers_b, user_b = login(PEER_EMAIL, PEER_PASSWORD)
+        email_a, company_a_id, user_a_id = USER_EMAIL, user_a["company_id"], user_a["user_id"]
+        email_b, company_b_id, user_b_id = PEER_EMAIL, user_b["company_id"], user_b["user_id"]
 
-        check_ontology_ready(headers_a)
-        bound_roles = discover_roles(headers_a)
+        if company_a_id == company_b_id:
+            raise Prerequisite(
+                f"{USER_EMAIL} and {PEER_EMAIL} are both in company {company_a_id}; a "
+                "cross-company comparison needs two distinct tenants."
+            )
+        print(f"  Company A: {company_a_id} (from {email_a})")
+        print(f"  Company B: {company_b_id} (from {email_b})")
+
+        check_ontology_ready(admin_headers)
+        bound_roles = discover_roles(admin_headers)
         role_by_uri = {b["pcaUri"]: role for role, b in bound_roles.items()}
 
         print("\n[2/6] Seeding both companies' documents...")
@@ -269,8 +254,8 @@ def main():
         print(f"  Company B doc: {doc_b_id}, version: {h_b} ({len(rows_b)} qualities)")
 
         raw["phases"]["setup"] = {
-            "company_a_id": company_a_id, "company_a_created": a_created, "user_a_email": email_a,
-            "company_b_id": company_b_id, "company_b_created": b_created, "user_b_email": email_b,
+            "company_a_id": company_a_id, "user_a_email": email_a,
+            "company_b_id": company_b_id, "user_b_email": email_b,
             "doc_a_id": doc_a_id, "doc_a_name": doc_a_name, "h_a": h_a,
             "doc_b_id": doc_b_id, "doc_b_name": doc_b_name, "h_b": h_b,
             "bound_roles": bound_roles,

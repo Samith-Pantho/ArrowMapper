@@ -52,7 +52,10 @@ SCREENSHOT_PAGE_NAME = "Document Workspace"
 
 ADMIN_EMAIL = "admin@admin.com"
 ADMIN_PASSWORD = "admin"
-TEST_USER_PASSWORD = "Nfr5Test!2026"
+# The user pages below drive the document routes, which are gated by
+# get_standard_user and answer 403 to an administrator.
+USER_EMAIL = "a@a.com"
+USER_PASSWORD = "a"
 
 BREAKPOINTS = [
     {"label": "Mobile", "width": 640, "height": 900},
@@ -62,24 +65,14 @@ BREAKPOINTS = [
 ]
 
 
-def api_signup_throwaway_user():
-    """Create a fresh, disposable non-admin user and return (email, auth_headers)."""
-    companies = requests.get(f"{API_BASE_URL}/api/v1/auth/companies").json()
-    non_system = [c for c in companies if c.get("company_name") != "System"]
-    if not non_system:
-        raise RuntimeError("No non-System company available to sign up a throwaway user")
-    company_id = non_system[0]["company_id"]
-
-    email = f"nfr5-{uuid.uuid4().hex[:8]}@example.com"
-    resp = requests.post(f"{API_BASE_URL}/api/v1/auth/signup", json={
-        "email": email,
-        "password": TEST_USER_PASSWORD,
-        "full_name": "NFR5 Responsive Test User",
-        "company_id": company_id,
+def api_login_standard_user():
+    """Sign in as the standard (non-admin) user and return (email, auth_headers)."""
+    resp = requests.post(f"{API_BASE_URL}/api/v1/auth/login", json={
+        "email": USER_EMAIL, "password": USER_PASSWORD,
     })
     resp.raise_for_status()
     token = resp.json()["access_token"]
-    return email, {"Authorization": f"Bearer {token}"}
+    return USER_EMAIL, {"Authorization": f"Bearer {token}"}
 
 
 def api_create_throwaway_document(headers):
@@ -177,7 +170,7 @@ def main():
     os.makedirs(SCREENSHOTS_DIR, exist_ok=True)
 
     print("\nSigning up throwaway user + document for user-only pages...")
-    user_email, user_api_headers = api_signup_throwaway_user()
+    user_email, user_api_headers = api_login_standard_user()
     document_id = api_create_throwaway_document(user_api_headers)
     print(f"  user={user_email} document_id={document_id}")
 
@@ -185,7 +178,7 @@ def main():
         {"group": "public", "login": None, "pages": [
             {"name": "Login", "path": "/login"},
         ]},
-        {"group": "user", "login": (user_email, TEST_USER_PASSWORD), "pages": [
+        {"group": "user", "login": (user_email, USER_PASSWORD), "pages": [
             {"name": "Document Dashboard", "path": "/dashboard"},
             {"name": "Document Workspace", "path": f"/documents/{document_id}"},
             {"name": "Cross-Company Comparison", "path": "/comparison"},

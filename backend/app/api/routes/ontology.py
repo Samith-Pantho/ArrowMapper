@@ -4,7 +4,7 @@ from typing import Optional, List
 from pydantic import BaseModel
 import os
 
-from app.api.deps import get_current_user, get_admin_user, get_db
+from app.api.deps import get_current_user, get_standard_user, get_admin_user, get_db
 from app.services.ontology_service import OntologyService
 from app.services.audit_service import log_audit
 from app.models.models import User
@@ -164,7 +164,7 @@ async def get_all_mapped_classes(current_user: User = Depends(get_current_user))
 
 
 @router.get("/mapped-classes-with-labels")
-async def get_all_mapped_classes_with_labels(current_user: User = Depends(get_current_user)):
+async def get_all_mapped_classes_with_labels(current_user: User = Depends(get_standard_user)):
     """Get PCA class URIs and rdfs:labels for classes that have custom mappings in GraphDB."""
     try:
         classes = await OntologyService.get_all_mapped_classes_with_labels()
