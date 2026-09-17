@@ -325,6 +325,111 @@ describe('DocumentWorkspace', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
   });
 
+  describe('Save gating on the validation outcome', () => {
+    const resultWith = (overall_status) => ({
+      data: {
+        overall_status,
+        owl: { violations: [] }, shacl: { violations: [] },
+        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        sections: [],
+      },
+    });
+    const saveButton = () => screen.getByRole('button', { name: /^save$/i });
+
+    test('a warning outcome still enables Save', async () => {
+      const user = userEvent.setup();
+      validationAPI.validateAll.mockResolvedValue(resultWith('warning'));
+      renderWorkspace();
+      await screen.findByTestId('ontology-section');
+
+      await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+      await user.click(screen.getByRole('button', { name: /validate/i }));
+
+      await waitFor(() => expect(saveButton()).toBeEnabled());
+    });
+
+    test('an error outcome keeps Save disabled', async () => {
+      const user = userEvent.setup();
+      validationAPI.validateAll.mockResolvedValue(resultWith('error'));
+      renderWorkspace();
+      await screen.findByTestId('ontology-section');
+
+      await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+      await user.click(screen.getByRole('button', { name: /validate/i }));
+      await waitFor(() => expect(validationAPI.validateAll).toHaveBeenCalled());
+
+      // The panel has rendered the result, so gating has had its chance to flip.
+      await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
+      expect(saveButton()).toBeDisabled();
+    });
+
+    test('re-validating disables Save while in flight and honours the new outcome', async () => {
+      const user = userEvent.setup();
+      let resolveSecond;
+      validationAPI.validateAll
+        .mockResolvedValueOnce(resultWith('pass'))
+        .mockImplementationOnce(() => new Promise((resolve) => { resolveSecond = resolve; }));
+      renderWorkspace();
+      await screen.findByTestId('ontology-section');
+
+      await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+      await user.click(screen.getByRole('button', { name: /validate/i }));
+      await waitFor(() => expect(saveButton()).toBeEnabled());
+
+      await user.click(screen.getByRole('button', { name: /validate/i }));
+      await waitFor(() => expect(validationAPI.validateAll).toHaveBeenCalledTimes(2));
+      expect(saveButton()).toBeDisabled();
+
+      resolveSecond(resultWith('error'));
+      await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
+      expect(saveButton()).toBeDisabled();
+    });
+
+    test('changing a row selection after a passing validation disables Save until revalidated', async () => {
+      const user = userEvent.setup();
+      validationAPI.validateAll.mockResolvedValue(resultWith('pass'));
+      renderWorkspace();
+      await screen.findByTestId('ontology-section');
+
+      await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+      await user.click(screen.getByRole('button', { name: 'Load Section section1' }));
+      await user.click(screen.getByRole('button', { name: /validate/i }));
+      await waitFor(() => expect(saveButton()).toBeEnabled());
+
+      // Ticking a row changes what would be saved, even though no field was edited.
+      await user.click(screen.getByRole('button', { name: 'Select Quality section1' }));
+      await waitFor(() => expect(saveButton()).toBeDisabled());
+
+      await user.click(screen.getByRole('button', { name: /validate/i }));
+      await waitFor(() => expect(validationAPI.validateAll).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(saveButton()).toBeEnabled());
+    });
+
+    test('an edit after a successful save requires a fresh validation', async () => {
+      const user = userEvent.setup();
+      validationAPI.validateAll.mockResolvedValue(resultWith('pass'));
+      versionsAPI.saveVersion.mockResolvedValue({ data: { version: '1.1' } });
+      renderWorkspace();
+      await screen.findByTestId('ontology-section');
+
+      await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+      await user.click(screen.getByRole('button', { name: /validate/i }));
+      await waitFor(() => expect(saveButton()).toBeEnabled());
+      await user.click(saveButton());
+      await waitFor(() => expect(versionsAPI.saveVersion).toHaveBeenCalledTimes(1));
+
+      // The save re-baselined on the edited state, so "Simulate Edit" (which sets a
+      // fixed value) would be a no-op now; deleting the section is a real change.
+      await user.click(screen.getByRole('button', { name: 'Delete Section section1' }));
+      await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
+      expect(saveButton()).toBeDisabled();
+
+      await user.click(screen.getByRole('button', { name: /validate/i }));
+      await waitFor(() => expect(validationAPI.validateAll).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(saveButton()).toBeEnabled());
+    });
+  });
+
   test('toggling the version history sidebar shows/hides its content', async () => {
     const user = userEvent.setup();
     renderWorkspace();

@@ -29,7 +29,7 @@ router = APIRouter(prefix="/api/v1/ontology", tags=["Ontology"])
 
 
 @router.get("/status")
-async def get_ontology_status(current_user: User = Depends(get_current_user)):
+async def get_ontology_status(current_admin: User = Depends(get_admin_user)):
     """Get the status of the loaded PCA RDL ontology in GraphDB."""
     try:
         return await OntologyService.get_ontology_status()
@@ -79,7 +79,7 @@ async def load_ontology(
 
 
 @router.get("/pca-rdl/classes")
-async def get_pca_rdl_classes(current_user: User = Depends(get_current_user)):
+async def get_pca_rdl_classes(current_admin: User = Depends(get_admin_user)):
     """Fetch all PCA RDL equipment classes."""
     try:
         pca_classes = await OntologyService.get_pca_classes()
@@ -94,7 +94,7 @@ async def get_pca_rdl_classes(current_user: User = Depends(get_current_user)):
 
 
 @router.get("/named-graphs")
-async def get_named_graphs(current_user: User = Depends(get_current_user)):
+async def get_named_graphs(current_admin: User = Depends(get_admin_user)):
     """Fetch all named graphs from both repositories, classified as core or custom."""
     try:
         named_graphs = await OntologyService.get_named_graphs()
@@ -109,7 +109,7 @@ async def get_named_graphs(current_user: User = Depends(get_current_user)):
 async def get_custom_ontology_status(
     named_graph: str = Query(..., description="URI of the named graph"),
     repository: Optional[str] = Query(None, description="Repository name (defaults to IDO repository)"),
-    current_user: User = Depends(get_current_user)
+    current_admin: User = Depends(get_admin_user)
 ):
     """Get class/quality/activity counts for a custom named graph."""
     try:
@@ -122,7 +122,7 @@ async def get_custom_ontology_status(
 
 
 @router.get("/pca-rdl/all-qualities")
-async def get_all_pca_rdl_qualities(current_user: User = Depends(get_current_user)):
+async def get_all_pca_rdl_qualities(current_admin: User = Depends(get_admin_user)):
     """Fetch all quality subclasses of PhysicalQuantity from the PCA RDL repository."""
     try:
         qualities = await OntologyService.get_all_qualities()
@@ -137,7 +137,7 @@ async def get_all_pca_rdl_qualities(current_user: User = Depends(get_current_use
 
 
 @router.get("/pca-rdl/all-activities")
-async def get_all_pca_rdl_activities(current_user: User = Depends(get_current_user)):
+async def get_all_pca_rdl_activities(current_admin: User = Depends(get_admin_user)):
     """Fetch all activity subclasses of Activity from the PCA RDL repository."""
     try:
         activities = await OntologyService.get_all_activities()
@@ -152,7 +152,7 @@ async def get_all_pca_rdl_activities(current_user: User = Depends(get_current_us
 
 
 @router.get("/mapped-classes")
-async def get_all_mapped_classes(current_user: User = Depends(get_current_user)):
+async def get_all_mapped_classes(current_admin: User = Depends(get_admin_user)):
     """Get list of PCA class URIs that already have custom mappings in GraphDB."""
     try:
         class_uris = await OntologyService.get_all_mapped_classes()

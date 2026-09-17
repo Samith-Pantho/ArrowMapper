@@ -54,19 +54,96 @@ class ValidationService:
     # iunreserved = ALPHA / DIGIT / "-" / "." / "_" / "~" / ucschar
     _IUNRESERVED = r'a-zA-Z0-9\-._~' + _UCSCHAR
 
-    # ipchar = iunreserved / pct-encoded / sub-delims / ":" / "@"
-    _IPCHAR = _IUNRESERVED + r"%!$&'()*+,;=:@"
+    # ------------------------------------------------------------------
+    # RFC 3987 IRI grammar, transcribed production by production.
+    # Reference: RFC 3987 Section 2.2 (IRI), which extends RFC 3986 (URI).
+    # The grammar is non-recursive, so it is a regular language and can be
+    # expressed exactly as a regular expression.
+    # ------------------------------------------------------------------
 
-    IRI_PATTERN = re.compile(
-        r'^[a-zA-Z][a-zA-Z0-9+.\-]*:'                          # scheme (ASCII only per spec)
-        r'(?://(?:[' + _IPCHAR + r']+@)?'                       # userinfo@
-        r'(?:\[[\da-fA-F:.]+\]'                                 # IP-literal (IPv6/IPvFuture)
-        r'|[' + _IUNRESERVED + r"%!$&'()*+,;=" + r']*)'        # ireg-name (no ":" / "@")
-        r'(?::[0-9]+)?'                                         # port
-        r')?'
-        r'(?:[/?#][' + _IPCHAR + r'/' + _IPRIVATE + r'?#]*)?$'  # path + query (iprivate ok) + fragment
+    # pct-encoded = "%" HEXDIG HEXDIG
+    _PCT = r'%[0-9A-Fa-f]{2}'
+
+    # sub-delims = "!" / "$" / "&" / "'" / "(" / ")" / "*" / "+" / "," / ";" / "="
+    _SUB_DELIMS = r"!$&'()*+,;="
+
+    # ipchar = iunreserved / pct-encoded / sub-delims / ":" / "@"
+    _IPCHAR = f"(?:[{_IUNRESERVED}{_SUB_DELIMS}:@]|{_PCT})"
+
+    # isegment    = *ipchar
+    # isegment-nz = 1*ipchar
+    _ISEGMENT = f"{_IPCHAR}*"
+    _ISEGMENT_NZ = f"{_IPCHAR}+"
+
+    # iquery    = *( ipchar / iprivate / "/" / "?" )     -- iprivate ONLY here
+    # ifragment = *( ipchar / "/" / "?" )                -- no "#", no iprivate
+    _IQUERY = f"(?:{_IPCHAR}|[{_IPRIVATE}/?])*"
+    _IFRAGMENT = f"(?:{_IPCHAR}|[/?])*"
+
+    # iuserinfo = *( iunreserved / pct-encoded / sub-delims / ":" )
+    _IUSERINFO = f"(?:[{_IUNRESERVED}{_SUB_DELIMS}:]|{_PCT})*"
+
+    # ireg-name = *( iunreserved / pct-encoded / sub-delims )
+    _IREG_NAME = f"(?:[{_IUNRESERVED}{_SUB_DELIMS}]|{_PCT})*"
+
+    # IPv4address = dec-octet "." dec-octet "." dec-octet "." dec-octet
+    _DEC_OCTET = r'(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
+    _IPV4 = f"{_DEC_OCTET}\\.{_DEC_OCTET}\\.{_DEC_OCTET}\\.{_DEC_OCTET}"
+
+    # IPv6address, all nine alternatives of RFC 3986 Appendix A
+    _H16 = r'[0-9A-Fa-f]{1,4}'
+    _LS32 = f"(?:{_H16}:{_H16}|{_IPV4})"
+    _IPV6 = (
+        "(?:"
+        f"(?:{_H16}:){{6}}{_LS32}"
+        f"|::(?:{_H16}:){{5}}{_LS32}"
+        f"|(?:{_H16})?::(?:{_H16}:){{4}}{_LS32}"
+        f"|(?:(?:{_H16}:){{0,1}}{_H16})?::(?:{_H16}:){{3}}{_LS32}"
+        f"|(?:(?:{_H16}:){{0,2}}{_H16})?::(?:{_H16}:){{2}}{_LS32}"
+        f"|(?:(?:{_H16}:){{0,3}}{_H16})?::{_H16}:{_LS32}"
+        f"|(?:(?:{_H16}:){{0,4}}{_H16})?::{_LS32}"
+        f"|(?:(?:{_H16}:){{0,5}}{_H16})?::{_H16}"
+        f"|(?:(?:{_H16}:){{0,6}}{_H16})?::"
+        ")"
     )
-    
+
+    # IPvFuture  = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" )
+    # IP-literal = "[" ( IPv6address / IPvFuture ) "]"
+    _IPVFUTURE = f"v[0-9A-Fa-f]+\\.[{_IUNRESERVED}{_SUB_DELIMS}:]+"
+    _IP_LITERAL = f"\\[(?:{_IPV6}|{_IPVFUTURE})\\]"
+
+    # ihost      = IP-literal / IPv4address / ireg-name
+    # iauthority = [ iuserinfo "@" ] ihost [ ":" port ]
+    _IHOST = f"(?:{_IP_LITERAL}|{_IPV4}|{_IREG_NAME})"
+    _IAUTHORITY = f"(?:{_IUSERINFO}@)?{_IHOST}(?::[0-9]*)?"
+
+    # ipath-abempty  = *( "/" isegment )
+    # ipath-absolute = "/" [ isegment-nz *( "/" isegment ) ]
+    # ipath-rootless = isegment-nz *( "/" isegment )   -- urn:, tel:, mailto:, doi:
+    # ipath-empty    = 0<ipchar>
+    _IPATH_ABEMPTY = f"(?:/{_ISEGMENT})*"
+    _IPATH_ABSOLUTE = f"/(?:{_ISEGMENT_NZ}(?:/{_ISEGMENT})*)?"
+    _IPATH_ROOTLESS = f"{_ISEGMENT_NZ}(?:/{_ISEGMENT})*"
+
+    # ihier-part = "//" iauthority ipath-abempty
+    #            / ipath-absolute / ipath-rootless / ipath-empty
+    _IHIER_PART = (
+        f"(?://{_IAUTHORITY}{_IPATH_ABEMPTY}"
+        f"|{_IPATH_ABSOLUTE}"
+        f"|{_IPATH_ROOTLESS}"
+        f"|)"
+    )
+
+    # scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )   -- ASCII only
+    _SCHEME = r'[a-zA-Z][a-zA-Z0-9+.\-]*'
+
+    # IRI = scheme ":" ihier-part [ "?" iquery ] [ "#" ifragment ]
+    IRI_PATTERN = re.compile(
+        f"^{_SCHEME}:{_IHIER_PART}"
+        f"(?:\\?{_IQUERY})?"
+        f"(?:#{_IFRAGMENT})?$"
+    )
+
     @staticmethod
     def validate_uri_format(uri: str) -> tuple[bool, str]:
         """Validate URI/IRI format."""

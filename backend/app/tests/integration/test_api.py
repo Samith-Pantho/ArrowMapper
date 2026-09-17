@@ -37,6 +37,13 @@ def _headers_for(user: User) -> dict:
     return {"Authorization": f"Bearer {token}"}
 
 
+@pytest.fixture
+def admin_headers(test_db: Session) -> dict:
+    """Bearer headers for a fresh admin, for the read-only GraphDB lookups that
+    back the admin pages and are gated by get_admin_user."""
+    return _headers_for(_make_user(test_db, _make_company(test_db), role="admin"))
+
+
 class TestAuthEndpoints:
     """Integration tests for authentication endpoints."""
 
@@ -202,11 +209,11 @@ class TestDocumentEndpoints:
 class TestOntologyEndpoints:
     """Integration tests for ontology endpoints."""
 
-    def test_get_ontology_status(self, test_client: TestClient, auth_headers):
+    def test_get_ontology_status(self, test_client: TestClient, admin_headers):
         """Test getting PCA RDL ontology status (GraphDB unreachable in tests → 'unavailable', not an error)."""
         response = test_client.get(
             "/api/v1/ontology/status",
-            headers=auth_headers
+            headers=admin_headers
         )
 
         assert response.status_code == 200
@@ -220,6 +227,12 @@ class TestOntologyEndpoints:
         )
 
         assert response.status_code == 401
+
+    def test_ontology_status_requires_admin(self, test_client: TestClient, auth_headers):
+        """The status lookup backs the admin Ontology Management page only."""
+        response = test_client.get("/api/v1/ontology/status", headers=auth_headers)
+
+        assert response.status_code == 403
 
 
 class TestMappingEndpoints:
@@ -403,43 +416,43 @@ class TestOntologyEndpointsExtended:
     """Additional ontology endpoint coverage — mocks graphdb_client so the real
     OntologyService + route wiring runs down to the GraphDB boundary."""
 
-    def test_get_pca_classes(self, test_client: TestClient, auth_headers):
+    def test_get_pca_classes(self, test_client: TestClient, admin_headers):
         classes = [{"classUri": "http://x/C1", "classLabel": "C1"}]
         with patch.object(graphdb_client, "get_pca_rdl_classes", new=AsyncMock(return_value=classes)):
-            response = test_client.get("/api/v1/ontology/pca-rdl/classes", headers=auth_headers)
+            response = test_client.get("/api/v1/ontology/pca-rdl/classes", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
         assert data["count"] == 1
         assert data["pca_classes"] == classes
 
-    def test_get_all_qualities(self, test_client: TestClient, auth_headers):
+    def test_get_all_qualities(self, test_client: TestClient, admin_headers):
         qualities = [{"uri": "http://x/q1", "label": "Q1"}]
         with patch.object(graphdb_client, "get_all_pca_qualities", new=AsyncMock(return_value=qualities)):
-            response = test_client.get("/api/v1/ontology/pca-rdl/all-qualities", headers=auth_headers)
+            response = test_client.get("/api/v1/ontology/pca-rdl/all-qualities", headers=admin_headers)
 
         assert response.status_code == 200
         assert response.json()["count"] == 1
 
-    def test_get_all_activities(self, test_client: TestClient, auth_headers):
+    def test_get_all_activities(self, test_client: TestClient, admin_headers):
         activities = [{"uri": "http://x/a1", "label": "A1"}]
         with patch.object(graphdb_client, "get_all_pca_activities", new=AsyncMock(return_value=activities)):
-            response = test_client.get("/api/v1/ontology/pca-rdl/all-activities", headers=auth_headers)
+            response = test_client.get("/api/v1/ontology/pca-rdl/all-activities", headers=admin_headers)
 
         assert response.status_code == 200
         assert response.json()["count"] == 1
 
-    def test_get_named_graphs(self, test_client: TestClient, auth_headers):
+    def test_get_named_graphs(self, test_client: TestClient, admin_headers):
         graphs = [{"graph_uri": "http://x/g1", "type": "custom"}]
         with patch.object(graphdb_client, "get_named_graphs", new=AsyncMock(return_value=graphs)):
-            response = test_client.get("/api/v1/ontology/named-graphs", headers=auth_headers)
+            response = test_client.get("/api/v1/ontology/named-graphs", headers=admin_headers)
 
         assert response.status_code == 200
         assert response.json()["count"] == 1
 
-    def test_get_mapped_classes(self, test_client: TestClient, auth_headers):
+    def test_get_mapped_classes(self, test_client: TestClient, admin_headers):
         with patch.object(graphdb_client, "get_all_mapped_classes", new=AsyncMock(return_value=["http://x/C1"])):
-            response = test_client.get("/api/v1/ontology/mapped-classes", headers=auth_headers)
+            response = test_client.get("/api/v1/ontology/mapped-classes", headers=admin_headers)
 
         assert response.status_code == 200
         assert response.json()["mapped_classes"] == ["http://x/C1"]

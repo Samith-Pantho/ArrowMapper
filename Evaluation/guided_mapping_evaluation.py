@@ -95,6 +95,10 @@ FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5000")
 BASE_URL = os.environ.get("BASE_URL", "http://localhost:8000")
 USER_EMAIL = os.environ.get("USER_EMAIL", "a@a.com")
 USER_PASSWORD = os.environ.get("USER_PASSWORD", "a")
+# The pre-flight GET /ontology/status is admin-only; everything else in this
+# walkthrough runs as the standard user above.
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@admin.com")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin")
 TARGET_CLASS = os.environ.get("TARGET_CLASS", "Centrifugal Pump")
 RANDOM_SEED = int(os.environ.get("RANDOM_SEED", "20260828"))
 HEADLESS = os.environ.get("HEADLESS", "true").lower() != "false"
@@ -186,12 +190,12 @@ def step(recorder, results_list, name):
         recorder.current_step = None
 
 
-def api_login():
+def api_login(email=USER_EMAIL, password=USER_PASSWORD):
     """Log in via the API directly (separate from the UI login below) — gives
     a bearer token for the pre-flight ontology check and for cleanup, without
     depending on intercepting the UI's own login network response."""
     resp = requests.post(f"{BASE_URL}/api/v1/auth/login", json={
-        "email": USER_EMAIL, "password": USER_PASSWORD,
+        "email": email, "password": password,
     })
     resp.raise_for_status()
     token = resp.json()["access_token"]
@@ -379,7 +383,7 @@ def main():
 
     print("\nLogging in via the API and checking GraphDB pca_rdl is populated...")
     api_headers = api_login()
-    check_ontology_populated(api_headers)
+    check_ontology_populated(api_login(ADMIN_EMAIL, ADMIN_PASSWORD))
 
     recorder = Recorder()
     results = []

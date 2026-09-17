@@ -106,6 +106,11 @@ export const DocumentWorkspace = () => {
   const autoSaveTimer = useRef(null);
   const liveSectionsRef = useRef([]);
   const [validationStale, setValidationStale] = useState(false);
+  // overall_status of the validation run in *this* session, or null when none has
+  // completed since the last edit/save. Deliberately not the persisted store
+  // result: a rehydrated draft must be re-validated before it can be saved.
+  const [validationOutcome, setValidationOutcome] = useState(null);
+  const validationPassed = validationOutcome === 'pass' || validationOutcome === 'warning';
   const validationSnapshotRef = useRef(null);
   const baselineRef = useRef(null);
 
@@ -213,15 +218,6 @@ export const DocumentWorkspace = () => {
     JSON.stringify(serializeSelectionMap(selectionMap)) !== JSON.stringify(baselineSelectionRef.current)
   );
 
-  // Mark validation stale only when internal mapping fields change after a snapshot was taken.
-  // PCA data fetched from GraphDB (lazy-load) doesn't count as a user change.
-  useEffect(() => {
-    if (!validationSnapshotRef.current) return;
-    if (JSON.stringify(computeInternalBaseline(sections)) !== validationSnapshotRef.current) {
-      setValidationStale(true);
-    }
-  }, [sections, computeInternalBaseline]);
-
   // Build section payload with only selected rows; custom items (no pcaUri) always included.
   // No "nothing selected yet -> send everything" fallback: an untouched checkbox column
   // renders every row unchecked, so it must filter down to nothing (bar customs), same as
@@ -238,18 +234,48 @@ export const DocumentWorkspace = () => {
     });
   }, [sections, selectionMap]);
 
+  // What a validation run vouches for. `payload` is exactly what Validate sends and Save
+  // persists (selection applied, validation-derived status/counts left out), so any
+  // change that would reach the server — a field, a checkbox, a UoM, the section order —
+  // invalidates the run. `content` additionally covers rows that are not selected, so an
+  // edit anywhere in the document asks for a fresh validation.
+  const validationSignature = useCallback(() => JSON.stringify({
+    content: computeInternalBaseline(sections),
+    payload: buildFilteredSections().map((s) => ({
+      classUri: s.pcaClass?.classUri || '',
+      classLabel: s.pcaClass?.classLabel || '',
+      qualities: (s.qualities || []).map((q) => [
+        q.pcaName || '', q.pcaUri || '', q.symbol || '', q.uom || '', q.uomLabel || '', q.uomSymbol || '',
+        q.internalName || '', q.internalUri || '', q.internalUnit || '', q.dataType || '',
+      ]),
+      activities: (s.activities || []).map((a) => [
+        a.pcaName || '', a.pcaUri || '', a.internalName || '', a.internalUri || '', a.returnType || '',
+      ]),
+    })),
+  }), [sections, buildFilteredSections, computeInternalBaseline]);
+
+  useEffect(() => {
+    if (!validationSnapshotRef.current) return;
+    if (validationSignature() !== validationSnapshotRef.current) {
+      setValidationStale(true);
+    }
+  }, [validationSignature]);
+
   const handleValidate = async () => {
     if (!documentId) return;
     setValidationError('');
     setValidationLoading(true);
+    setValidationOutcome(null);
     setValidationOpen(true);
 
     try {
       const payload = { document_id: documentId, sections: buildFilteredSections() };
+      const validatedSignature = validationSignature();
       const response = await validationAPI.validateAll(payload);
       applyValidationResults(response.data);
-      validationSnapshotRef.current = JSON.stringify(computeInternalBaseline(sections));
+      validationSnapshotRef.current = validatedSignature;
       setValidationStale(false);
+      setValidationOutcome(response.data?.overall_status ?? null);
     } catch (err) {
       console.error('Validation failed', err);
       setValidationError('Validation request failed. Please try again.');
@@ -370,6 +396,7 @@ export const DocumentWorkspace = () => {
       baselineRef.current = 'loaded';
       validationSnapshotRef.current = null;
       setValidationStale(false);
+      setValidationOutcome(null);
       const savedVersion = res?.data?.version || documentMeta?.current_version || '';
       setDocumentMeta((prev) => ({ ...prev, current_version: savedVersion }));
       setSavedDraftVersion(res?.data?.version ?? null);
@@ -879,11 +906,15 @@ export const DocumentWorkspace = () => {
                 ? 'Viewing a historical version'
                 : !hasChanges
                   ? 'No changes to save'
-                  : !validationResults
-                    ? 'Run validation before saving'
+                  : validationLoading
+                    ? 'Validation in progress'
                     : validationStale
                       ? 'Sections changed — revalidate before saving'
-                      : ''
+                      : validationOutcome === 'error'
+                        ? 'Validation found errors — fix them and revalidate before saving'
+                        : !validationPassed
+                          ? 'Run validation before saving'
+                          : ''
             }>
               <span>
                 <Button
@@ -892,7 +923,7 @@ export const DocumentWorkspace = () => {
                   size="small"
                   startIcon={loadingSave ? <CircularProgress size={14} /> : <SaveIcon />}
                   onClick={handleSave}
-                  disabled={viewingHistoricalVersion || !hasChanges || !validationResults || validationStale || loadingSave}
+                  disabled={viewingHistoricalVersion || !hasChanges || validationLoading || validationStale || !validationPassed || loadingSave}
                   sx={{ minWidth: 80 }}
                 >
                   Save

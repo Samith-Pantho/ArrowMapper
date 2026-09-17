@@ -7,8 +7,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     postgresql-client curl gcc \
     && rm -rf /var/lib/apt/lists/*
 
-# Create logs folder BEFORE user switch
-RUN mkdir -p /app/logs
+# Create logs and storage folders BEFORE user switch, so the named volumes
+# mounted there inherit appuser ownership instead of root's
+RUN mkdir -p /app/logs /app/storage/ontology_files
 
 # Copy requirements first (better caching)
 COPY requirements.txt .

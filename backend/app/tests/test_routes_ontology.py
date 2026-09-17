@@ -45,14 +45,22 @@ def _headers_for(user: User) -> dict:
     return {"Authorization": f"Bearer {token}"}
 
 
+@pytest.fixture
+def admin_headers(test_db: Session) -> dict:
+    """Bearer headers for a fresh admin; the read-only GraphDB lookups that back
+    the admin pages are gated by get_admin_user, so auth_headers (a plain user)
+    is refused there."""
+    return _headers_for(_make_user(test_db, _make_company(test_db), role="admin"))
+
+
 class TestOntologyRoutes:
 
-    def test_get_ontology_status_service_raises(self, test_client: TestClient, auth_headers):
+    def test_get_ontology_status_service_raises(self, test_client: TestClient, admin_headers):
         """OntologyService.get_ontology_status normally swallows all errors itself and
         returns {'status': 'unavailable', ...}; to reach the route's own except branch
         we replace the service call entirely so an exception escapes it."""
         with patch.object(OntologyService, "get_ontology_status", side_effect=RuntimeError("boom")):
-            response = test_client.get("/api/v1/ontology/status", headers=auth_headers)
+            response = test_client.get("/api/v1/ontology/status", headers=admin_headers)
 
         assert response.status_code == 500
         assert response.json()["detail"] == "Failed to retrieve ontology status"
@@ -140,24 +148,31 @@ class TestOntologyRoutes:
 
     # ── /custom-status (entirely untested previously) ─────────────────
 
-    def test_get_custom_ontology_status_success(self, test_client: TestClient, auth_headers):
+    def test_get_custom_ontology_status_success(self, test_client: TestClient, admin_headers):
         status_payload = {"classes": 1, "qualities": 2, "activities": 3}
         with patch.object(
             graphdb_client, "get_custom_ontology_status", new=AsyncMock(return_value=status_payload)
         ):
             response = test_client.get(
                 "/api/v1/ontology/custom-status",
-                headers=auth_headers,
+                headers=admin_headers,
                 params={"named_graph": "http://x/g1", "repository": "ido"},
             )
 
         assert response.status_code == 200
         assert response.json() == status_payload
 
-    def test_get_custom_ontology_status_missing_param(self, test_client: TestClient, auth_headers):
-        response = test_client.get("/api/v1/ontology/custom-status", headers=auth_headers)
+    def test_get_custom_ontology_status_missing_param(self, test_client: TestClient, admin_headers):
+        response = test_client.get("/api/v1/ontology/custom-status", headers=admin_headers)
 
         assert response.status_code == 422
+
+    def test_get_custom_ontology_status_requires_admin(self, test_client: TestClient, auth_headers):
+        response = test_client.get(
+            "/api/v1/ontology/custom-status", headers=auth_headers, params={"named_graph": "http://x/g1"},
+        )
+
+        assert response.status_code == 403
 
     # ── /class-mappings (entirely untested previously) ────────────────
 
@@ -179,56 +194,56 @@ class TestOntologyRoutes:
     # (the real service methods always catch internally) so the service
     # method is replaced outright to simulate both failure shapes.
 
-    @pytest.mark.parametrize(
-        "url,params,service_obj,service_method",
-        [
-            ("/api/v1/ontology/pca-rdl/classes", {}, OntologyService, "get_pca_classes"),
-            ("/api/v1/ontology/named-graphs", {}, OntologyService, "get_named_graphs"),
-            ("/api/v1/ontology/custom-status", {"named_graph": "http://x/g1"}, OntologyService, "get_custom_ontology_status"),
-            ("/api/v1/ontology/pca-rdl/all-qualities", {}, OntologyService, "get_all_qualities"),
-            ("/api/v1/ontology/pca-rdl/all-activities", {}, OntologyService, "get_all_activities"),
-            ("/api/v1/ontology/mapped-classes", {}, OntologyService, "get_all_mapped_classes"),
-            ("/api/v1/ontology/mapped-classes-with-labels", {}, OntologyService, "get_all_mapped_classes_with_labels"),
-            ("/api/v1/ontology/class-mappings", {"class_uri": "http://x/C1"}, OntologyService, "get_class_mappings"),
-        ],
-    )
+    # Each row names the role allowed to reach the route: the GraphDB lookups
+    # behind the admin pages are admin-only, the ones the editor uses are not.
+    _READ_ONLY_ROUTES = [
+        ("admin", "/api/v1/ontology/pca-rdl/classes", {}, "get_pca_classes"),
+        ("admin", "/api/v1/ontology/named-graphs", {}, "get_named_graphs"),
+        ("admin", "/api/v1/ontology/custom-status", {"named_graph": "http://x/g1"}, "get_custom_ontology_status"),
+        ("admin", "/api/v1/ontology/pca-rdl/all-qualities", {}, "get_all_qualities"),
+        ("admin", "/api/v1/ontology/pca-rdl/all-activities", {}, "get_all_activities"),
+        ("admin", "/api/v1/ontology/mapped-classes", {}, "get_all_mapped_classes"),
+        ("user", "/api/v1/ontology/mapped-classes-with-labels", {}, "get_all_mapped_classes_with_labels"),
+        ("user", "/api/v1/ontology/class-mappings", {"class_uri": "http://x/C1"}, "get_class_mappings"),
+    ]
+
+    @pytest.mark.parametrize("role,url,params,service_method", _READ_ONLY_ROUTES)
     def test_ontology_httpexception_passthrough(
-        self, test_client: TestClient, auth_headers, url, params, service_obj, service_method
+        self, test_client: TestClient, auth_headers, admin_headers, role, url, params, service_method
     ):
         from fastapi import HTTPException
 
+        headers = admin_headers if role == "admin" else auth_headers
         with patch.object(
-            service_obj, service_method,
+            OntologyService, service_method,
             new=AsyncMock(side_effect=HTTPException(status_code=418, detail="teapot")),
         ):
-            response = test_client.get(url, headers=auth_headers, params=params)
+            response = test_client.get(url, headers=headers, params=params)
 
         assert response.status_code == 418
         assert response.json()["detail"] == "teapot"
 
-    @pytest.mark.parametrize(
-        "url,params,service_obj,service_method",
-        [
-            ("/api/v1/ontology/pca-rdl/classes", {}, OntologyService, "get_pca_classes"),
-            ("/api/v1/ontology/named-graphs", {}, OntologyService, "get_named_graphs"),
-            ("/api/v1/ontology/custom-status", {"named_graph": "http://x/g1"}, OntologyService, "get_custom_ontology_status"),
-            ("/api/v1/ontology/pca-rdl/all-qualities", {}, OntologyService, "get_all_qualities"),
-            ("/api/v1/ontology/pca-rdl/all-activities", {}, OntologyService, "get_all_activities"),
-            ("/api/v1/ontology/mapped-classes", {}, OntologyService, "get_all_mapped_classes"),
-            ("/api/v1/ontology/mapped-classes-with-labels", {}, OntologyService, "get_all_mapped_classes_with_labels"),
-            ("/api/v1/ontology/class-mappings", {"class_uri": "http://x/C1"}, OntologyService, "get_class_mappings"),
-        ],
-    )
+    @pytest.mark.parametrize("role,url,params,service_method", _READ_ONLY_ROUTES)
     def test_ontology_generic_exception(
-        self, test_client: TestClient, auth_headers, url, params, service_obj, service_method
+        self, test_client: TestClient, auth_headers, admin_headers, role, url, params, service_method
     ):
+        headers = admin_headers if role == "admin" else auth_headers
         with patch.object(
-            service_obj, service_method, new=AsyncMock(side_effect=RuntimeError("boom")),
+            OntologyService, service_method, new=AsyncMock(side_effect=RuntimeError("boom")),
         ):
-            response = test_client.get(url, headers=auth_headers, params=params)
+            response = test_client.get(url, headers=headers, params=params)
 
         assert response.status_code == 500
         assert response.json()["detail"] == "Internal server error"
+
+    @pytest.mark.parametrize(
+        "url,params",
+        [(url, params) for role, url, params, _ in _READ_ONLY_ROUTES if role == "admin"],
+    )
+    def test_admin_only_ontology_reads_reject_user(self, test_client: TestClient, auth_headers, url, params):
+        response = test_client.get(url, headers=auth_headers, params=params)
+
+        assert response.status_code == 403
 
     # ── /generate ───────────────────────────────────────────────────
 
