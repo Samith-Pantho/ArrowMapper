@@ -116,8 +116,6 @@ class GraphDBClient:
         SELECT ?uri ?label ?description WHERE {{
             ?uri rdfs:subClassOf lis:InanimatePhysicalObject .
             ?uri rdfs:label ?label .
-            OPTIONAL {{ ?uri rdfs:comment ?description . }}
-            FILTER(STRSTARTS(STR(?uri), STR(plm:)))
         }}
         ORDER BY ?label
         """

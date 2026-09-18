@@ -207,7 +207,7 @@ export const MappingTable = ({
               {type === 'quality' ? (
                 <>
                   <TableCell sx={PCA_CH}>Name</TableCell>
-                  <TableCell sx={PCA_CH}>URL</TableCell>
+                  <TableCell sx={PCA_CH}>URI</TableCell>
                   <TableCell sx={PCA_CH}>Symbol</TableCell>
                   <TableCell sx={PCA_CH}>Unit</TableCell>
                   <TableCell sx={PCA_CH}>Unit Details</TableCell>

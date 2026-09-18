@@ -277,7 +277,6 @@ class DocumentService:
                     company_mapping_quality_uri=q.get("internalUri") or None,
                     company_mapping_quality_data_type=q.get("dataType") or None,
                     company_mapping_quality_unit_type=q.get("internalUnit") or None,
-                    validation_status="valid",
                     create_by=user_id,
                 ))
 
@@ -306,7 +305,6 @@ class DocumentService:
                     company_mapping_potential_name=internal_name,
                     company_mapping_potential_uri=a.get("internalUri") or None,
                     company_mapping_potential_return_type=a.get("returnType") or None,
-                    validation_status="valid",
                     create_by=user_id,
                 ))
 

@@ -65,6 +65,40 @@ class TestValidationRoutes:
         assert section_summary["s1"]["errorCount"] >= 1
         assert section_summary["s1"]["warningCount"] >= 1
 
+    def test_validate_all_is_incomplete_when_graphdb_down_and_no_errors(
+        self, test_client: TestClient, auth_headers
+    ):
+        """A clean document validated while GraphDB is unreachable must not be
+        reported as 'pass': Term Existence and Applicability never ran, so the
+        overall status is 'incomplete' (and Save stays blocked in the editor)."""
+        section = {
+            "id": "s1",
+            "pcaClass": {"pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064",
+                         "pcaName": "Centrifugal Pump"},
+            "qualities": [{
+                "id": "q1", "pcaName": "pressure",
+                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
+                "internalName": "P", "internalUri": "http://company.example.org/p",
+                "internalUnit": "bar", "dataType": "float",
+            }],
+            "activities": [],
+        }
+        with patch.object(
+            graphdb_client, "verify_uri_exists",
+            new=AsyncMock(side_effect=ConnectionError("GraphDB unreachable")),
+        ):
+            response = test_client.post(
+                "/api/v1/validation/validate", headers=auth_headers, json={"sections": [section]},
+            )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["completeness"]["status"] == "pass"
+        assert data["iri_syntax"]["status"] == "pass"
+        assert data["term_existence"]["status"] == "unavailable"
+        assert data["applicability"]["status"] == "unavailable"
+        assert data["overall_status"] == "incomplete"
+
     def test_validate_all_accepts_editor_pca_class_shape(
         self, test_client: TestClient, auth_headers
     ):

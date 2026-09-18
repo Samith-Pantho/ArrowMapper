@@ -80,6 +80,28 @@ describe('ValidationPanel', () => {
     expect(screen.getByText('WARNING')).toBeInTheDocument();
   });
 
+  test('an incomplete outcome shows a neutral chip and an info banner naming the skipped layers', () => {
+    render(
+      <ValidationPanel
+        open
+        onOpen={jest.fn()}
+        onClose={jest.fn()}
+        results={{
+          overall_status: 'incomplete',
+          completeness: { status: 'pass', violations: [] },
+          iri_syntax: { status: 'pass', violations: [] },
+          term_existence: { status: 'unavailable', violations: [], available: false },
+          applicability: { status: 'unavailable', violations: [], available: false },
+        }}
+      />
+    );
+
+    expect(screen.getByText('INCOMPLETE')).toBeInTheDocument();
+    const banner = screen.getAllByRole('alert').find((el) => /incomplete/i.test(el.textContent));
+    expect(banner).toHaveTextContent(/Term Existence and Class–Property Applicability could not run/);
+    expect(banner).toHaveTextContent(/Retry once GraphDB is back/);
+  });
+
   test('a layer with no data defaults to a passing, empty layer', () => {
     render(
       <ValidationPanel

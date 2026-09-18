@@ -34,7 +34,7 @@ class User(BaseModel):
     email = Column(String(255), nullable=False, unique=True, index=True)
     full_name = Column(String(255), nullable=True)
     password_hash = Column(String(255), nullable=False)
-    role = Column(String(50), default="user")  # admin, manager, user
+    role = Column(String(50), default="user")  # admin, user
     status = Column(String(50), default="active")
     last_login = Column(DateTime, nullable=True)
 
@@ -219,8 +219,6 @@ class CompanyMappingQuality(BaseModel):
     company_mapping_quality_uri = Column(String(500), nullable=True)
     company_mapping_quality_data_type = Column(String(100), nullable=True)
     company_mapping_quality_unit_type = Column(String(50), nullable=True)
-    validation_status = Column(String(50), default="valid")
-    corrections_log = Column(JSON, nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
     create_dt = Column(DateTime, default=utcnow, nullable=False)
 
@@ -243,8 +241,6 @@ class CompanyMappingPotential(BaseModel):
     company_mapping_potential_name = Column(String(255), nullable=False)
     company_mapping_potential_uri = Column(String(500), nullable=True)
     company_mapping_potential_return_type = Column(String(100), nullable=True)
-    validation_status = Column(String(50), default="valid")
-    corrections_log = Column(JSON, nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
     create_dt = Column(DateTime, default=utcnow, nullable=False)
 

@@ -132,6 +132,11 @@ export const ValidationPanel = ({
   ];
 
   const overallStatus = results?.overall_status || (results ? 'pass' : null);
+  // 'incomplete' = no errors found, but GraphDB was unavailable so Term Existence /
+  // Applicability could not run. It is neither a pass nor a failure.
+  const OVERALL_CHIP_COLOR = { pass: 'success', warning: 'warning', incomplete: 'default' };
+  const overallChipColor = OVERALL_CHIP_COLOR[overallStatus] || 'error';
+  const unavailableLayers = layers.filter((l) => !l.available).map((l) => l.title);
 
   return (
     <Box
@@ -169,7 +174,7 @@ export const ValidationPanel = ({
                 <Chip
                   label={overallStatus.toUpperCase()}
                   size="small"
-                  color={overallStatus === 'pass' ? 'success' : overallStatus === 'warning' ? 'warning' : 'error'}
+                  color={overallChipColor}
                   sx={{ ml: 1, fontWeight: 700, fontSize: 11 }}
                 />
               )}
@@ -199,6 +204,14 @@ export const ValidationPanel = ({
               {stale && (
                 <Alert severity="warning" sx={{ mb: 2, borderRadius: 2 }}>
                   Sections have changed — run <strong>Validate</strong> again for updated results.
+                </Alert>
+              )}
+              {overallStatus === 'incomplete' && (
+                <Alert severity="info" sx={{ mb: 2, borderRadius: 2 }}>
+                  Validation is <strong>incomplete</strong> — GraphDB was unavailable, so
+                  {unavailableLayers.length ? ` ${unavailableLayers.join(' and ')}` : ' some checks'} could
+                  not run. No errors were found in the checks that did run. Retry once GraphDB is back
+                  before saving.
                 </Alert>
               )}
               {results && layers.map((layer) => (

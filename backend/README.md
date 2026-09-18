@@ -214,8 +214,6 @@ company_mapping_quality_uri     VARCHAR(500)            | Company internal URI
 company_mapping_quality_data_type VARCHAR(100)          |
 company_mapping_quality_unit_type VARCHAR(50)           |
 confidence_score                FLOAT DEFAULT 1.0       |
-validation_status               VARCHAR(50)             | valid | pending | rejected
-corrections_log                 JSON                    | Correction history
 create_by                       FK → user               |
 create_dt                       DATETIME                |
 
@@ -231,8 +229,6 @@ company_mapping_potential_name      VARCHAR(255)            |
 company_mapping_potential_uri       VARCHAR(500)            |
 company_mapping_potential_return_type VARCHAR(100)          |
 confidence_score                    FLOAT DEFAULT 1.0       |
-validation_status                   VARCHAR(50)             |
-corrections_log                     JSON                    |
 create_by                           FK → user               |
 create_dt                           DATETIME                |
 
@@ -529,8 +525,7 @@ error/warning counts plus per-row violation details.
 ### Property Mapping
 - Quality mappings: company internal name + URI + data type + unit type mapped to a PCA quality property
 - Potential/activity mappings: company internal name + URI + return type mapped to a PCA activity property
-- Each mapping is stored with a `confidence_score` and `validation_status`, stamped at creation time
-  when a document version is saved
+- Each mapping row is stamped with `create_by` / `create_dt` when a document version is saved
 - `POST /api/v1/validation/{document_version_id}/validate-inline` lets the editor validate a row
   (name/URI/data-type/unit) against format and completeness rules before the document is saved,
   without running the full 4-layer pipeline

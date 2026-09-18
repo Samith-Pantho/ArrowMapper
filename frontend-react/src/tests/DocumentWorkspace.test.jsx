@@ -363,6 +363,21 @@ describe('DocumentWorkspace', () => {
       expect(saveButton()).toBeDisabled();
     });
 
+    test('an incomplete outcome (GraphDB unavailable) keeps Save disabled', async () => {
+      const user = userEvent.setup();
+      validationAPI.validateAll.mockResolvedValue(resultWith('incomplete'));
+      renderWorkspace();
+      await screen.findByTestId('ontology-section');
+
+      await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+      await user.click(screen.getByRole('button', { name: /validate/i }));
+      await waitFor(() => expect(validationAPI.validateAll).toHaveBeenCalled());
+
+      await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
+      expect(saveButton()).toBeDisabled();
+      expect(screen.getByText('INCOMPLETE')).toBeInTheDocument();
+    });
+
     test('re-validating disables Save while in flight and honours the new outcome', async () => {
       const user = userEvent.setup();
       let resolveSecond;

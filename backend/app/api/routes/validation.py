@@ -135,11 +135,11 @@ async def validate_all(
     iri_st = _layer_status(iri_violations)
     term_st = _layer_status(term_violations)
     applicability_st = _layer_status(applicability_violations)
-    overall = (
-        "error" if (iri_st == "error" or term_st == "error")
-        else "warning" if (completeness_st != "pass" or applicability_st == "warning")
-        else "pass"
-    )
+    degraded = not (term_check_available and applicability_available)
+    overall = ("error" if (iri_st == "error" or term_st == "error")
+            else "incomplete" if degraded
+            else "warning" if (completeness_st != "pass" or applicability_st == "warning")
+            else "pass")
 
     return {
         "completeness": {

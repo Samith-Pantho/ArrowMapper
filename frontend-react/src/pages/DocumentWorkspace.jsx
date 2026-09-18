@@ -912,9 +912,11 @@ export const DocumentWorkspace = () => {
                       ? 'Sections changed — revalidate before saving'
                       : validationOutcome === 'error'
                         ? 'Validation found errors — fix them and revalidate before saving'
-                        : !validationPassed
-                          ? 'Run validation before saving'
-                          : ''
+                        : validationOutcome === 'incomplete'
+                          ? 'Validation incomplete — GraphDB was unavailable; revalidate before saving'
+                          : !validationPassed
+                            ? 'Run validation before saving'
+                            : ''
             }>
               <span>
                 <Button
