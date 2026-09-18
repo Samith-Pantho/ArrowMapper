@@ -26,3 +26,15 @@ class TestSettings:
         overridden = Settings()
 
         assert overridden.app_name == "custom-app-name"
+
+    def test_cors_origins_default_allows_all(self, monkeypatch):
+        monkeypatch.delenv("CORS_ORIGINS", raising=False)
+        assert Settings(_env_file=None).cors_origin_list == ["*"]
+
+    def test_cors_origins_env_list(self, monkeypatch):
+        monkeypatch.setenv("CORS_ORIGINS", "http://localhost:5000, https://app.example.com ,")
+        assert Settings().cors_origin_list == ["http://localhost:5000", "https://app.example.com"]
+
+    def test_cors_origins_blank_falls_back_to_all(self, monkeypatch):
+        monkeypatch.setenv("CORS_ORIGINS", "   ")
+        assert Settings().cors_origin_list == ["*"]

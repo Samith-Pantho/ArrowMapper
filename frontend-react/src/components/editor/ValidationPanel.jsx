@@ -123,10 +123,12 @@ export const ValidationPanel = ({
   };
 
   const layers = [
-    buildLayer(results?.owl,          'IRI Format (OWL)'),
-    buildLayer(results?.shacl,        'Completeness'),
-    buildLayer(results?.uri,          'URI Verification (SPARQL)',  'GraphDB is unavailable — SPARQL verification was skipped.'),
-    buildLayer(results?.domain_range, 'Domain/Range (OWL)',         'GraphDB is unavailable — domain/range check was skipped.'),
+    buildLayer(results?.completeness,   'Completeness'),
+    buildLayer(results?.iri_syntax,     'IRI Syntax'),
+    buildLayer(results?.term_existence, 'Term Existence',
+               'GraphDB is unavailable — term existence could not be checked.'),
+    buildLayer(results?.applicability,  'Class–Property Applicability',
+               'GraphDB is unavailable — applicability could not be checked.'),
   ];
 
   const overallStatus = results?.overall_status || (results ? 'pass' : null);

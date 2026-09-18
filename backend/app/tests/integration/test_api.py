@@ -478,8 +478,9 @@ class TestOntologyEndpointsExtended:
 
 
 class TestValidationEndpoints:
-    """Validation pipeline endpoint. The SHACL/OWL/URI/domain-range layers are invoked
-    internally by /validation/validate — no standalone per-layer routes exist anymore."""
+    """Validation pipeline endpoint. The Completeness / IRI Syntax / Term Existence /
+    Applicability layers are invoked internally by /validation/validate — no standalone
+    per-layer routes exist anymore."""
 
     def test_validate_all(self, test_client: TestClient, auth_headers):
         response = test_client.post(
@@ -489,7 +490,8 @@ class TestValidationEndpoints:
         assert response.status_code == 200
         data = response.json()
         assert data["overall_status"] == "pass"
-        assert data["owl"]["status"] == "pass"
+        assert set(data) >= {"completeness", "iri_syntax", "term_existence", "applicability"}
+        assert data["iri_syntax"]["status"] == "pass"
 
 
 class TestComparisonEndpoints:

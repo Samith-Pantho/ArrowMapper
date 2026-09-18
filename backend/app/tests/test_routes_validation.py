@@ -16,12 +16,12 @@ class TestValidationRoutes:
         self, test_client: TestClient, auth_headers
     ):
         """Drives validate_all() through:
-          - a SHACL completeness warning (unmapped quality row),
-          - an OWL IRI-format error (malformed internalUri),
-          - URI verification raising (GraphDB down) -> uri available=False,
-          - which forces the shared-availability Domain/Range layer to skip
-            its GraphDB call entirely (the `dr_violations: List[Dict] = []`
-            branch), since it reuses the URI layer's availability flag.
+          - a Completeness warning (unmapped quality row),
+          - an IRI Syntax error (malformed internalUri),
+          - Term Existence raising (GraphDB down) -> available=False,
+          - which forces the shared-availability Applicability layer to skip
+            its GraphDB call entirely (the `applicability_violations: List[Dict] = []`
+            branch), since it reuses the Term Existence layer's availability flag.
         Also exercises the per-section violation-counting loop for both the
         'warning' and default-'error' severities.
         """
@@ -53,17 +53,52 @@ class TestValidationRoutes:
         assert response.status_code == 200
         data = response.json()
 
-        assert data["uri"]["available"] is False
-        assert data["domain_range"]["available"] is False
-        assert data["domain_range"]["violations"] == []
+        assert data["term_existence"]["available"] is False
+        assert data["applicability"]["available"] is False
+        assert data["applicability"]["violations"] == []
 
-        assert data["owl"]["status"] == "error"
-        assert data["shacl"]["status"] == "warning"
+        assert data["iri_syntax"]["status"] == "error"
+        assert data["completeness"]["status"] == "warning"
         assert data["overall_status"] == "error"
 
         section_summary = {s["section_id"]: s for s in data["sections"]}
         assert section_summary["s1"]["errorCount"] >= 1
         assert section_summary["s1"]["warningCount"] >= 1
+
+    def test_validate_all_accepts_editor_pca_class_shape(
+        self, test_client: TestClient, auth_headers
+    ):
+        """The editor sends pcaClass as {classUri, classLabel}. The request
+        model maps it to pcaUri/pcaName so the class URI is checked by Term
+        Existence and the section is not skipped by Applicability."""
+        class_uri = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
+        section = {
+            "id": "s1",
+            "pcaClass": {"classUri": class_uri, "classLabel": "Centrifugal Pump"},
+            "qualities": [{
+                "id": "q1", "pcaName": "pressure",
+                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596",
+                "internalName": "P", "internalUri": "http://company.example.org/p",
+                "internalUnit": "bar", "dataType": "float",
+            }],
+            "activities": [],
+        }
+        verify = AsyncMock(side_effect=lambda uris: {u: True for u in uris})
+        applicability = AsyncMock(return_value={"valid_qualities": set(), "valid_activities": set()})
+
+        with patch.object(graphdb_client, "verify_uri_exists", new=verify), \
+             patch.object(graphdb_client, "check_class_property_applicability", new=applicability):
+            response = test_client.post(
+                "/api/v1/validation/validate", headers=auth_headers, json={"sections": [section]},
+            )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert class_uri in verify.call_args.args[0]
+        assert applicability.called
+        assert data["applicability"]["status"] == "warning"
+        assert {v["field"] for v in data["applicability"]["violations"]} == {"pcaUri", "internalUri"}
+        assert all("Centrifugal Pump" in v["title"] for v in data["applicability"]["violations"])
 
     # ── Inline row validation ─────────────────────────────────────────
 

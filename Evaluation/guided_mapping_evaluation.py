@@ -497,7 +497,7 @@ def main():
                         "status": (validation_body.get(layer) or {}).get("status"),
                         "violation_count": len((validation_body.get(layer) or {}).get("violations", [])),
                     }
-                    for layer in ("owl", "shacl", "uri", "domain_range")
+                    for layer in ("completeness", "iri_syntax", "term_existence", "applicability")
                 }
                 validation = {"verdict": verdict, "by_layer": by_layer}
                 if verdict != "unknown":

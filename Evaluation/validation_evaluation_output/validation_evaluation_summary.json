@@ -1,31 +1,35 @@
 {
-  "timestamp": "2026-08-28T01:23:30.739901",
+  "timestamp": "2026-09-18T04:39:30.521757",
   "data_source": "Centrifugal_pump_20260721_125134.ttl",
   "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064",
   "class_name": "Centrifugal Pump",
   "total_qualities_in_ttl": 48,
   "total_activities_in_ttl": 21,
-  "planted_error_rows": 20,
-  "correctly_detected": 20,
+  "planted_error_rows": 23,
+  "correctly_detected": 23,
   "detection_rate": "100%",
   "false_positives": 0,
   "wrong_domain_quality": {
+    "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003819",
+    "name": "angular momentum"
+  },
+  "wrong_domain_quality_combo_rows": {
     "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003846",
     "name": "Kelvin\u2013Joule effect"
   },
   "layer_statuses": {
-    "shacl": "warning",
-    "owl": "error",
-    "uri": "error",
-    "domain_range": "warning"
+    "completeness": "warning",
+    "iri_syntax": "error",
+    "term_existence": "error",
+    "applicability": "warning"
   },
   "overall_status": "error",
   "test_results": [
     {
       "row_id": "q-invalid-iri",
       "error_type": "Invalid internalUri (quality)",
-      "expected_layers": "owl",
-      "detected_by": "owl",
+      "expected_layers": "iri_syntax",
+      "detected_by": "iri_syntax",
       "severity": "error",
       "correct": "\u2713",
       "message": "Invalid IRI for 'pressure': Invalid IRI format"
@@ -33,8 +37,8 @@
     {
       "row_id": "q-missing-name",
       "error_type": "Missing internal name",
-      "expected_layers": "shacl",
-      "detected_by": "shacl",
+      "expected_layers": "completeness",
+      "detected_by": "completeness",
       "severity": "warning",
       "correct": "\u2713",
       "message": "Quality 'thermodynamic temperature' has no internal name map"
@@ -42,8 +46,8 @@
     {
       "row_id": "q-missing-unit",
       "error_type": "Missing internal unit",
-      "expected_layers": "shacl",
-      "detected_by": "shacl",
+      "expected_layers": "completeness",
+      "detected_by": "completeness",
       "severity": "warning",
       "correct": "\u2713",
       "message": "Quality 'volumetric flow rate' has no internal unit mapped"
@@ -51,8 +55,8 @@
     {
       "row_id": "q-missing-dtype",
       "error_type": "Missing data type",
-      "expected_layers": "shacl",
-      "detected_by": "shacl",
+      "expected_layers": "completeness",
+      "detected_by": "completeness",
       "severity": "warning",
       "correct": "\u2713",
       "message": "Quality 'power' has no data type mapped"
@@ -60,26 +64,26 @@
     {
       "row_id": "q-fake-uri",
       "error_type": "Non-existent PCA URI",
-      "expected_layers": "domain_range, uri",
-      "detected_by": "domain_range, uri",
+      "expected_layers": "applicability, term_existence",
+      "detected_by": "applicability, term_existence",
       "severity": "error, warning",
       "correct": "\u2713",
       "message": "URI not found in knowledge graph: http://example.org/fake/no; 'FakeProperty' is not defined as applicable to 'Centrifugal "
     },
     {
       "row_id": "q-wrong-domain",
-      "error_type": "Wrong domain (Kelvin\u2013Joule effect)",
-      "expected_layers": "domain_range",
-      "detected_by": "domain_range",
+      "error_type": "Wrong domain (angular momentum)",
+      "expected_layers": "applicability",
+      "detected_by": "applicability",
       "severity": "warning",
       "correct": "\u2713",
-      "message": "'Kelvin\u2013Joule effect' is not defined as applicable to 'Centr"
+      "message": "'angular momentum' is not defined as applicable to 'Centrifu"
     },
     {
       "row_id": "q-unmapped",
       "error_type": "Completely unmapped (quality)",
-      "expected_layers": "shacl",
-      "detected_by": "shacl",
+      "expected_layers": "completeness",
+      "detected_by": "completeness",
       "severity": "warning",
       "correct": "\u2713",
       "message": "Quality 'mass' has no internal mapping"
@@ -87,8 +91,8 @@
     {
       "row_id": "q-invalid-pca-iri",
       "error_type": "Malformed pcaUri (quality)",
-      "expected_layers": "owl",
-      "detected_by": "owl",
+      "expected_layers": "iri_syntax",
+      "detected_by": "iri_syntax",
       "severity": "error",
       "correct": "\u2713",
       "message": "Invalid IRI for 'InvalidPcaProperty': Invalid IRI format"
@@ -96,8 +100,8 @@
     {
       "row_id": "q-invalid-uom",
       "error_type": "Malformed uom",
-      "expected_layers": "owl",
-      "detected_by": "owl",
+      "expected_layers": "iri_syntax",
+      "detected_by": "iri_syntax",
       "severity": "error",
       "correct": "\u2713",
       "message": "Invalid IRI for 'pressure': Invalid IRI format"
@@ -105,8 +109,8 @@
     {
       "row_id": "q-fake-uom",
       "error_type": "Non-existent uom",
-      "expected_layers": "uri",
-      "detected_by": "uri",
+      "expected_layers": "term_existence",
+      "detected_by": "term_existence",
       "severity": "error",
       "correct": "\u2713",
       "message": "URI not found in knowledge graph: http://example.org/fake/uo"
@@ -114,8 +118,8 @@
     {
       "row_id": "q-L1-L2-combo",
       "error_type": "Missing unit + invalid internalUri",
-      "expected_layers": "owl, shacl",
-      "detected_by": "owl, shacl",
+      "expected_layers": "completeness, iri_syntax",
+      "detected_by": "completeness, iri_syntax",
       "severity": "error, warning",
       "correct": "\u2713",
       "message": "Quality 'thermodynamic temperature' has no internal unit map; Invalid IRI for 'thermodynamic temperature': Invalid IRI for"
@@ -123,8 +127,8 @@
     {
       "row_id": "q-L1-L4-combo",
       "error_type": "Missing name + wrong domain",
-      "expected_layers": "domain_range, shacl",
-      "detected_by": "domain_range, shacl",
+      "expected_layers": "applicability, completeness",
+      "detected_by": "applicability, completeness",
       "severity": "warning",
       "correct": "\u2713",
       "message": "Quality 'Kelvin\u2013Joule effect' has no internal name mapped; 'Kelvin\u2013Joule effect' is not defined as applicable to 'Centr"
@@ -132,8 +136,8 @@
     {
       "row_id": "q-L2-L4-combo",
       "error_type": "Invalid internalUri + wrong domain",
-      "expected_layers": "domain_range, owl",
-      "detected_by": "domain_range, owl",
+      "expected_layers": "applicability, iri_syntax",
+      "detected_by": "applicability, iri_syntax",
       "severity": "error, warning",
       "correct": "\u2713",
       "message": "Invalid IRI for 'Kelvin\u2013Joule effect': Invalid IRI format; 'Kelvin\u2013Joule effect' is not defined as applicable to 'Centr"
@@ -141,11 +145,29 @@
     {
       "row_id": "q-L1-L2-L3",
       "error_type": "Missing dataType + invalid internalUri + fake pcaUri",
-      "expected_layers": "domain_range, owl, shacl, uri",
-      "detected_by": "domain_range, owl, shacl, uri",
+      "expected_layers": "applicability, completeness, iri_syntax, term_existence",
+      "detected_by": "applicability, completeness, iri_syntax, term_existence",
       "severity": "error, warning",
       "correct": "\u2713",
       "message": "Quality 'FakeProperty2' has no data type mapped; Invalid IRI for 'FakeProperty2': Invalid IRI format; URI not found in knowledge graph: http://example.org/fake/pr; 'FakeProperty2' is not defined as applicable to 'Centrifugal"
+    },
+    {
+      "row_id": "q-fake-internal-uri",
+      "error_type": "Non-existent internalUri (quality)",
+      "expected_layers": "applicability, term_existence",
+      "detected_by": "applicability, term_existence",
+      "severity": "error, warning",
+      "correct": "\u2713",
+      "message": "URI not found in knowledge graph: http://example.org/fake/in; Internal URI http://example.org/fake/internal/flow of 'volum"
+    },
+    {
+      "row_id": "q-wrong-domain-internal",
+      "error_type": "Non-applicable internalUri (angular momentum)",
+      "expected_layers": "applicability",
+      "detected_by": "applicability",
+      "severity": "warning",
+      "correct": "\u2713",
+      "message": "Internal URI http://rds.posccaesar.org/ontology/plm/rdl/PCA_"
     },
     {
       "row_id": "q-clean-pressure",
@@ -168,8 +190,8 @@
     {
       "row_id": "a-missing-return",
       "error_type": "Missing return type",
-      "expected_layers": "shacl",
-      "detected_by": "shacl",
+      "expected_layers": "completeness",
+      "detected_by": "completeness",
       "severity": "warning",
       "correct": "\u2713",
       "message": "Activity 'Pumping' has no return type mapped"
@@ -177,8 +199,8 @@
     {
       "row_id": "a-invalid-pca-iri",
       "error_type": "Malformed pcaUri (activity)",
-      "expected_layers": "owl",
-      "detected_by": "owl",
+      "expected_layers": "iri_syntax",
+      "detected_by": "iri_syntax",
       "severity": "error",
       "correct": "\u2713",
       "message": "Invalid IRI for 'InvalidPcaActivity': Invalid IRI format"
@@ -186,8 +208,8 @@
     {
       "row_id": "a-fake-uri",
       "error_type": "Non-existent PCA URI (activity)",
-      "expected_layers": "domain_range, uri",
-      "detected_by": "domain_range, uri",
+      "expected_layers": "applicability, term_existence",
+      "detected_by": "applicability, term_existence",
       "severity": "error, warning",
       "correct": "\u2713",
       "message": "URI not found in knowledge graph: http://example.org/fake/ac; 'FakeActivity' is not defined as applicable to 'Centrifugal "
@@ -195,8 +217,8 @@
     {
       "row_id": "a-L1-L2-combo",
       "error_type": "Missing return type + invalid internalUri",
-      "expected_layers": "owl, shacl",
-      "detected_by": "owl, shacl",
+      "expected_layers": "completeness, iri_syntax",
+      "detected_by": "completeness, iri_syntax",
       "severity": "error, warning",
       "correct": "\u2713",
       "message": "Activity 'Transporting' has no return type mapped; Invalid IRI for 'Transporting': Invalid IRI format"
@@ -204,8 +226,8 @@
     {
       "row_id": "a-unmapped",
       "error_type": "Completely unmapped (activity)",
-      "expected_layers": "shacl",
-      "detected_by": "shacl",
+      "expected_layers": "completeness",
+      "detected_by": "completeness",
       "severity": "warning",
       "correct": "\u2713",
       "message": "Activity 'Measuring' has no internal mapping"
@@ -213,11 +235,20 @@
     {
       "row_id": "a-invalid-iri",
       "error_type": "Invalid internalUri (activity)",
-      "expected_layers": "owl",
-      "detected_by": "owl",
+      "expected_layers": "iri_syntax",
+      "detected_by": "iri_syntax",
       "severity": "error",
       "correct": "\u2713",
       "message": "Invalid IRI for 'Transporting': Invalid IRI format"
+    },
+    {
+      "row_id": "a-fake-internal-uri",
+      "error_type": "Non-existent internalUri (activity)",
+      "expected_layers": "applicability, term_existence",
+      "detected_by": "applicability, term_existence",
+      "severity": "error, warning",
+      "correct": "\u2713",
+      "message": "URI not found in knowledge graph: http://example.org/fake/in; Internal URI http://example.org/fake/internal/act of 'Transp"
     },
     {
       "row_id": "a-clean-pumping",

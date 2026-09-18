@@ -75,7 +75,7 @@ const deriveSectionCountsFromValidation = (validationResults, sections = []) => 
     }
   }
 
-  const layerKeys = ['owl', 'shacl', 'uri', 'idoConsistency', 'ido_consistency', 'ido', 'validation'];
+  const layerKeys = ['completeness', 'iri_syntax', 'term_existence', 'applicability'];
   layerKeys.forEach((key) => {
     const layer = validationResults[key];
     if (!layer) return;
@@ -262,9 +262,10 @@ export const useDocumentStore = create(persist((set, get) => ({
     // Build per-row status map from all violation layers
     const rowStatusMap = {}; // { [sectionId]: { [rowId]: 'error' | 'warning' } }
     const allViolations = [
-      ...(results?.owl?.violations || []),
-      ...(results?.shacl?.violations || []),
-      ...(results?.uri?.violations || []),
+      ...(results?.completeness?.violations || []),
+      ...(results?.iri_syntax?.violations || []),
+      ...(results?.term_existence?.violations || []),
+      ...(results?.applicability?.violations || []),
     ];
     allViolations.forEach((v) => {
       const sid = v.section_id;

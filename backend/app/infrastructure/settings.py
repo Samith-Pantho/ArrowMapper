@@ -51,6 +51,16 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     log_format: str = "json"
 
+    # CORS — comma-separated list of allowed origins, or "*" for any origin.
+    cors_origins: str = "*"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """CORS_ORIGINS split into a list for CORSMiddleware. Blank entries
+        are dropped; an empty or "*" value allows every origin."""
+        origins = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        return origins or ["*"]
+
     def __getattr__(self, name: str):
         if name.isupper():
             lowercase_name = name.lower()

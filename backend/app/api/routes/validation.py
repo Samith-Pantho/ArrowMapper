@@ -4,10 +4,8 @@ from typing import Dict, Any, List, Optional
 
 from app.api.deps import get_standard_user
 from app.models.models import User
-from app.services.owl_validation_service import OwlValidationService
-from app.services.shacl_validation_service import ShaclValidationService
 from app.services.validation_service import ValidationService
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +45,30 @@ class SectionData(BaseModel):
     qualities: List[QualityRow] = []
     activities: List[ActivityRow] = []
 
+    @field_validator("pcaClass", mode="before")
+    @classmethod
+    def _normalise_pca_class(cls, value):
+        """Accept both class shapes and expose the one the pipeline reads.
+
+        The document editor stores the selected class as
+        ``{classUri, classLabel}`` (the CascadingDropdowns option shape), while
+        the pipeline layers read ``pcaClass["pcaUri"]`` / ``["pcaName"]``.
+        Without this the Term Existence layer never sees the class URI and the
+        Applicability layer skips the whole section.
+        """
+        if value is None:
+            return None
+        if isinstance(value, str):
+            value = {"pcaUri": value}
+        if not isinstance(value, dict):
+            return value
+        out = dict(value)
+        if not out.get("pcaUri") and out.get("classUri"):
+            out["pcaUri"] = out["classUri"]
+        if not out.get("pcaName") and out.get("classLabel"):
+            out["pcaName"] = out["classLabel"]
+        return out
+
 
 class ValidateAllRequest(BaseModel):
     document_id: Optional[str] = None
@@ -54,8 +76,8 @@ class ValidateAllRequest(BaseModel):
 
 
 # ── Main validate-all endpoint ────────────────────────────────────────
-# The four validation layers (SHACL completeness, OWL IRI format, SPARQL URI
-# verification, OWL domain/range) are invoked internally by this single
+# The four validation layers (Completeness, IRI Syntax, Term Existence,
+# Class–Property Applicability) are invoked internally by this single
 # pipeline endpoint rather than being exposed as separate standalone routes.
 
 @router.post("/validate")
@@ -65,38 +87,42 @@ async def validate_all(
 ):
     """
     4-layer validation pipeline:
-      1. SHACL  — completeness / structural constraints
-      2. OWL    — IRI format validation for all URIs
-      3. URI    — SPARQL verification of PCA-side URIs against knowledge graph
-                  (internalUri is company-owned and not verified via SPARQL)
-      4. Domain/Range — OWL someValuesFrom applicability check
+      1. Completeness   — required fields on mapped rows
+      2. IRI Syntax     — RFC 3987 conformance of every URI field
+      3. Term Existence — SPARQL check that every well-formed URI (class,
+                          pcaUri, uom and internalUri) exists in the
+                          knowledge graph
+      4. Class–Property Applicability — OWL someValuesFrom check that each
+                          quality/activity (pcaUri and internalUri) is
+                          applicable to its class
     """
 
-    # ── 1. SHACL: completeness checks ───────────────────────────────
-    shacl_violations = ShaclValidationService.validate_completeness(req.sections)
+    # ── 1. Completeness ─────────────────────────────────────────────
+    completeness_violations = ValidationService.validate_completeness(req.sections)
 
-    # ── 2. OWL: IRI format validation ───────────────────────────────
-    owl_violations = OwlValidationService.validate_iri_format(req.sections)
+    # ── 2. IRI Syntax ───────────────────────────────────────────────
+    iri_violations = ValidationService.validate_iri_format(req.sections)
 
-    # ── 3. URI verification via SPARQL (PCA-side URIs only) ─────────
-    uri_violations, uri_check_available = await ShaclValidationService.verify_uris(
+    # ── 3. Term Existence via SPARQL ────────────────────────────────
+    term_violations, term_check_available = await ValidationService.verify_uris(
         req.sections
     )
 
-    # ── 4. Domain/Range: OWL someValuesFrom applicability check ─────
-    dr_available = uri_check_available  # shares GraphDB availability
-    if dr_available:
-        dr_violations, dr_available = await OwlValidationService.validate_domain_range(
-            req.sections
+    # ── 4. Class–Property Applicability (OWL someValuesFrom) ────────
+    applicability_available = term_check_available  # shares GraphDB availability
+    if applicability_available:
+        applicability_violations, applicability_available = (
+            await ValidationService.validate_domain_range(req.sections)
         )
     else:
-        dr_violations: List[Dict] = []
+        applicability_violations: List[Dict] = []
 
     # ── Build section counts ─────────────────────────────────────────
     section_counts: Dict[str, Dict] = {
         s.id: {"errorCount": 0, "warningCount": 0} for s in req.sections
     }
-    for v in shacl_violations + owl_violations + uri_violations + dr_violations:
+    for v in (completeness_violations + iri_violations
+              + term_violations + applicability_violations):
         sid = v.get("section_id")
         if sid in section_counts:
             if v.get("severity") == "warning":
@@ -105,28 +131,34 @@ async def validate_all(
                 section_counts[sid]["errorCount"] += 1
 
     # ── Compute statuses ────────────────────────────────────────────
-    shacl_st = _layer_status(shacl_violations)
-    owl_st = _layer_status(owl_violations)
-    uri_st = _layer_status(uri_violations)
-    dr_st = _layer_status(dr_violations)
+    completeness_st = _layer_status(completeness_violations)
+    iri_st = _layer_status(iri_violations)
+    term_st = _layer_status(term_violations)
+    applicability_st = _layer_status(applicability_violations)
     overall = (
-        "error" if (owl_st == "error" or uri_st == "error")
-        else "warning" if (shacl_st != "pass" or dr_st == "warning")
+        "error" if (iri_st == "error" or term_st == "error")
+        else "warning" if (completeness_st != "pass" or applicability_st == "warning")
         else "pass"
     )
 
     return {
-        "owl": {"status": owl_st, "violations": _fmt(owl_violations)},
-        "shacl": {"status": shacl_st, "violations": _fmt(shacl_violations)},
-        "uri": {
-            "status": uri_st if uri_check_available else "unavailable",
-            "violations": _fmt(uri_violations),
-            "available": uri_check_available,
+        "completeness": {
+            "status": completeness_st,
+            "violations": _fmt(completeness_violations),
         },
-        "domain_range": {
-            "status": dr_st if dr_available else "unavailable",
-            "violations": _fmt(dr_violations),
-            "available": dr_available,
+        "iri_syntax": {
+            "status": iri_st,
+            "violations": _fmt(iri_violations),
+        },
+        "term_existence": {
+            "status": term_st if term_check_available else "unavailable",
+            "violations": _fmt(term_violations),
+            "available": term_check_available,
+        },
+        "applicability": {
+            "status": applicability_st if applicability_available else "unavailable",
+            "violations": _fmt(applicability_violations),
+            "available": applicability_available,
         },
         "sections": [
             {

@@ -90,7 +90,7 @@ describe('ValidationPanel', () => {
       />
     );
 
-    expect(screen.getByText('IRI Format (OWL)')).toBeInTheDocument();
+    expect(screen.getByText('IRI Syntax')).toBeInTheDocument();
     expect(screen.getByText('Completeness')).toBeInTheDocument();
     // All four layers pass with no violations
     expect(screen.getAllByText('All checks passed')).toHaveLength(4);
@@ -104,13 +104,13 @@ describe('ValidationPanel', () => {
         onClose={jest.fn()}
         results={{
           overall_status: 'pass',
-          uri: { available: false, violations: [] },
+          term_existence: { available: false, violations: [] },
         }}
       />
     );
 
     expect(screen.getByText('Unavailable')).toBeInTheDocument();
-    expect(screen.getByText(/graphdb is unavailable — sparql verification was skipped/i)).toBeInTheDocument();
+    expect(screen.getByText(/graphdb is unavailable — term existence could not be checked/i)).toBeInTheDocument();
   });
 
   test('a layer whose status explicitly includes "warn" is treated as a warning', () => {
@@ -121,7 +121,7 @@ describe('ValidationPanel', () => {
         onClose={jest.fn()}
         results={{
           overall_status: 'warning',
-          shacl: { status: 'has_warnings', violations: [{ title: 'Missing field', description: 'desc' }] },
+          completeness: { status: 'has_warnings', violations: [{ title: 'Missing field', description: 'desc' }] },
         }}
       />
     );
@@ -137,7 +137,7 @@ describe('ValidationPanel', () => {
         onClose={jest.fn()}
         results={{
           overall_status: 'error',
-          owl: {
+          iri_syntax: {
             violations: [
               { title: 'Bad IRI 1', description: 'desc1', severity: 'error' },
               { title: 'Bad IRI 2', description: 'desc2', severity: 'warning' },
@@ -160,7 +160,7 @@ describe('ValidationPanel', () => {
         onClose={jest.fn()}
         results={{
           overall_status: 'warning',
-          owl: {
+          iri_syntax: {
             violations: [{ title: 'Suspicious IRI', description: 'desc', severity: 'warning' }],
           },
         }}
@@ -178,7 +178,7 @@ describe('ValidationPanel', () => {
         onClose={jest.fn()}
         results={{
           overall_status: 'error',
-          owl: {
+          iri_syntax: {
             violations: [
               { title: 'Bad IRI', description: 'desc', severity: 'error', uri: 'http://example.com/bad' },
             ],
@@ -200,7 +200,7 @@ describe('ValidationPanel', () => {
         onOpen={jest.fn()}
         onClose={jest.fn()}
         onFocusViolation={onFocusViolation}
-        results={{ overall_status: 'error', owl: { violations: [violation] } }}
+        results={{ overall_status: 'error', iri_syntax: { violations: [violation] } }}
       />
     );
 
@@ -215,7 +215,7 @@ describe('ValidationPanel', () => {
         open
         onOpen={jest.fn()}
         onClose={jest.fn()}
-        results={{ owl: { violations: [] } }}
+        results={{ iri_syntax: { violations: [] } }}
       />
     );
 
@@ -228,7 +228,7 @@ describe('ValidationPanel', () => {
         open
         onOpen={jest.fn()}
         onClose={jest.fn()}
-        results={{ overall_status: 'pass', owl: { available: false, violations: [] } }}
+        results={{ overall_status: 'pass', iri_syntax: { available: false, violations: [] } }}
       />
     );
 
@@ -241,11 +241,11 @@ describe('ValidationPanel', () => {
         open
         onOpen={jest.fn()}
         onClose={jest.fn()}
-        results={{ overall_status: 'pass', owl: { status: 'pass' } }}
+        results={{ overall_status: 'pass', iri_syntax: { status: 'pass' } }}
       />
     );
 
-    expect(screen.getByText('IRI Format (OWL)')).toBeInTheDocument();
+    expect(screen.getByText('IRI Syntax')).toBeInTheDocument();
     expect(screen.getAllByText('All checks passed').length).toBeGreaterThan(0);
   });
 
@@ -255,7 +255,7 @@ describe('ValidationPanel', () => {
         open
         onOpen={jest.fn()}
         onClose={jest.fn()}
-        results={{ overall_status: 'pass', shacl: { status: 'pass', violations: [] } }}
+        results={{ overall_status: 'pass', completeness: { status: 'pass', violations: [] } }}
       />
     );
 

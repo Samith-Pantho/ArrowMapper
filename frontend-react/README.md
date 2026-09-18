@@ -121,7 +121,8 @@ company can reach it (`isSystemAdmin` in `useAuthStore`).
 - Per-row inline validation: the internal URI and data-type/return-type fields validate on blur
   against the backend (`validationAPI.validateInline`), showing a red/orange badge with a tooltip
   on just that cell — independent per row, without waiting on the full pipeline
-- Full validation panel showing per-layer (SHACL / OWL / URI / domain-range) violations from
+- Full validation panel showing per-layer (Completeness / IRI Syntax / Term Existence /
+  Class–Property Applicability) violations from
   `validationAPI.validateAll`
 - Per-section and per-row error/warning badges
 - Auto-save to `localStorage` every 60 seconds when dirty

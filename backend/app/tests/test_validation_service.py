@@ -49,7 +49,7 @@ class TestValidateUriFormat:
 
 
 class TestValidateCompleteness:
-    """ValidationService.validate_completeness"""
+    """ValidationService.validate_row_completeness"""
 
     def test_completeness_quality_all_present(self):
         row = {
@@ -57,14 +57,14 @@ class TestValidateCompleteness:
             "company_mapping_quality_data_type": "xsd:float",
             "company_mapping_quality_unit": "bar",
         }
-        assert ValidationService.validate_completeness(row, is_quality=True) == []
+        assert ValidationService.validate_row_completeness(row, is_quality=True) == []
 
     def test_completeness_quality_missing_uri(self):
         row = {
             "company_mapping_quality_data_type": "xsd:float",
             "company_mapping_quality_unit": "bar",
         }
-        warnings = ValidationService.validate_completeness(row, is_quality=True)
+        warnings = ValidationService.validate_row_completeness(row, is_quality=True)
         assert [w.field for w in warnings] == ["uri"]
         assert warnings[0].severity == "warning"
 
@@ -73,7 +73,7 @@ class TestValidateCompleteness:
             "company_mapping_quality_uri": "http://company.example.org/pressure",
             "company_mapping_quality_unit": "bar",
         }
-        warnings = ValidationService.validate_completeness(row, is_quality=True)
+        warnings = ValidationService.validate_row_completeness(row, is_quality=True)
         assert [w.field for w in warnings] == ["data_type"]
 
     def test_completeness_quality_missing_unit(self):
@@ -81,11 +81,11 @@ class TestValidateCompleteness:
             "company_mapping_quality_uri": "http://company.example.org/pressure",
             "company_mapping_quality_data_type": "xsd:float",
         }
-        warnings = ValidationService.validate_completeness(row, is_quality=True)
+        warnings = ValidationService.validate_row_completeness(row, is_quality=True)
         assert [w.field for w in warnings] == ["unit"]
 
     def test_completeness_quality_all_missing(self):
-        warnings = ValidationService.validate_completeness({}, is_quality=True)
+        warnings = ValidationService.validate_row_completeness({}, is_quality=True)
         assert {w.field for w in warnings} == {"uri", "data_type", "unit"}
 
     def test_completeness_activity_all_present(self):
@@ -93,16 +93,16 @@ class TestValidateCompleteness:
             "company_mapping_potential_uri": "http://company.example.org/pumping",
             "company_mapping_potential_return_type": "xsd:boolean",
         }
-        assert ValidationService.validate_completeness(row, is_quality=False) == []
+        assert ValidationService.validate_row_completeness(row, is_quality=False) == []
 
     def test_completeness_activity_missing_uri(self):
         row = {"company_mapping_potential_return_type": "xsd:boolean"}
-        warnings = ValidationService.validate_completeness(row, is_quality=False)
+        warnings = ValidationService.validate_row_completeness(row, is_quality=False)
         assert [w.field for w in warnings] == ["uri"]
 
     def test_completeness_activity_missing_return_type(self):
         row = {"company_mapping_potential_uri": "http://company.example.org/pumping"}
-        warnings = ValidationService.validate_completeness(row, is_quality=False)
+        warnings = ValidationService.validate_row_completeness(row, is_quality=False)
         assert [w.field for w in warnings] == ["return_type"]
 
 

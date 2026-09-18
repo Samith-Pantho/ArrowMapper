@@ -3,6 +3,8 @@ import re
 from typing import List, Dict, Any
 from dataclasses import dataclass
 
+from app.services.ontology_service import OntologyService
+
 logger = logging.getLogger(__name__)
 
 
@@ -14,7 +16,24 @@ class ValidationError:
 
 
 class ValidationService:
-    """Service for data validation (URI format, data types, etc.)."""
+    """Service for data validation.
+
+    Two entry points share this class:
+
+    * Inline row validation (``validate_inline_mappings``), used by the
+      document editor on blur/focus-out for a single row.
+    * The four-layer document validation pipeline, invoked by
+      ``POST /api/v1/validation/validate``:
+
+        1. Completeness                 ``validate_completeness``
+        2. IRI Syntax                   ``validate_iri_format``
+        3. Term Existence               ``verify_uris``
+        4. Class–Property Applicability ``validate_domain_range``
+
+    The pipeline methods take the parsed ``SectionData`` list from the
+    request model; they only rely on attribute access, so any object with
+    the same attribute names works (the tests build ``SectionData`` directly).
+    """
     
     # Unicode ranges from RFC 3987 Section 2.2
     #   ucschar: U+00A0–U+D7FF, U+F900–U+FDCF, U+FDF0–U+FFEF,
@@ -156,8 +175,8 @@ class ValidationService:
             return False, "Invalid IRI format"
 
     @staticmethod
-    def validate_completeness(row: Dict[str, Any], is_quality: bool = True) -> List[ValidationError]:
-        """Flag fields that are expected on a mapping row but left empty."""
+    def validate_row_completeness(row: Dict[str, Any], is_quality: bool = True) -> List[ValidationError]:
+        """Flag fields that are expected on a single inline mapping row but left empty."""
         warnings = []
 
         uri_field = "company_mapping_quality_uri" if is_quality else "company_mapping_potential_uri"
@@ -200,7 +219,7 @@ class ValidationService:
                     severity="error"
                 ))
 
-        errors.extend(ValidationService.validate_completeness(row, is_quality))
+        errors.extend(ValidationService.validate_row_completeness(row, is_quality))
 
         return errors
     
@@ -231,3 +250,337 @@ class ValidationService:
             })
 
         return {"results": results}
+
+    # ══════════════════════════════════════════════════════════════════
+    # Document validation pipeline (POST /api/v1/validation/validate)
+    # ══════════════════════════════════════════════════════════════════
+
+    # ── Layer 1: Completeness ─────────────────────────────────────────
+
+    @staticmethod
+    def validate_completeness(sections) -> List[Dict]:
+        """
+        Check that mapped rows have all required fields populated.
+
+        Quality checks:  internalName, internalUri, internalUnit, dataType
+        Activity checks: internalName, internalUri, returnType
+        Unmapped rows (no internalName and no valid internalUri) get a
+        single 'no internal mapping' warning instead of per-field warnings.
+        """
+        violations: List[Dict] = []
+
+        for section in sections:
+            # ── Qualities ──
+            for q in section.qualities:
+                is_mapped = bool(
+                    q.internalName
+                    or ValidationService.validate_uri_format(q.internalUri)[0]
+                )
+                if is_mapped:
+                    if not q.internalName:
+                        violations.append({
+                            "section_id": section.id, "row_id": q.id,
+                            "row_type": "quality", "severity": "warning",
+                            "name": q.pcaName,
+                            "message": f"Quality '{q.pcaName}' has no internal name mapped",
+                            "field": "internalName",
+                        })
+                    if not q.internalUri:
+                        violations.append({
+                            "section_id": section.id, "row_id": q.id,
+                            "row_type": "quality", "severity": "warning",
+                            "name": q.pcaName,
+                            "message": f"Quality '{q.pcaName}' has no internal URI mapped",
+                            "field": "internalUri",
+                        })
+                    if not q.internalUnit:
+                        violations.append({
+                            "section_id": section.id, "row_id": q.id,
+                            "row_type": "quality", "severity": "warning",
+                            "name": q.pcaName,
+                            "message": f"Quality '{q.pcaName}' has no internal unit mapped",
+                            "field": "internalUnit",
+                        })
+                    if not q.dataType:
+                        violations.append({
+                            "section_id": section.id, "row_id": q.id,
+                            "row_type": "quality", "severity": "warning",
+                            "name": q.pcaName,
+                            "message": f"Quality '{q.pcaName}' has no data type mapped",
+                            "field": "dataType",
+                        })
+                else:
+                    violations.append({
+                        "section_id": section.id, "row_id": q.id,
+                        "row_type": "quality", "severity": "warning",
+                        "name": q.pcaName,
+                        "message": f"Quality '{q.pcaName}' has no internal mapping",
+                        "field": "row",
+                    })
+
+            # ── Activities ──
+            for a in section.activities:
+                is_mapped = bool(
+                    a.internalName
+                    or ValidationService.validate_uri_format(a.internalUri)[0]
+                )
+                if is_mapped:
+                    if not a.internalName:
+                        violations.append({
+                            "section_id": section.id, "row_id": a.id,
+                            "row_type": "activity", "severity": "warning",
+                            "name": a.pcaName,
+                            "message": f"Activity '{a.pcaName}' has no internal name mapped",
+                            "field": "internalName",
+                        })
+                    if not a.internalUri:
+                        violations.append({
+                            "section_id": section.id, "row_id": a.id,
+                            "row_type": "activity", "severity": "warning",
+                            "name": a.pcaName,
+                            "message": f"Activity '{a.pcaName}' has no internal URI mapped",
+                            "field": "internalUri",
+                        })
+                    if not a.returnType:
+                        violations.append({
+                            "section_id": section.id, "row_id": a.id,
+                            "row_type": "activity", "severity": "warning",
+                            "name": a.pcaName,
+                            "message": f"Activity '{a.pcaName}' has no return type mapped",
+                            "field": "returnType",
+                        })
+                else:
+                    violations.append({
+                        "section_id": section.id, "row_id": a.id,
+                        "row_type": "activity", "severity": "warning",
+                        "name": a.pcaName,
+                        "message": f"Activity '{a.pcaName}' has no internal mapping",
+                        "field": "row",
+                    })
+
+        return violations
+
+    # ── Layer 2: IRI Syntax ───────────────────────────────────────────
+
+    @staticmethod
+    def validate_iri_format(sections) -> List[Dict]:
+        """
+        Check that every URI field on quality and activity rows conforms
+        to the IRI specification (RFC 3987).
+
+        Quality fields checked: internalUri, pcaUri, uom
+        Activity fields checked: internalUri, pcaUri
+        """
+        violations: List[Dict] = []
+
+        for section in sections:
+            for q in section.qualities:
+                for field, uri in [
+                    ("internalUri", q.internalUri),
+                    ("pcaUri", q.pcaUri),
+                    ("uom", q.uom),
+                ]:
+                    if uri and uri != "-":
+                        valid, msg = ValidationService.validate_uri_format(uri)
+                        if not valid:
+                            violations.append({
+                                "section_id": section.id,
+                                "row_id": q.id,
+                                "row_type": "quality",
+                                "severity": "error",
+                                "name": q.pcaName,
+                                "message": f"Invalid IRI for '{q.pcaName}': {msg}",
+                                "field": field,
+                            })
+
+            for a in section.activities:
+                for field, uri in [
+                    ("internalUri", a.internalUri),
+                    ("pcaUri", a.pcaUri),
+                ]:
+                    if uri and uri != "-":
+                        valid, msg = ValidationService.validate_uri_format(uri)
+                        if not valid:
+                            violations.append({
+                                "section_id": section.id,
+                                "row_id": a.id,
+                                "row_type": "activity",
+                                "severity": "error",
+                                "name": a.pcaName,
+                                "message": f"Invalid IRI for '{a.pcaName}': {msg}",
+                                "field": field,
+                            })
+
+        return violations
+
+    # ── Layer 3: Term Existence ───────────────────────────────────────
+
+    @staticmethod
+    async def verify_uris(sections) -> tuple[List[Dict], bool]:
+        """
+        Verify that every URI in the document exists in the knowledge graph
+        via SPARQL: the section class URI, ``pcaUri`` and ``uom`` on
+        qualities, ``pcaUri`` on activities, and ``internalUri`` on both.
+
+        Internal URIs resolve only when the company's own ontology has been
+        loaded into a GraphDB named graph; until then every internal URI is
+        reported as missing.
+
+        Only URIs that passed the Layer 2 IRI Syntax check are sent —
+        malformed ones are already flagged there and would break the SPARQL
+        VALUES clause.
+
+        Returns (violations, available).  ``available`` is False when
+        GraphDB is unreachable.
+        """
+        uri_map: Dict[str, List[Dict]] = {}
+
+        def _collect(uri, info):
+            if uri and uri != "-" and ValidationService.validate_uri_format(uri)[0]:
+                uri_map.setdefault(uri, []).append(info)
+
+        for section in sections:
+            if section.pcaClass and section.pcaClass.get("pcaUri"):
+                _collect(section.pcaClass["pcaUri"], {
+                    "section_id": section.id, "row_id": None,
+                    "row_type": "section",
+                    "name": section.pcaClass.get("pcaName", "-"),
+                    "field": "pcaUri",
+                })
+            for q in section.qualities:
+                for field, uri in (("pcaUri", q.pcaUri), ("uom", q.uom),
+                                   ("internalUri", q.internalUri)):
+                    _collect(uri, {
+                        "section_id": section.id, "row_id": q.id,
+                        "row_type": "quality", "name": q.pcaName,
+                        "field": field,
+                    })
+            for a in section.activities:
+                for field, uri in (("pcaUri", a.pcaUri), ("internalUri", a.internalUri)):
+                    _collect(uri, {
+                        "section_id": section.id, "row_id": a.id,
+                        "row_type": "activity", "name": a.pcaName,
+                        "field": field,
+                    })
+
+        violations: List[Dict] = []
+        available = True
+
+        well_formed_uris = list(uri_map.keys())
+
+        if well_formed_uris:
+            try:
+                uri_results: Dict[str, bool] = await OntologyService.verify_uris(
+                    well_formed_uris
+                )
+                for uri, is_valid in uri_results.items():
+                    if not is_valid:
+                        for info in uri_map.get(uri, []):
+                            violations.append({
+                                "section_id": info["section_id"],
+                                "row_id": info["row_id"],
+                                "row_type": info["row_type"],
+                                "severity": "error",
+                                "name": info["name"],
+                                "message": f"URI not found in knowledge graph: {uri}",
+                                "field": info["field"],
+                                "uri": uri,
+                            })
+            except Exception as e:
+                available = False
+                logger.warning("Term existence check unavailable: %s", e)
+
+        return violations, available
+
+    # ── Layer 4: Class–Property Applicability ─────────────────────────
+
+    @staticmethod
+    async def validate_domain_range(sections) -> tuple[List[Dict], bool]:
+        """
+        For each (class, property) pair, verify that the property is defined
+        as applicable to the class via an ``owl:someValuesFrom`` restriction
+        in GraphDB. Both the PCA property (``pcaUri``) and the company
+        property (``internalUri``) of every quality/activity row are checked;
+        the latter resolves only once the company ontology declares its own
+        restrictions on the PCA class.
+
+        Only well-formed IRIs are sent — a single malformed URI (already
+        flagged by the Layer 2 IRI Syntax check) would otherwise break the
+        whole batched VALUES clause and mark this entire layer unavailable.
+
+        Returns (violations, available).  ``available`` is False when
+        GraphDB is unreachable.
+        """
+        violations: List[Dict] = []
+        available = True
+
+        quality_pair_to_info: Dict[tuple, List[Dict]] = {}
+        activity_pair_to_info: Dict[tuple, List[Dict]] = {}
+
+        def _collect(bucket, class_uri, uri, info):
+            if uri and uri != "-" and ValidationService.validate_uri_format(uri)[0]:
+                bucket.setdefault((class_uri, uri), []).append(info)
+
+        for section in sections:
+            if not (section.pcaClass and section.pcaClass.get("pcaUri")):
+                continue
+            class_uri = section.pcaClass["pcaUri"]
+            class_name = section.pcaClass.get("pcaName", class_uri)
+
+            for q in section.qualities:
+                for field, uri in (("pcaUri", q.pcaUri), ("internalUri", q.internalUri)):
+                    _collect(quality_pair_to_info, class_uri, uri, {
+                        "section_id": section.id, "row_id": q.id,
+                        "row_type": "quality", "name": q.pcaName,
+                        "class_name": class_name, "field": field,
+                    })
+
+            for a in section.activities:
+                for field, uri in (("pcaUri", a.pcaUri), ("internalUri", a.internalUri)):
+                    _collect(activity_pair_to_info, class_uri, uri, {
+                        "section_id": section.id, "row_id": a.id,
+                        "row_type": "activity", "name": a.pcaName,
+                        "class_name": class_name, "field": field,
+                    })
+
+        unique_quality_pairs = list(quality_pair_to_info.keys())
+        unique_activity_pairs = list(activity_pair_to_info.keys())
+
+        if unique_quality_pairs or unique_activity_pairs:
+            try:
+                applicability = await OntologyService.check_class_property_applicability(
+                    unique_quality_pairs, unique_activity_pairs
+                )
+                valid_qualities = applicability["valid_qualities"]
+                valid_activities = applicability["valid_activities"]
+
+                for bucket, valid in ((quality_pair_to_info, valid_qualities),
+                                      (activity_pair_to_info, valid_activities)):
+                    for (class_uri, uri), infos in bucket.items():
+                        if (class_uri, uri) in valid:
+                            continue
+                        for info in infos:
+                            subject = (
+                                f"Internal URI {uri} of '{info['name']}'"
+                                if info["field"] == "internalUri"
+                                else f"'{info['name']}'"
+                            )
+                            violations.append({
+                                "section_id": info["section_id"],
+                                "row_id": info["row_id"],
+                                "row_type": info["row_type"],
+                                "severity": "warning",
+                                "name": info["name"],
+                                "message": (
+                                    f"{subject} is not defined as applicable to "
+                                    f"'{info['class_name']}' in the knowledge graph"
+                                ),
+                                "field": info["field"],
+                                "uri": uri,
+                            })
+
+            except Exception as e:
+                available = False
+                logger.warning("Applicability check unavailable: %s", e)
+
+        return violations, available

@@ -318,9 +318,9 @@ describe('useDocumentStore', () => {
     });
 
     useDocumentStore.getState().applyValidationResults({
-      owl: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'error' }] },
-      shacl: { violations: [] },
-      uri: { violations: [] },
+      iri_syntax: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'error' }] },
+      completeness: { violations: [] },
+      term_existence: { violations: [] },
     });
 
     const section = useDocumentStore.getState().sections[0];
@@ -368,9 +368,9 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
     });
 
     useDocumentStore.getState().applyValidationResults({
-      owl: { violations: [{ section_id: 's1', severity: 'error' }] },
-      shacl: { violations: [{ section_id: 's1', severity: 'warning' }, { section_id: 's2', severity: 'warning' }] },
-      uri: { violations: [] },
+      iri_syntax: { violations: [{ section_id: 's1', severity: 'error' }] },
+      completeness: { violations: [{ section_id: 's1', severity: 'warning' }, { section_id: 's2', severity: 'warning' }] },
+      term_existence: { violations: [] },
     });
 
     const sections = useDocumentStore.getState().sections;
@@ -386,7 +386,7 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
     useDocumentStore.getState().applyValidationResults({
       sections: [{ section_id: 's1', errors: 2, warnings: 3 }],
       // Layer-level violations should be ignored once results.sections short-circuits.
-      owl: { violations: [{ section_id: 's1', severity: 'error' }] },
+      iri_syntax: { violations: [{ section_id: 's1', severity: 'error' }] },
     });
 
     const section = useDocumentStore.getState().sections[0];
@@ -430,7 +430,7 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
       sections: [{ id: 's1', qualities: [], activities: [] }],
     });
 
-    useDocumentStore.getState().applyValidationResults({ owl: { violations: [] } });
+    useDocumentStore.getState().applyValidationResults({ iri_syntax: { violations: [] } });
 
     expect(useDocumentStore.getState().sections[0]).toMatchObject({ errorCount: 0, warningCount: 0 });
   });
@@ -441,7 +441,7 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
     });
 
     useDocumentStore.getState().applyValidationResults({
-      idoConsistency: { errors: [{ section_id: 's1', severity: 'error' }] },
+      completeness: { errors: [{ section_id: 's1', severity: 'error' }] },
     });
 
     const section = useDocumentStore.getState().sections[0];
@@ -457,7 +457,7 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
     });
 
     useDocumentStore.getState().applyValidationResults({
-      owl: { violations: [{ section_id: 's1', severity: 'error' }] },
+      iri_syntax: { violations: [{ section_id: 's1', severity: 'error' }] },
     });
 
     const sections = useDocumentStore.getState().sections;
@@ -482,7 +482,7 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
     useDocumentStore.setState({ sections: [{ id: 's1' }] });
 
     expect(() =>
-      useDocumentStore.getState().applyValidationResults({ owl: { violations: [] } })
+      useDocumentStore.getState().applyValidationResults({ iri_syntax: { violations: [] } })
     ).not.toThrow();
     expect(useDocumentStore.getState().sections[0].qualities).toEqual([]);
     expect(useDocumentStore.getState().sections[0].activities).toEqual([]);
@@ -543,9 +543,9 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
     });
 
     useDocumentStore.getState().applyValidationResults({
-      owl: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'warning' }] },
-      shacl: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'error' }] },
-      uri: { violations: [] },
+      iri_syntax: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'warning' }] },
+      completeness: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'error' }] },
+      term_existence: { violations: [] },
     });
 
     expect(useDocumentStore.getState().sections[0].qualities[0].status).toBe('error');
@@ -557,9 +557,9 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
     });
 
     useDocumentStore.getState().applyValidationResults({
-      owl: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'error' }] },
-      shacl: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'warning' }] },
-      uri: { violations: [] },
+      iri_syntax: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'error' }] },
+      completeness: { violations: [{ section_id: 's1', row_id: 'q1', severity: 'warning' }] },
+      term_existence: { violations: [] },
     });
 
     expect(useDocumentStore.getState().sections[0].qualities[0].status).toBe('error');
@@ -577,7 +577,7 @@ describe('deriveSectionCountsFromValidation (internal helper, exercised via appl
       }],
     });
 
-    useDocumentStore.getState().applyValidationResults({ owl: { violations: [] } });
+    useDocumentStore.getState().applyValidationResults({ iri_syntax: { violations: [] } });
 
     const [q1, q2] = useDocumentStore.getState().sections[0].qualities;
     expect(q1.status).toBe('valid');

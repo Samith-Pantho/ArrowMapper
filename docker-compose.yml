@@ -79,7 +79,7 @@ services:
       RATE_LIMIT_WINDOW_SECONDS: 900
       
       # CORS
-      CORS_ORIGINS: http://localhost:5000,http://frontend:5000,http://localhost:8080
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
       
       # Logging
       LOG_LEVEL: INFO

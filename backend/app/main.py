@@ -51,7 +51,7 @@ def seed_admin_user():
         )
         db.add(admin_user)
         db.commit()
-        logger.info("Default admin user created: admin@admin.com / admin")
+        logger.info("Default admin user created")
     except Exception as e:
         logger.error(f"Failed to seed admin user: {e}")
     finally:
@@ -80,10 +80,10 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
-# CORS middleware
+# CORS middleware — origins come from CORS_ORIGINS (default "*")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

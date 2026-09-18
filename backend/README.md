@@ -11,7 +11,7 @@ ArrowMapper backend provides REST APIs for:
 - **Ontology Integration**: Load and query PCA RDL ontologies via GraphDB SPARQL
 - **Ontology Builder**: Generate custom Turtle ontology files from mapped PCA RDL classes
 - **Property Mapping**: Map company-specific properties to PCA RDL quality and potential (activity) properties
-- **Multi-Layer Validation**: 4-layer pipeline — SHACL, OWL, URI, and domain/range checks
+- **Multi-Layer Validation**: 4-layer pipeline — Completeness, IRI Syntax, Term Existence, and Class–Property Applicability checks
 - **Company Management**: Admin-managed company registry with user assignment
 - **Cross-Company Comparison**: Compare ontology mappings across companies, with a CSV export
   scoped to the exact companies/document versions/classes selected
@@ -23,9 +23,8 @@ ArrowMapper backend provides REST APIs for:
 - **Database**: PostgreSQL with SQLAlchemy 2.0.23 ORM, Alembic 1.13.0 migrations
 - **Ontology Store**: GraphDB (SPARQL queries via HTTP)
 - **Authentication**: JWT (python-jose) + bcrypt / passlib
-- **Validation**: Pydantic 2.5+, rdflib 6.3.2 — SHACL/OWL layers are a custom hand-rolled
-  pipeline (`shacl_validation_service.py`, `owl_validation_service.py`), not the `pySHACL`/
-  `owlready2` libraries
+- **Validation**: Pydantic 2.5+, rdflib 6.3.2 — the four validation layers are a custom hand-rolled
+  pipeline in `validation_service.py`, not the `pySHACL`/`owlready2` libraries
 - **File Upload**: python-multipart 0.0.6
 - **HTTP Client**: httpx 0.25.2
 - **Containerization**: Docker + Docker Compose
@@ -64,9 +63,7 @@ backend/
 │   │   ├── auth_service.py              # User auth, token management, rate limiting
 │   │   ├── document_service.py          # Document CRUD and versioning
 │   │   ├── ontology_service.py          # PCA RDL SPARQL facade, ontology file generation
-│   │   ├── validation_service.py        # Inline mapping-row validation
-│   │   ├── owl_validation_service.py    # OWL domain/range checks
-│   │   ├── shacl_validation_service.py  # SHACL completeness checks
+│   │   ├── validation_service.py        # Inline row validation + 4-layer document pipeline
 │   │   ├── comparison_service.py        # Cross-company mapping comparison + CSV export
 │   │   ├── company_service.py           # Company CRUD
 │   │   ├── user_service.py              # User listing + role management
@@ -301,10 +298,10 @@ GET    /files                       # Admin: list generated ontology files
 
 ### Validation (`/api/v1/validation`)
 ```
-POST   /validate                              # 4-layer validation pipeline (SHACL + OWL + URI + domain/range)
+POST   /validate                              # 4-layer validation pipeline (completeness + iri_syntax + term_existence + applicability)
 POST   /{document_version_id}/validate-inline # Inline row-level validation (name, URI, completeness)
 ```
-The four layers (SHACL completeness, OWL IRI format, SPARQL URI verification, OWL domain/range) are
+The four layers (Completeness, IRI Syntax, Term Existence, Class–Property Applicability) are
 invoked internally by the `/validate` pipeline endpoint — they are not exposed as separate routes.
 `/{document_version_id}/validate-inline` is a lighter-weight, per-row check used by the document
 editor on field blur (required name, URI format, and completeness of the remaining fields).
@@ -462,6 +459,7 @@ bash dev.sh
 - `REFRESH_TOKEN_EXPIRE_DAYS` - Refresh token lifetime (default: `7`)
 - `ALGORITHM` - JWT algorithm (default: `HS256`)
 - `BCRYPT_ROUNDS` - bcrypt cost factor (default: `12`)
+- `CORS_ORIGINS` - comma-separated allowed origins for CORS, or `*` for any origin (default: `*`)
 
 **File Storage**
 - `ONTOLOGY_FILES_DIR` - Where generated .ttl files are stored (default: `/app/storage/ontology_files`)
@@ -520,12 +518,13 @@ On first startup, `main.py` checks for `admin@admin.com`. If absent, it creates 
 - Ontology Builder: admin can select PCA classes + map qualities/activities and generate a `.ttl` file
 
 ### Multi-Layer Validation Pipeline (`POST /api/v1/validation/validate`)
-1. **SHACL** — completeness checks: mapped rows must have `internalName`, `internalUri`, `internalUnit` (quality), `returnType` (activity)
-2. **OWL** — IRI format validation for all URIs in the document
-3. **URI** — SPARQL verification of PCA-side URIs against the knowledge graph (internal URIs are company-owned, not verified)
-4. **Domain/Range** — checks that each quality/activity is defined as applicable to the chosen PCA class via `owl:someValuesFrom`
+1. **Completeness** (`completeness`) — mapped rows must have `internalName`, `internalUri`, `internalUnit` (quality), `returnType` (activity)
+2. **IRI Syntax** (`iri_syntax`) — RFC 3987 conformance of every URI field in the document
+3. **Term Existence** (`term_existence`) — SPARQL check that every well-formed URI (class, `pcaUri`, `uom`, `internalUri`) exists in the knowledge graph. Internal URIs resolve only once the company's own ontology is loaded into a named graph; until then they are reported as errors
+4. **Class–Property Applicability** (`applicability`) — checks that each quality/activity (`pcaUri` and `internalUri`) is defined as applicable to the chosen PCA class via `owl:someValuesFrom`
 
-Returns per-section error/warning counts plus per-row violation details.
+The response is keyed by the names in parentheses, in that order, and also carries per-section
+error/warning counts plus per-row violation details.
 
 ### Property Mapping
 - Quality mappings: company internal name + URI + data type + unit type mapped to a PCA quality property

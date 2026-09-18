@@ -283,8 +283,8 @@ describe('DocumentWorkspace', () => {
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -306,8 +306,8 @@ describe('DocumentWorkspace', () => {
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -329,8 +329,8 @@ describe('DocumentWorkspace', () => {
     const resultWith = (overall_status) => ({
       data: {
         overall_status,
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -601,8 +601,8 @@ describe('DocumentWorkspace — selection, section-loaded baseline, and validati
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -630,8 +630,8 @@ describe('DocumentWorkspace — selection, section-loaded baseline, and validati
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -657,8 +657,8 @@ describe('DocumentWorkspace — selection, section-loaded baseline, and validati
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -696,14 +696,14 @@ describe('DocumentWorkspace — selection, section-loaded baseline, and validati
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'error',
-        owl: {
+        iri_syntax: {
           violations: [{
             section_id: 'section1', row_id: 'q1', row_type: 'quality', field: 'internalName',
             title: 'Bad IRI', description: 'IRI is malformed', uri: 'http://pca/q1', severity: 'error',
           }],
         },
-        shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -734,8 +734,8 @@ describe('DocumentWorkspace — save flow', () => {
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -774,8 +774,8 @@ describe('DocumentWorkspace — save flow', () => {
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -809,8 +809,8 @@ describe('DocumentWorkspace — save flow', () => {
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -849,8 +849,8 @@ describe('DocumentWorkspace — save flow', () => {
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -1120,8 +1120,8 @@ describe('DocumentWorkspace — document loading: draft resumption branches', ()
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -1194,8 +1194,8 @@ describe('DocumentWorkspace — document loading: draft resumption branches', ()
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -1237,8 +1237,8 @@ describe('DocumentWorkspace — document loading: draft resumption branches', ()
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -1430,8 +1430,8 @@ describe('DocumentWorkspace — comparison target: workspace-resolution fallback
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });
@@ -1512,8 +1512,8 @@ describe('DocumentWorkspace — remaining loading/save fallback branches', () =>
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
-        owl: { violations: [] }, shacl: { violations: [] },
-        uri: { violations: [], available: true }, domain_range: { violations: [], available: true },
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
         sections: [],
       },
     });

@@ -3,8 +3,8 @@
 Validation Pipeline Evaluation — Fully Automated with Real Data
 ================================================================
 Uses real Centrifugal Pump data (PCA_100004064) from GraphDB.
-Auto-discovers a non-applicable quality for the domain/range test.
-Sends planted-error payloads (24 rows, including multi-layer combo
+Auto-discovers a non-applicable quality for the applicability test.
+Sends planted-error payloads (27 rows, including multi-layer combo
 rows) to POST /api/v1/validation/validate, verifies detection against
 possibly multiple expected layers per row, and generates diagrams
 programmatically.
@@ -54,6 +54,13 @@ FLOW_RATE_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003606"
 POWER_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003595"
 MASS_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003589"
 
+# Real PCA quality that is NOT applicable to Centrifugal Pump (no lis:hasQuality
+# restriction in the TTL). Used for the applicability-only rows so they pass
+# Term Existence and fail only Class–Property Applicability. The multi-layer
+# combo rows keep the auto-discovered inapplicable quality (see main()).
+ANGULAR_MOMENTUM_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003819"
+ANGULAR_MOMENTUM_NAME = "angular momentum"
+
 # Applicable activities (from TTL — owl:someValuesFrom via lis:participantIn)
 PUMPING_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000011"
 MEASURING_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004135"
@@ -64,12 +71,20 @@ FAKE_QUALITY_URI = "http://example.org/fake/nonexistent/property"
 FAKE_QUALITY_URI_2 = "http://example.org/fake/prop2"
 FAKE_UOM_URI = "http://example.org/fake/uom"
 FAKE_ACTIVITY_URI = "http://example.org/fake/act"
+FAKE_INTERNAL_QUALITY_URI = "http://example.org/fake/internal/flow"
+FAKE_INTERNAL_ACTIVITY_URI = "http://example.org/fake/internal/act"
+
+# internalUri is checked by Layers 3 and 4 exactly like pcaUri, so every row
+# whose planted error is NOT on internalUri carries a real, applicable PCA URI
+# there (mirroring its pcaUri, or a known-good one when the pcaUri is itself
+# the planted error). Only rows that plant an internalUri error use a
+# malformed / non-existent / non-applicable value.
 
 
 def check_ontology_ready(headers):
     """Fail fast with a clear message if GraphDB/the PCA RDL ontology isn't loaded,
-    instead of silently running all 24 planted-error rows through a degraded
-    pipeline (uri/domain_range layers report "unavailable") and reporting a
+    instead of silently running all 27 planted-error rows through a degraded
+    pipeline (term_existence/applicability layers report "unavailable") and reporting a
     misleadingly low detection rate as if it reflected the validation logic."""
     resp = requests.get(f"{BASE_URL}/api/v1/ontology/status", headers=headers)
     resp.raise_for_status()
@@ -77,7 +92,7 @@ def check_ontology_ready(headers):
     if status_data.get("status") == "unavailable":
         print(f"\n[ERROR] Ontology status is 'unavailable' — GraphDB/PCA RDL isn't ready: "
               f"{status_data.get('error', 'no detail')}")
-        print("        The URI and domain/range validation layers depend on GraphDB and would be "
+        print("        The Term Existence and Applicability validation layers depend on GraphDB and would be "
               "skipped, making the detection-rate results meaningless.")
         print("        Provision the 'pca_rdl' GraphDB repository and upload the PCA RDL ontology, then re-run.")
         sys.exit(1)
@@ -122,7 +137,7 @@ def discover_inapplicable_quality(headers):
 
 
 def build_test_payload(wrong_domain_uri, wrong_domain_name):
-    """Build a ValidateAllRequest with 24 rows: 20 planted-error rows
+    """Build a ValidateAllRequest with 27 rows: 23 planted-error rows
     (including single- and multi-layer combo cases) + 4 clean controls."""
     return {
         "document_id": "eval-centrifugal-pump",
@@ -134,7 +149,7 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                     "pcaName": CENTRIFUGAL_PUMP_NAME
                 },
                 "qualities": [
-                    # 1: INVALID internalUri → L2 (OWL, internalUri)
+                    # 1: INVALID internalUri → L2 (IRI Syntax, internalUri)
                     {
                         "id": "q-invalid-iri",
                         "pcaName": "pressure",
@@ -146,38 +161,38 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                         "dataType": "xsd:float",
                         "status": ""
                     },
-                    # 2: MISSING internalName → L1 (SHACL, internalName)
+                    # 2: MISSING internalName → L1 (Completeness, internalName)
                     {
                         "id": "q-missing-name",
                         "pcaName": "thermodynamic temperature",
                         "pcaUri": TEMPERATURE_URI,
                         "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
                         "internalName": "",  # PLANTED: empty name on mapped row
-                        "internalUri": "http://company.example.org/temp",
+                        "internalUri": TEMPERATURE_URI,
                         "internalUnit": "degC",
                         "dataType": "xsd:float",
                         "status": ""
                     },
-                    # 3: MISSING internalUnit → L1 (SHACL, internalUnit)
+                    # 3: MISSING internalUnit → L1 (Completeness, internalUnit)
                     {
                         "id": "q-missing-unit",
                         "pcaName": "volumetric flow rate",
                         "pcaUri": FLOW_RATE_URI,
                         "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
                         "internalName": "CompanyFlowRate",
-                        "internalUri": "http://company.example.org/flow",
+                        "internalUri": FLOW_RATE_URI,
                         "internalUnit": "",  # PLANTED: missing unit
                         "dataType": "xsd:float",
                         "status": ""
                     },
-                    # 4: MISSING dataType → L1 (SHACL, dataType)
+                    # 4: MISSING dataType → L1 (Completeness, dataType)
                     {
                         "id": "q-missing-dtype",
                         "pcaName": "power",
                         "pcaUri": POWER_URI,
                         "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
                         "internalName": "CompanyPower",
-                        "internalUri": "http://company.example.org/power",
+                        "internalUri": POWER_URI,
                         "internalUnit": "kW",
                         "dataType": "",  # PLANTED: missing data type
                         "status": ""
@@ -189,7 +204,7 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                         "pcaUri": FAKE_QUALITY_URI,  # PLANTED: well-formed but fake
                         "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
                         "internalName": "CompanyFake",
-                        "internalUri": "http://company.example.org/fake",
+                        "internalUri": PRESSURE_URI,  # real, so L3/L4 hits are attributable to pcaUri only
                         "internalUnit": "degC",
                         "dataType": "xsd:float",
                         "status": ""
@@ -197,16 +212,16 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                     # 6: Exists but not applicable → L4 only
                     {
                         "id": "q-wrong-domain",
-                        "pcaName": wrong_domain_name,
-                        "pcaUri": wrong_domain_uri,  # PLANTED: not applicable to Centrifugal Pump
+                        "pcaName": ANGULAR_MOMENTUM_NAME,
+                        "pcaUri": ANGULAR_MOMENTUM_URI,  # PLANTED: exists, not applicable to Centrifugal Pump
                         "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
                         "internalName": "CompanyWrong",
-                        "internalUri": "http://company.example.org/wrong",
+                        "internalUri": PRESSURE_URI,  # real + applicable, so the L4 hit is on pcaUri only
                         "internalUnit": "m",
                         "dataType": "xsd:float",
                         "status": ""
                     },
-                    # 7: Completely unmapped → L1 (SHACL, no internal mapping)
+                    # 7: Completely unmapped → L1 (Completeness, no internal mapping)
                     {
                         "id": "q-unmapped",
                         "pcaName": "mass",
@@ -218,26 +233,26 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                         "dataType": "",
                         "status": ""
                     },
-                    # 8: MALFORMED pcaUri → L2 (OWL, pcaUri) only
+                    # 8: MALFORMED pcaUri → L2 (IRI Syntax, pcaUri) only
                     {
                         "id": "q-invalid-pca-iri",
                         "pcaName": "InvalidPcaProperty",
                         "pcaUri": "not-a-uri",  # PLANTED: malformed pcaUri
                         "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
                         "internalName": "CompanyInvalidPca",
-                        "internalUri": "http://company.example.org/invalidpca",
+                        "internalUri": PRESSURE_URI,
                         "internalUnit": "m",
                         "dataType": "xsd:float",
                         "status": ""
                     },
-                    # 9: MALFORMED uom → L2 (OWL, uom) only
+                    # 9: MALFORMED uom → L2 (IRI Syntax, uom) only
                     {
                         "id": "q-invalid-uom",
                         "pcaName": "pressure",
                         "pcaUri": PRESSURE_URI,
                         "symbol": "", "uom": "bad uom iri", "uomLabel": "", "uomSymbol": "",  # PLANTED
                         "internalName": "CompanyPressureUom",
-                        "internalUri": "http://company.example.org/pressureuom",
+                        "internalUri": PRESSURE_URI,
                         "internalUnit": "bar",
                         "dataType": "xsd:float",
                         "status": ""
@@ -249,7 +264,7 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                         "pcaUri": PRESSURE_URI,
                         "symbol": "", "uom": FAKE_UOM_URI, "uomLabel": "", "uomSymbol": "",  # PLANTED
                         "internalName": "CompanyPressureFakeUom",
-                        "internalUri": "http://company.example.org/pressurefakeuom",
+                        "internalUri": PRESSURE_URI,
                         "internalUnit": "bar",
                         "dataType": "xsd:float",
                         "status": ""
@@ -273,7 +288,7 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                         "pcaUri": wrong_domain_uri,  # PLANTED: not applicable
                         "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
                         "internalName": "",  # PLANTED: empty name
-                        "internalUri": "http://company.example.org/l1l4combo",
+                        "internalUri": PRESSURE_URI,  # real + applicable, so the L4 hit is on pcaUri only
                         "internalUnit": "m",
                         "dataType": "xsd:float",
                         "status": ""
@@ -292,7 +307,7 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                     },
                     # 14: L1 + L2 + L3 + L4 combo — missing dataType + invalid
                     #     internalUri + fake pcaUri (fake pcaUri naturally also
-                    #     fails the domain/range applicability check)
+                    #     fails the applicability check)
                     {
                         "id": "q-L1-L2-L3",
                         "pcaName": "FakeProperty2",
@@ -304,63 +319,88 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                         "dataType": "",  # PLANTED: missing data type
                         "status": ""
                     },
-                    # 15: CLEAN quality (pressure) → should pass all layers
+                    # 15: Well-formed but non-existent internalUri → L3 + L4
+                    #      (fake internal URI naturally also fails applicability)
+                    {
+                        "id": "q-fake-internal-uri",
+                        "pcaName": "volumetric flow rate",
+                        "pcaUri": FLOW_RATE_URI,
+                        "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
+                        "internalName": "CompanyFlowFakeInternal",
+                        "internalUri": FAKE_INTERNAL_QUALITY_URI,  # PLANTED: well-formed but fake
+                        "internalUnit": "m3/s",
+                        "dataType": "xsd:float",
+                        "status": ""
+                    },
+                    # 16: Real but non-applicable internalUri → L4 only
+                    {
+                        "id": "q-wrong-domain-internal",
+                        "pcaName": "pressure",
+                        "pcaUri": PRESSURE_URI,
+                        "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
+                        "internalName": "CompanyPressureWrongInternal",
+                        "internalUri": ANGULAR_MOMENTUM_URI,  # PLANTED: exists, not applicable to Centrifugal Pump
+                        "internalUnit": "bar",
+                        "dataType": "xsd:float",
+                        "status": ""
+                    },
+                    # 17: CLEAN quality (pressure) → should pass all layers
                     {
                         "id": "q-clean-pressure",
                         "pcaName": "pressure",
                         "pcaUri": PRESSURE_URI,
                         "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
                         "internalName": "CompanyPressure",
-                        "internalUri": "http://company.example.org/pressure",
+                        "internalUri": PRESSURE_URI,
                         "internalUnit": "bar",
                         "dataType": "xsd:float",
                         "status": ""
                     },
-                    # 16: CLEAN quality (mass) → should pass all layers
+                    # 18: CLEAN quality (mass) → should pass all layers
                     {
                         "id": "q-clean-mass",
                         "pcaName": "mass",
                         "pcaUri": MASS_URI,
                         "symbol": "", "uom": "", "uomLabel": "", "uomSymbol": "",
                         "internalName": "CompanyMass",
-                        "internalUri": "http://company.example.org/mass",
+                        "internalUri": MASS_URI,
                         "internalUnit": "kg",
                         "dataType": "xsd:float",
                         "status": ""
                     },
                 ],
                 "activities": [
-                    # 17: MISSING returnType → L1 (SHACL, returnType)
+                    # 19: MISSING returnType → L1 (Completeness, returnType)
                     {
                         "id": "a-missing-return",
                         "pcaName": "Pumping",
                         "pcaUri": PUMPING_URI,
                         "internalName": "CompanyPumpingNoReturn",
-                        "internalUri": "http://company.example.org/pumpingnoreturn",
+                        "internalUri": PUMPING_URI,
                         "returnType": "",  # PLANTED: missing return type
                         "status": ""
                     },
-                    # 18: MALFORMED pcaUri → L2 (OWL, pcaUri) only
+                    # 20: MALFORMED pcaUri → L2 (IRI Syntax, pcaUri) only
                     {
                         "id": "a-invalid-pca-iri",
                         "pcaName": "InvalidPcaActivity",
                         "pcaUri": "%%%bad",  # PLANTED: malformed pcaUri
                         "internalName": "CompanyInvalidPcaAct",
-                        "internalUri": "http://company.example.org/invalidpcaact",
+                        "internalUri": PUMPING_URI,
                         "returnType": "xsd:boolean",
                         "status": ""
                     },
-                    # 19: Nonexistent pcaUri → L3 + L4
+                    # 21: Nonexistent pcaUri → L3 + L4
                     {
                         "id": "a-fake-uri",
                         "pcaName": "FakeActivity",
                         "pcaUri": FAKE_ACTIVITY_URI,  # PLANTED: well-formed but fake
                         "internalName": "CompanyFakeAct",
-                        "internalUri": "http://company.example.org/fakeact",
+                        "internalUri": PUMPING_URI,  # real, so L3/L4 hits are attributable to pcaUri only
                         "returnType": "xsd:boolean",
                         "status": ""
                     },
-                    # 20: L1 + L2 combo — missing returnType + invalid internalUri
+                    # 22: L1 + L2 combo — missing returnType + invalid internalUri
                     {
                         "id": "a-L1-L2-combo",
                         "pcaName": "Transporting",
@@ -370,7 +410,7 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                         "returnType": "",  # PLANTED: missing return type
                         "status": ""
                     },
-                    # 21: Completely unmapped → L1 (SHACL, no internal mapping)
+                    # 23: Completely unmapped → L1 (Completeness, no internal mapping)
                     {
                         "id": "a-unmapped",
                         "pcaName": "Measuring",
@@ -380,7 +420,7 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                         "returnType": "",
                         "status": ""
                     },
-                    # 22: INVALID internalUri → L2 (OWL, internalUri)
+                    # 24: INVALID internalUri → L2 (IRI Syntax, internalUri)
                     {
                         "id": "a-invalid-iri",
                         "pcaName": "Transporting",
@@ -390,23 +430,33 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
                         "returnType": "xsd:boolean",
                         "status": ""
                     },
-                    # 23: CLEAN activity (Pumping) → should pass
+                    # 25: Well-formed but non-existent internalUri → L3 + L4
+                    {
+                        "id": "a-fake-internal-uri",
+                        "pcaName": "Transporting",
+                        "pcaUri": TRANSPORTING_URI,
+                        "internalName": "CompanyTransportFakeInternal",
+                        "internalUri": FAKE_INTERNAL_ACTIVITY_URI,  # PLANTED: well-formed but fake
+                        "returnType": "xsd:boolean",
+                        "status": ""
+                    },
+                    # 26: CLEAN activity (Pumping) → should pass
                     {
                         "id": "a-clean-pumping",
                         "pcaName": "Pumping",
                         "pcaUri": PUMPING_URI,
                         "internalName": "CompanyPumping",
-                        "internalUri": "http://company.example.org/pumping",
+                        "internalUri": PUMPING_URI,
                         "returnType": "xsd:boolean",
                         "status": ""
                     },
-                    # 24: CLEAN activity (Measuring) → should pass
+                    # 27: CLEAN activity (Measuring) → should pass
                     {
                         "id": "a-clean-measuring",
                         "pcaName": "Measuring",
                         "pcaUri": MEASURING_URI,
                         "internalName": "CompanyMeasuring",
-                        "internalUri": "http://company.example.org/measuring",
+                        "internalUri": MEASURING_URI,
                         "returnType": "xsd:boolean",
                         "status": ""
                     },
@@ -419,28 +469,31 @@ def build_test_payload(wrong_domain_uri, wrong_domain_name):
 def build_test_cases(wrong_domain_name):
     """Row ID → error description + expected set of layers (empty = clean)."""
     return [
-        {"row_id": "q-invalid-iri",      "error_type": "Invalid internalUri (quality)",         "expected_layers": ["owl"]},
-        {"row_id": "q-missing-name",     "error_type": "Missing internal name",                 "expected_layers": ["shacl"]},
-        {"row_id": "q-missing-unit",     "error_type": "Missing internal unit",                 "expected_layers": ["shacl"]},
-        {"row_id": "q-missing-dtype",    "error_type": "Missing data type",                     "expected_layers": ["shacl"]},
-        {"row_id": "q-fake-uri",         "error_type": "Non-existent PCA URI",                  "expected_layers": ["uri", "domain_range"]},
-        {"row_id": "q-wrong-domain",     "error_type": f"Wrong domain ({wrong_domain_name})",   "expected_layers": ["domain_range"]},
-        {"row_id": "q-unmapped",         "error_type": "Completely unmapped (quality)",         "expected_layers": ["shacl"]},
-        {"row_id": "q-invalid-pca-iri",  "error_type": "Malformed pcaUri (quality)",            "expected_layers": ["owl"]},
-        {"row_id": "q-invalid-uom",      "error_type": "Malformed uom",                         "expected_layers": ["owl"]},
-        {"row_id": "q-fake-uom",         "error_type": "Non-existent uom",                      "expected_layers": ["uri"]},
-        {"row_id": "q-L1-L2-combo",      "error_type": "Missing unit + invalid internalUri",    "expected_layers": ["shacl", "owl"]},
-        {"row_id": "q-L1-L4-combo",      "error_type": "Missing name + wrong domain",           "expected_layers": ["shacl", "domain_range"]},
-        {"row_id": "q-L2-L4-combo",      "error_type": "Invalid internalUri + wrong domain",    "expected_layers": ["owl", "domain_range"]},
-        {"row_id": "q-L1-L2-L3",         "error_type": "Missing dataType + invalid internalUri + fake pcaUri", "expected_layers": ["shacl", "owl", "uri", "domain_range"]},
+        {"row_id": "q-invalid-iri",      "error_type": "Invalid internalUri (quality)",         "expected_layers": ["iri_syntax"]},
+        {"row_id": "q-missing-name",     "error_type": "Missing internal name",                 "expected_layers": ["completeness"]},
+        {"row_id": "q-missing-unit",     "error_type": "Missing internal unit",                 "expected_layers": ["completeness"]},
+        {"row_id": "q-missing-dtype",    "error_type": "Missing data type",                     "expected_layers": ["completeness"]},
+        {"row_id": "q-fake-uri",         "error_type": "Non-existent PCA URI",                  "expected_layers": ["term_existence", "applicability"]},
+        {"row_id": "q-wrong-domain",     "error_type": f"Wrong domain ({ANGULAR_MOMENTUM_NAME})", "expected_layers": ["applicability"]},
+        {"row_id": "q-unmapped",         "error_type": "Completely unmapped (quality)",         "expected_layers": ["completeness"]},
+        {"row_id": "q-invalid-pca-iri",  "error_type": "Malformed pcaUri (quality)",            "expected_layers": ["iri_syntax"]},
+        {"row_id": "q-invalid-uom",      "error_type": "Malformed uom",                         "expected_layers": ["iri_syntax"]},
+        {"row_id": "q-fake-uom",         "error_type": "Non-existent uom",                      "expected_layers": ["term_existence"]},
+        {"row_id": "q-L1-L2-combo",      "error_type": "Missing unit + invalid internalUri",    "expected_layers": ["completeness", "iri_syntax"]},
+        {"row_id": "q-L1-L4-combo",      "error_type": "Missing name + wrong domain",           "expected_layers": ["completeness", "applicability"]},
+        {"row_id": "q-L2-L4-combo",      "error_type": "Invalid internalUri + wrong domain",    "expected_layers": ["iri_syntax", "applicability"]},
+        {"row_id": "q-L1-L2-L3",         "error_type": "Missing dataType + invalid internalUri + fake pcaUri", "expected_layers": ["completeness", "iri_syntax", "term_existence", "applicability"]},
+        {"row_id": "q-fake-internal-uri", "error_type": "Non-existent internalUri (quality)",           "expected_layers": ["term_existence", "applicability"]},
+        {"row_id": "q-wrong-domain-internal", "error_type": f"Non-applicable internalUri ({ANGULAR_MOMENTUM_NAME})", "expected_layers": ["applicability"]},
         {"row_id": "q-clean-pressure",   "error_type": "Clean quality: pressure",               "expected_layers": []},
         {"row_id": "q-clean-mass",       "error_type": "Clean quality: mass",                   "expected_layers": []},
-        {"row_id": "a-missing-return",   "error_type": "Missing return type",                   "expected_layers": ["shacl"]},
-        {"row_id": "a-invalid-pca-iri",  "error_type": "Malformed pcaUri (activity)",           "expected_layers": ["owl"]},
-        {"row_id": "a-fake-uri",         "error_type": "Non-existent PCA URI (activity)",       "expected_layers": ["uri", "domain_range"]},
-        {"row_id": "a-L1-L2-combo",      "error_type": "Missing return type + invalid internalUri", "expected_layers": ["shacl", "owl"]},
-        {"row_id": "a-unmapped",         "error_type": "Completely unmapped (activity)",        "expected_layers": ["shacl"]},
-        {"row_id": "a-invalid-iri",      "error_type": "Invalid internalUri (activity)",        "expected_layers": ["owl"]},
+        {"row_id": "a-missing-return",   "error_type": "Missing return type",                   "expected_layers": ["completeness"]},
+        {"row_id": "a-invalid-pca-iri",  "error_type": "Malformed pcaUri (activity)",           "expected_layers": ["iri_syntax"]},
+        {"row_id": "a-fake-uri",         "error_type": "Non-existent PCA URI (activity)",       "expected_layers": ["term_existence", "applicability"]},
+        {"row_id": "a-L1-L2-combo",      "error_type": "Missing return type + invalid internalUri", "expected_layers": ["completeness", "iri_syntax"]},
+        {"row_id": "a-unmapped",         "error_type": "Completely unmapped (activity)",        "expected_layers": ["completeness"]},
+        {"row_id": "a-invalid-iri",      "error_type": "Invalid internalUri (activity)",        "expected_layers": ["iri_syntax"]},
+        {"row_id": "a-fake-internal-uri", "error_type": "Non-existent internalUri (activity)",          "expected_layers": ["term_existence", "applicability"]},
         {"row_id": "a-clean-pumping",    "error_type": "Clean activity: Pumping",               "expected_layers": []},
         {"row_id": "a-clean-measuring",  "error_type": "Clean activity: Measuring",             "expected_layers": []},
     ]
@@ -453,7 +506,7 @@ def analyze_results(response_json, test_cases):
 
     # Build violation lookup: row_id → list of violations
     violation_map = {}
-    for layer_key in ["shacl", "owl", "uri", "domain_range"]:
+    for layer_key in ["completeness", "iri_syntax", "term_existence", "applicability"]:
         layer = response_json.get(layer_key, {})
         for v in layer.get("violations", []):
             rid = v.get("row_id")
@@ -497,11 +550,11 @@ def generate_diagrams(analysis, test_cases, response_json, output_dir):
     os.makedirs(output_dir, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     by_row_id = {r["row_id"]: r for r in analysis}
-    layer_keys = ["shacl", "owl", "uri", "domain_range"]
+    layer_keys = ["completeness", "iri_syntax", "term_existence", "applicability"]
 
     # ── Diagram 1: Detection Rate by Layer (Stacked Bar) ────────────
     fig, ax = plt.subplots(figsize=(10, 6))
-    layers = ["SHACL\n(Completeness)", "OWL\n(IRI Format)", "URI\n(SPARQL Verify)", "Domain/Range\n(Applicability)"]
+    layers = ["Completeness", "IRI Syntax", "Term Existence", "Class–Property\nApplicability"]
 
     detected_counts = []
     missed_counts = []
@@ -541,7 +594,7 @@ def generate_diagrams(analysis, test_cases, response_json, output_dir):
 
     # ── Diagram 2: Per-Layer Precision/Recall Breakdown ─────────────
     fig, ax = plt.subplots(figsize=(9, 5))
-    layer_display = ["SHACL", "OWL", "URI", "Domain/Range"]
+    layer_display = ["Completeness", "IRI Syntax", "Term Existence", "Applicability"]
     tp_counts, fn_counts, fp_counts = [], [], []
     for lk in layer_keys:
         tp = fn = fp = 0
@@ -583,8 +636,8 @@ def generate_diagrams(analysis, test_cases, response_json, output_dir):
     # rows, missed detections (expected but not detected), and unexpected
     # detections (detected but not expected).
     fig, ax = plt.subplots(figsize=(8, 7))
-    all_layers = ["shacl", "owl", "uri", "domain_range", "None"]
-    display_labels = ["SHACL", "OWL", "URI", "Domain/Range", "Clean"]
+    all_layers = ["completeness", "iri_syntax", "term_existence", "applicability", "None"]
+    display_labels = ["Completeness", "IRI Syntax", "Term Existence", "Applicability", "Clean"]
     n = len(all_layers)
     matrix = [[0] * n for _ in range(n)]
 
@@ -694,11 +747,11 @@ def main():
     check_ontology_ready(headers)
 
     # Step 2: Auto-discover inapplicable quality
-    print("\n[2/5] Discovering inapplicable quality for domain/range test...")
+    print("\n[2/5] Discovering inapplicable quality for applicability test...")
     wrong_domain_uri, wrong_domain_name = discover_inapplicable_quality(headers)
 
     # Step 3: Build and send test payload
-    print("\n[3/5] Building test payload (24 rows: 20 planted-error rows + 4 clean)...")
+    print("\n[3/5] Building test payload (27 rows: 23 planted-error rows + 4 clean)...")
     payload = build_test_payload(wrong_domain_uri, wrong_domain_name)
     print(f"  Sending to POST {BASE_URL}/api/v1/validation/validate ...")
     resp = requests.post(
@@ -750,10 +803,11 @@ def main():
     print(f"  Clean rows:         {clean_correct}/{len(clean_rows)} correct, {false_positives} false positives")
     print(f"  Detection rate:     {detected/total_errors*100:.0f}%")
     print(f"  False positive rate: {false_positives}/{len(clean_rows)}")
-    print(f"  Wrong domain used:  {wrong_domain_name} ({wrong_domain_uri})")
+    print(f"  Wrong domain (L4-only rows): {ANGULAR_MOMENTUM_NAME} ({ANGULAR_MOMENTUM_URI})")
+    print(f"  Wrong domain (combo rows):   {wrong_domain_name} ({wrong_domain_uri})")
 
     print(f"\n  Layer statuses:")
-    for layer in ["shacl", "owl", "uri", "domain_range"]:
+    for layer in ["completeness", "iri_syntax", "term_existence", "applicability"]:
         status = result.get(layer, {}).get("status", "unknown")
         count = len(result.get(layer, {}).get("violations", []))
         available = result.get(layer, {}).get("available", True)
@@ -777,10 +831,11 @@ def main():
         "correctly_detected": detected,
         "detection_rate": f"{detected/total_errors*100:.0f}%",
         "false_positives": false_positives,
-        "wrong_domain_quality": {"uri": wrong_domain_uri, "name": wrong_domain_name},
+        "wrong_domain_quality": {"uri": ANGULAR_MOMENTUM_URI, "name": ANGULAR_MOMENTUM_NAME},
+        "wrong_domain_quality_combo_rows": {"uri": wrong_domain_uri, "name": wrong_domain_name},
         "layer_statuses": {
             layer: result.get(layer, {}).get("status", "unknown")
-            for layer in ["shacl", "owl", "uri", "domain_range"]
+            for layer in ["completeness", "iri_syntax", "term_existence", "applicability"]
         },
         "overall_status": result.get("overall_status", "unknown"),
         "test_results": analysis,
