@@ -22,7 +22,7 @@ class RoleUpdate(BaseModel):
         return v
 
 
-@router.get("/")
+@router.get("")
 async def list_users(
     search: Optional[str] = Query(None),
     company_id: Optional[str] = Query(None),

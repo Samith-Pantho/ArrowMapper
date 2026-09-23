@@ -526,7 +526,7 @@ class TestCompanyEndpoints:
         admin = _make_user(test_db, company, role="admin")
 
         response = test_client.post(
-            "/api/v1/companies/", headers=_headers_for(admin),
+            "/api/v1/companies", headers=_headers_for(admin),
             json={"company_name": "Brand New Co"},
         )
 
@@ -537,7 +537,7 @@ class TestCompanyEndpoints:
         company = _make_company(test_db)
         admin = _make_user(test_db, company, role="admin")
 
-        response = test_client.get("/api/v1/companies/", headers=_headers_for(admin))
+        response = test_client.get("/api/v1/companies", headers=_headers_for(admin))
 
         assert response.status_code == 200
         data = response.json()
@@ -570,7 +570,7 @@ class TestAuditEndpointsExtended:
     def test_get_audit_logs(self, test_client: TestClient, auth_headers):
         test_client.post("/api/v1/auth/logout", headers=auth_headers)
 
-        response = test_client.get("/api/v1/audit/", headers=auth_headers)
+        response = test_client.get("/api/v1/audit", headers=auth_headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -597,7 +597,7 @@ class TestUserEndpoints:
         system_company = _make_company(test_db, "System")
         sys_admin = _make_user(test_db, system_company, role="admin")
 
-        response = test_client.get("/api/v1/users/", headers=_headers_for(sys_admin))
+        response = test_client.get("/api/v1/users", headers=_headers_for(sys_admin))
 
         assert response.status_code == 200
         data = response.json()

@@ -39,7 +39,7 @@ async def get_audit_users(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 
-@router.get("/")
+@router.get("")
 async def get_audit_logs(
     entity_id: Optional[str] = Query(None),
     action_type: Optional[str] = Query(None),

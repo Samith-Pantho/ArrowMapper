@@ -274,7 +274,7 @@ def get_audit_rows(headers, doc_id, action_type=None, log_type=None):
         params["action_type"] = action_type
     if log_type:
         params["log_type"] = log_type
-    resp = request("GET", "/api/v1/audit/", headers=headers, params=params)
+    resp = request("GET", "/api/v1/audit", headers=headers, params=params)
     resp.raise_for_status()
     return resp.json()["logs"]
 

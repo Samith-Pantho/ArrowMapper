@@ -47,7 +47,7 @@ class TestCompanyRoutes:
         admin = _make_user(test_db, company, role="admin")
 
         with patch.object(CompanyService, "get_companies", side_effect=Exception("boom")):
-            response = test_client.get("/api/v1/companies/", headers=_headers_for(admin))
+            response = test_client.get("/api/v1/companies", headers=_headers_for(admin))
 
         assert response.status_code == 500
 
@@ -56,7 +56,7 @@ class TestCompanyRoutes:
         admin = _make_user(test_db, company, role="admin")
 
         response = test_client.post(
-            "/api/v1/companies/", headers=_headers_for(admin),
+            "/api/v1/companies", headers=_headers_for(admin),
             json={"company_name": "   "},
         )
 
@@ -73,7 +73,7 @@ class TestCompanyRoutes:
 
         with patch.object(company_routes, "log_audit", side_effect=[Exception("audit boom"), None]):
             response = test_client.post(
-                "/api/v1/companies/", headers=_headers_for(admin),
+                "/api/v1/companies", headers=_headers_for(admin),
                 json={"company_name": "Will Fail Co"},
             )
 
@@ -95,7 +95,7 @@ class TestCompanyRoutes:
             side_effect=HTTPException(status_code=409, detail="Company name already exists"),
         ):
             response = test_client.post(
-                "/api/v1/companies/", headers=_headers_for(admin),
+                "/api/v1/companies", headers=_headers_for(admin),
                 json={"company_name": "Duplicate Co"},
             )
 

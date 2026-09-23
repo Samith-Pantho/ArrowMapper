@@ -280,7 +280,7 @@ def main():
     print(f"\n[B] Fetching last {AUDIT_LOG_LIMIT} audit log rows via GET /api/v1/audit/...")
     token = get_admin_token()
     headers = {"Authorization": f"Bearer {token}"}
-    resp = requests.get(f"{BASE_URL}/api/v1/audit/", headers=headers, params={"limit": AUDIT_LOG_LIMIT})
+    resp = requests.get(f"{BASE_URL}/api/v1/audit", headers=headers, params={"limit": AUDIT_LOG_LIMIT})
     resp.raise_for_status()
     audit_payload = resp.json()
     audit_sample_path = os.path.join(OUTPUT_DIR, "audit_log_sample.json")

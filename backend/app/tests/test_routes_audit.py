@@ -92,7 +92,7 @@ class TestAuditRoutes:
         )
 
         response = test_client.get(
-            "/api/v1/audit/",
+            "/api/v1/audit",
             headers=auth_headers,
             params={
                 "entity_id": "doc-123",
@@ -111,6 +111,6 @@ class TestAuditRoutes:
 
     def test_get_audit_logs_error(self, test_client: TestClient, test_db: Session, auth_headers):
         with patch.object(test_db, "query", side_effect=_fail_query_after_auth(test_db)):
-            response = test_client.get("/api/v1/audit/", headers=auth_headers)
+            response = test_client.get("/api/v1/audit", headers=auth_headers)
 
         assert response.status_code == 500

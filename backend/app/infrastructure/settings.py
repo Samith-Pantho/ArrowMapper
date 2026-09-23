@@ -1,3 +1,6 @@
+from typing import Optional
+
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,15 +32,27 @@ class Settings(BaseSettings):
     secret_key: str = "your-secret-key-change-in-production"
     access_token_expire_minutes: int = 5
     refresh_token_expire_days: int = 7
-    algorithm: str = "HS256"
+    # Bound to JWT_ALGORITHM (as in .env.example / docker-compose); ALGORITHM is
+    # still accepted for backwards compatibility.
+    algorithm: str = Field("HS256", validation_alias=AliasChoices("JWT_ALGORITHM", "ALGORITHM"))
     bcrypt_rounds: int = 12
     ontology_version: str = "1.0"
 
     # GraphDB
     graphdb_url: str = "http://graphdb:7200"
-    graphdb_repository: str = "arrow_mapper"
     pca_rdl_repository: str = "pca_rdl"
     graphdb_timeout: int = 30
+    # Sent as HTTP Basic auth on every GraphDB request when both are set.
+    # Leave unset for a GraphDB instance running with security disabled.
+    graphdb_username: Optional[str] = None
+    graphdb_password: Optional[str] = None
+
+    @property
+    def graphdb_auth(self) -> Optional[tuple[str, str]]:
+        """(username, password) for httpx, or None when either is blank."""
+        if self.graphdb_username and self.graphdb_password:
+            return (self.graphdb_username, self.graphdb_password)
+        return None
 
     # File Storage
     ontology_files_dir: str = "/app/storage/ontology_files"

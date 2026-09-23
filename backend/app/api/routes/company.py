@@ -23,7 +23,7 @@ class CompanyUpdate(BaseModel):
     contact_phone: Optional[str] = None
 
 
-@router.get("/")
+@router.get("")
 async def list_companies(
     skip: int = 0,
     limit: int = 100,
@@ -37,7 +37,7 @@ async def list_companies(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED)
 async def create_company(
     request: Request,
     body: CompanyCreate,

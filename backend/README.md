@@ -317,8 +317,8 @@ mirroring the Cross-Company Comparison screen's per-class tables.
 
 ### Companies (`/api/v1/companies`) — Admin only except GET by ID
 ```
-GET    /                            # Admin: list all active companies
-POST   /                            # Admin: create company
+GET    (collection root, no slash)  # Admin: list all active companies
+POST   (collection root, no slash)  # Admin: create company
 GET    /{company_id}                # Get company details (self or admin)
 PUT    /{company_id}                # Admin: update company
 DELETE /{company_id}                # Admin: soft-delete company
@@ -326,13 +326,13 @@ DELETE /{company_id}                # Admin: soft-delete company
 
 ### Users (`/api/v1/users`) — System company admins only
 ```
-GET    /                            # List users (search, company filter, pagination)
+GET    (collection root, no slash)  # List users (search, company filter, pagination)
 PATCH  /{user_id}/role              # Change a user's role (admin ↔ user)
 ```
 
 ### Audit (`/api/v1/audit`)
 ```
-GET    /                            # Query audit logs (filters: entity_id, action_type, log_type, user_id, date range)
+GET    (collection root, no slash)  # Query audit logs (filters: entity_id, action_type, log_type, user_id, date range)
 GET    /actions                     # List canonical audit action types
 GET    /types                       # List canonical audit log types
 GET    /users                       # Admin: list users appearing in audit logs
@@ -448,12 +448,13 @@ bash dev.sh
 - `GRAPHDB_URL` - GraphDB server URL (default: `http://graphdb:7200`)
 - `PCA_RDL_REPOSITORY` - PCA RDL repository name (default: `pca_rdl`)
 - `GRAPHDB_TIMEOUT` - Query timeout in seconds (default: `30`)
+- `GRAPHDB_USERNAME` / `GRAPHDB_PASSWORD` - HTTP Basic credentials sent on every GraphDB request when both are set (default: unset — GraphDB with security disabled)
 
 **Security**
 - `SECRET_KEY` - JWT signing key (change in production!)
 - `ACCESS_TOKEN_EXPIRE_MINUTES` - Access token lifetime (default: `480`, i.e., 8 hours)
 - `REFRESH_TOKEN_EXPIRE_DAYS` - Refresh token lifetime (default: `7`)
-- `ALGORITHM` - JWT algorithm (default: `HS256`)
+- `JWT_ALGORITHM` - JWT signing algorithm (default: `HS256`; `ALGORITHM` also accepted)
 - `BCRYPT_ROUNDS` - bcrypt cost factor (default: `12`)
 - `CORS_ORIGINS` - comma-separated allowed origins for CORS, or `*` for any origin (default: `*`)
 

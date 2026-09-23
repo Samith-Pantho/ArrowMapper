@@ -85,7 +85,7 @@ def login_standard_user(email, password):
 
 
 def fetch_company(admin_headers, company_id):
-    companies = requests.get(f"{BASE_URL}/api/v1/companies/", headers=admin_headers).json()
+    companies = requests.get(f"{BASE_URL}/api/v1/companies", headers=admin_headers).json()
     for c in companies:
         if c["company_id"] == company_id:
             return c

@@ -46,7 +46,7 @@ class TestUsersRoutes:
         company = _make_company(test_db)
         admin = _make_user(test_db, company, role="admin")  # admin, but not System company
 
-        response = test_client.get("/api/v1/users/", headers=_headers_for(admin))
+        response = test_client.get("/api/v1/users", headers=_headers_for(admin))
 
         assert response.status_code == 403
 
@@ -55,7 +55,7 @@ class TestUsersRoutes:
         sys_admin = _make_user(test_db, system_company, role="admin")
 
         with patch.object(UserService, "get_users", side_effect=RuntimeError("db down")):
-            response = test_client.get("/api/v1/users/", headers=_headers_for(sys_admin))
+            response = test_client.get("/api/v1/users", headers=_headers_for(sys_admin))
 
         assert response.status_code == 500
         assert "db down" in response.json()["detail"]
@@ -65,7 +65,7 @@ class TestUsersRoutes:
         sys_admin = _make_user(test_db, system_company, role="admin")
 
         response = test_client.get(
-            "/api/v1/users/",
+            "/api/v1/users",
             headers=_headers_for(sys_admin),
             params={"search": test_user.full_name, "company_id": test_user.company_id, "skip": 0, "limit": 5},
         )

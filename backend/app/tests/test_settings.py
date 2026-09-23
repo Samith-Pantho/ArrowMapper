@@ -38,3 +38,27 @@ class TestSettings:
     def test_cors_origins_blank_falls_back_to_all(self, monkeypatch):
         monkeypatch.setenv("CORS_ORIGINS", "   ")
         assert Settings().cors_origin_list == ["*"]
+
+    def test_jwt_algorithm_env_binds(self, monkeypatch):
+        monkeypatch.setenv("JWT_ALGORITHM", "HS512")
+        assert Settings(_env_file=None).algorithm == "HS512"
+
+    def test_algorithm_legacy_env_still_binds(self, monkeypatch):
+        monkeypatch.delenv("JWT_ALGORITHM", raising=False)
+        monkeypatch.setenv("ALGORITHM", "HS384")
+        assert Settings(_env_file=None).algorithm == "HS384"
+
+    def test_graphdb_auth_none_when_unset(self, monkeypatch):
+        monkeypatch.delenv("GRAPHDB_USERNAME", raising=False)
+        monkeypatch.delenv("GRAPHDB_PASSWORD", raising=False)
+        assert Settings(_env_file=None).graphdb_auth is None
+
+    def test_graphdb_auth_none_when_only_username(self, monkeypatch):
+        monkeypatch.setenv("GRAPHDB_USERNAME", "admin")
+        monkeypatch.delenv("GRAPHDB_PASSWORD", raising=False)
+        assert Settings(_env_file=None).graphdb_auth is None
+
+    def test_graphdb_auth_tuple_when_both_set(self, monkeypatch):
+        monkeypatch.setenv("GRAPHDB_USERNAME", "admin")
+        monkeypatch.setenv("GRAPHDB_PASSWORD", "s3cret")
+        assert Settings(_env_file=None).graphdb_auth == ("admin", "s3cret")

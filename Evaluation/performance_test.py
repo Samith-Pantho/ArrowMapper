@@ -58,11 +58,11 @@ def fetch_test_data(headers, user, user_headers):
     user_id = user["user_id"]
 
     # Find or create another company
-    companies = requests.get(f"{BASE_URL}/api/v1/companies/", headers=headers).json()
+    companies = requests.get(f"{BASE_URL}/api/v1/companies", headers=headers).json()
     other_companies = [c for c in companies if c["company_id"] != own_company_id]
     if not other_companies:
         new_co = requests.post(
-            f"{BASE_URL}/api/v1/companies/",
+            f"{BASE_URL}/api/v1/companies",
             headers=headers,
             json={"company_name": f"OtherCompanySetup_{int(time.time())}"}
         ).json()
@@ -105,7 +105,7 @@ def fetch_test_data(headers, user, user_headers):
         ontology_file_id = files[0].get("file_id") or files[0].get("ontology_file_id") or files[0].get("id")
 
     # Fetch another user's ID
-    users_resp = requests.get(f"{BASE_URL}/api/v1/users/", headers=headers).json()
+    users_resp = requests.get(f"{BASE_URL}/api/v1/users", headers=headers).json()
     users = users_resp.get("users", [])
     other_user_id = None
     for u in users:
@@ -376,10 +376,10 @@ def main():
          "label": "Export CSV", "category": "Comparison", "auth": "user"},
 
         # ─── Companies (5 endpoints) ───
-        {"method": "POST", "path": "/api/v1/companies/",
+        {"method": "POST", "path": "/api/v1/companies",
          "body": lambda i: {"company_name": f"PerfTestCo_{int(time.time())}_{i}"},
          "label": "Create company", "category": "Companies"},
-        {"method": "GET", "path": "/api/v1/companies/",
+        {"method": "GET", "path": "/api/v1/companies",
          "label": "List companies", "category": "Companies"},
         {"method": "GET", "path": f"/api/v1/companies/{company_id}",
          "label": "Get company", "category": "Companies"},
@@ -388,8 +388,8 @@ def main():
          "label": "Update company", "category": "Companies"},
         {"method": "DELETE", "path": f"/api/v1/companies/{company_id}",
          "setup_func": lambda headers, i: {
-             "path": f"/api/v1/companies/" + requests.post(
-                 f"{BASE_URL}/api/v1/companies/",
+             "path": f"/api/v1/companies" + requests.post(
+                 f"{BASE_URL}/api/v1/companies",
                  headers=headers,
                  json={"company_name": f"DelCo_{int(time.time())}_{i}"}
              ).json()["company_id"]
@@ -397,14 +397,14 @@ def main():
          "label": "Delete company", "category": "Companies"},
 
         # ─── Users (2 endpoints) ───
-        {"method": "GET", "path": "/api/v1/users/",
+        {"method": "GET", "path": "/api/v1/users",
          "label": "List users", "category": "Users"},
          {"method": "PATCH", "path": f"/api/v1/users/{other_user_id}/role",
          "body": {"role": "user"},
          "label": "Update user role", "category": "Users"},
 
         # ─── Audit (4 endpoints) ───
-        {"method": "GET", "path": "/api/v1/audit/",
+        {"method": "GET", "path": "/api/v1/audit",
          "label": "Audit logs", "category": "Audit"},
         {"method": "GET", "path": "/api/v1/audit/actions",
          "label": "Audit actions", "category": "Audit"},

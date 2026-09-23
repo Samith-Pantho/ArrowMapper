@@ -83,7 +83,7 @@ def fetch_companies(admin_headers, company_a_id, company_b_id):
             f"{USER_EMAIL} and {PEER_EMAIL} are both in company {company_a_id}; "
             "the isolation check needs two distinct tenants."
         )
-    companies = requests.get(f"{BASE_URL}/api/v1/companies/", headers=admin_headers).json()
+    companies = requests.get(f"{BASE_URL}/api/v1/companies", headers=admin_headers).json()
     by_id = {c["company_id"]: c for c in companies}
     if company_a_id not in by_id:
         raise RuntimeError(f"Company {company_a_id} for {USER_EMAIL} not found")
@@ -127,12 +127,12 @@ def check_unauthenticated_access():
 
 
 def check_admin_only_endpoint(regular_user_headers):
-    r = requests.get(f"{BASE_URL}/api/v1/users/", headers=regular_user_headers)
+    r = requests.get(f"{BASE_URL}/api/v1/users", headers=regular_user_headers)
     passed = r.status_code == 403
     return {
         "id": "admin_only_endpoint",
         "name": "Admin-only endpoint",
-        "description": "Regular (non-admin) user requests GET /api/v1/users/",
+        "description": "Regular (non-admin) user requests GET /api/v1/users",
         "expected": "403",
         "evidence": f"HTTP {r.status_code}",
         "pass": passed,

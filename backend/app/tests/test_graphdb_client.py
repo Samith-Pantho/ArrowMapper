@@ -24,6 +24,34 @@ def _mock_response(json_data=None, raise_error=None):
     return response
 
 
+class TestGraphDBAuth:
+    """GRAPHDB_USERNAME / GRAPHDB_PASSWORD are passed to httpx as Basic auth."""
+
+    @pytest.mark.asyncio
+    async def test_credentials_forwarded_to_httpx(self):
+        from app.infrastructure.graphdb import GraphDBClient
+        client = MagicMock()
+        client.get = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": []}}))
+        with patch("app.infrastructure.graphdb.settings") as s,              patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)) as ctor:
+            s.GRAPHDB_URL = "http://graphdb:7200"; s.PCA_RDL_REPOSITORY = "pca_rdl"; s.GRAPHDB_TIMEOUT = 30
+            s.graphdb_auth = ("admin", "s3cret")
+            await GraphDBClient(base_url="http://graphdb:7200", repository="pca_rdl").query_sparql("ASK {}")
+
+        assert ctor.call_args.kwargs["auth"] == ("admin", "s3cret")
+
+    @pytest.mark.asyncio
+    async def test_no_credentials_means_no_auth(self):
+        from app.infrastructure.graphdb import GraphDBClient
+        client = MagicMock()
+        client.get = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": []}}))
+        with patch("app.infrastructure.graphdb.settings") as s,              patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)) as ctor:
+            s.GRAPHDB_URL = "http://graphdb:7200"; s.PCA_RDL_REPOSITORY = "pca_rdl"; s.GRAPHDB_TIMEOUT = 30
+            s.graphdb_auth = None
+            await GraphDBClient(base_url="http://graphdb:7200", repository="pca_rdl").query_sparql("ASK {}")
+
+        assert ctor.call_args.kwargs["auth"] is None
+
+
 class TestQuerySparql:
     """GraphDBClient.query_sparql"""
 

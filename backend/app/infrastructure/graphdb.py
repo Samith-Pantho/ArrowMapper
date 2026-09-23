@@ -15,6 +15,7 @@ class GraphDBClient:
         self.repository = repository
         self.pca_rdl_repository = settings.PCA_RDL_REPOSITORY
         self.timeout = settings.GRAPHDB_TIMEOUT
+        self.auth = settings.graphdb_auth
     
     def _get_repo_endpoint(self, repository: Optional[str] = None) -> str:
         repo_name = repository or self.repository
@@ -40,7 +41,7 @@ class GraphDBClient:
             }
             
             endpoint = self._get_repo_endpoint(repository)
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(timeout=self.timeout, auth=self.auth) as client:
                 response = await client.get(
                     endpoint,
                     params=params,
@@ -59,7 +60,7 @@ class GraphDBClient:
         """Execute a SPARQL UPDATE query against a given repository."""
         try:
             endpoint = f"{self._get_repo_endpoint(repository)}/statements"
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(timeout=self.timeout, auth=self.auth) as client:
                 response = await client.post(
                     endpoint,
                     data={"update": query},
@@ -88,7 +89,7 @@ class GraphDBClient:
             content_type = self._content_type_for_filename(filename)
             params = {"context": f"<{named_graph}>"} if named_graph else {}
             # Note: source parameter can be used for tracking provenance; currently passed but not required
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(timeout=self.timeout, auth=self.auth) as client:
                 response = await client.post(
                     endpoint,
                     content=file_content,
