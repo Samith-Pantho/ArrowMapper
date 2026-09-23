@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { useAuthStore, useDocumentStore, useOntologyCache, useDocumentDraftHydrated } from '../store/index';
+import { useAuthStore, useDocumentStore, useOntologyCache, useDocumentDraftHydrated, pointDraftAtVersion } from '../store/index';
 import { authAPI } from '../api/client';
 
 jest.mock('../api/client', () => ({
@@ -355,6 +355,62 @@ describe('useDocumentStore IndexedDB persistence', () => {
     expect(parsed.state.documentId).toBe('doc-roundtrip');
     expect(parsed.state.lastKnownVersion).toBe('2.0');
     expect(parsed.state.sections).toEqual([{ id: 's1', qualities: [], activities: [] }]);
+  }, 10000);
+});
+
+describe('pointDraftAtVersion', () => {
+  test('falls back to the base per-user key when latestHistoryId is missing', async () => {
+    await pointDraftAtVersion('doc-1', null);
+    expect(useDocumentStore.persist.getOptions().name).toBe('document-draft::anonymous');
+  });
+
+  test('points at a distinct key per (document, latest-version) pair', async () => {
+    await pointDraftAtVersion('doc-1', 'h1');
+    expect(useDocumentStore.persist.getOptions().name).toBe('document-draft::anonymous::doc-1::h1');
+  });
+
+  test('clears in-memory state when retargeted to a fresh key with nothing stored yet, so stale sections left over from a different key are never mistaken for the new key\'s own draft', async () => {
+    useDocumentStore.setState({ documentId: 'doc-1', sections: [{ id: 'stale' }] });
+
+    await pointDraftAtVersion('doc-1', 'brand-new-history-id');
+
+    const state = useDocumentStore.getState();
+    expect(state.documentId).toBeNull();
+    expect(state.sections).toEqual([]);
+  });
+
+  test('retargeting to the key it is already pointed at leaves in-memory state untouched', async () => {
+    await pointDraftAtVersion('doc-1', 'h1');
+    useDocumentStore.setState({ documentId: 'doc-1', sections: [{ id: 's1' }] });
+
+    await pointDraftAtVersion('doc-1', 'h1'); // same key again
+
+    expect(useDocumentStore.getState().sections).toEqual([{ id: 's1' }]);
+  });
+
+  test('{ rehydrate: false } retargets without clearing or reading current in-memory state (used right after a save)', async () => {
+    useDocumentStore.setState({ documentId: 'doc-1', sections: [{ id: 'just-saved' }] });
+
+    await pointDraftAtVersion('doc-1', 'new-history-id', { rehydrate: false });
+
+    expect(useDocumentStore.persist.getOptions().name).toBe('document-draft::anonymous::doc-1::new-history-id');
+    expect(useDocumentStore.getState().sections).toEqual([{ id: 'just-saved' }]);
+  });
+
+  test('a draft resumes when later retargeted back to a key that already has data stored', async () => {
+    await pointDraftAtVersion('doc-1', 'h1');
+    useDocumentStore.getState().openDocument('doc-1', [{ id: 's1' }], '1.0');
+    // idbStorage.js debounces writes by 800ms (see WRITE_DEBOUNCE_MS)
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    // Retargeting to an unrelated (document, version) pair clears the in-memory state
+    await pointDraftAtVersion('doc-2', 'h2');
+    expect(useDocumentStore.getState().documentId).toBeNull();
+
+    // Retargeting back to doc-1/h1 resumes exactly what was persisted there
+    await pointDraftAtVersion('doc-1', 'h1');
+    expect(useDocumentStore.getState().documentId).toBe('doc-1');
+    expect(useDocumentStore.getState().sections).toEqual([{ id: 's1' }]);
   }, 10000);
 });
 

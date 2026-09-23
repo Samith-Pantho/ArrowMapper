@@ -36,186 +36,6 @@ class DocumentService:
         }
 
     @staticmethod
-    def _build_content_json(
-        document_name: str,
-        new_version: str,
-        previous_version: Optional[str],
-        sections: List[Dict[str, Any]],
-        company_id: str,
-        company_name: str,
-        author_name: str,
-        ontology_version: str,
-        db: Optional[Session] = None,
-    ) -> Dict[str, Any]:
-        """Transform frontend sections into the canonical storage JSON format.
-
-        When db is provided, enriches each quality/activity with mappings from
-        all other companies found in the normalized tables.
-        """
-        ontology_data = []
-
-        for section in sections:
-            pca_class = section.get("pcaClass") or {}
-            class_uri = pca_class.get("classUri") if isinstance(pca_class, dict) else None
-            class_label = pca_class.get("classLabel") if isinstance(pca_class, dict) else None
-
-            if not class_uri and not class_label:
-                continue
-
-            qualities_data = []
-            for q in section.get("qualities", []):
-                quality_uri = q.get("pcaUri") or None
-                uom_label = q.get("uomLabel") or ""
-                uom_symbol = q.get("uomSymbol") or ""
-                if uom_label and uom_symbol:
-                    unit_str = f"{uom_label} ({uom_symbol})"
-                else:
-                    unit_str = uom_label or uom_symbol or None
-
-                company_mappings = []
-                if q.get("internalName"):
-                    company_mappings.append({
-                        "company_id": str(company_id),
-                        "company_name": company_name,
-                        "company_mapping_quality_name": q.get("internalName", ""),
-                        "company_mapping_quality_uri": q.get("internalUri") or None,
-                        "company_mapping_quality_data_type": q.get("dataType") or None,
-                        "company_mapping_quality_unit": q.get("internalUnit") or None,
-                    })
-
-                if not quality_uri:
-                    # Custom (user-added) item — use "-" sentinel for PCA fields
-                    qualities_data.append({
-                        "pca_rdl_quality_name": q.get("pcaName") or "-",
-                        "pca_rdl_quality_uri": "-",
-                        "unit": unit_str or "-",
-                        "symbol": q.get("symbol") or None,
-                        "company_mapping_quality": company_mappings,
-                    })
-                    continue
-
-                # PCA-linked: enrich with other companies' mappings (all versions, deduplicated)
-                if db and quality_uri:
-                    quality_id_list = [
-                        row.pca_rdl_quality_id
-                        for row in db.query(PCArdlQuality.pca_rdl_quality_id).filter(
-                            PCArdlQuality.pca_rdl_quality_uri == quality_uri
-                        ).all()
-                    ]
-                    if quality_id_list:
-                        other_rows = (
-                            db.query(CompanyMappingQuality, Company)
-                            .join(Company, CompanyMappingQuality.company_id == Company.company_id)
-                            .filter(
-                                CompanyMappingQuality.pca_rdl_quality_id.in_(quality_id_list),
-                                CompanyMappingQuality.company_id != company_id,
-                            )
-                            .order_by(CompanyMappingQuality.create_dt.desc(), CompanyMappingQuality.company_mapping_quality_id.desc())
-                            .all()
-                        )
-                        seen_companies: set = set()
-                        for cm, comp in other_rows:
-                            if comp.company_id not in seen_companies:
-                                seen_companies.add(comp.company_id)
-                                company_mappings.append({
-                                    "company_id": str(comp.company_id),
-                                    "company_name": comp.company_name,
-                                    "company_mapping_quality_name": cm.company_mapping_quality_name,
-                                    "company_mapping_quality_uri": cm.company_mapping_quality_uri,
-                                    "company_mapping_quality_data_type": cm.company_mapping_quality_data_type,
-                                    "company_mapping_quality_unit": cm.company_mapping_quality_unit_type,
-                                })
-
-                qualities_data.append({
-                    "pca_rdl_quality_name": q.get("pcaName", ""),
-                    "pca_rdl_quality_uri": quality_uri,
-                    "unit": unit_str,
-                    "symbol": q.get("symbol") or None,
-                    "company_mapping_quality": company_mappings,
-                })
-
-            activities_data = []
-            for a in section.get("activities", []):
-                activity_uri = a.get("pcaUri") or None
-
-                company_mappings = []
-                if a.get("internalName"):
-                    company_mappings.append({
-                        "company_id": str(company_id),
-                        "company_name": company_name,
-                        "company_mapping_potential_name": a.get("internalName", ""),
-                        "company_mapping_potential_uri": a.get("internalUri") or None,
-                        "company_mapping_potential_return_type": a.get("returnType") or None,
-                    })
-
-                if not activity_uri:
-                    # Custom (user-added) item — use "-" sentinel for PCA fields
-                    activities_data.append({
-                        "pca_rdl_function_name": a.get("pcaName") or "-",
-                        "pca_rdl_function_uri": "-",
-                        "company_mapping_potential": company_mappings,
-                    })
-                    continue
-
-                # PCA-linked: enrich with other companies' mappings (all versions, deduplicated)
-                if db and activity_uri:
-                    potential_id_list = [
-                        row.pca_rdl_potential_id
-                        for row in db.query(PCArdlPotential.pca_rdl_potential_id).filter(
-                            PCArdlPotential.pca_rdl_potential_uri == activity_uri
-                        ).all()
-                    ]
-                    if potential_id_list:
-                        other_rows = (
-                            db.query(CompanyMappingPotential, Company)
-                            .join(Company, CompanyMappingPotential.company_id == Company.company_id)
-                            .filter(
-                                CompanyMappingPotential.pca_rdl_potential_id.in_(potential_id_list),
-                                CompanyMappingPotential.company_id != company_id,
-                            )
-                            .order_by(CompanyMappingPotential.create_dt.desc(), CompanyMappingPotential.company_mapping_potential_id.desc())
-                            .all()
-                        )
-                        seen_companies_p: set = set()
-                        for cm, comp in other_rows:
-                            if comp.company_id not in seen_companies_p:
-                                seen_companies_p.add(comp.company_id)
-                                company_mappings.append({
-                                    "company_id": str(comp.company_id),
-                                    "company_name": comp.company_name,
-                                    "company_mapping_potential_name": cm.company_mapping_potential_name,
-                                    "company_mapping_potential_uri": cm.company_mapping_potential_uri,
-                                    "company_mapping_potential_return_type": cm.company_mapping_potential_return_type,
-                                })
-
-                activities_data.append({
-                    "pca_rdl_function_name": a.get("pcaName", ""),
-                    "pca_rdl_function_uri": activity_uri,
-                    "company_mapping_potential": company_mappings,
-                })
-
-            ontology_data.append({
-                "PCA_RDL_Class": class_label or class_uri,
-                "PCA_RDL_Class_URI": class_uri,
-                "Mapped_Data": {
-                    "Quality": qualities_data,
-                    "Activities": activities_data,
-                },
-            })
-
-        return {
-            "Title": document_name,
-            "Version": new_version,
-            "Ontologydata": ontology_data,
-            "Metadata": {
-                "created_by": author_name,
-                "created_date": utcnow().isoformat(),
-                "ontology_version": ontology_version,
-                "previous_version": previous_version,
-            },
-        }
-
-    @staticmethod
     def _insert_versioned_ontology_data(
         db: Session,
         sections: List[Dict[str, Any]],
@@ -351,17 +171,6 @@ class DocumentService:
                 document_id=document.document_id,
                 company_id=company_id,
                 document_version="1.0",
-                content_json={
-                    "Title": document_name,
-                    "Version": "1.0",
-                    "Ontologydata": [],
-                    "Metadata": {
-                        "created_by": None,
-                        "created_date": utcnow().isoformat(),
-                        "ontology_version": ontology_version,
-                        "previous_version": None,
-                    },
-                },
                 ontology_version=ontology_version,
                 create_by=user_id,
             )
@@ -401,17 +210,18 @@ class DocumentService:
         to_date: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Get paginated list of documents for a company."""
-        query = None
+        # status_filter overrides the default; it must not stack on top of it —
+        # ANDing "status == 'active'" with a later "status == status_filter" would
+        # be unsatisfiable for any other status and silently return zero rows.
+        effective_status = status_filter or "active"
+
         if company_id is None:
-            query = db.query(Document).filter(Document.status == "active")
+            query = db.query(Document).filter(Document.status == effective_status)
         else:
             query = db.query(Document).filter(
                 Document.company_id == company_id,
-                Document.status == "active"
+                Document.status == effective_status
             )
-
-        if status_filter:
-            query = query.filter(Document.status == status_filter)
 
         if search:
             query = query.filter(Document.document_name.ilike(f"%{search}%"))
@@ -431,16 +241,18 @@ class DocumentService:
                 logger.warning(f"Invalid to_date passed to document listing: {to_date}")
 
         total = query.count()
-        documents = (
-            query.order_by(desc(Document.update_dt), Document.document_id)
+        # Author/company are fetched via outerjoin in this one query, not a separate
+        # per-row lookup — avoids an N+1 (previously two extra queries per document).
+        rows = (
+            query.outerjoin(User, User.user_id == Document.create_by)
+            .outerjoin(Company, Company.company_id == Document.company_id)
+            .add_columns(User, Company)
+            .order_by(desc(Document.update_dt), Document.document_id)
             .offset(skip).limit(limit).all()
         )
 
         result = []
-        for doc in documents:
-            author = db.query(User).filter(User.user_id == doc.create_by).first()
-            company = db.query(Company).filter(Company.company_id == doc.company_id).first()
-
+        for doc, author, company in rows:
             result.append({
                 "document_id": doc.document_id,
                 "document_name": doc.document_name,
@@ -497,7 +309,9 @@ class DocumentService:
 
     @staticmethod
     def get_document_version(db: Session, document_id: str, version_id: str) -> Optional[Dict[str, Any]]:
-        """Get a specific document version snapshot."""
+        """Get a specific document version, rebuilt from the version-scoped normalized
+        tables. The company is this version's own company (from the DB row, not caller
+        input) — route-level access control already restricts callers to it."""
         version = db.query(DocumentHistory).filter(
             DocumentHistory.document_id == document_id,
             (DocumentHistory.document_history_id == version_id) | (DocumentHistory.document_version == version_id)
@@ -517,7 +331,7 @@ class DocumentService:
             "created_dt": version.create_dt.isoformat(),
             "ontology_version": version.ontology_version,
             "previous_history_id": version.previous_history_id,
-            "content_json": version.content_json,
+            "content_json": DocumentService._build_content_json_from_db(db, version, version.company_id),
         }
 
     @staticmethod
@@ -571,176 +385,108 @@ class DocumentService:
         version: "DocumentHistory",
         company_id: str,
     ) -> Dict[str, Any]:
-        """Rebuild canonical JSON for a specific version using version-scoped normalized rows.
+        """Rebuild the canonical Ontologydata JSON for one version entirely from the
+        version-scoped normalized tables — no stored JSON snapshot is read.
 
-        PCA-linked qualities/activities: aggregate all companies' latest mappings across
-        all version rows with the same URI (cross-company enrichment).
-        Custom items (null URI): load from this version's scoped company mapping rows,
-        matched by internal name; fall back to stored snapshot if DB rows not found.
+        Scoped to a single company: each PCA-linked or custom quality/activity row is
+        joined to that company's own CompanyMappingQuality/CompanyMappingPotential row
+        only (at most one, via the pca_rdl_quality_id/pca_rdl_potential_id FK). Other
+        companies' mappings are never included here — Cross-Company Comparison has its
+        own dedicated, explicitly-scoped endpoints for that.
+
+        Class/quality/activity order is recovered from (create_dt, primary key), the
+        same ordering already relied on by build_export_json; no separate order list
+        needs to be stored.
         """
-        stored = version.content_json or {}
-
-        # Load version-scoped ontology rows → class_uri → ORM row
-        onto_rows = db.query(PCArdlOntology).filter(
-            PCArdlOntology.document_history_id == version.document_history_id
-        ).all()
-        onto_map: Dict[str, Any] = {row.pca_rdl_class_uri: row for row in onto_rows}
+        classes = (
+            db.query(PCArdlOntology)
+            .filter(PCArdlOntology.document_history_id == version.document_history_id)
+            .order_by(PCArdlOntology.create_dt, PCArdlOntology.pca_rdl_id)
+            .all()
+        )
 
         ontology_data = []
-        for item in stored.get("Ontologydata", []):
-            class_uri = item.get("PCA_RDL_Class_URI")
-            onto_row = onto_map.get(class_uri)
-
-            qualities_data = []
-            for q_snap in item.get("Mapped_Data", {}).get("Quality", []):
-                quality_uri = q_snap.get("pca_rdl_quality_uri")
-                is_custom = not quality_uri or quality_uri == "-"
-
-                if not is_custom:
-                    # Cross-company: all versions' quality rows with this URI
-                    quality_id_list = [
-                        row.pca_rdl_quality_id
-                        for row in db.query(PCArdlQuality.pca_rdl_quality_id).filter(
-                            PCArdlQuality.pca_rdl_quality_uri == quality_uri
-                        ).all()
-                    ]
-                    all_maps = (
-                        db.query(CompanyMappingQuality, Company)
-                        .join(Company, CompanyMappingQuality.company_id == Company.company_id)
-                        .filter(CompanyMappingQuality.pca_rdl_quality_id.in_(quality_id_list))
-                        .order_by(CompanyMappingQuality.create_dt.desc(), CompanyMappingQuality.company_mapping_quality_id.desc())
-                        .all()
-                    ) if quality_id_list else []
-                    seen: Dict[str, Any] = {}
-                    for cm, comp in all_maps:
-                        if comp.company_id not in seen:
-                            seen[comp.company_id] = (cm, comp)
-                    mapping_entries = [{
-                        "company_id": str(comp.company_id),
-                        "company_name": comp.company_name,
+        for pca_class in classes:
+            quality_rows = (
+                db.query(PCArdlQuality, CompanyMappingQuality)
+                .outerjoin(
+                    CompanyMappingQuality,
+                    (CompanyMappingQuality.pca_rdl_quality_id == PCArdlQuality.pca_rdl_quality_id)
+                    & (CompanyMappingQuality.company_id == company_id),
+                )
+                .filter(PCArdlQuality.pca_rdl_id == pca_class.pca_rdl_id)
+                .order_by(PCArdlQuality.create_dt, PCArdlQuality.pca_rdl_quality_id)
+                .all()
+            )
+            qualities_data = [
+                {
+                    "pca_rdl_quality_name": pca_quality.pca_rdl_quality_name,
+                    "pca_rdl_quality_uri": pca_quality.pca_rdl_quality_uri,
+                    "unit": pca_quality.pca_rdl_quality_unit_type,
+                    "company_mapping_quality": [{
+                        "company_id": str(cm.company_id),
                         "company_mapping_quality_name": cm.company_mapping_quality_name,
                         "company_mapping_quality_uri": cm.company_mapping_quality_uri,
                         "company_mapping_quality_data_type": cm.company_mapping_quality_data_type,
                         "company_mapping_quality_unit": cm.company_mapping_quality_unit_type,
-                    } for cm, comp in seen.values()]
-                else:
-                    # Custom item: look up version-scoped null-URI quality rows by internal name
-                    mapping_entries = q_snap.get("company_mapping_quality", [])
-                    if onto_row:
-                        snap_iname = ((q_snap.get("company_mapping_quality") or [{}])[0]
-                                      .get("company_mapping_quality_name", ""))
-                        for qr in onto_row.qualities:
-                            if qr.pca_rdl_quality_uri is not None:
-                                continue
-                            db_maps = (
-                                db.query(CompanyMappingQuality, Company)
-                                .join(Company, CompanyMappingQuality.company_id == Company.company_id)
-                                .filter(
-                                    CompanyMappingQuality.pca_rdl_quality_id == qr.pca_rdl_quality_id,
-                                    CompanyMappingQuality.company_mapping_quality_name == snap_iname,
-                                )
-                                .all()
-                            )
-                            if db_maps:
-                                mapping_entries = [{
-                                    "company_id": str(comp.company_id),
-                                    "company_name": comp.company_name,
-                                    "company_mapping_quality_name": cm.company_mapping_quality_name,
-                                    "company_mapping_quality_uri": cm.company_mapping_quality_uri,
-                                    "company_mapping_quality_data_type": cm.company_mapping_quality_data_type,
-                                    "company_mapping_quality_unit": cm.company_mapping_quality_unit_type,
-                                } for cm, comp in db_maps]
-                                break
+                    }] if cm else [],
+                }
+                for pca_quality, cm in quality_rows
+            ]
 
-                qualities_data.append({
-                    "pca_rdl_quality_name": q_snap.get("pca_rdl_quality_name", ""),
-                    "pca_rdl_quality_uri": quality_uri,
-                    "unit": q_snap.get("unit"),
-                    "symbol": q_snap.get("symbol"),
-                    "company_mapping_quality": mapping_entries,
-                })
-
-            raw_activities = (
-                item.get("Mapped_Data", {}).get("Activities")
-                or item.get("Mapped_Data", {}).get("Potential") or []
+            potential_rows = (
+                db.query(PCArdlPotential, CompanyMappingPotential)
+                .outerjoin(
+                    CompanyMappingPotential,
+                    (CompanyMappingPotential.pca_rdl_potential_id == PCArdlPotential.pca_rdl_potential_id)
+                    & (CompanyMappingPotential.company_id == company_id),
+                )
+                .filter(PCArdlPotential.pca_rdl_id == pca_class.pca_rdl_id)
+                .order_by(PCArdlPotential.create_dt, PCArdlPotential.pca_rdl_potential_id)
+                .all()
             )
-            activities_data = []
-            for a_snap in raw_activities:
-                potential_uri = a_snap.get("pca_rdl_function_uri")
-                is_custom = not potential_uri or potential_uri == "-"
-
-                if not is_custom:
-                    potential_id_list = [
-                        row.pca_rdl_potential_id
-                        for row in db.query(PCArdlPotential.pca_rdl_potential_id).filter(
-                            PCArdlPotential.pca_rdl_potential_uri == potential_uri
-                        ).all()
-                    ]
-                    all_maps = (
-                        db.query(CompanyMappingPotential, Company)
-                        .join(Company, CompanyMappingPotential.company_id == Company.company_id)
-                        .filter(CompanyMappingPotential.pca_rdl_potential_id.in_(potential_id_list))
-                        .order_by(CompanyMappingPotential.create_dt.desc(), CompanyMappingPotential.company_mapping_potential_id.desc())
-                        .all()
-                    ) if potential_id_list else []
-                    seen_p: Dict[str, Any] = {}
-                    for cm, comp in all_maps:
-                        if comp.company_id not in seen_p:
-                            seen_p[comp.company_id] = (cm, comp)
-                    mapping_entries = [{
-                        "company_id": str(comp.company_id),
-                        "company_name": comp.company_name,
+            activities_data = [
+                {
+                    "pca_rdl_function_name": pca_potential.pca_rdl_potential_name,
+                    "pca_rdl_function_uri": pca_potential.pca_rdl_potential_uri,
+                    "company_mapping_potential": [{
+                        "company_id": str(cm.company_id),
                         "company_mapping_potential_name": cm.company_mapping_potential_name,
                         "company_mapping_potential_uri": cm.company_mapping_potential_uri,
                         "company_mapping_potential_return_type": cm.company_mapping_potential_return_type,
-                    } for cm, comp in seen_p.values()]
-                else:
-                    mapping_entries = a_snap.get("company_mapping_potential", [])
-                    if onto_row:
-                        snap_iname = ((a_snap.get("company_mapping_potential") or [{}])[0]
-                                      .get("company_mapping_potential_name", ""))
-                        for pr in onto_row.potentials:
-                            if pr.pca_rdl_potential_uri is not None:
-                                continue
-                            db_maps = (
-                                db.query(CompanyMappingPotential, Company)
-                                .join(Company, CompanyMappingPotential.company_id == Company.company_id)
-                                .filter(
-                                    CompanyMappingPotential.pca_rdl_potential_id == pr.pca_rdl_potential_id,
-                                    CompanyMappingPotential.company_mapping_potential_name == snap_iname,
-                                )
-                                .all()
-                            )
-                            if db_maps:
-                                mapping_entries = [{
-                                    "company_id": str(comp.company_id),
-                                    "company_name": comp.company_name,
-                                    "company_mapping_potential_name": cm.company_mapping_potential_name,
-                                    "company_mapping_potential_uri": cm.company_mapping_potential_uri,
-                                    "company_mapping_potential_return_type": cm.company_mapping_potential_return_type,
-                                } for cm, comp in db_maps]
-                                break
-
-                activities_data.append({
-                    "pca_rdl_function_name": a_snap.get("pca_rdl_function_name", ""),
-                    "pca_rdl_function_uri": potential_uri,
-                    "company_mapping_potential": mapping_entries,
-                })
+                    }] if cm else [],
+                }
+                for pca_potential, cm in potential_rows
+            ]
 
             ontology_data.append({
-                "PCA_RDL_Class": item.get("PCA_RDL_Class", ""),
-                "PCA_RDL_Class_URI": class_uri,
+                "PCA_RDL_Class": pca_class.pca_rdl_class,
+                "PCA_RDL_Class_URI": pca_class.pca_rdl_class_uri,
                 "Mapped_Data": {
                     "Quality": qualities_data,
                     "Activities": activities_data,
                 },
             })
 
+        document = db.query(Document).filter(Document.document_id == version.document_id).first()
+        author = db.query(User).filter(User.user_id == version.create_by).first()
+        previous_version = None
+        if version.previous_history_id:
+            previous = db.query(DocumentHistory).filter(
+                DocumentHistory.document_history_id == version.previous_history_id
+            ).first()
+            previous_version = previous.document_version if previous else None
+
         return {
-            "Title": stored.get("Title", ""),
-            "Version": stored.get("Version", ""),
+            "Title": document.document_name if document else "",
+            "Version": version.document_version,
             "Ontologydata": ontology_data,
-            "Metadata": stored.get("Metadata", {}),
+            "Metadata": {
+                "created_by": (author.full_name or author.email) if author else None,
+                "created_date": version.create_dt.isoformat() if version.create_dt else None,
+                "ontology_version": version.ontology_version,
+                "previous_version": previous_version,
+            },
         }
 
     @staticmethod
@@ -785,12 +531,6 @@ class DocumentService:
         if document.company_id != company_id:
             raise PermissionError("Access denied to document")
 
-        # Resolve author and company info for the JSON payload
-        author = db.query(User).filter(User.user_id == user_id).first()
-        company = db.query(Company).filter(Company.company_id == company_id).first()
-        author_name = (author.full_name or author.email) if author else user_id
-        company_name = company.company_name if company else company_id
-
         latest = db.query(DocumentHistory).filter(
             DocumentHistory.document_id == document_id
         ).order_by(desc(DocumentHistory.create_dt), desc(DocumentHistory.document_history_id)).first()
@@ -799,11 +539,9 @@ class DocumentService:
             version_parts = latest.document_version.split(".")
             new_version = f"{int(version_parts[0]) + 1}.0"
             previous_history_id = latest.document_history_id
-            previous_version = latest.document_version
         else:
             new_version = "1.0"
             previous_history_id = None
-            previous_version = None
 
         # Support canonical format (Ontologydata) or legacy format (sections)
         if "Ontologydata" in content_json:
@@ -812,20 +550,22 @@ class DocumentService:
             sections = content_json.get("sections") or []
 
         try:
-            # Step 1: create DocumentHistory with a placeholder so we get document_history_id
+            # Step 1: create the DocumentHistory row so we get document_history_id
             version = DocumentHistory(
                 document_id=document_id,
                 company_id=company_id,
                 document_version=new_version,
                 previous_history_id=previous_history_id,
-                content_json={"Title": document.document_name, "Version": new_version, "Ontologydata": []},
                 ontology_version=ontology_version,
                 create_by=user_id,
             )
             db.add(version)
             db.flush()  # resolves document_history_id
 
-            # Step 2: insert version-scoped normalized rows (now that history_id is known)
+            # Step 2: insert version-scoped normalized rows (now that history_id is known).
+            # This version's canonical content is these rows — there is no separate JSON
+            # snapshot to build; get_document_version/get_latest_document_version rebuild
+            # the canonical view from this same table set on read.
             DocumentService._insert_versioned_ontology_data(
                 db=db,
                 sections=sections,
@@ -835,23 +575,6 @@ class DocumentService:
                 history_id=version.document_history_id,
             )
             db.flush()
-
-            # Step 3: build canonical JSON — current company's rows are now in DB,
-            # so cross-company enrichment query captures them for other companies
-            structured_json = DocumentService._build_content_json(
-                document_name=document.document_name,
-                new_version=new_version,
-                previous_version=previous_version,
-                sections=sections,
-                company_id=company_id,
-                company_name=company_name,
-                author_name=author_name,
-                ontology_version=ontology_version,
-                db=db,
-            )
-
-            # Step 4: update history record with final content
-            version.content_json = structured_json
 
             document.document_version_latest = new_version
             document.update_dt = utcnow()

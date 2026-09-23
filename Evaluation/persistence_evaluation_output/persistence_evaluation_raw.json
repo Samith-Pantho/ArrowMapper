@@ -1,13 +1,12 @@
 {
-  "timestamp": "2026-08-29T20:56:39.905458",
+  "timestamp": "2026-09-23T04:22:44.694786",
   "phases": {
     "setup": {
       "company_id": "5a75d634-c9e3-45fc-96de-90608f5dc735",
-      "company_created": false,
-      "user_email": "persistence-eval-2acfe05e@example.com",
-      "user_id": "c36dc658-1039-416f-82f0-df269b16105e",
-      "document_id": "02a99a41-3bfa-4f19-9ff8-a4646528665e",
-      "document_name": "Persistence Evaluation Doc 3a522a85",
+      "user_email": "a@a.com",
+      "user_id": "29ea3375-7f4e-4a62-8eda-84d64f92d4a1",
+      "document_id": "cddc07f4-6fb5-4c83-bf89-7cb62b0e21d9",
+      "document_name": "Persistence Evaluation Doc 2740d47e",
       "bound_roles": {
         "rotational_speed": {
           "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564",
@@ -235,7 +234,7 @@
       },
       "results": {
         "v1": {
-          "document_history_id": "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04",
+          "document_history_id": "b696881f-6731-45ac-9284-d66d8e0d5473",
           "immutable_match": true,
           "sent_normalized": {
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
@@ -299,7 +298,7 @@
           }
         },
         "v2": {
-          "document_history_id": "dcd7b607-773d-442c-921b-24e8e33932d2",
+          "document_history_id": "1474e07f-8d5f-40b5-adea-2501eb9e228d",
           "immutable_match": true,
           "sent_normalized": {
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
@@ -363,7 +362,7 @@
           }
         },
         "v3": {
-          "document_history_id": "e9a57888-a58c-4ddf-bfbc-0182aa21275b",
+          "document_history_id": "55b6c3ec-bd6d-44ed-bca0-2977bd6d8a29",
           "immutable_match": true,
           "sent_normalized": {
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564": {
@@ -431,51 +430,51 @@
     "phase3_chain_reconstruction": {
       "all_versions": [
         {
-          "document_history_id": "e9a57888-a58c-4ddf-bfbc-0182aa21275b",
+          "document_history_id": "55b6c3ec-bd6d-44ed-bca0-2977bd6d8a29",
           "version": "4.0",
           "company_name": "Company a",
-          "author_name": "Persistence Evaluation User",
-          "created_dt": "2026-08-29T17:56:40.987981",
+          "author_name": "a",
+          "created_dt": "2026-09-23T01:22:29.268432",
           "ontology_version": "0.9.1",
-          "previous_history_id": "dcd7b607-773d-442c-921b-24e8e33932d2"
+          "previous_history_id": "1474e07f-8d5f-40b5-adea-2501eb9e228d"
         },
         {
-          "document_history_id": "dcd7b607-773d-442c-921b-24e8e33932d2",
+          "document_history_id": "1474e07f-8d5f-40b5-adea-2501eb9e228d",
           "version": "3.0",
           "company_name": "Company a",
-          "author_name": "Persistence Evaluation User",
-          "created_dt": "2026-08-29T17:56:40.921741",
+          "author_name": "a",
+          "created_dt": "2026-09-23T01:22:29.241350",
           "ontology_version": "0.9.1",
-          "previous_history_id": "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04"
+          "previous_history_id": "b696881f-6731-45ac-9284-d66d8e0d5473"
         },
         {
-          "document_history_id": "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04",
+          "document_history_id": "b696881f-6731-45ac-9284-d66d8e0d5473",
           "version": "2.0",
           "company_name": "Company a",
-          "author_name": "Persistence Evaluation User",
-          "created_dt": "2026-08-29T17:56:40.821015",
+          "author_name": "a",
+          "created_dt": "2026-09-23T01:22:29.203850",
           "ontology_version": "0.9.1",
-          "previous_history_id": "ae0210ed-61cc-44fa-8bf2-5725218888c3"
+          "previous_history_id": "615b55ee-39c3-4bb6-bf2a-a001a4a11e1e"
         },
         {
-          "document_history_id": "ae0210ed-61cc-44fa-8bf2-5725218888c3",
+          "document_history_id": "615b55ee-39c3-4bb6-bf2a-a001a4a11e1e",
           "version": "1.0",
           "company_name": "Company a",
-          "author_name": "Persistence Evaluation User",
-          "created_dt": "2026-08-29T17:56:40.777917",
+          "author_name": "a",
+          "created_dt": "2026-09-23T01:22:29.177271",
           "ontology_version": "0.9.1",
           "previous_history_id": null
         }
       ],
       "observed_order": [
-        "e9a57888-a58c-4ddf-bfbc-0182aa21275b",
-        "dcd7b607-773d-442c-921b-24e8e33932d2",
-        "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04"
+        "55b6c3ec-bd6d-44ed-bca0-2977bd6d8a29",
+        "1474e07f-8d5f-40b5-adea-2501eb9e228d",
+        "b696881f-6731-45ac-9284-d66d8e0d5473"
       ],
       "expected_order": [
-        "e9a57888-a58c-4ddf-bfbc-0182aa21275b",
-        "dcd7b607-773d-442c-921b-24e8e33932d2",
-        "b22f81e9-d5b2-47a7-b1fd-3cd69ec10d04"
+        "55b6c3ec-bd6d-44ed-bca0-2977bd6d8a29",
+        "1474e07f-8d5f-40b5-adea-2501eb9e228d",
+        "b696881f-6731-45ac-9284-d66d8e0d5473"
       ],
       "chain_reconstruction": "PASS"
     },
@@ -526,33 +525,33 @@
     "phase5_audit_and_atomicity": {
       "success_audit_rows": [
         {
-          "audit_log_id": "77b87240-9c6b-43ac-91ba-4b91384dccd9",
-          "timestamp": "2026-08-29T17:56:41.017739",
-          "user_id": "c36dc658-1039-416f-82f0-df269b16105e",
-          "user_name": "Persistence Evaluation User",
+          "audit_log_id": "01153180-37e3-442d-94ae-000cd96b91e4",
+          "timestamp": "2026-09-23T01:22:29.279876",
+          "user_id": "29ea3375-7f4e-4a62-8eda-84d64f92d4a1",
+          "user_name": "a",
           "actionType": "DOCUMENT_UPDATE",
           "logType": "success",
-          "message": "Updated document \"Persistence Evaluation Doc 3a522a85\" to version 4.0",
+          "message": "Updated document \"Persistence Evaluation Doc 2740d47e\" to version 4.0",
           "ipAddress": null
         },
         {
-          "audit_log_id": "5d9c1ee0-a9e7-4862-b062-3e06509f9b9a",
-          "timestamp": "2026-08-29T17:56:40.969378",
-          "user_id": "c36dc658-1039-416f-82f0-df269b16105e",
-          "user_name": "Persistence Evaluation User",
+          "audit_log_id": "9b070220-bcb6-4292-a6b7-5d34573ed664",
+          "timestamp": "2026-09-23T01:22:29.254258",
+          "user_id": "29ea3375-7f4e-4a62-8eda-84d64f92d4a1",
+          "user_name": "a",
           "actionType": "DOCUMENT_UPDATE",
           "logType": "success",
-          "message": "Updated document \"Persistence Evaluation Doc 3a522a85\" to version 3.0",
+          "message": "Updated document \"Persistence Evaluation Doc 2740d47e\" to version 3.0",
           "ipAddress": null
         },
         {
-          "audit_log_id": "be384d12-557c-427a-9ab8-fd4c086a3432",
-          "timestamp": "2026-08-29T17:56:40.900008",
-          "user_id": "c36dc658-1039-416f-82f0-df269b16105e",
-          "user_name": "Persistence Evaluation User",
+          "audit_log_id": "ce5882e9-32f0-4410-b992-7602ec561592",
+          "timestamp": "2026-09-23T01:22:29.226940",
+          "user_id": "29ea3375-7f4e-4a62-8eda-84d64f92d4a1",
+          "user_name": "a",
           "actionType": "DOCUMENT_UPDATE",
           "logType": "success",
-          "message": "Updated document \"Persistence Evaluation Doc 3a522a85\" to version 2.0",
+          "message": "Updated document \"Persistence Evaluation Doc 2740d47e\" to version 2.0",
           "ipAddress": null
         }
       ],
@@ -564,13 +563,13 @@
       "version_not_persisted": true,
       "error_audit_rows": [
         {
-          "audit_log_id": "f3c18656-c97d-42df-a128-8c9520048a43",
-          "timestamp": "2026-08-29T17:56:41.108610",
-          "user_id": "c36dc658-1039-416f-82f0-df269b16105e",
-          "user_name": "Persistence Evaluation User",
+          "audit_log_id": "92bc2d29-a224-4184-ac2b-fb8e11c87ece",
+          "timestamp": "2026-09-23T01:22:29.394678",
+          "user_id": "29ea3375-7f4e-4a62-8eda-84d64f92d4a1",
+          "user_name": "a",
           "actionType": "DOCUMENT_UPDATE",
           "logType": "error",
-          "message": "Failed to update document \"Persistence Evaluation Doc 3a522a85\" to version ",
+          "message": "Failed to update document \"Persistence Evaluation Doc 2740d47e\" to version ",
           "ipAddress": null
         }
       ],

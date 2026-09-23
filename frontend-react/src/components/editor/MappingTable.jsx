@@ -247,7 +247,7 @@ export const MappingTable = ({
                   ref={isFocused ? focusedRowRef : null}
                   hover
                   selected={!readOnly && isSelected}
-                  sx={row.isMapped && !isFocused ? { backgroundColor: `${MAPPED_ROW_BG} !important` } : undefined}
+                  sx={isSelected && !isFocused ? { backgroundColor: `${MAPPED_ROW_BG} !important` } : undefined}
                 >
                   {!readOnly && (
                     <TableCell sx={{ ...checkboxCellSx, borderRight: '1px solid #e2e8f0' }}>

@@ -58,21 +58,23 @@ jest.mock('../components/editor/OntologySection', () => ({
       <button onClick={() => onAccordionChange(null, true)}>{`Expand ${section.id}`}</button>
       <button onClick={() => onAccordionChange(null, false)}>{`Collapse ${section.id}`}</button>
       <button onClick={() => onQualitySelectionChange(new Set(['q1']))}>{`Select Quality ${section.id}`}</button>
+      <button onClick={() => onQualitySelectionChange(new Set(['q1', 'q2']))}>{`Select Quality All ${section.id}`}</button>
       <button onClick={() => onActivitySelectionChange(new Set(['a1']))}>{`Select Activity ${section.id}`}</button>
       <button
         onClick={() => onSectionLoaded(
           section.id,
           section.pcaClass?.classUri || 'http://x/C1',
           [
-            { id: 'q1', pcaUri: 'http://x/q1', internalName: section.qualities?.length ? 'IQ1-v2' : 'IQ1' },
-            { id: 'q2', pcaUri: 'http://x/q2', internalName: 'IQ2' },
+            // Freshly loaded from GraphDB — nothing selected yet, matching a class that
+            // was never checked/saved before. Re-loading (once qualities are non-empty)
+            // bumps internalName to simulate a field having changed server-side.
+            { id: 'q1', pcaUri: 'http://x/q1', internalName: section.qualities?.length ? 'IQ1-v2' : 'IQ1', selected: false },
+            { id: 'q2', pcaUri: 'http://x/q2', internalName: 'IQ2', selected: false },
           ],
           [
-            { id: 'a1', pcaUri: 'http://x/a1', internalName: 'IA1' },
-            { id: 'a2', pcaUri: 'http://x/a2', internalName: 'IA2' },
+            { id: 'a1', pcaUri: 'http://x/a1', internalName: 'IA1', selected: false },
+            { id: 'a2', pcaUri: 'http://x/a2', internalName: 'IA2', selected: false },
           ],
-          ['q1'],
-          ['a1'],
         )}
       >
         {`Load Section ${section.id}`}
@@ -81,9 +83,8 @@ jest.mock('../components/editor/OntologySection', () => ({
         onClick={() => onSectionLoaded(
           section.id,
           section.pcaClass?.classUri || 'http://x/C1',
-          [{}], // row missing pcaUri/internalName entirely
+          [{}], // row missing pcaUri/internalName/selected entirely
           [{}],
-          // autoQIds/autoAIds omitted entirely (undefined, not just empty arrays)
         )}
       >
         {`Load Section (sparse) ${section.id}`}
@@ -157,6 +158,10 @@ beforeEach(() => {
   useDocumentStore.setState({
     sections: [], validationResults: null, documentId: null, lastKnownVersion: null, viewingHistorical: false,
   });
+  // loadDocument() dynamically retargets the persist key per (document, latest-version) —
+  // reset to the base per-user key before each test so `previousKey` comparisons inside
+  // pointDraftAtVersion are deterministic regardless of what an earlier test in this file did.
+  useDocumentStore.persist.setOptions({ name: 'document-draft::anonymous' });
   documentsAPI.getDocument.mockResolvedValue({
     data: { document_id: 'd1', document_name: 'My Doc', current_version: '1.0' },
   });
@@ -408,11 +413,14 @@ describe('DocumentWorkspace', () => {
 
       await user.click(screen.getByRole('button', { name: /simulate edit/i }));
       await user.click(screen.getByRole('button', { name: 'Load Section section1' }));
+      // Loading a class with nothing selected yet isn't itself a change; tick a row first.
+      await user.click(screen.getByRole('button', { name: 'Select Quality section1' }));
+      await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
       await user.click(screen.getByRole('button', { name: /validate/i }));
       await waitFor(() => expect(saveButton()).toBeEnabled());
 
-      // Ticking a row changes what would be saved, even though no field was edited.
-      await user.click(screen.getByRole('button', { name: 'Select Quality section1' }));
+      // Ticking another row changes what would be saved, even though no field was edited.
+      await user.click(screen.getByRole('button', { name: 'Select Quality All section1' }));
       await waitFor(() => expect(saveButton()).toBeDisabled());
 
       await user.click(screen.getByRole('button', { name: /validate/i }));
@@ -611,7 +619,7 @@ describe('DocumentWorkspace — section CRUD and drag reorder', () => {
 });
 
 describe('DocumentWorkspace — selection, section-loaded baseline, and validation staleness', () => {
-  test('selecting quality rows filters the payload sent to validateAll while activities stay unfiltered', async () => {
+  test('selecting a quality row changes only the quality payload sent to validateAll; activities keep their own (unselected) state', async () => {
     const user = userEvent.setup();
     validationAPI.validateAll.mockResolvedValue({
       data: {
@@ -626,8 +634,8 @@ describe('DocumentWorkspace — selection, section-loaded baseline, and validati
 
     await user.click(screen.getByRole('button', { name: /simulate edit/i }));
     await user.click(screen.getByRole('button', { name: 'Load Section section1' }));
-    // Only select a quality subset — leaves the activity selection mismatched from the
-    // baseline recorded by handleSectionLoaded, which is what keeps hasChanges true here.
+    // Loaded rows all start unselected; ticking q1 alone is a real change (enables
+    // Validate) and leaves the (still unselected) activities untouched.
     await user.click(screen.getByRole('button', { name: 'Select Quality section1' }));
 
     await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
@@ -637,10 +645,10 @@ describe('DocumentWorkspace — selection, section-loaded baseline, and validati
     const payload = validationAPI.validateAll.mock.calls[0][0];
     const section = payload.sections.find((s) => s.id === 'section1');
     expect(section.qualities.map((q) => q.id)).toEqual(['q1']);
-    expect(section.activities.map((a) => a.id)).toEqual(['a1', 'a2']);
+    expect(section.activities.map((a) => a.id)).toEqual([]);
   });
 
-  test('selecting activity rows filters the payload while qualities stay unfiltered', async () => {
+  test('selecting an activity row changes only the activity payload; qualities keep their own (unselected) state', async () => {
     const user = userEvent.setup();
     validationAPI.validateAll.mockResolvedValue({
       data: {
@@ -664,7 +672,7 @@ describe('DocumentWorkspace — selection, section-loaded baseline, and validati
     const payload = validationAPI.validateAll.mock.calls[0][0];
     const section = payload.sections.find((s) => s.id === 'section1');
     expect(section.activities.map((a) => a.id)).toEqual(['a1']);
-    expect(section.qualities.map((q) => q.id)).toEqual(['q1', 'q2']);
+    expect(section.qualities.map((q) => q.id)).toEqual([]);
   });
 
   test('validation becomes stale after sections change again post-validation', async () => {
@@ -682,6 +690,9 @@ describe('DocumentWorkspace — selection, section-loaded baseline, and validati
 
     await user.click(screen.getByRole('button', { name: /simulate edit/i }));
     await user.click(screen.getByRole('button', { name: 'Load Section section1' }));
+    // Loading a class with nothing selected yet isn't itself a change; tick a row first.
+    await user.click(screen.getByRole('button', { name: 'Select Quality section1' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: /validate/i }));
     await waitFor(() => expect(validationAPI.validateAll).toHaveBeenCalledTimes(1));
 
@@ -760,6 +771,10 @@ describe('DocumentWorkspace — save flow', () => {
 
     await user.click(screen.getByRole('button', { name: /simulate edit/i }));
     await user.click(screen.getByRole('button', { name: 'Load Section section1' }));
+    // Loaded rows start unselected; tick q1/a1 so they're the ones sent in the payload.
+    await user.click(screen.getByRole('button', { name: 'Select Quality section1' }));
+    await user.click(screen.getByRole('button', { name: 'Select Activity section1' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: /validate/i }));
     await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
 
@@ -833,8 +848,10 @@ describe('DocumentWorkspace — save flow', () => {
     renderWorkspace();
     await screen.findAllByTestId('ontology-section');
 
-    // Content already exists (stub-loaded); expand+load to create a genuine change, then validate+save
+    // Content already exists (stub-loaded); expand+load, then tick a row to create a
+    // genuine change (loading alone just mirrors the already-saved state), then validate+save
     await user.click(screen.getByRole('button', { name: 'Load Section http://pca/ClassOne' }));
+    await user.click(screen.getByRole('button', { name: 'Select Quality http://pca/ClassOne' }));
     await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: /validate/i }));
     await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
@@ -956,10 +973,10 @@ describe('DocumentWorkspace — version history: select, restore, and comparison
     await screen.findByTestId('ontology-section');
 
     // Give section1 data with a partial selection first, so loadComparisonTarget's
-    // workspace branch resolves it via the "hasData" + selectionMap path (not the
-    // never-expanded apiMappings-stub fallback). section1 selects only activities
-    // (qIds falsy / aIds truthy); a second section selects only qualities (qIds
-    // truthy / aIds falsy) — together this exercises all four filter branches.
+    // workspace branch resolves it via the "hasData" (rows carry their own `selected`
+    // flag) path, not the never-expanded apiMappings-stub fallback. section1 selects
+    // only activities; a second section selects only qualities — together this
+    // exercises both rows-present branches.
     await user.click(screen.getByRole('button', { name: 'Load Section section1' }));
     await user.click(screen.getByRole('button', { name: 'Select Activity section1' }));
     await user.click(screen.getByRole('button', { name: /add ontology section/i }));
@@ -1107,8 +1124,9 @@ describe('DocumentWorkspace — document loading: draft resumption branches', ()
   test('resumes a locally persisted draft as-is when it matches the server version, and save/export payloads fall back correctly for sparse class labels and metadata', async () => {
     const user = userEvent.setup();
     documentsAPI.getDocument.mockResolvedValue({ data: { document_id: 'd1' } }); // no document_name/current_version
-    // getLatestVersion stays rejected (beforeEach default) => serverVersion resolves to null,
-    // matching the seeded lastKnownVersion below — this is what makes the draft "resumable".
+    // getLatestVersion stays rejected (beforeEach default) => latestHistoryId resolves to
+    // null, so pointDraftAtVersion falls back to the base per-user key — the same key this
+    // seeded state already lives under, so it's resumed as-is without a rehydrate wiping it.
     useDocumentStore.setState({
       documentId: 'd1',
       lastKnownVersion: null,
@@ -1124,11 +1142,12 @@ describe('DocumentWorkspace — document loading: draft resumption branches', ()
             id: 'q1', pcaName: 'Q1', pcaUri: 'http://x/q1', symbol: 'T',
             uomLabel: 'Kelvin', uomSymbol: 'K',
             internalName: 'IQ1', internalUri: 'http://int/q1', dataType: 'float', internalUnit: 'K',
+            selected: true,
           },
-          { id: 'q2', pcaName: 'Q2', pcaUri: 'http://x/q2', internalName: '' }, // no mapping -> [] branch
+          { id: 'q2', pcaName: 'Q2', pcaUri: 'http://x/q2', internalName: '', selected: true }, // no mapping -> [] branch
         ],
         activities: [
-          { id: 'a1', pcaName: 'A1', pcaUri: 'http://x/a1', internalName: '' }, // no mapping -> [] branch
+          { id: 'a1', pcaName: 'A1', pcaUri: 'http://x/a1', internalName: '', selected: true }, // no mapping -> [] branch
         ],
       }],
     });
@@ -1220,6 +1239,10 @@ describe('DocumentWorkspace — document loading: draft resumption branches', ()
 
     await user.click(screen.getByRole('button', { name: /simulate edit/i }));
     await user.click(screen.getByRole('button', { name: 'Load Section section1' }));
+    // Loaded rows start unselected; tick q1/a1 so they're the ones sent in the payload.
+    await user.click(screen.getByRole('button', { name: 'Select Quality section1' }));
+    await user.click(screen.getByRole('button', { name: 'Select Activity section1' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: /validate/i }));
     await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: /^save$/i }));
@@ -1272,26 +1295,26 @@ describe('DocumentWorkspace — document loading: draft resumption branches', ()
     expect(useDocumentStore.getState().lastKnownVersion).toBeNull(); // res.data.version ?? null
   });
 
-  test('a locally persisted draft for a stale server version is discarded with a toast, and the fresh server copy loads instead', async () => {
+  test('leftover in-memory sections from a different version are not mistaken for the current version\'s draft', async () => {
+    // The draft is now keyed by (document, latest_document_history_id), so a version
+    // with no draft yet under ITS OWN key must not resume whatever happens to be sitting
+    // in memory from a different version (e.g. another tab having since saved a newer
+    // version, leaving this tab's stale in-memory sections unrelated to what's on disk).
     versionsAPI.getLatestVersion.mockResolvedValue({
-      data: { version: '2.0', content_json: buildOntologydata() },
+      data: { version: '2.0', document_history_id: 'dh-v2', content_json: buildOntologydata() },
     });
     useDocumentStore.setState({
       documentId: 'd1',
-      lastKnownVersion: '1.0', // stale — server has since moved to 2.0
+      lastKnownVersion: '1.0',
       viewingHistorical: false,
       validationResults: null,
       sections: [{
         id: 'stale-section', pcaClass: null, errorCount: 0, warningCount: 0, qualities: [], activities: [],
       }],
     });
-    const toast = require('react-hot-toast');
     renderWorkspace();
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(
-      'A newer version was saved elsewhere. Reloaded the latest version.'
-    ));
-    // Fresh server content rendered, not the stale draft's placeholder section
+    // Fresh server content rendered, not the stale in-memory placeholder section
     expect(await screen.findByText('Class One')).toBeInTheDocument();
     expect(screen.queryByText('stale-section')).not.toBeInTheDocument();
   });
@@ -1322,7 +1345,7 @@ describe('DocumentWorkspace — comparison target: workspace-resolution fallback
     expect(await screen.findByText(/Compare Dialog:/)).toBeInTheDocument();
   });
 
-  test('a loaded section with no explicit row selection compares via the internalName-mapped-rows fallback', async () => {
+  test('a loaded section with no explicit row selection compares without crashing (rows keep their own selected flag)', async () => {
     const user = userEvent.setup();
     versionsAPI.getVersion.mockResolvedValue({ data: { version: '1.0', content_json: buildEmptyOntologydata() } });
     renderWorkspace();

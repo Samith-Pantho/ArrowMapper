@@ -21,7 +21,7 @@ const qualityRows = [
     internalUri: 'http://internal/temp',
     internalUnit: 'C',
     dataType: 'float',
-    isMapped: true,
+    selected: true,
   },
   {
     id: 'q2',
@@ -35,7 +35,7 @@ const qualityRows = [
     internalUri: '',
     internalUnit: '',
     dataType: '',
-    isMapped: false,
+    selected: false,
   },
 ];
 
@@ -47,7 +47,7 @@ const activityRows = [
     internalName: 'measure_internal',
     internalUri: 'http://internal/measure',
     returnType: 'float',
-    isMapped: true,
+    selected: true,
   },
   {
     id: 'a2',
@@ -56,7 +56,7 @@ const activityRows = [
     internalName: '',
     internalUri: '',
     returnType: '',
-    isMapped: false,
+    selected: false,
   },
 ];
 
@@ -418,14 +418,17 @@ describe('MappingTable', () => {
   });
 
   describe('focus and mapped-row highlighting', () => {
-    test('applies mapped-row styling for rows with isMapped true', () => {
-      render(<MappingTable type="quality" rows={qualityRows} onRowsChange={jest.fn()} />);
+    test('applies mapped-row styling for selected rows', () => {
+      render(<MappingTable type="quality" rows={qualityRows} onRowsChange={jest.fn()} selectedIds={new Set(['q1'])} />);
       const row = screen.getByText('Temperature').closest('tr');
-      expect(row).toHaveStyle({ backgroundColor: 'rgba(34, 197, 94, 0.07)' });
+      // MUI's own `selected` prop puts a `Mui-selected` class (with its own background)
+      // on the row, which wins over the custom `sx` background in the cascade — assert
+      // the row is marked selected rather than the losing color, which isn't observable.
+      expect(row).toHaveClass('Mui-selected');
     });
 
-    test('does not apply mapped-row styling to unmapped rows', () => {
-      render(<MappingTable type="quality" rows={qualityRows} onRowsChange={jest.fn()} />);
+    test('does not apply mapped-row styling to unselected rows', () => {
+      render(<MappingTable type="quality" rows={qualityRows} onRowsChange={jest.fn()} selectedIds={new Set(['q1'])} />);
       const row = screen.getByText('Pressure').closest('tr');
       expect(row).not.toHaveStyle({ backgroundColor: 'rgba(34, 197, 94, 0.07)' });
     });

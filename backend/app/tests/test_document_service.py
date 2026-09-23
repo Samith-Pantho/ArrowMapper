@@ -145,25 +145,41 @@ class TestDocumentService:
         assert db_document.status == "active"
 
     def test_immutable_versions(self, test_db: Session, test_user, test_company):
-        """Test that document versions are immutable."""
+        """Each version's rows are scoped by document_history_id — saving a later
+        version must not change what an earlier version's rebuild returns."""
         document = DocumentService.create_document(
             test_db, "Immutable Test", test_company.company_id, test_user.user_id
         )
+        doc_id = document["document_id"]
 
-        v1 = test_db.query(DocumentHistory).filter(
-            DocumentHistory.document_id == document["document_id"],
-            DocumentHistory.document_version == "1.0"
-        ).first()
-
-        original_content = v1.content_json
-
-        DocumentService.save_document_version(
-            test_db, document["document_id"], test_company.company_id,
-            test_user.user_id, {"sections": []}
+        v2 = DocumentService.save_document_version(
+            test_db, doc_id, test_company.company_id, test_user.user_id, {"sections": [{
+                "pcaClass": {"classUri": "http://x/class1", "classLabel": "Class One"},
+                "qualities": [{
+                    "pcaUri": "http://x/q1", "pcaName": "Quality One",
+                    "internalName": "OriginalName", "internalUri": "http://a/original",
+                    "dataType": "float", "internalUnit": "C",
+                }],
+                "activities": [],
+            }]}
         )
 
-        test_db.refresh(v1)
-        assert v1.content_json == original_content
+        # A later version remaps the same PCA property to a different internal name.
+        DocumentService.save_document_version(
+            test_db, doc_id, test_company.company_id, test_user.user_id, {"sections": [{
+                "pcaClass": {"classUri": "http://x/class1", "classLabel": "Class One"},
+                "qualities": [{
+                    "pcaUri": "http://x/q1", "pcaName": "Quality One",
+                    "internalName": "ChangedName", "internalUri": "http://a/changed",
+                    "dataType": "float", "internalUnit": "C",
+                }],
+                "activities": [],
+            }]}
+        )
+
+        v2_reloaded = DocumentService.get_document_version(test_db, doc_id, v2.document_history_id)
+        v2_mapping = v2_reloaded["content_json"]["Ontologydata"][0]["Mapped_Data"]["Quality"][0]["company_mapping_quality"][0]
+        assert v2_mapping["company_mapping_quality_name"] == "OriginalName"
 
     # ------------------------------------------------------------------
     # create_document — error branches
@@ -231,6 +247,30 @@ class TestDocumentService:
         )
         assert result["total"] >= 1
         assert all(d["status"] == "active" for d in result["documents"])
+
+    def test_get_documents_status_filter_overrides_default_not_stacked(
+        self, test_db: Session, test_user, test_company
+    ):
+        """status_filter must replace the 'active' default, not AND with it — otherwise
+        no non-active status is ever satisfiable (status == 'active' AND status == X)."""
+        doc = DocumentService.create_document(
+            test_db, "Archived Filter Doc", test_company.company_id, test_user.user_id
+        )
+        DocumentService.archive_document(
+            test_db, doc["document_id"], test_company.company_id, test_user.user_id
+        )
+
+        archived = DocumentService.get_documents(
+            test_db, test_company.company_id, 0, 10, status_filter="archived"
+        )
+        assert archived["total"] >= 1
+        assert all(d["status"] == "archived" for d in archived["documents"])
+        assert any(d["document_id"] == doc["document_id"] for d in archived["documents"])
+
+        active = DocumentService.get_documents(
+            test_db, test_company.company_id, 0, 10, status_filter="active"
+        )
+        assert all(d["document_id"] != doc["document_id"] for d in active["documents"])
 
     def test_get_documents_search_filter(self, test_db: Session, test_user, test_company):
         DocumentService.create_document(
@@ -369,7 +409,7 @@ class TestDocumentService:
         def boom(**kwargs):
             raise RuntimeError("build failure")
 
-        monkeypatch.setattr(DocumentService, "_build_content_json", boom)
+        monkeypatch.setattr(DocumentService, "_insert_versioned_ontology_data", boom)
 
         with pytest.raises(RuntimeError):
             DocumentService.save_document_version(
@@ -524,18 +564,21 @@ class TestDocumentService:
         )
         assert v2.document_version == "2.0"
 
-        stored_content = v2.content_json
+        v2_rebuilt = DocumentService.get_document_version(test_db, doc_a["document_id"], v2.document_history_id)
+        stored_content = v2_rebuilt["content_json"]
         assert len(stored_content["Ontologydata"]) == 1  # the empty section was skipped
 
+        # Own-company scoping: Company A's rebuild must carry only Company A's mapping,
+        # never Company B's, even though both companies mapped the same PCA URI.
         quality1 = stored_content["Ontologydata"][0]["Mapped_Data"]["Quality"][0]
-        company_names = {m["company_name"] for m in quality1["company_mapping_quality"]}
-        assert "Test Company" in company_names
-        assert "Company B" in company_names
+        quality1_mapping = quality1["company_mapping_quality"]
+        assert len(quality1_mapping) == 1
+        assert quality1_mapping[0]["company_mapping_quality_name"] == "TempA"
 
         activity1 = stored_content["Ontologydata"][0]["Mapped_Data"]["Activities"][0]
-        activity_company_names = {m["company_name"] for m in activity1["company_mapping_potential"]}
-        assert "Test Company" in activity_company_names
-        assert "Company B" in activity_company_names
+        activity1_mapping = activity1["company_mapping_potential"]
+        assert len(activity1_mapping) == 1
+        assert activity1_mapping[0]["company_mapping_potential_name"] == "ActA"
 
         # Round-trip: feed the canonical (Ontologydata) output back in as input for a new version.
         v3 = DocumentService.save_document_version(
@@ -577,6 +620,41 @@ class TestDocumentService:
 
         # Unknown document → None.
         assert DocumentService.get_export_json(test_db, "nonexistent-doc") is None
+
+    def test_custom_items_with_duplicate_internal_names_disambiguated_by_row(
+        self, test_db: Session, test_user, test_company
+    ):
+        """Two custom (no PCA URI) quality rows in the same class sharing the same
+        internal mapping name must each keep their own distinct data — the rebuild
+        joins on pca_rdl_quality_id (a real 1:1 FK per row), not by matching names,
+        so there is no risk of one row's mapping being duplicated onto the other."""
+        document = DocumentService.create_document(
+            test_db, "Duplicate Name Doc", test_company.company_id, test_user.user_id
+        )
+        version = DocumentService.save_document_version(
+            test_db, document["document_id"], test_company.company_id, test_user.user_id, {"sections": [{
+                "pcaClass": {"classUri": "http://x/class1", "classLabel": "Class One"},
+                "qualities": [
+                    {
+                        "pcaUri": "", "pcaName": "",
+                        "internalName": "SameName", "internalUri": "http://a/first",
+                        "dataType": "float", "internalUnit": "C",
+                    },
+                    {
+                        "pcaUri": "", "pcaName": "",
+                        "internalName": "SameName", "internalUri": "http://a/second",
+                        "dataType": "int", "internalUnit": "F",
+                    },
+                ],
+                "activities": [],
+            }]}
+        )
+
+        rebuilt = DocumentService.get_document_version(test_db, document["document_id"], version.document_history_id)
+        qualities = rebuilt["content_json"]["Ontologydata"][0]["Mapped_Data"]["Quality"]
+        assert len(qualities) == 2
+        uris = {q["company_mapping_quality"][0]["company_mapping_quality_uri"] for q in qualities}
+        assert uris == {"http://a/first", "http://a/second"}
 
     # ------------------------------------------------------------------
     # build_export_json / get_export_json — relational rebuild

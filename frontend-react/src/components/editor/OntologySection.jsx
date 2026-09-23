@@ -99,7 +99,10 @@ export const OntologySection = ({
             internalUri: saved?.internalUri || '',
             internalUnit: saved?.internalUnit || '',
             dataType: saved?.dataType || '',
-            isMapped: !!(saved?.internalName),
+            // `saved` already carries an explicit `selected` flag, computed once wherever
+            // the row's data came from (a resumed draft's own checkbox state, or derived
+            // from the server's saved Mapped_Data) — trust it as-is rather than re-deriving.
+            selected: !!saved?.selected,
           };
         });
 
@@ -112,7 +115,7 @@ export const OntologySection = ({
             internalName: saved?.internalName || '',
             internalUri: saved?.internalUri || '',
             returnType: saved?.returnType || '',
-            isMapped: !!(saved?.internalName),
+            selected: !!saved?.selected,
           };
         });
 
@@ -132,7 +135,7 @@ export const OntologySection = ({
               internalUri: q.internalUri || '',
               internalUnit: q.internalUnit || '',
               dataType: q.dataType || '',
-              isMapped: !!(q.internalName),
+              selected: !!q.selected,
             }));
           loadedQualities.push(...customQualities);
 
@@ -145,32 +148,26 @@ export const OntologySection = ({
               internalName: a.internalName || '',
               internalUri: a.internalUri || '',
               returnType: a.returnType || '',
-              isMapped: !!(a.internalName),
+              selected: !!a.selected,
             }));
           loadedActivities.push(...customActivities);
         }
 
         hasLoadedRef.current = true;
 
-        // In read-only (previous version) mode, only show properties that were mapped
-        const finalQualities = readOnly ? loadedQualities.filter((q) => q.isMapped) : loadedQualities;
-        const finalActivities = readOnly ? loadedActivities.filter((a) => a.isMapped) : loadedActivities;
-
-        // Compute auto-selected IDs before notifying parent so baseline can be set atomically
-        const mappedQIds = new Set(finalQualities.filter((q) => q.isMapped).map((q) => q.id));
-        const mappedAIds = new Set(finalActivities.filter((a) => a.isMapped).map((a) => a.id));
+        // In read-only (previous version) mode, only show properties that were selected
+        const finalQualities = readOnly ? loadedQualities.filter((q) => q.selected) : loadedQualities;
+        const finalActivities = readOnly ? loadedActivities.filter((a) => a.selected) : loadedActivities;
 
         if (onSectionLoaded && preloadedApiMappings !== null) {
-          // Lazy-load path: parent handles store update + baseline (incl. selection baseline)
-          onSectionLoaded(sectionRef.current.id, classUri, finalQualities, finalActivities, mappedQIds, mappedAIds);
+          // Lazy-load path: parent handles the store update + baseline. Each row already
+          // carries its own `selected` flag, so there's no separate selection to report.
+          onSectionLoaded(sectionRef.current.id, classUri, finalQualities, finalActivities);
         } else {
           // User-changed-class path: update directly (counts as a user change)
           onChangeState('qualities', finalQualities);
           onChangeState('activities', finalActivities);
         }
-
-        if (mappedQIds.size > 0) onQualitySelectionChange?.(mappedQIds);
-        if (mappedAIds.size > 0) onActivitySelectionChange?.(mappedAIds);
       })
       .catch((err) => console.error('Failed to load class mappings', err))
       .finally(() => {

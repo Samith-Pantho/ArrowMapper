@@ -33,7 +33,6 @@ def _seed_comparison_data(db: Session, company: Company, user: User):
         document_id=document.document_id,
         company_id=company.company_id,
         document_version="1.0",
-        content_json={"Title": document.document_name},
         create_by=user.user_id,
     )
     db.add(history)

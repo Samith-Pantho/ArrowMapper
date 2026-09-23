@@ -15,9 +15,11 @@ Fully automated against the live running system:
      sent alongside the document_history_id the server returns.
   3. Fetches each version back and checks that what's stored matches what
      was sent (byte-for-byte on the fields the client controls, after
-     normalising server-added fields: timestamps, history ids, and
-     cross-company mapping enrichment the backend adds when building the
-     canonical JSON).
+     normalising server-added fields: timestamps and history ids). The
+     canonical JSON is rebuilt on every read from the version-scoped
+     normalized tables (pca_rdl_ontology/quality/potential,
+     company_mapping_quality/potential) and is scoped to the caller's own
+     company only — no other tenant's mapping data is ever included.
   4. Reconstructs the version chain by walking previous_history_id backwards
      from the latest version and checks the order.
   5. Replicates the frontend's diffRowSet classification
@@ -227,7 +229,10 @@ def normalize_sent(quality_rows):
 
 def normalize_stored(version_response, company_id):
     """GET .../versions/{id} content_json -> dict keyed by pcaUri, same shape as normalize_sent,
-    stripping server-added fields (timestamps, history ids, other companies' mapping enrichment)."""
+    stripping server-added fields (timestamps, history ids). company_mapping_quality is
+    rebuilt server-side from CompanyMappingQuality scoped to the caller's own company, so
+    it holds at most one entry; the company_id filter below is a belt-and-braces check
+    that it's the right one, not a workaround for other tenants' data being present."""
     out = {}
     ontology_data = (version_response.get("content_json") or {}).get("Ontologydata", [])
     for section in ontology_data:

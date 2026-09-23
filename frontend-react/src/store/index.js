@@ -4,20 +4,32 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { authAPI } from '../api/client';
 import { idbStorage } from './idbStorage';
 
-// Scopes the IndexedDB draft to the current user (sessionStorage's 'user' entry is
-// authoritative and synchronous, so this can run at module load before restoreAuth()
-// has finished) so a shared machine never shows one user's in-progress draft to another.
-const getDraftStorageKey = () => {
+// sessionStorage's 'user' entry is authoritative and synchronous, so this can run at
+// module load before restoreAuth() has finished.
+const getCurrentUserId = () => {
   try {
     const raw = sessionStorage.getItem('user');
     const user = raw ? JSON.parse(raw) : null;
-    return user?.user_id ? `document-draft::${user.user_id}` : 'document-draft::anonymous';
+    return user?.user_id || 'anonymous';
   } catch {
-    return 'document-draft::anonymous';
+    return 'anonymous';
   }
 };
 
-// Points the document draft at the (now-known) current user's IndexedDB key and
+// Base per-user key, used before any document is open (or once one is closed).
+// Scoped to the user so a shared machine never shows one user's draft to another.
+const getDraftStorageKey = () => `document-draft::${getCurrentUserId()}`;
+
+// One IndexedDB slot per (user, document, latest-server-version) triple. Keying on the
+// server's current latest_document_history_id — rather than one shared slot per document —
+// means a reload never has to guess whether a resumed draft still matches the server: the
+// key itself IS the answer. A hit means "this is exactly the draft for what's on the server
+// right now"; a miss means "no local edits exist for this version yet", so the caller falls
+// back to rebuilding from the server's content_json.
+const getVersionDraftKey = (documentId, latestHistoryId) =>
+  `document-draft::${getCurrentUserId()}::${documentId}::${latestHistoryId}`;
+
+// Points the document draft at the (now-known) current user's base IndexedDB key and
 // loads it. Fire-and-forget — components gate on useDocumentStore.persist.hasHydrated()
 // rather than blocking auth flows on an IndexedDB read.
 const retargetDocumentDraft = () => {
@@ -25,6 +37,30 @@ const retargetDocumentDraft = () => {
   useDocumentStore.persist.rehydrate().catch((err) => {
     console.error('Failed to rehydrate document draft', err);
   });
+};
+
+// Points the document draft at the slot for one specific (document, latest-version) pair.
+// By default also rehydrates from it (used on document load, to check for an existing
+// draft before deciding whether to resume it or rebuild from the server). Pass
+// `rehydrate: false` right after a save, when the current in-memory sections ARE the new
+// latest version and must not be overwritten by whatever (nothing, normally) already sits
+// under the new key — the next edit will persist them there.
+export const pointDraftAtVersion = async (documentId, latestHistoryId, { rehydrate = true } = {}) => {
+  const key = (documentId && latestHistoryId)
+    ? getVersionDraftKey(documentId, latestHistoryId)
+    : getDraftStorageKey();
+  const previousKey = useDocumentStore.persist.getOptions().name;
+  useDocumentStore.persist.setOptions({ name: key });
+  if (rehydrate && key !== previousKey) {
+    // rehydrate() only overwrites state when the target key actually has something
+    // stored — if it doesn't (no draft yet for this version), it's a no-op and would
+    // otherwise leave whatever is currently in memory from the PREVIOUS key in place,
+    // which could be misread as "this version's own draft" (e.g. another tab's newer
+    // save leaving this tab's stale unsaved edits sitting in memory). Clear first so a
+    // miss reliably lands on an empty, unambiguous "no draft" state.
+    useDocumentStore.setState({ documentId: null, sections: [], validationResults: null });
+    await useDocumentStore.persist.rehydrate();
+  }
 };
 
 const deriveSectionCountsFromValidation = (validationResults, sections = []) => {

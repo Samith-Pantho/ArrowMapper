@@ -22,7 +22,7 @@ import { SaveConfirmationDialog } from '../components/editor/SaveConfirmationDia
 import { VersionComparisonDialog } from '../components/editor/VersionComparisonDialog';
 import { CrossCompanyComparison } from './CrossCompanyComparison';
 import { documentsAPI, versionsAPI, validationAPI } from '../api/client';
-import { useDocumentStore, useAuthStore, useDocumentDraftHydrated } from '../store';
+import { useDocumentStore, useAuthStore, useDocumentDraftHydrated, pointDraftAtVersion } from '../store';
 import toast from 'react-hot-toast';
 
 function TabPanel({ children, value, index, ...rest }) {
@@ -62,18 +62,20 @@ export const DocumentWorkspace = () => {
   const applyValidationResults = useDocumentStore((state) => state.applyValidationResults);
   const openDocumentDraft = useDocumentStore((state) => state.openDocument);
   const setSavedDraftVersion = useDocumentStore((state) => state.setSavedVersion);
-  const clearDocumentDraft = useDocumentStore((state) => state.clearDraft);
   const setDraftViewingHistorical = useDocumentStore((state) => state.setViewingHistorical);
 
-  // Per-section selection state: { [sectionId]: { qualityIds: Set, activityIds: Set } }
-  const [selectionMap, setSelectionMap] = useState({});
+  // `selected` lives directly on each quality/activity row (persisted with it), so the
+  // checkbox Set MappingTable expects is just a derived view over the current rows —
+  // no separate selection state to keep in sync.
+  const getSelectedQualityIds = (section) =>
+    new Set((section.qualities || []).filter((q) => q.selected).map((q) => q.id));
+  const getSelectedActivityIds = (section) =>
+    new Set((section.activities || []).filter((a) => a.selected).map((a) => a.id));
 
   // API mapping data per classUri — used for lazy-load pre-population
   const [apiMappings, setApiMappings] = useState({});
-  // Baseline of internal mapping fields only (used for hasChanges)
+  // Baseline of internal mapping fields + selection (used for hasChanges)
   const baselineInternalRef = useRef(null);
-  // Baseline selection state per section (sectionId → { q: string[], a: string[] })
-  const baselineSelectionRef = useRef({});
   // Original apiMappings from latest version load — restored when leaving historical view
   const originalApiMappingsRef = useRef({});
   // Tracks viewingHistoricalVersion without needing it as a useCallback dep
@@ -136,6 +138,15 @@ export const DocumentWorkspace = () => {
             (cm) => cm.company_id === String(user?.company_id)
           ) || q.company_mapping_quality?.[0];
           const pcaUri = norm(q.pca_rdl_quality_uri);
+          const internalName = ownMapping?.company_mapping_quality_name || '';
+          const internalUri = ownMapping?.company_mapping_quality_uri || '';
+          const dataType = ownMapping?.company_mapping_quality_data_type || '';
+          // A PCA-linked row's mere presence in Mapped_Data.Quality means it was checked
+          // last save, regardless of whether internal fields ended up filled in. A custom
+          // row (no real pcaUri) has no such presence signal — the row exists purely
+          // because it was in the same array — so it counts as selected only if it
+          // actually carries some internal data.
+          const selected = pcaUri ? true : !!(internalName || internalUri || dataType);
           return {
             id: pcaUri || `q-${index}-${qi}`,
             pcaName: norm(q.pca_rdl_quality_name),
@@ -144,10 +155,11 @@ export const DocumentWorkspace = () => {
             uom: q.uom || '',
             uomLabel: q.uomLabel || '',
             uomSymbol: q.unit || '',
-            internalName: ownMapping?.company_mapping_quality_name || '',
-            internalUri: ownMapping?.company_mapping_quality_uri || '',
+            internalName,
+            internalUri,
             internalUnit: ownMapping?.company_mapping_quality_unit || '',
-            dataType: ownMapping?.company_mapping_quality_data_type || '',
+            dataType,
+            selected,
           };
         }),
         activities: (item.Mapped_Data?.Activities || item.Mapped_Data?.Potential || []).map((p, pi) => {
@@ -155,13 +167,18 @@ export const DocumentWorkspace = () => {
             (cm) => cm.company_id === String(user?.company_id)
           ) || p.company_mapping_potential?.[0];
           const pcaUri = norm(p.pca_rdl_function_uri);
+          const internalName = ownMapping?.company_mapping_potential_name || '';
+          const internalUri = ownMapping?.company_mapping_potential_uri || '';
+          const returnType = ownMapping?.company_mapping_potential_return_type || '';
+          const selected = pcaUri ? true : !!(internalName || internalUri || returnType);
           return {
             id: pcaUri || `a-${index}-${pi}`,
             pcaName: norm(p.pca_rdl_function_name),
             pcaUri,
-            internalName: ownMapping?.company_mapping_potential_name || '',
-            internalUri: ownMapping?.company_mapping_potential_uri || '',
-            returnType: ownMapping?.company_mapping_potential_return_type || '',
+            internalName,
+            internalUri,
+            returnType,
+            selected,
           };
         }),
       }));
@@ -175,8 +192,10 @@ export const DocumentWorkspace = () => {
   }, []);
 
 
-  // Captures only user-editable internal mapping fields per section, keyed by classUri.
-  // Used for hasChanges so that lazy-loading PCA data from GraphDB doesn't count as a change.
+  // Captures the user-editable internal mapping fields AND selection state per section,
+  // keyed by classUri. `selected` lives on each row now (not a separate selection map), so
+  // folding it into this same snapshot is what makes hasChanges pick up checkbox toggles
+  // without a second baseline to keep in sync.
   const computeInternalBaseline = useCallback((secs) => {
     const result = {};
     (secs || []).forEach((sec) => {
@@ -189,50 +208,35 @@ export const DocumentWorkspace = () => {
           internalUri: q.internalUri || '',
           internalUnit: q.internalUnit || '',
           dataType: q.dataType || '',
+          selected: !!q.selected,
         })),
         activities: (sec.activities || []).map((a) => ({
           pcaUri: a.pcaUri || '',
           internalName: a.internalName || '',
           internalUri: a.internalUri || '',
           returnType: a.returnType || '',
+          selected: !!a.selected,
         })),
       };
     });
     return result;
   }, []);
 
-  // Serializes selectionMap Sets → sorted arrays, omitting sections with no selections
-  const serializeSelectionMap = (selMap) => {
-    const result = {};
-    Object.entries(selMap).forEach(([sid, sel]) => {
-      const q = [...(sel.qualityIds || [])].sort();
-      const a = [...(sel.activityIds || [])].sort();
-      if (q.length || a.length) result[sid] = { q, a };
-    });
-    return result;
-  };
-
-  // True when any internal mapping field OR selection differs from the last loaded/saved state
-  const hasChanges = baselineInternalRef.current !== null && (
-    JSON.stringify(computeInternalBaseline(sections)) !== JSON.stringify(baselineInternalRef.current) ||
-    JSON.stringify(serializeSelectionMap(selectionMap)) !== JSON.stringify(baselineSelectionRef.current)
-  );
+  // True when any internal mapping field or selection differs from the last loaded/saved state
+  const hasChanges = baselineInternalRef.current !== null &&
+    JSON.stringify(computeInternalBaseline(sections)) !== JSON.stringify(baselineInternalRef.current);
 
   // Build section payload with only selected rows; custom items (no pcaUri) always included.
   // No "nothing selected yet -> send everything" fallback: an untouched checkbox column
   // renders every row unchecked, so it must filter down to nothing (bar customs), same as
   // a column the user explicitly cleared.
   const buildFilteredSections = useCallback(() => {
-    return sections.map((section) => {
-      const qIds = selectionMap[section.id]?.qualityIds || new Set();
-      const aIds = selectionMap[section.id]?.activityIds || new Set();
-      return {
-        ...section,
-        qualities: (section.qualities || []).filter((q) => qIds.has(q.id) || !q.pcaUri),
-        activities: (section.activities || []).filter((a) => aIds.has(a.id) || !a.pcaUri),
-      };
-    });
-  }, [sections, selectionMap]);
+    return sections.map((section) => ({
+      ...section,
+      qualities: (section.qualities || []).filter((q) => q.selected || !q.pcaUri),
+      activities: (section.activities || []).filter((a) => a.selected || !a.pcaUri),
+    }));
+  }, [sections]);
 
   // What a validation run vouches for. `payload` is exactly what Validate sends and Save
   // persists (selection applied, validation-derived status/counts left out), so any
@@ -294,19 +298,29 @@ export const DocumentWorkspace = () => {
     focusClearTimer.current = setTimeout(() => setFocusedCell(null), 3000);
   }, []);
 
-  // Selection handlers
+  // Selection handlers — MappingTable works in terms of a Set of selected row ids;
+  // translate that back into each row's own `selected` flag, which is what's persisted.
   const handleQualitySelectionChange = useCallback((sectionId, ids) => {
-    setSelectionMap((prev) => ({ ...prev, [sectionId]: { ...prev[sectionId], qualityIds: ids } }));
-  }, []);
+    const section = sections.find((s) => s.id === sectionId);
+    if (!section) return;
+    updateStoreSection(sectionId, {
+      qualities: (section.qualities || []).map((q) => ({ ...q, selected: ids.has(q.id) })),
+    });
+  }, [sections, updateStoreSection]);
 
   const handleActivitySelectionChange = useCallback((sectionId, ids) => {
-    setSelectionMap((prev) => ({ ...prev, [sectionId]: { ...prev[sectionId], activityIds: ids } }));
-  }, []);
+    const section = sections.find((s) => s.id === sectionId);
+    if (!section) return;
+    updateStoreSection(sectionId, {
+      activities: (section.activities || []).map((a) => ({ ...a, selected: ids.has(a.id) })),
+    });
+  }, [sections, updateStoreSection]);
 
-  // Called by OntologySection after lazy-loading from GraphDB + pre-populating internal fields.
-  // Updates the section in the store AND advances the internal baseline so hasChanges stays false.
-  // Baseline is NOT updated when in historical-view mode — avoids dirty-state bleed on restore.
-  const handleSectionLoaded = useCallback((sectionId, classUri, qualities, activities, autoQIds, autoAIds) => {
+  // Called by OntologySection after lazy-loading from GraphDB + pre-populating internal
+  // fields and each row's `selected` flag. Updates the section in the store AND advances
+  // the internal baseline so hasChanges stays false. Baseline is NOT updated when in
+  // historical-view mode — avoids dirty-state bleed on restore.
+  const handleSectionLoaded = useCallback((sectionId, classUri, qualities, activities) => {
     updateStoreSection(sectionId, { qualities, activities });
     if (viewingHistoricalVersionRef.current) return;
     baselineInternalRef.current = {
@@ -318,24 +332,17 @@ export const DocumentWorkspace = () => {
           internalUri: q.internalUri || '',
           internalUnit: q.internalUnit || '',
           dataType: q.dataType || '',
+          selected: !!q.selected,
         })),
         activities: (activities || []).map((a) => ({
           pcaUri: a.pcaUri || '',
           internalName: a.internalName || '',
           internalUri: a.internalUri || '',
           returnType: a.returnType || '',
+          selected: !!a.selected,
         })),
       },
     };
-    // Record the auto-selected IDs so deselecting/reselecting rows counts as a change
-    const q = [...(autoQIds || [])].sort();
-    const a = [...(autoAIds || [])].sort();
-    if (q.length || a.length) {
-      baselineSelectionRef.current = {
-        ...(baselineSelectionRef.current || {}),
-        [sectionId]: { q, a },
-      };
-    }
   }, [updateStoreSection]);
 
   const handleSave = async () => {
@@ -392,7 +399,6 @@ export const DocumentWorkspace = () => {
       });
       // After save, reset baselines to current state
       baselineInternalRef.current = computeInternalBaseline(sections);
-      baselineSelectionRef.current = serializeSelectionMap(selectionMap);
       baselineRef.current = 'loaded';
       validationSnapshotRef.current = null;
       setValidationStale(false);
@@ -400,6 +406,13 @@ export const DocumentWorkspace = () => {
       const savedVersion = res?.data?.version || documentMeta?.current_version || '';
       setDocumentMeta((prev) => ({ ...prev, current_version: savedVersion }));
       setSavedDraftVersion(res?.data?.version ?? null);
+      // The server's latest_document_history_id just advanced — repoint the IndexedDB
+      // draft at the new version's own slot. No rehydrate: the current in-memory sections
+      // ARE the new latest version and must not be overwritten by whatever (nothing yet)
+      // sits under that new key; the next edit persists them there.
+      if (res?.data?.document_history_id) {
+        pointDraftAtVersion(documentId, res.data.document_history_id, { rehydrate: false });
+      }
       setAutoSaveTime(new Date().toLocaleTimeString());
       setSaveDialogOpen(savedVersion);
       await loadVersionHistory();
@@ -498,32 +511,18 @@ export const DocumentWorkspace = () => {
         targetLabel = targetResponse.data.version || `v${targetVersionId}`;
       } else {
         // For workspace: resolve each section to its current selected rows.
-        // Expanded sections use selectionMap; stub sections fall back to apiMappings mapped rows.
+        // Expanded sections use their own rows' `selected` flag; stub sections (never
+        // expanded) fall back to the saved apiMappings rows' `selected` flag.
         const currentSections = liveSectionsRef.current.length ? liveSectionsRef.current : sections;
         targetSectionsPayload = currentSections.map((s) => {
           const hasData = (s.qualities?.length ?? 0) > 0 || (s.activities?.length ?? 0) > 0;
-
-          if (hasData) {
-            // Section was expanded — apply checkbox selection (selected = mapped/active)
-            const qIds = selectionMap[s.id]?.qualityIds;
-            const aIds = selectionMap[s.id]?.activityIds;
-            return {
-              ...s,
-              qualities: qIds
-                ? (s.qualities || []).filter((q) => qIds.has(q.id) || !q.pcaUri)
-                : (s.qualities || []).filter((q) => q.internalName),
-              activities: aIds
-                ? (s.activities || []).filter((a) => aIds.has(a.id) || !a.pcaUri)
-                : (s.activities || []).filter((a) => a.internalName),
-            };
-          }
-
-          // Stub section (never expanded) — use saved apiMappings, keep only mapped rows
-          const saved = s.pcaClass?.classUri ? (apiMappings[s.pcaClass.classUri] || {}) : {};
+          const source = hasData
+            ? s
+            : (s.pcaClass?.classUri ? (apiMappings[s.pcaClass.classUri] || {}) : {});
           return {
             ...s,
-            qualities: (saved.qualities || []).filter((q) => q.internalName),
-            activities: (saved.activities || []).filter((a) => a.internalName),
+            qualities: (source.qualities || []).filter((q) => q.selected || !q.pcaUri),
+            activities: (source.activities || []).filter((a) => a.selected || !a.pcaUri),
           };
         });
       }
@@ -679,6 +678,7 @@ export const DocumentWorkspace = () => {
       }
 
       const serverVersion = latestRes?.data?.version ?? null;
+      const latestHistoryId = latestRes?.data?.document_history_id ?? null;
       const buildMappings = (secs) => {
         const mappingsMap = {};
         (secs || []).forEach((s) => {
@@ -692,33 +692,30 @@ export const DocumentWorkspace = () => {
         return mappingsMap;
       };
 
-      // A locally persisted draft (IndexedDB) exists for this exact document —
-      // resume it instead of overwriting with the clean server copy, but only if
-      // it's still based on the version currently on the server.
+      // Point the IndexedDB draft at the slot for this exact (document, latest-version)
+      // pair and wait for it to load. The key itself encodes the version, so a hit here
+      // unambiguously means "unsaved edits made on top of exactly what's on the server
+      // right now" — there's no separate version-matching heuristic needed.
+      await pointDraftAtVersion(documentId, latestHistoryId);
       const draft = useDocumentStore.getState();
       const hasMatchingDraft = draft.documentId === documentId && (draft.sections?.length ?? 0) > 0;
 
-      if (hasMatchingDraft && draft.lastKnownVersion === serverVersion) {
-        const serverSections = sectionsFromContentJson(latestRes?.data?.content_json) || [];
-        const mappingsMap = buildMappings(serverSections);
+      const serverSections = sectionsFromContentJson(latestRes?.data?.content_json);
+      // Baseline is always the server's last-saved content for this version — comparing
+      // the live sections against it (rather than against a resumed draft) is what lets a
+      // genuine unsaved edit show up as a pending change instead of being masked on resume.
+      baselineInternalRef.current = computeInternalBaseline(serverSections || []);
+
+      if (hasMatchingDraft) {
+        // Each row in the resumed draft already carries its own pca_rdl/internal info and
+        // `selected` flag from the previous session — used as-is, no re-derivation needed.
+        const mappingsMap = buildMappings(draft.sections);
         originalApiMappingsRef.current = mappingsMap;
         setApiMappings(mappingsMap);
-        // Baseline is the server's last-saved content, not the draft — so any
-        // difference between it and the resumed draft correctly shows as pending changes.
-        baselineInternalRef.current = computeInternalBaseline(serverSections);
-        baselineSelectionRef.current = {};
         baselineRef.current = 'loaded';
         return;
       }
 
-      if (hasMatchingDraft) {
-        // Draft belongs to this document, but a newer version was saved elsewhere
-        // (another tab/device) since it was written — never silently resurrect it.
-        clearDocumentDraft();
-        toast.error('A newer version was saved elsewhere. Reloaded the latest version.');
-      }
-
-      const serverSections = sectionsFromContentJson(latestRes?.data?.content_json);
       const hasContent = serverSections?.some(
         (s) => (s.qualities?.length ?? 0) > 0 || (s.activities?.length ?? 0) > 0
       );
@@ -730,19 +727,12 @@ export const DocumentWorkspace = () => {
         originalApiMappingsRef.current = mappingsMap;
         setApiMappings(mappingsMap);
         openDocumentDraft(documentId, stubs, serverVersion);
-        // Baseline: stubs have empty internal data — hasChanges=false until user edits
-        baselineInternalRef.current = computeInternalBaseline(stubs);
-        baselineSelectionRef.current = {};
       } else if (serverSections?.length) {
         // Version 1.0 or no content — load normally
         openDocumentDraft(documentId, serverSections, serverVersion);
-        baselineInternalRef.current = computeInternalBaseline(serverSections);
-        baselineSelectionRef.current = {};
       } else {
         const initialSections = [{ id: 'section1', pcaClass: null, errorCount: 0, warningCount: 0, qualities: [], activities: [] }];
         openDocumentDraft(documentId, initialSections, serverVersion);
-        baselineInternalRef.current = computeInternalBaseline(initialSections);
-        baselineSelectionRef.current = {};
       }
       baselineRef.current = 'loaded'; // keep non-null so old checks don't break
     } catch (err) {
@@ -999,9 +989,9 @@ export const DocumentWorkspace = () => {
                                   onChangeState={(field, val) => handleSectionChange(section.id, field, val)}
                                   onDelete={() => handleDeleteSection(section.id)}
                                   dragHandleProps={providedDraggable.dragHandleProps}
-                                  selectedQualityIds={selectionMap[section.id]?.qualityIds || new Set()}
+                                  selectedQualityIds={getSelectedQualityIds(section)}
                                   onQualitySelectionChange={(ids) => handleQualitySelectionChange(section.id, ids)}
-                                  selectedActivityIds={selectionMap[section.id]?.activityIds || new Set()}
+                                  selectedActivityIds={getSelectedActivityIds(section)}
                                   onActivitySelectionChange={(ids) => handleActivitySelectionChange(section.id, ids)}
                                   focusedCell={focusedCell?.sectionId === section.id ? focusedCell : null}
                                   excludedClassUris={sections

@@ -156,7 +156,6 @@ document_id          FK → document           | Indexed
 company_id           FK → company            |
 document_version     VARCHAR(10)             | e.g., "1.0"
 previous_history_id  FK → document_history   | NULL for first version
-content_json         JSON NOT NULL           | Full document snapshot
 ontology_version     VARCHAR(50)             | PCA RDL version at save time
 create_by            FK → user               |
 create_dt            DATETIME INDEXED        |
@@ -267,7 +266,7 @@ GET    /companies          # Public list of active companies (for signup dropdow
 POST   /                            # Create document (auto-stamps ontology version)
 GET    /                            # List documents (pagination, search, status, date filters)
 GET    /{document_id}               # Get document metadata
-PUT    /{document_id}/versions      # Save new version (content_json)
+PUT    /{document_id}/versions      # Save new version
 GET    /{document_id}/versions      # List all versions
 GET    /{document_id}/versions/latest     # Get latest version with content
 GET    /{document_id}/versions/{version_id} # Get specific version
@@ -503,7 +502,11 @@ On first startup, `main.py` checks for `admin@admin.com`. If absent, it creates 
 
 ### Document Versioning
 - Immutable version chain via `previous_history_id` linked list
-- `content_json` stores full document snapshot (sections, mappings) per version
+- No JSON snapshot is stored per version — each save inserts fresh, version-scoped rows into
+  `pca_rdl_ontology` / `pca_rdl_quality` / `pca_rdl_potential` / `company_mapping_quality` /
+  `company_mapping_potential` (all tagged with `document_history_id`), and the canonical
+  `Ontologydata` JSON returned by the API is rebuilt from those tables on every read
+  (`DocumentService._build_content_json_from_db`, `build_export_json`) — never cached
 - `ontology_version` stamps the PCA RDL version at save time for reproducibility
 - Company-scoped: users only see their company's documents
 - Soft delete via `status='archived'`

@@ -36,10 +36,10 @@ const baseSection = {
   qualities: [
     // pcaUri's last segment ('T001') is deliberately distinct from pcaName so the
     // read-only link text and the plain-text name cell don't collide in RTL queries.
-    { id: 'q1', pcaName: 'Temperature', pcaUri: 'http://example.org/pca/T001', internalName: '', internalUri: '', internalUnit: '', dataType: '', isMapped: false },
+    { id: 'q1', pcaName: 'Temperature', pcaUri: 'http://example.org/pca/T001', internalName: '', internalUri: '', internalUnit: '', dataType: '', selected: false },
   ],
   activities: [
-    { id: 'a1', pcaName: 'Measure', pcaUri: 'http://example.org/pca/M001', internalName: '', internalUri: '', returnType: '', isMapped: false },
+    { id: 'a1', pcaName: 'Measure', pcaUri: 'http://example.org/pca/M001', internalName: '', internalUri: '', returnType: '', selected: false },
   ],
   errorCount: 0,
   warningCount: 0,
@@ -422,7 +422,7 @@ describe('OntologySection', () => {
 
       await waitFor(() => expect(onSectionLoaded).toHaveBeenCalled());
       const [, , qualities] = onSectionLoaded.mock.calls[0];
-      expect(qualities[0].isMapped).toBe(false);
+      expect(qualities[0].selected).toBe(false);
     });
 
     test('custom appended rows fall back to empty strings for missing internal fields', async () => {
@@ -430,8 +430,8 @@ describe('OntologySection', () => {
       const onSectionLoaded = jest.fn();
       const section = { ...baseSection, qualities: [], activities: [] };
       const apiMappings = {
-        qualities: [{ pcaUri: '' }], // custom quality with no internal* fields at all
-        activities: [{ pcaUri: '' }], // custom activity with no internal* fields at all
+        qualities: [{ pcaUri: '' }], // custom quality with no internal* fields, no selected flag at all
+        activities: [{ pcaUri: '' }], // custom activity with no internal* fields, no selected flag at all
       };
 
       render(
@@ -442,11 +442,11 @@ describe('OntologySection', () => {
 
       await waitFor(() => expect(onSectionLoaded).toHaveBeenCalled());
       const [, , qualities, activities] = onSectionLoaded.mock.calls[0];
-      expect(qualities[0]).toMatchObject({ internalName: '', internalUri: '', internalUnit: '', dataType: '', isMapped: false });
-      expect(activities[0]).toMatchObject({ internalName: '', internalUri: '', returnType: '', isMapped: false });
+      expect(qualities[0]).toMatchObject({ internalName: '', internalUri: '', internalUnit: '', dataType: '', selected: false });
+      expect(activities[0]).toMatchObject({ internalName: '', internalUri: '', returnType: '', selected: false });
     });
 
-    test('pre-populates internal fields from apiMappings and marks matching rows as mapped', async () => {
+    test('pre-populates internal fields from apiMappings and carries through its selected flag', async () => {
       ontologyAPI.getClassMappings.mockResolvedValue({
         data: {
           qualities: [{ quality: 'http://example.org/pca/Temperature', label: 'Temperature' }],
@@ -456,7 +456,7 @@ describe('OntologySection', () => {
       const onSectionLoaded = jest.fn();
       const section = { ...baseSection, qualities: [], activities: [] };
       const apiMappings = {
-        qualities: [{ pcaUri: 'http://example.org/pca/Temperature', internalName: 'preloaded_name', internalUri: 'u', internalUnit: 'C', dataType: 'float' }],
+        qualities: [{ pcaUri: 'http://example.org/pca/Temperature', internalName: 'preloaded_name', internalUri: 'u', internalUnit: 'C', dataType: 'float', selected: true }],
         activities: [],
       };
 
@@ -467,10 +467,9 @@ describe('OntologySection', () => {
       );
 
       await waitFor(() => expect(onSectionLoaded).toHaveBeenCalled());
-      const [, , qualities, , mappedQIds] = onSectionLoaded.mock.calls[0];
+      const [, , qualities] = onSectionLoaded.mock.calls[0];
       expect(qualities[0].internalName).toBe('preloaded_name');
-      expect(qualities[0].isMapped).toBe(true);
-      expect(mappedQIds.has(qualities[0].id)).toBe(true);
+      expect(qualities[0].selected).toBe(true);
     });
 
     test('pre-populates activity internal fields from apiMappings', async () => {
@@ -484,7 +483,7 @@ describe('OntologySection', () => {
       const section = { ...baseSection, qualities: [], activities: [] };
       const apiMappings = {
         qualities: [],
-        activities: [{ pcaUri: 'http://example.org/pca/Measure', internalName: 'measure_impl', internalUri: 'u', returnType: 'float' }],
+        activities: [{ pcaUri: 'http://example.org/pca/Measure', internalName: 'measure_impl', internalUri: 'u', returnType: 'float', selected: true }],
       };
 
       render(
@@ -494,10 +493,66 @@ describe('OntologySection', () => {
       );
 
       await waitFor(() => expect(onSectionLoaded).toHaveBeenCalled());
-      const [, , , activities, , mappedAIds] = onSectionLoaded.mock.calls[0];
+      const [, , , activities] = onSectionLoaded.mock.calls[0];
       expect(activities[0].internalName).toBe('measure_impl');
-      expect(activities[0].isMapped).toBe(true);
-      expect(mappedAIds.has(activities[0].id)).toBe(true);
+      expect(activities[0].selected).toBe(true);
+    });
+
+    test('a row present in apiMappings with selected true is marked selected even with a blank internalName (was checked but not yet named)', async () => {
+      ontologyAPI.getClassMappings.mockResolvedValue({
+        data: {
+          qualities: [
+            { quality: 'http://example.org/pca/Temperature', label: 'Temperature' },
+            { quality: 'http://example.org/pca/Untouched', label: 'Untouched' },
+          ],
+          activities: [{ activity: 'http://example.org/pca/Measure', label: 'Measure' }],
+        },
+      });
+      const onSectionLoaded = jest.fn();
+      const section = { ...baseSection, qualities: [], activities: [] };
+      // Selected on last save but internalName was left blank — the row still carries
+      // selected: true (computed upstream from its presence in Mapped_Data), unlike
+      // the never-selected "Untouched" quality which has no apiMappings entry at all.
+      const apiMappings = {
+        qualities: [{ pcaUri: 'http://example.org/pca/Temperature', internalName: '', internalUri: '', internalUnit: '', dataType: '', selected: true }],
+        activities: [{ pcaUri: 'http://example.org/pca/Measure', internalName: '', internalUri: '', returnType: '', selected: true }],
+      };
+
+      render(
+        <OntologySection
+          {...makeProps({ section, expanded: true, onSectionLoaded, apiMappings })}
+        />
+      );
+
+      await waitFor(() => expect(onSectionLoaded).toHaveBeenCalled());
+      const [, , qualities, activities] = onSectionLoaded.mock.calls[0];
+      const temperature = qualities.find((q) => q.pcaName === 'Temperature');
+      const untouched = qualities.find((q) => q.pcaName === 'Untouched');
+      expect(temperature.internalName).toBe('');
+      expect(temperature.selected).toBe(true);
+      expect(untouched.selected).toBe(false);
+      expect(activities[0].selected).toBe(true);
+    });
+
+    test('a custom row carries through selected true even with no internalName', async () => {
+      ontologyAPI.getClassMappings.mockResolvedValue({ data: { qualities: [], activities: [] } });
+      const onSectionLoaded = jest.fn();
+      const section = { ...baseSection, qualities: [], activities: [] };
+      const apiMappings = {
+        qualities: [{ pcaUri: '', internalName: '', internalUri: 'http://company.example.org/x', internalUnit: '', dataType: '', selected: true }],
+        activities: [{ pcaUri: '', internalName: '', internalUri: '', returnType: 'bool', selected: true }],
+      };
+
+      render(
+        <OntologySection
+          {...makeProps({ section, expanded: true, onSectionLoaded, apiMappings })}
+        />
+      );
+
+      await waitFor(() => expect(onSectionLoaded).toHaveBeenCalled());
+      const [, , qualities, activities] = onSectionLoaded.mock.calls[0];
+      expect(qualities[0]).toMatchObject({ internalName: '', internalUri: 'http://company.example.org/x', selected: true });
+      expect(activities[0]).toMatchObject({ internalName: '', returnType: 'bool', selected: true });
     });
 
     test('appends custom quality/activity rows (empty pcaUri) from apiMappings after the loaded ones', async () => {
@@ -507,8 +562,8 @@ describe('OntologySection', () => {
       const onSectionLoaded = jest.fn();
       const section = { ...baseSection, qualities: [], activities: [] };
       const apiMappings = {
-        qualities: [{ pcaUri: '', internalName: 'custom_q_name', internalUri: 'u', internalUnit: 'C', dataType: 'float' }],
-        activities: [{ pcaUri: '', internalName: 'custom_a_name', internalUri: 'u', returnType: 'int' }],
+        qualities: [{ pcaUri: '', internalName: 'custom_q_name', internalUri: 'u', internalUnit: 'C', dataType: 'float', selected: true }],
+        activities: [{ pcaUri: '', internalName: 'custom_a_name', internalUri: 'u', returnType: 'int', selected: true }],
       };
 
       render(
@@ -551,7 +606,7 @@ describe('OntologySection', () => {
       const onSectionLoaded = jest.fn();
       const section = { ...baseSection, qualities: [], activities: [] };
       const apiMappings = {
-        qualities: [{ pcaUri: 'http://example.org/pca/Temperature', internalName: 'mapped_name' }],
+        qualities: [{ pcaUri: 'http://example.org/pca/Temperature', internalName: 'mapped_name', selected: true }],
         activities: [],
       };
 

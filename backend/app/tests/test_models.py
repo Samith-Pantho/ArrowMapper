@@ -113,7 +113,7 @@ class TestModelCreation:
 
         history = DocumentHistory(
             document_id=document.document_id, company_id=company.company_id,
-            document_version="1.0", content_json={"Title": "Doc1"}, create_by="user-1",
+            document_version="1.0", create_by="user-1",
         )
         test_db.add(history)
         test_db.commit()
@@ -121,7 +121,7 @@ class TestModelCreation:
 
         assert history.document_history_id is not None
         assert history.document_id == document.document_id
-        assert history.content_json == {"Title": "Doc1"}
+        assert history.document_version == "1.0"
 
     def test_ontology_file_creation(self, test_db: Session):
         record = OntologyFile(

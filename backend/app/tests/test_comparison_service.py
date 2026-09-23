@@ -35,7 +35,6 @@ def _make_document_version(db: Session, company: Company) -> DocumentHistory:
         document_id=document.document_id,
         company_id=company.company_id,
         document_version="1.0",
-        content_json={"Title": document.document_name},
         create_by=CREATE_BY,
     )
     db.add(history)

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, JSON, DateTime, ForeignKey, UniqueConstraint, Index, Text
+from sqlalchemy import Column, String, DateTime, ForeignKey, UniqueConstraint, Index, Text
 from sqlalchemy.orm import relationship
 import uuid
 
@@ -119,7 +119,6 @@ class DocumentHistory(BaseModel):
     company_id = Column(String(36), ForeignKey("company.company_id"), nullable=False)
     document_version = Column(String(10), nullable=False)
     previous_history_id = Column(String(36), ForeignKey("document_history.document_history_id"), nullable=True)
-    content_json = Column(JSON, nullable=False)  # Full internal JSON
     ontology_version = Column(String(50), nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
     create_dt = Column(DateTime, default=utcnow, nullable=False, index=True)
