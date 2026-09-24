@@ -97,9 +97,10 @@ class TestGenerateTokens:
     def test_generate_tokens_structure(self):
         tokens = generate_tokens("user-1", "company-1", "admin")
 
-        assert set(tokens.keys()) == {"access_token", "refresh_token", "token_type", "expires_in"}
+        assert set(tokens.keys()) == {"access_token", "refresh_token", "token_type", "expires_in", "refresh_expires_in"}
         assert tokens["token_type"] == "Bearer"
         assert tokens["expires_in"] == settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
+        assert tokens["refresh_expires_in"] == settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400
 
     def test_generate_tokens_correct_claims(self):
         tokens = generate_tokens("user-1", "company-1", "admin")

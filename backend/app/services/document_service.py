@@ -136,7 +136,8 @@ class DocumentService:
         document_name: str,
         company_id: str,
         user_id: str,
-        ontology_version: str = "1.0"
+        ontology_version: str = "1.0",
+        ip_address: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Create a new document. create_by is always set to the authenticated user_id."""
         exists = db.query(Document).filter(
@@ -186,7 +187,7 @@ class DocumentService:
                 log_type="success",
                 entity_id=document.document_id,
                 details={"document_name": document_name},
-                ip_address=None,
+                ip_address=ip_address,
             )
 
             logger.info(f"Document created: {document.document_id}")
@@ -521,7 +522,8 @@ class DocumentService:
         user_id: str,
         content_json: Dict[str, Any],
         ontology_version: str = "1.0",
-        commit: bool = True
+        commit: bool = True,
+        ip_address: Optional[str] = None,
     ) -> DocumentHistory:
         """Save a new document version and upsert normalized ontology/mapping tables."""
         document = db.query(Document).filter(Document.document_id == document_id).first()
@@ -594,7 +596,7 @@ class DocumentService:
                 log_type="success",
                 entity_id=document.document_id,
                 details={"document_name": document.document_name, "new_version": new_version},
-                ip_address=None,
+                ip_address=ip_address,
             )
 
             logger.info(f"Document version saved: {document_id} v{new_version}")
@@ -611,7 +613,7 @@ class DocumentService:
                 log_type="error",
                 entity_id=document.document_id,
                 details={"document_name": document.document_name, "error": str(e)},
-                ip_address=None,
+                ip_address=ip_address,
             )
             logger.error(f"Error saving document version: {e}")
             raise
@@ -740,7 +742,13 @@ class DocumentService:
         return DocumentService.build_export_json(db, version)
 
     @staticmethod
-    def archive_document(db: Session, document_id: str, company_id: str, user_id: str) -> bool:
+    def archive_document(
+        db: Session,
+        document_id: str,
+        company_id: str,
+        user_id: str,
+        ip_address: Optional[str] = None,
+    ) -> bool:
         """Archive a document (soft delete)."""
         document = db.query(Document).filter(
             Document.document_id == document_id,
@@ -761,7 +769,7 @@ class DocumentService:
                 log_type="success",
                 entity_id=document.document_id,
                 details={"document_name": document.document_name},
-                ip_address=None,
+                ip_address=ip_address,
             )
 
             logger.info(f"Document archived: {document_id}")
@@ -776,6 +784,6 @@ class DocumentService:
                 log_type="error",
                 entity_id=document.document_id,
                 details={"document_name": document.document_name, "error": str(e)},
-                ip_address=None,
+                ip_address=ip_address,
             )
             return False

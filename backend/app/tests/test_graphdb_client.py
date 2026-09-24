@@ -715,6 +715,39 @@ class TestExtractClassUrisFromTtl:
         assert uris == []
 
 
+class TestContainsCustomMappings:
+    """GraphDBClient._contains_custom_mappings"""
+
+    def test_detects_conventional_owl_prefix_restriction(self):
+        content = (
+            b"@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+            b"<http://x/Pump> rdfs:subClassOf [ a owl:Restriction ] .\n"
+        )
+        assert graphdb_client._contains_custom_mappings(content) is True
+
+    def test_detects_full_owl_restriction_uri(self):
+        content = b"<http://x/Pump> rdfs:subClassOf [ a <http://www.w3.org/2002/07/owl#Restriction> ] .\n"
+        assert graphdb_client._contains_custom_mappings(content) is True
+
+    def test_detects_aliased_owl_prefix(self):
+        content = (
+            b"@prefix o2: <http://www.w3.org/2002/07/owl#> .\n"
+            b"<http://x/Pump> rdfs:subClassOf [ a o2:Restriction ] .\n"
+        )
+        assert graphdb_client._contains_custom_mappings(content) is True
+
+    def test_core_ontology_file_without_restrictions_is_false(self):
+        content = (
+            b"@prefix plm: <http://rds.posccaesar.org/ontology/plm/rdl/> .\n"
+            b"plm:RDLxxx a owl:Class .\n"
+        )
+        assert graphdb_client._contains_custom_mappings(content) is False
+
+    def test_ignores_restriction_mentioned_only_in_a_comment(self):
+        content = b"# uses owl:Restriction for mappings\nplm:RDLxxx a owl:Class .\n"
+        assert graphdb_client._contains_custom_mappings(content) is False
+
+
 class TestDeleteClassMappingsFromCustomGraphs:
     """GraphDBClient.delete_class_mappings_from_custom_graphs"""
 

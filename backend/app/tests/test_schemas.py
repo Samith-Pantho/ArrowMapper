@@ -35,12 +35,16 @@ class TestAuthSchemas:
             user_id="u1", email="user@example.com", full_name="New User",
             company_id="c1", company_name="Acme", role="user",
         )
-        token = TokenResponse(access_token="a.b.c", refresh_token="d.e.f", expires_in=3600, user=user)
+        token = TokenResponse(
+            access_token="a.b.c", refresh_token="d.e.f",
+            expires_in=3600, refresh_expires_in=604800, user=user,
+        )
 
         assert token.token_type == "Bearer"
         assert token.access_token == "a.b.c"
         assert token.refresh_token == "d.e.f"
         assert token.expires_in == 3600
+        assert token.refresh_expires_in == 604800
         assert token.user.email == "user@example.com"
 
 

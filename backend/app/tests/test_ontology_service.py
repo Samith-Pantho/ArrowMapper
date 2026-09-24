@@ -424,10 +424,14 @@ class TestUpload:
     """OntologyService.load_pca_rdl_ontology"""
 
     @pytest.mark.asyncio
-    async def test_load_ontology_success(self):
+    async def test_load_ontology_custom_mapping_file_cleans_up_first(self):
+        """A file using the OWL-restriction custom-mapping mechanism triggers cleanup
+        of matching classes in existing custom named graphs before it's uploaded."""
         fake_file = FakeUploadFile(
-            "pump.ttl",
-            b"@prefix plm: <http://rds.posccaesar.org/ontology/plm/rdl/> .\n<plm:PCA_100004064> a owl:Class .",
+            "pump_mappings.ttl",
+            b"@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+            b"@prefix plm: <http://rds.posccaesar.org/ontology/plm/rdl/> .\n"
+            b"<plm:PCA_100004064> rdfs:subClassOf [ a owl:Restriction ] .",
         )
         status = {
             "pca_rdl_version": "2.0.0",
@@ -438,10 +442,10 @@ class TestUpload:
 
         with patch.object(graphdb_client, "_extract_class_uris_from_ttl", return_value=[PUMP_URI]), \
              patch.object(graphdb_client, "delete_class_mappings_from_custom_graphs",
-                          new=AsyncMock(return_value={"deleted_class_count": 2, "checked_graphs": 3})), \
+                          new=AsyncMock(return_value={"deleted_class_count": 2, "checked_graphs": 3})) as mock_cleanup, \
              patch.object(graphdb_client, "upload_ontology_file", new=AsyncMock(return_value=True)) as mock_upload, \
              patch.object(graphdb_client, "get_pca_rdl_ontology_status", new=AsyncMock(return_value=status)):
-            result = await OntologyService.load_pca_rdl_ontology(fake_file, "manual_upload", "http://example.org/core")
+            result = await OntologyService.load_pca_rdl_ontology(fake_file, "manual_upload", "http://example.org/custom")
 
         assert result["success"] is True
         assert result["pca_rdl_version"] == "2.0.0"
@@ -451,6 +455,37 @@ class TestUpload:
         assert result["replaced_classes"] == 2
         assert result["checked_graphs"] == 3
         assert "Replaced mappings for 2 class(es)" in result["message"]
+        mock_cleanup.assert_awaited_once_with([PUMP_URI])
+        mock_upload.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_load_ontology_core_file_skips_cleanup(self):
+        """A core PCA RDL file (class/quality/activity definitions, no OWL restrictions)
+        must never trigger cleanup of other companies' existing custom mappings."""
+        fake_file = FakeUploadFile(
+            "pca_rdl_core.ttl",
+            b"@prefix plm: <http://rds.posccaesar.org/ontology/plm/rdl/> .\n<plm:PCA_100004064> a owl:Class .",
+        )
+        status = {
+            "pca_rdl_version": "2.0.0",
+            "pca_class_count": 10,
+            "qualities_count": 20,
+            "activities_count": 5,
+        }
+
+        with patch.object(graphdb_client, "_extract_class_uris_from_ttl") as mock_extract, \
+             patch.object(graphdb_client, "delete_class_mappings_from_custom_graphs",
+                          new=AsyncMock()) as mock_cleanup, \
+             patch.object(graphdb_client, "upload_ontology_file", new=AsyncMock(return_value=True)) as mock_upload, \
+             patch.object(graphdb_client, "get_pca_rdl_ontology_status", new=AsyncMock(return_value=status)):
+            result = await OntologyService.load_pca_rdl_ontology(fake_file, "manual_upload", "http://example.org/core")
+
+        assert result["success"] is True
+        assert result["replaced_classes"] == 0
+        assert result["checked_graphs"] == 0
+        assert "Replaced mappings" not in result["message"]
+        mock_extract.assert_not_called()
+        mock_cleanup.assert_not_awaited()
         mock_upload.assert_awaited_once()
 
     @pytest.mark.asyncio

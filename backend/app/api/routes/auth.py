@@ -65,7 +65,8 @@ async def login(req: Request, body: LoginRequest, db: Session = Depends(get_db))
         return TokenResponse(
             access_token=tokens_or_error["access_token"],
             refresh_token=tokens_or_error["refresh_token"],
-            expires_in=3600, # default access token expiry in seconds
+            expires_in=tokens_or_error["expires_in"],
+            refresh_expires_in=tokens_or_error["refresh_expires_in"],
             user=user_response
         )
     except HTTPException:
@@ -117,7 +118,8 @@ async def signup(request: Request, body: SignupRequest, db: Session = Depends(ge
         return TokenResponse(
             access_token=tokens["access_token"],
             refresh_token=tokens["refresh_token"],
-            expires_in=3600,
+            expires_in=tokens["expires_in"],
+            refresh_expires_in=tokens["refresh_expires_in"],
             user=user_response
         )
     except HTTPException:
@@ -176,7 +178,8 @@ async def refresh_token(
         return TokenResponse(
             access_token=tokens["access_token"],
             refresh_token=tokens["refresh_token"],
-            expires_in=3600,
+            expires_in=tokens["expires_in"],
+            refresh_expires_in=tokens["refresh_expires_in"],
             user=user_response
         )
     except HTTPException:

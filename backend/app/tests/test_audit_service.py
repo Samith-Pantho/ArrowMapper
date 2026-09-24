@@ -68,18 +68,6 @@ class TestFormatAuditMessage:
         msg = format_audit_message("DOCUMENT_DELETE", {"document_name": "Doc1"}, log_type="success")
         assert msg == 'Archived document "Doc1"'
 
-    def test_format_message_mapping_save(self):
-        msg = format_audit_message("MAPPING_SAVE", {"count": 5, "entity_type": "quality"}, log_type="success")
-        assert msg == "Saved 5 quality mapping(s)"
-
-    def test_format_message_mapping_save_no_entity(self):
-        msg = format_audit_message("MAPPING_SAVE", {"count": 5}, log_type="success")
-        assert msg == "Saved 5 mapping(s)"
-
-    def test_format_message_mapping_save_error_no_reason(self):
-        msg = format_audit_message("MAPPING_SAVE", {"count": 5, "entity_type": "quality"}, log_type="error")
-        assert msg == "Failed to save 5 quality mappings"
-
     def test_format_message_ontology_generate(self):
         msg = format_audit_message(
             "ONTOLOGY_GENERATE", {"ontology_name": "MyOnt", "class_count": 3}, log_type="success"

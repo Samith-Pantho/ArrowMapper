@@ -182,7 +182,6 @@ pca_rdl_quality_id      VARCHAR(36) PRIMARY KEY | UUID
 pca_rdl_id              FK → pca_rdl_ontology   |
 pca_rdl_quality_name    VARCHAR(255) NOT NULL    |
 pca_rdl_quality_uri     VARCHAR(500)            | Indexed
-pca_rdl_quality_data_type VARCHAR(100)          |
 pca_rdl_quality_unit_type VARCHAR(50)           |
 create_by               FK → user               |
 create_dt               DATETIME                |

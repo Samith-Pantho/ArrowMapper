@@ -12,11 +12,9 @@ AUDIT_ACTIONS = [
     "DOCUMENT_CREATE",
     "DOCUMENT_UPDATE",
     "DOCUMENT_DELETE",
-    "MAPPING_SAVE",
     "ONTOLOGY_LOAD",
     "ONTOLOGY_GENERATE",
     "ONTOLOGY_DOWNLOAD",
-    "INFO"
 ]
 
 AUDIT_LOG_TYPES = ["success", "error", "info"]
@@ -92,14 +90,6 @@ def format_audit_message(action_type: str, details: dict, user_name: str = None,
         if log_type == "error":
             return f'Failed to archive document "{name}"' if name else _with_reason("Failed to archive document")
         return f'Archived document "{name}"' if name else "Archived a document"
-
-    elif action_type == "MAPPING_SAVE":
-        count = d.get("count", 0)
-        entity = d.get("entity_type", "")
-        label = f"{entity} " if entity else ""
-        if log_type == "error":
-            return _with_reason(f"Failed to save {count} {label}mappings")
-        return f"Saved {count} {label}mapping(s)"
 
     elif action_type == "ONTOLOGY_LOAD":
         file_name = d.get("file_name", "")

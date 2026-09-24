@@ -134,12 +134,18 @@ class OntologyService:
         source: str,
         named_graph: str
     ) -> Dict[str, Any]:
-        """Load PCA RDL ontology into GraphDB.
+        """Load a Turtle ontology file into GraphDB.
 
         Flow:
-        1. Extract class URIs from the new file.
-        2. Delete existing mappings for those classes from all custom named graphs.
-        3. Upload the new TTL file to the specified named graph.
+        1. Check whether the file uses the custom-mapping mechanism (OWL restriction
+           triples) rather than being a core PCA RDL ontology file.
+        2. If it does: extract the class URIs it maps and delete any existing mappings
+           for those same classes from all custom named graphs, so re-uploading a
+           company's updated mappings replaces the old ones instead of accumulating
+           stale triples alongside them.
+        3. If it's a core ontology file, skip that cleanup entirely — reloading the
+           base ontology must never touch companies' existing custom mappings.
+        4. Upload the new TTL file to the specified named graph.
         """
         if not pca_file:
             raise ValueError("PCA RDL file is required")
@@ -154,18 +160,20 @@ class OntologyService:
         try:
             content = await pca_file.read()
 
-            # Step 1: extract class URIs defined in the incoming file
-            class_uris = graphdb_client._extract_class_uris_from_ttl(content)
-            logger.info(f"Extracted {len(class_uris)} class URIs from '{pca_file.filename}'")
-
-            # Step 2: delete stale mappings for those classes from all custom graphs
+            # Step 1/2: only a custom-mapping file's classes get cleaned up first — a
+            # core ontology reload leaves every existing custom graph untouched.
             cleanup: Dict[str, Any] = {"deleted_class_count": 0, "checked_graphs": 0}
-            if class_uris:
-                cleanup = await graphdb_client.delete_class_mappings_from_custom_graphs(class_uris)
-                logger.info(
-                    f"Cleaned {cleanup['deleted_class_count']} classes across "
-                    f"{cleanup['checked_graphs']} custom named graphs"
-                )
+            if graphdb_client._contains_custom_mappings(content):
+                class_uris = graphdb_client._extract_class_uris_from_ttl(content)
+                logger.info(f"Extracted {len(class_uris)} mapped class URIs from '{pca_file.filename}'")
+                if class_uris:
+                    cleanup = await graphdb_client.delete_class_mappings_from_custom_graphs(class_uris)
+                    logger.info(
+                        f"Cleaned {cleanup['deleted_class_count']} classes across "
+                        f"{cleanup['checked_graphs']} custom named graphs"
+                    )
+            else:
+                logger.info(f"'{pca_file.filename}' is a core ontology file — skipping custom-graph cleanup")
 
             # Step 3: upload the new file
             await graphdb_client.upload_ontology_file(

@@ -117,6 +117,7 @@ class GraphDBClient:
         SELECT ?uri ?label ?description WHERE {{
             ?uri rdfs:subClassOf lis:InanimatePhysicalObject .
             ?uri rdfs:label ?label .
+            ?uri rdfs:comment ?description .
         }}
         ORDER BY ?label
         """
@@ -605,6 +606,36 @@ class GraphDBClient:
                 uris.add(f"{base}{m.group(1)}")
 
         return list(uris)
+
+    @staticmethod
+    def _contains_custom_mappings(content: bytes) -> bool:
+        """Whether this Turtle file uses the custom-mapping mechanism (OWL restriction
+        triples, e.g. `<class> rdfs:subClassOf [ a owl:Restriction ; ... ]`), as opposed
+        to a core PCA RDL ontology file that only defines classes/qualities/activities
+        without restricting them onto anything. Only custom-mapping files should trigger
+        the pre-upload cleanup of matching classes in existing custom named graphs — a
+        core ontology reload must never touch other companies' custom mappings.
+        """
+        text = content.decode("utf-8", errors="replace")
+        # A '#' only starts a Turtle comment at the start of a line or after
+        # whitespace — inside a URI like owl#Restriction it's immediately preceded
+        # by a non-space character, so (unlike _extract_class_uris_from_ttl's
+        # cruder stripping) this must not treat that '#' as a comment marker.
+        text_no_comments = re.sub(r'(?<!\S)#[^\n]*', '', text)
+
+        if re.search(r'<http://www\.w3\.org/2002/07/owl#Restriction>', text_no_comments):
+            return True
+
+        owl_prefixes = {
+            m.group(1)
+            for m in re.finditer(r'@prefix\s+(\w*):\s*<http://www\.w3\.org/2002/07/owl#>\s*\.', text_no_comments)
+        }
+        owl_prefixes.add('owl')  # conventional alias, used even without an explicit @prefix line
+
+        return any(
+            re.search(rf'\b{re.escape(prefix)}:Restriction\b', text_no_comments)
+            for prefix in owl_prefixes
+        )
 
     async def delete_class_mappings_from_custom_graphs(self, class_uris: List[str]) -> Dict[str, Any]:
         """Delete OWL restriction triples for the given class URIs from all custom named graphs.

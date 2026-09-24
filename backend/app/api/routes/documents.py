@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
 from sqlalchemy.orm import Session
 from typing import Optional
 
@@ -16,15 +16,18 @@ router = APIRouter(prefix="/api/v1/documents", tags=["Documents"])
 
 @router.post("", response_model=DocumentResponse)
 async def create_document(
-    request: DocumentCreate,
+    request: Request,
+    body: DocumentCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_standard_user)
 ):
     try:
+        ip = request.client.host if request.client else None
         ontology_version = await OntologyService.get_cached_pca_rdl_version(db)
         document = DocumentService.create_document(
-            db, request.document_name, current_user.company_id, current_user.user_id,
+            db, body.document_name, current_user.company_id, current_user.user_id,
             ontology_version=ontology_version,
+            ip_address=ip,
         )
         return document
     except HTTPException:
@@ -88,16 +91,19 @@ async def get_document(
 @router.put("/{document_id}/versions")
 async def save_document_version(
     document_id: str,
-    request: DocumentVersionSaveRequest,
+    request: Request,
+    body: DocumentVersionSaveRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_standard_user)
 ):
     try:
         require_document_access(db, document_id, current_user)
+        ip = request.client.host if request.client else None
         ontology_version = await OntologyService.get_cached_pca_rdl_version(db)
         version = DocumentService.save_document_version(
-            db, document_id, current_user.company_id, current_user.user_id, request.content_json,
+            db, document_id, current_user.company_id, current_user.user_id, body.content_json,
             ontology_version=ontology_version,
+            ip_address=ip,
         )
         return {
             "version": version.document_version,
@@ -187,13 +193,16 @@ async def export_document(
 @router.delete("/{document_id}")
 async def delete_document(
     document_id: str,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_standard_user)
 ):
     try:
         require_document_access(db, document_id, current_user)
+        ip = request.client.host if request.client else None
         success = DocumentService.archive_document(
-            db, document_id, current_user.company_id, current_user.user_id
+            db, document_id, current_user.company_id, current_user.user_id,
+            ip_address=ip,
         )
         if not success:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Failed to archive document")

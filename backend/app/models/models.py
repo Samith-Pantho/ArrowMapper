@@ -168,7 +168,6 @@ class PCArdlQuality(BaseModel):
     pca_rdl_id = Column(String(36), ForeignKey("pca_rdl_ontology.pca_rdl_id"), nullable=False)
     pca_rdl_quality_name = Column(String(255), nullable=False)
     pca_rdl_quality_uri = Column(String(500), nullable=True)
-    pca_rdl_quality_data_type = Column(String(100), nullable=True)
     pca_rdl_quality_unit_type = Column(String(50), nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
     create_dt = Column(DateTime, default=utcnow, nullable=False)
@@ -191,7 +190,6 @@ class PCArdlPotential(BaseModel):
     pca_rdl_id = Column(String(36), ForeignKey("pca_rdl_ontology.pca_rdl_id"), nullable=False)
     pca_rdl_potential_name = Column(String(255), nullable=False)
     pca_rdl_potential_uri = Column(String(500), nullable=True)
-    pca_rdl_potential_return_type = Column(String(100), nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
     create_dt = Column(DateTime, default=utcnow, nullable=False)
 
