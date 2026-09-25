@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     # Leave unset for a GraphDB instance running with security disabled.
     graphdb_username: Optional[str] = None
     graphdb_password: Optional[str] = None
+    # Where the core PCA RDL seed files (PLM Core/Equipment/Process/Uom.ttl) are
+    # mounted for graphdb_bootstrap.provision_graphdb() to auto-load on an empty
+    # GraphDB. Bind-mounted from repo-root "IDO-PCA RDL/" in docker-compose.yml.
+    ontology_seed_dir: str = "/app/ontology-seed"
 
     @property
     def graphdb_auth(self) -> Optional[tuple[str, str]]:

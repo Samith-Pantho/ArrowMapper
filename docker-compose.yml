@@ -86,6 +86,7 @@ services:
       LOG_FORMAT: json
     volumes:
       - ./backend/app:/app/app
+      - ./IDO-PCA RDL:/app/ontology-seed:ro
       - backend_logs:/app/logs
       - backend_storage:/app/storage
     ports:

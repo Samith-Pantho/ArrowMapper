@@ -75,6 +75,41 @@ class GraphDBClient:
             logger.error(f"Unexpected error in SPARQL update: {e}")
             raise
 
+    async def repository_exists(self, repository: Optional[str] = None) -> bool:
+        """Whether a repository is already provisioned on this GraphDB instance.
+
+        GraphDB's `/rest/repositories` returns a JSON list of repo descriptor
+        objects, each with an "id" field — same parsing already proven working
+        in Evaluation/ontology_verification_suite.py's check_graphdb_ready().
+        """
+        repo_name = repository or self.repository
+        async with httpx.AsyncClient(timeout=self.timeout, auth=self.auth) as client:
+            response = await client.get(f"{self.base_url}/rest/repositories")
+            response.raise_for_status()
+            repo_ids = [r.get("id") for r in response.json()]
+            return repo_name in repo_ids
+
+    async def create_repository(self, repository: str, config_ttl: str) -> None:
+        """Create a GraphDB repository from a Turtle SAIL repository-config
+        document (see backend/app/infrastructure/resources/pca_rdl_repository_config.ttl
+        for the OWL2-RL config used to provision pca_rdl)."""
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout, auth=self.auth) as client:
+                response = await client.post(
+                    f"{self.base_url}/rest/repositories",
+                    files={"config": ("repository-config.ttl", config_ttl.encode("utf-8"), "text/turtle")},
+                )
+                response.raise_for_status()
+        except httpx.HTTPStatusError as e:
+            logger.error(f"Failed to create repository '{repository}': {e} — response body: {e.response.text}")
+            raise
+        except httpx.HTTPError as e:
+            logger.error(f"Failed to create repository '{repository}': {e}")
+            raise
+        except Exception as e:
+            logger.error(f"Unexpected error creating repository '{repository}': {e}")
+            raise
+
     async def upload_ontology_file(
         self,
         file_content: bytes,

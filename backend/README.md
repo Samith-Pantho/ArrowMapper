@@ -372,34 +372,55 @@ On first startup, a default admin user is automatically seeded:
 - Email: `admin@admin.com`
 - Password: `admin`
 
-### GraphDB Initialization (required — not automated by Docker Compose)
+### GraphDB Initialization (automated)
 
-`docker-compose up` starts an empty GraphDB instance; the repository and ontology data must be
-provisioned manually via the GraphDB Workbench (http://localhost:7200) before ontology-dependent
-features (validation, mappings, comparison) will work:
+`docker-compose up` starts an empty GraphDB instance. On backend startup,
+`provision_graphdb()` (`app/infrastructure/graphdb_bootstrap.py`, called from the FastAPI
+`lifespan` in `app/main.py` alongside `seed_admin_user()`) checks whether the repository
+already exists and already has data; if not, it provisions it automatically:
 
-1. **Create repository** — name it `pca_rdl` (must match the `PCA_RDL_REPOSITORY` env var, default
-   `pca_rdl`) and select ruleset **OWL2-RL** (needed for `owl:someValuesFrom` domain/range reasoning).
-2. **Load the core ontology** — upload the PLM/IDO core `.ttl` file into the **core named graph**:
+1. **Creates the repository** — `pca_rdl` (or whatever `PCA_RDL_REPOSITORY` is set to),
+   ruleset **OWL2-RL** (needed for `owl:someValuesFrom` domain/range reasoning), from the
+   Turtle SAIL config template at `app/infrastructure/resources/pca_rdl_repository_config.ttl`.
+2. **Loads the core ontology** — uploads `PLM Core.ttl`, `PLM Equipment.ttl`,
+   `PLM Process.ttl`, and `PLM Uom.ttl` (bind-mounted read-only from the repo-root
+   `IDO-PCA RDL/` folder into the backend container at `ONTOLOGY_SEED_DIR`, default
+   `/app/ontology-seed`) into the **core named graph**:
    ```
    http://rds.posccaesar.org/ontology/plm/ont/core
    ```
-   This can be done directly in the Workbench, or via the app's Admin → Load Ontology page
-   (`POST /api/v1/ontology/load`), which takes the file, a `source` label, and this named graph URI.
-3. **Custom named graphs** — there is no fixed custom graph URL; it's a free-text value chosen by
-   the admin each time a company-specific/custom ontology is uploaded via the same Load Ontology
-   form. Recommended convention (used by the `Evaluation/` test scripts):
-   ```
-   http://arrowmapper/custom-mappings/<descriptive-name>
-   ```
-   e.g. `http://arrowmapper/custom-mappings/centrifugal-pump`.
+
+This is idempotent (skips repository creation if it exists, skips the upload entirely once
+`get_pca_rdl_ontology_status()` reports classes loaded) and never blocks backend startup — a
+failure is logged (`GraphDB auto-provisioning failed: ...`) and the app continues in the same
+degraded `"unavailable"`/`"empty"` state the rest of the codebase already tolerates.
+
+**Custom named graphs** — there is no fixed custom graph URL; it's a free-text value chosen by
+the admin each time a company-specific/custom ontology is uploaded via the app's Admin → Load
+Ontology page (`POST /api/v1/ontology/load`). Recommended convention (used by the
+`Evaluation/` test scripts):
+```
+http://arrowmapper/custom-mappings/<descriptive-name>
+```
+e.g. `http://arrowmapper/custom-mappings/centrifugal-pump`.
 
 Verify the repository is ready:
 ```bash
 curl http://localhost:7200/rest/repositories        # should list "pca_rdl"
 curl http://localhost:8000/api/v1/ontology/status \
-  -H "Authorization: Bearer <token>"                 # "status" should not be "unavailable"
+  -H "Authorization: Bearer <token>"                 # "status" should be "ready"
 ```
+
+#### Manual fallback / local non-Docker dev
+
+Running the backend outside Docker (see "Local Development Setup" below), or diagnosing a
+failed auto-provision, still works the same way it always did:
+
+1. Point `ONTOLOGY_SEED_DIR` at the repo's `IDO-PCA RDL/` folder directly (there's no bind
+   mount outside Docker), then restart the backend to re-trigger `provision_graphdb()`.
+2. Or provision by hand via the GraphDB Workbench (http://localhost:7200): create repository
+   `pca_rdl` with ruleset `OWL2-RL`, then upload the four files above into the core named
+   graph — either directly in the Workbench, or via `POST /api/v1/ontology/load`.
 
 ### Local Development Setup
 

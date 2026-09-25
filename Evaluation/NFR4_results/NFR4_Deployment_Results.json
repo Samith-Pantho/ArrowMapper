@@ -4,14 +4,19 @@
     "hard": {
       "summary": {
         "mode": "hard",
-        "started_at": "2026-09-25T06:53:48",
-        "finished_at": "2026-09-25T07:08:37",
-        "teardown_duration_s": 855.5,
+        "started_at": "2026-09-25T09:09:33",
+        "finished_at": "2026-09-25T09:25:06",
+        "teardown_duration_s": 873.8,
         "single_deploy_command": "docker compose up -d",
         "all_containers_healthy": true,
-        "time_to_healthy_s": 11.1,
-        "deploy_command_issue_time_s": 22.1,
-        "total_duration_s": 888.7,
+        "time_to_healthy_s": 9.9,
+        "deploy_command_issue_time_s": 48.5,
+        "backend_healthy_at": "2026-09-25T09:24:55",
+        "ontology_provisioning_outcome": "loaded_fresh",
+        "ontology_provisioning_at": "2026-09-25T06:24:51.248084",
+        "ontology_provisioning_duration_from_backend_healthy_s": 0.1,
+        "ontology_provisioning_log_line": "PCA RDL ontology loaded: 234 classes, 144 qualities, 42 activities.",
+        "total_duration_s": 932.7,
         "services_passed": 4,
         "services_total": 4,
         "overall_pass": true
@@ -28,7 +33,7 @@
         {
           "step": "docker compose up -d",
           "returncode": 0,
-          "issue_time_s": 22.1
+          "issue_time_s": 48.5
         }
       ],
       "services": [
@@ -67,7 +72,7 @@
       ],
       "health_poll_history": [
         {
-          "elapsed_s": 1.3,
+          "elapsed_s": -0.1,
           "statuses": {
             "arrow_mapper_postgres": "healthy",
             "arrow_mapper_graphdb": "healthy",
@@ -76,7 +81,7 @@
           }
         },
         {
-          "elapsed_s": 6.3,
+          "elapsed_s": 4.9,
           "statuses": {
             "arrow_mapper_postgres": "healthy",
             "arrow_mapper_graphdb": "healthy",
@@ -85,7 +90,7 @@
           }
         },
         {
-          "elapsed_s": 11.1,
+          "elapsed_s": 9.9,
           "statuses": {
             "arrow_mapper_postgres": "healthy",
             "arrow_mapper_graphdb": "healthy",
@@ -93,19 +98,33 @@
             "arrow_mapper_frontend": "healthy"
           }
         }
-      ]
+      ],
+      "ontology_provisioning": {
+        "outcome": "loaded_fresh",
+        "poll_elapsed_s": 0.1,
+        "timestamp": "2026-09-25T06:24:51.248084",
+        "message": "PCA RDL ontology loaded: 234 classes, 144 qualities, 42 activities.",
+        "raw": "{\"timestamp\": \"2026-09-25T06:24:51.248084\", \"level\": \"INFO\", \"logger\": \"app.infrastructure.graphdb_bootstrap\", \"message\": \"PCA RDL ontology loaded: 234 classes, 144 qualities, 42 activities.\", \"module\": \"graphdb_bootstrap\", \"function\": \"_load_core_ontology_if_empty\", \"line\": 88}",
+        "backend_healthy_at": "2026-09-25T09:24:55",
+        "duration_from_backend_healthy_s": 0.1
+      }
     },
     "soft": {
       "summary": {
         "mode": "soft",
-        "started_at": "2026-09-25T07:08:37",
-        "finished_at": "2026-09-25T07:09:19",
-        "teardown_duration_s": 11.0,
+        "started_at": "2026-09-25T09:25:06",
+        "finished_at": "2026-09-25T09:25:58",
+        "teardown_duration_s": 11.4,
         "single_deploy_command": "docker compose up -d",
         "all_containers_healthy": true,
-        "time_to_healthy_s": 10.7,
-        "deploy_command_issue_time_s": 20.1,
-        "total_duration_s": 42.2,
+        "time_to_healthy_s": 10.8,
+        "deploy_command_issue_time_s": 29.2,
+        "backend_healthy_at": "2026-09-25T09:25:47",
+        "ontology_provisioning_outcome": "already_loaded",
+        "ontology_provisioning_at": "2026-09-25T06:25:37.962063",
+        "ontology_provisioning_duration_from_backend_healthy_s": 0.2,
+        "ontology_provisioning_log_line": "PCA RDL ontology already loaded (234 classes) \u2014 skipping upload.",
+        "total_duration_s": 52.5,
         "services_passed": 4,
         "services_total": 4,
         "overall_pass": true
@@ -118,7 +137,7 @@
         {
           "step": "docker compose up -d",
           "returncode": 0,
-          "issue_time_s": 20.1
+          "issue_time_s": 29.2
         }
       ],
       "services": [
@@ -157,7 +176,7 @@
       ],
       "health_poll_history": [
         {
-          "elapsed_s": 0.9,
+          "elapsed_s": 0.5,
           "statuses": {
             "arrow_mapper_postgres": "healthy",
             "arrow_mapper_graphdb": "healthy",
@@ -166,7 +185,7 @@
           }
         },
         {
-          "elapsed_s": 5.8,
+          "elapsed_s": 5.4,
           "statuses": {
             "arrow_mapper_postgres": "healthy",
             "arrow_mapper_graphdb": "healthy",
@@ -175,7 +194,7 @@
           }
         },
         {
-          "elapsed_s": 10.7,
+          "elapsed_s": 10.8,
           "statuses": {
             "arrow_mapper_postgres": "healthy",
             "arrow_mapper_graphdb": "healthy",
@@ -183,7 +202,16 @@
             "arrow_mapper_frontend": "healthy"
           }
         }
-      ]
+      ],
+      "ontology_provisioning": {
+        "outcome": "already_loaded",
+        "poll_elapsed_s": 0.2,
+        "timestamp": "2026-09-25T06:25:37.962063",
+        "message": "PCA RDL ontology already loaded (234 classes) \u2014 skipping upload.",
+        "raw": "{\"timestamp\": \"2026-09-25T06:25:37.962063\", \"level\": \"INFO\", \"logger\": \"app.infrastructure.graphdb_bootstrap\", \"message\": \"PCA RDL ontology already loaded (234 classes) \\u2014 skipping upload.\", \"module\": \"graphdb_bootstrap\", \"function\": \"_load_core_ontology_if_empty\", \"line\": 64}",
+        "backend_healthy_at": "2026-09-25T09:25:47",
+        "duration_from_backend_healthy_s": 0.2
+      }
     }
   }
 }

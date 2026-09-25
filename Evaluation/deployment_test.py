@@ -25,6 +25,25 @@ Measures (per mode):
   - per-service Docker healthcheck status (`docker inspect`)
   - per-service HTTP/TCP reachability probe against its exposed port
   - container count vs expected count
+  - both modes: once the backend reports healthy, polls `docker logs` for
+    the backend's own ontology-provisioning log lines (see
+    backend/app/infrastructure/graphdb_bootstrap.py's provision_graphdb()) —
+    the backend's /health endpoint reports "ok" without ever checking GraphDB,
+    so this is the real signal that the single-command deploy also finished
+    with the ontology in a usable state, not just that the containers came up.
+    Three possible outcomes, read off the log in order:
+      - "PCA RDL ontology loaded: ..." appears -> freshly loaded this run
+        (expected in hard mode, since it wipes the GraphDB volume).
+      - "GraphDB auto-provisioning failed..." (or "...is not reachable")
+        appears -> provisioning failed.
+      - "ArrowMapper API started successfully." appears with neither of the
+        above before it -> the ontology was already loaded from a prior run
+        and provision_graphdb() took its skip path (expected in soft mode,
+        since it keeps volumes).
+    The time from backend-healthy to the matched line is computed from the
+    backend container's own log timestamp (exact) against the wall-clock time
+    our poll first observed the backend as healthy (accurate to one poll
+    interval).
 
 Usage:
     python deployment_test.py
@@ -62,6 +81,21 @@ SERVICES = [
 
 HEALTH_POLL_INTERVAL_S = 5
 HEALTH_TIMEOUT_S = 300
+
+BACKEND_CONTAINER = "arrow_mapper_backend"
+ONTOLOGY_LOAD_TIMEOUT_S = 120
+ONTOLOGY_LOAD_POLL_INTERVAL_S = 3
+# Markers from backend/app/infrastructure/graphdb_bootstrap.py (provision_graphdb)
+# and backend/app/main.py (lifespan) — see this module's docstring for the
+# three-way outcome these are read in order to distinguish.
+ONTOLOGY_LOADED_MARKER = "PCA RDL ontology loaded"
+ONTOLOGY_ALREADY_LOADED_MARKER = "PCA RDL ontology already loaded"
+# "...failed" covers an exception anywhere in provision_graphdb(); the
+# "Skipping..." message is the separate non-exception early-return path when
+# GraphDB never becomes reachable at all (_wait_for_graphdb_reachable() times
+# out) — both must be treated as failures, not conflated with "already_loaded".
+ONTOLOGY_FAILED_MARKERS = ["GraphDB auto-provisioning failed", "Skipping GraphDB auto-provisioning"]
+BACKEND_STARTUP_COMPLETE_MARKER = "ArrowMapper API started successfully."
 
 
 def run(cmd):
@@ -122,21 +156,76 @@ def http_probe(url, expect_status=None, timeout=5):
         return False, None
 
 
+def get_container_logs(container):
+    r = subprocess.run(["docker", "logs", container], capture_output=True, text=True)
+    return (r.stdout or "") + (r.stderr or "")
+
+
+def _parse_log_line(line):
+    """Backend logs one JSON object per line (see app/infrastructure/logging.py).
+    Falls back to the raw line if a line isn't valid JSON for any reason."""
+    line = line.strip()
+    try:
+        entry = json.loads(line)
+        return {"timestamp": entry.get("timestamp"), "message": entry.get("message"), "raw": line}
+    except (json.JSONDecodeError, ValueError):
+        return {"timestamp": None, "message": line, "raw": line}
+
+
+def wait_for_ontology_provisioning(container, timeout_s=ONTOLOGY_LOAD_TIMEOUT_S):
+    """Poll `docker logs` for the backend's own PCA RDL ontology auto-provisioning
+    outcome (see this module's docstring for the three-way "loaded_fresh" /
+    "failed" / "already_loaded" precedence). Markers are searched in log order
+    so an already-loaded skip is never mistaken for a failure or vice versa."""
+    start = time.time()
+    while time.time() - start < timeout_s:
+        lines = get_container_logs(container).splitlines()
+
+        loaded_idx = next((i for i, l in enumerate(lines) if ONTOLOGY_LOADED_MARKER in l), None)
+        failed_idx = next((i for i, l in enumerate(lines) if any(m in l for m in ONTOLOGY_FAILED_MARKERS)), None)
+        already_idx = next((i for i, l in enumerate(lines) if ONTOLOGY_ALREADY_LOADED_MARKER in l), None)
+        started_idx = next((i for i, l in enumerate(lines) if BACKEND_STARTUP_COMPLETE_MARKER in l), None)
+
+        if loaded_idx is not None:
+            event = _parse_log_line(lines[loaded_idx])
+            return {"outcome": "loaded_fresh", "poll_elapsed_s": round(time.time() - start, 1), **event}
+        if failed_idx is not None:
+            event = _parse_log_line(lines[failed_idx])
+            return {"outcome": "failed", "poll_elapsed_s": round(time.time() - start, 1), **event}
+        if started_idx is not None:
+            # Startup finished without ever logging a fresh load or a failure —
+            # provision_graphdb() took its "already loaded, skip" path. Prefer
+            # the explicit skip-message line as evidence when present, else
+            # fall back to the startup-complete line itself.
+            event = _parse_log_line(lines[already_idx if already_idx is not None else started_idx])
+            return {"outcome": "already_loaded", "poll_elapsed_s": round(time.time() - start, 1), **event}
+
+        time.sleep(ONTOLOGY_LOAD_POLL_INTERVAL_S)
+
+    return {"outcome": "timeout", "poll_elapsed_s": round(time.time() - start, 1),
+            "timestamp": None, "message": None, "raw": None}
+
+
 def wait_for_all_healthy(timeout_s=HEALTH_TIMEOUT_S):
     start = time.time()
     history = []
+    first_healthy = {}
     while time.time() - start < timeout_s:
         statuses = {s["container"]: container_health(s["container"]) for s in SERVICES}
         elapsed = round(time.time() - start, 1)
+        now_iso = datetime.now().isoformat(timespec="seconds")
+        for container, status in statuses.items():
+            if status == "healthy" and container not in first_healthy:
+                first_healthy[container] = {"elapsed_s": elapsed, "at": now_iso}
         history.append({"elapsed_s": elapsed, "statuses": dict(statuses)})
         print(f"  [{elapsed:>6.1f}s] " + " | ".join(f"{k}={v}" for k, v in statuses.items()))
         if all(v == "healthy" for v in statuses.values()):
-            return True, elapsed, history
+            return True, elapsed, history, first_healthy
         if any(v == "not_found" for v in statuses.values()):
             time.sleep(HEALTH_POLL_INTERVAL_S)
             continue
         time.sleep(HEALTH_POLL_INTERVAL_S)
-    return False, round(time.time() - start, 1), history
+    return False, round(time.time() - start, 1), history, first_healthy
 
 
 def teardown_soft(compose_cmd, steps_log):
@@ -201,7 +290,32 @@ def run_deployment_test(mode, compose_cmd):
         print(r_up.stderr[-2000:])
 
     print("\nWaiting for all containers to become healthy...")
-    all_healthy, time_to_healthy_s, health_history = wait_for_all_healthy()
+    all_healthy, time_to_healthy_s, health_history, first_healthy = wait_for_all_healthy()
+
+    backend_healthy = first_healthy.get(BACKEND_CONTAINER)
+    if backend_healthy:
+        print(f"\nBackend healthy at {backend_healthy['at']} — checking PCA RDL ontology "
+              f"auto-provisioning outcome in its logs...")
+        ontology_result = wait_for_ontology_provisioning(BACKEND_CONTAINER)
+        # Duration is the host's own wall-clock elapsed time polling for the outcome
+        # (poll_elapsed_s, from time.time() — same clock backend_healthy_at was
+        # captured with), NOT a diff against the backend container's self-reported
+        # log timestamp: the container's clock can be a different timezone (or just
+        # drifted) from the host running this script, which previously produced
+        # nonsensical negative durations (e.g. exactly -3h off, a tz mismatch).
+        duration_from_backend_healthy_s = ontology_result["poll_elapsed_s"] if ontology_result["outcome"] != "skipped" else None
+        ontology_result["backend_healthy_at"] = backend_healthy["at"]
+        ontology_result["duration_from_backend_healthy_s"] = duration_from_backend_healthy_s
+        print(f"  Ontology provisioning outcome: {ontology_result['outcome'].upper()}"
+              + (f" ({duration_from_backend_healthy_s}s after backend healthy)"
+                 if duration_from_backend_healthy_s is not None else "")
+              + (f" — {ontology_result['message']}" if ontology_result.get("message") else ""))
+    else:
+        print("\nBackend never reported healthy — skipping PCA RDL ontology provisioning check.")
+        ontology_result = {
+            "outcome": "skipped", "backend_healthy_at": None,
+            "duration_from_backend_healthy_s": None, "timestamp": None, "message": None, "raw": None,
+        }
 
     print("\nRunning per-service verification probes...")
     service_results = []
@@ -231,6 +345,8 @@ def run_deployment_test(mode, compose_cmd):
     mode_end_dt = datetime.now()
     total_duration_s = round((mode_end_dt - mode_start_dt).total_seconds(), 1)
 
+    ontology_pass = ontology_result["outcome"] in ("loaded_fresh", "already_loaded")
+
     summary = {
         "mode": mode,
         "started_at": mode_start_dt.isoformat(timespec="seconds"),
@@ -240,21 +356,27 @@ def run_deployment_test(mode, compose_cmd):
         "all_containers_healthy": all_healthy,
         "time_to_healthy_s": time_to_healthy_s,
         "deploy_command_issue_time_s": deploy_issue_time,
+        "backend_healthy_at": ontology_result["backend_healthy_at"],
+        "ontology_provisioning_outcome": ontology_result["outcome"],
+        "ontology_provisioning_at": ontology_result.get("timestamp"),
+        "ontology_provisioning_duration_from_backend_healthy_s": ontology_result["duration_from_backend_healthy_s"],
+        "ontology_provisioning_log_line": ontology_result.get("message"),
         "total_duration_s": total_duration_s,
         "services_passed": passed,
         "services_total": total,
-        "overall_pass": all_healthy and passed == total,
+        "overall_pass": all_healthy and passed == total and ontology_pass,
     }
 
     print(f"\n[{mode}] {passed}/{total} services healthy & reachable | time to healthy: {time_to_healthy_s}s "
-          f"| total mode duration: {total_duration_s}s | finished at: {summary['finished_at']} "
-          f"| NFR4: {'PASS' if summary['overall_pass'] else 'FAIL'}")
+          f"| ontology: {ontology_result['outcome']} | total mode duration: {total_duration_s}s "
+          f"| finished at: {summary['finished_at']} | NFR4: {'PASS' if summary['overall_pass'] else 'FAIL'}")
 
     return {
         "summary": summary,
         "steps": steps_log,
         "services": service_results,
         "health_poll_history": health_history,
+        "ontology_provisioning": ontology_result,
     }
 
 
@@ -291,6 +413,29 @@ def generate_markdown_report(results_by_mode, path):
                 f"| {s['name']} | {s['container']} | {s['port']} | {s['docker_health_status']} "
                 f"| {s['probe']} | {status} |"
             )
+
+        outcome = summary["ontology_provisioning_outcome"]
+        outcome_label = {
+            "loaded_fresh": "Loaded fresh (expected in hard mode — volume was wiped)",
+            "already_loaded": "Already loaded, skipped (expected in soft mode — volume kept)",
+            "failed": "**FAILED**",
+            "timeout": f"**TIMEOUT** (no outcome within {ONTOLOGY_LOAD_TIMEOUT_S}s)",
+            "skipped": "Skipped — backend never reported healthy",
+        }.get(outcome, outcome)
+        duration = summary["ontology_provisioning_duration_from_backend_healthy_s"]
+        lines += [
+            "",
+            "**PCA RDL ontology auto-provisioning** (backend/app/infrastructure/graphdb_bootstrap.py):",
+            "",
+            f"- Backend healthy at (host clock): {summary['backend_healthy_at'] or '—'}",
+            f"- Outcome: {outcome_label}",
+            f"- Outcome logged at (backend container's own clock — informational only, "
+            f"not used for the duration below since it may not share the host's clock/timezone): "
+            f"{summary['ontology_provisioning_at'] or '—'}",
+            f"- Time from backend-healthy to outcome (host clock, both ends): "
+            f"{f'{duration}s' if duration is not None else '—'}",
+            f"- Log line: `{summary['ontology_provisioning_log_line']}`" if summary["ontology_provisioning_log_line"] else "- Log line: —",
+        ]
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print(f"Markdown report saved to {path}")

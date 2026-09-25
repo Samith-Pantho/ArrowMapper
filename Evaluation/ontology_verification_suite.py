@@ -10,7 +10,8 @@ C. ISOLATION  : builder restrictions exist ONLY in the custom graph;
                 per-graph triple counts recorded
 
 Prerequisites:
-    - docker-compose up -d (GraphDB populated, TTL uploaded via UI)
+    - docker-compose up -d (backend auto-provisions the pca_rdl repository and
+      core ontology on startup — see backend/README.md's "GraphDB Initialization")
     - pip install rdflib requests tabulate matplotlib
 Run:
     python ontology_verification_suite.py
