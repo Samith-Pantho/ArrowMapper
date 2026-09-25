@@ -168,6 +168,23 @@ class TestDocumentRoutes:
         assert response.status_code == 500
         assert response.json()["detail"] == "Internal server error"
 
+    def test_save_document_version_value_error_returns_400(self, test_client: TestClient, auth_headers):
+        """DocumentService raising ValueError/PermissionError internally maps to
+        400 — distinct from the 404 the access-control gate raises."""
+        create_resp = test_client.post(
+            "/api/v1/documents", headers=auth_headers, json={"document_name": "Bad Version Doc"},
+        )
+        doc_id = create_resp.json()["document_id"]
+
+        with patch.object(DocumentService, "save_document_version", side_effect=ValueError("bad version")):
+            response = test_client.put(
+                f"/api/v1/documents/{doc_id}/versions", headers=auth_headers,
+                json={"content_json": {"sections": []}},
+            )
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "bad version"
+
     def test_get_document_versions_not_found(self, test_client: TestClient, auth_headers):
         with patch.object(DocumentService, "get_document_versions", return_value=None):
             response = test_client.get("/api/v1/documents/some-id/versions", headers=auth_headers)

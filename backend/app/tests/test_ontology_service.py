@@ -506,6 +506,35 @@ class TestUpload:
         mock_upload.assert_awaited_once()
 
     @pytest.mark.asyncio
+    async def test_load_ontology_custom_mapping_file_with_no_extractable_classes_skips_cleanup_call(self):
+        """A custom-mapping file whose content yields no extractable class URIs
+        (e.g. only relative/malformed references) skips the cleanup RPC entirely —
+        there's nothing to delete."""
+        fake_file = FakeUploadFile(
+            "empty_mappings.ttl",
+            b"@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+            b"<http://x/SomeClass> rdfs:subClassOf [ a owl:Restriction ] .",
+        )
+        status = {
+            "pca_rdl_version": "2.0.0",
+            "pca_class_count": 10,
+            "qualities_count": 20,
+            "activities_count": 5,
+        }
+
+        with patch.object(graphdb_client, "_extract_class_uris_from_ttl", return_value=[]), \
+             patch.object(graphdb_client, "delete_class_mappings_from_custom_graphs",
+                          new=AsyncMock()) as mock_cleanup, \
+             patch.object(graphdb_client, "upload_ontology_file", new=AsyncMock(return_value=True)) as mock_upload, \
+             patch.object(graphdb_client, "get_pca_rdl_ontology_status", new=AsyncMock(return_value=status)):
+            result = await OntologyService.load_pca_rdl_ontology(fake_file, "manual_upload", "http://example.org/custom")
+
+        assert result["success"] is True
+        assert result["replaced_classes"] == 0
+        mock_cleanup.assert_not_awaited()
+        mock_upload.assert_awaited_once()
+
+    @pytest.mark.asyncio
     async def test_load_ontology_invalid_file(self):
         """No file provided → ValueError before any GraphDB call is made."""
         with pytest.raises(ValueError, match="PCA RDL file is required"):

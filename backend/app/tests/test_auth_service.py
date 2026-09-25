@@ -5,6 +5,7 @@ from app.services.auth_service import AuthService
 from app.models.models import User, AuditLog
 from app.services.audit_service import log_audit
 from app.shared.auth_utils import hash_password, verify_password, create_refresh_token, create_access_token
+from app.infrastructure.settings import settings
 
 
 class TestAuthService:
@@ -70,6 +71,29 @@ class TestAuthService:
 
         assert user is None
         assert error["error"] == "rate_limited"
+
+    def test_authenticate_user_skips_rate_limit_check_when_disabled(
+        self, test_db: Session, test_user: User, monkeypatch
+    ):
+        """When RATE_LIMIT_ENABLED is false, authentication proceeds straight to
+        the password check regardless of how many prior failed attempts exist."""
+        monkeypatch.setattr(settings, "rate_limit_enabled", False)
+
+        for _ in range(5):
+            AuthService.authenticate_user(
+                test_db, test_user.email, "wrong_password", "10.0.0.9"
+            )
+            log_audit(
+                test_db, user_id=test_user.user_id, action_type="USER_LOGIN",
+                entity_type="session", log_type="error", ip_address="10.0.0.9",
+            )
+
+        user, tokens = AuthService.authenticate_user(
+            test_db, test_user.email, "test_password_123", "10.0.0.9"
+        )
+
+        assert user is not None
+        assert "access_token" in tokens
 
     def test_create_user_success(self, test_db: Session, test_company):
         """Test successful user creation."""

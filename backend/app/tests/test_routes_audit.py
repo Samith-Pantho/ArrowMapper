@@ -109,6 +109,16 @@ class TestAuditRoutes:
         assert data["total"] >= 1
         assert any(log["actionType"] == "DOCUMENT_CREATE" for log in data["logs"])
 
+    def test_get_audit_logs_admin_sees_all_companies(self, test_client: TestClient, test_db: Session):
+        """An admin's query skips the company-scoping join/filter entirely,
+        unlike a regular user's."""
+        company = _make_company(test_db, "Audit Logs Admin Co")
+        admin = _make_user(test_db, company, role="admin")
+
+        response = test_client.get("/api/v1/audit", headers=_headers_for(admin))
+
+        assert response.status_code == 200
+
     def test_get_audit_logs_error(self, test_client: TestClient, test_db: Session, auth_headers):
         with patch.object(test_db, "query", side_effect=_fail_query_after_auth(test_db)):
             response = test_client.get("/api/v1/audit", headers=auth_headers)

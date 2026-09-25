@@ -30,6 +30,13 @@ fi
 
 mkdir -p "$OUT_DIR"
 
+# Stale __pycache__/.pytest_cache (e.g. left over from a run under a different
+# interpreter/mount) can make coverage.py silently record zero hits for a
+# subset of files even though their tests pass — inflating "Miss" and tanking
+# the reported total. Clearing both before every run keeps the report honest.
+find "$BACKEND_DIR" -name "__pycache__" -not -path "*/.venvTest/*" -exec rm -rf {} + 2>/dev/null
+rm -rf "$BACKEND_DIR/.pytest_cache"
+
 echo "Running backend test suite with coverage..."
 {
   echo '# Backend Test & Coverage Results'

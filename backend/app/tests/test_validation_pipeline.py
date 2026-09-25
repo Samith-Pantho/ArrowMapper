@@ -178,6 +178,13 @@ class TestValidateIriFormat:
         assert violations[0]["field"] == "internalUri"
         assert violations[0]["row_type"] == "activity"
 
+    def test_activity_empty_pca_uri_skipped(self):
+        """An empty pcaUri on an activity is skipped, not flagged as malformed —
+        same 'nothing to check yet' treatment as an empty quality field."""
+        sections = [_section(activities=[_activity(pcaUri="")])]
+        violations = ValidationService.validate_iri_format(sections)
+        assert violations == []
+
 
 
 class TestVerifyUris:

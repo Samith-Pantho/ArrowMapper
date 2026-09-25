@@ -77,6 +77,19 @@ class TestUpdateCompany:
         assert updated["company_name"] == "New Name"
         assert updated["contact_email"] == "new@acme.com"
 
+    def test_update_company_ignores_disallowed_keys(self, test_db: Session):
+        """Keys outside the allow-list (e.g. company_id) are silently skipped
+        rather than being written onto the model."""
+        created = CompanyService.create_company(test_db, "Guarded Name")
+
+        updated = CompanyService.update_company(
+            test_db, created["company_id"],
+            {"company_name": "Allowed Update", "company_id": "hacked-id", "created_at": "2000-01-01"},
+        )
+
+        assert updated["company_name"] == "Allowed Update"
+        assert updated["company_id"] == created["company_id"]
+
     def test_update_company_not_found(self, test_db: Session):
         result = CompanyService.update_company(test_db, "nonexistent-id", {"company_name": "New Name"})
         assert result is None

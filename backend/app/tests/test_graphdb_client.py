@@ -275,6 +275,16 @@ class TestUriVariants:
             "http://example.org/foo/",
         }
 
+    def test_uri_variants_non_http_scheme_has_no_scheme_swap(self):
+        """A URI with neither an http nor https scheme yields only its own
+        trailing-slash variants — no scheme-swapped counterpart is added."""
+        variants = graphdb_client._uri_variants("urn:isbn:0451450523")
+
+        assert set(variants) == {
+            "urn:isbn:0451450523",
+            "urn:isbn:0451450523/",
+        }
+
 
 class TestGetPcaRdlClasses:
     """GraphDBClient.get_pca_rdl_classes"""

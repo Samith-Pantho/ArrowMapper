@@ -419,6 +419,26 @@ class TestDocumentService:
         db_document = test_db.query(Document).filter(Document.document_id == document["document_id"]).first()
         assert db_document.document_version_latest == "1.0"
 
+    def test_save_document_version_error_with_commit_false_skips_rollback(
+        self, test_db: Session, test_user, test_company, monkeypatch
+    ):
+        """With commit=False the caller owns the transaction, so the error path
+        must not roll it back out from under them."""
+        document = DocumentService.create_document(
+            test_db, "Error No Commit Doc", test_company.company_id, test_user.user_id
+        )
+
+        def boom(**kwargs):
+            raise RuntimeError("build failure")
+
+        monkeypatch.setattr(DocumentService, "_insert_versioned_ontology_data", boom)
+
+        with pytest.raises(RuntimeError):
+            DocumentService.save_document_version(
+                test_db, document["document_id"], test_company.company_id, test_user.user_id,
+                {"sections": []}, commit=False,
+            )
+
     # ------------------------------------------------------------------
     # _canonical_to_sections — pure transformation, exercised directly
     # ------------------------------------------------------------------

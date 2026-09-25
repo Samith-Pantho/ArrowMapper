@@ -115,6 +115,21 @@ class TestGetMyClasses:
         assert len(result[0]["versions"]) == 1
         assert result[0]["versions"][0]["version"] == "1.0"
 
+    def test_groups_multiple_versions_of_the_same_class_uri(self, test_db: Session):
+        """The same class_uri appearing across multiple document versions is
+        grouped under one entry with multiple version records, not duplicated."""
+        company = _make_company(test_db, "Company A")
+        history1 = _make_document_version(test_db, company)
+        _make_pca_class(test_db, history1, "Centrifugal Pump", "http://x/Pump")
+        history2 = _make_document_version(test_db, company)
+        _make_pca_class(test_db, history2, "Centrifugal Pump", "http://x/Pump")
+
+        result = ComparisonService.get_my_classes(test_db, company.company_id)
+
+        assert len(result) == 1
+        assert result[0]["class_uri"] == "http://x/Pump"
+        assert len(result[0]["versions"]) == 2
+
     def test_returns_empty_list_for_company_with_no_classes(self, test_db: Session):
         company = _make_company(test_db, "Empty Co")
 
@@ -280,6 +295,38 @@ class TestComparisonExport:
         ]
         # No activities were seeded, so the Activities section is omitted entirely.
         assert "Activities" not in [r[0] if r else None for r in rows]
+
+    def test_export_shared_property_across_companies_appears_once(self, test_db: Session):
+        """Two companies mapping the SAME PCA property (shared uri) must produce
+        a single row, not a duplicate — the second company's occurrence of that
+        uri is deduplicated via the `seen` set."""
+        company_a = _make_company(test_db, "Company A")
+        company_b = _make_company(test_db, "Company B")
+        history_a = _make_document_version(test_db, company_a)
+        history_b = _make_document_version(test_db, company_b)
+
+        pca_a = _make_pca_class(test_db, history_a, "Centrifugal Pump", "http://x/Pump")
+        pressure_a = _make_quality(test_db, pca_a, "pressure", "http://x/pressure")
+        _map_quality(test_db, pressure_a, company_a, "PressA", company_mapping_quality_uri="http://a.example/pressure")
+
+        pca_b = _make_pca_class(test_db, history_b, "Centrifugal Pump", "http://x/Pump")
+        pressure_b = _make_quality(test_db, pca_b, "pressure", "http://x/pressure")
+        _map_quality(test_db, pressure_b, company_b, "PressB", company_mapping_quality_uri="http://b.example/pressure")
+
+        items = [
+            {"version_id": history_a.document_history_id, "class_uri": "http://x/Pump"},
+            {"version_id": history_b.document_history_id, "class_uri": "http://x/Pump"},
+        ]
+        csv_text = ComparisonService.get_comparison_export(test_db, items)
+        rows = list(csv.reader(io.StringIO(csv_text)))
+
+        pressure_rows = [r for r in rows if r and r[0] == "pressure"]
+        assert len(pressure_rows) == 1
+        assert pressure_rows[0] == [
+            "pressure", "http://x/pressure",
+            "PressA", "http://a.example/pressure", "", "",
+            "PressB", "http://b.example/pressure", "", "",
+        ]
 
     def test_export_skips_items_with_unknown_version_or_class(self, test_db: Session):
         company_a = _make_company(test_db, "Company A")

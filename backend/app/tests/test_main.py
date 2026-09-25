@@ -28,6 +28,33 @@ class TestSeedAdminUser:
         assert system_company is not None
         assert admin.company_id == system_company.company_id
 
+    def test_seed_admin_user_reuses_existing_system_company(self, test_db: Session, monkeypatch):
+        """A pre-existing 'System' company (e.g. from a prior seed) is reused
+        rather than recreated when only the admin user is missing."""
+        existing_company = Company(
+            company_name="System", contact_email="admin@admin.com", status="active",
+        )
+        test_db.add(existing_company)
+        test_db.commit()
+        test_db.refresh(existing_company)
+        # seed_admin_user() closes the injected session in its `finally`, which
+        # detaches this object — capture the id before calling it.
+        existing_company_id = existing_company.company_id
+
+        def fake_get_db():
+            yield test_db
+
+        monkeypatch.setattr("app.main.get_db", fake_get_db)
+
+        seed_admin_user()
+
+        companies = test_db.query(Company).filter(Company.company_name == "System").all()
+        assert len(companies) == 1
+
+        admin = test_db.query(User).filter(User.email == "admin@admin.com").first()
+        assert admin is not None
+        assert admin.company_id == existing_company_id
+
     def test_seed_admin_user_skips_existing(self, test_db: Session, test_company: Company, monkeypatch):
         from app.shared.auth_utils import hash_password
 
