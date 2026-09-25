@@ -1,0 +1,68 @@
+{
+  "log_evidence_file": "docker_log_sample.txt",
+  "audit_evidence_file": "audit_log_sample.json",
+  "log_evaluation": {
+    "total_lines_searched": 1000,
+    "json_lines_found_in_search_window": 132,
+    "non_json_lines_in_search_window": 868,
+    "malformed_json_lines_in_search_window": 0,
+    "json_lines_in_sample": 30,
+    "sample_lines_missing_required_fields": 0,
+    "sample_json_line": {
+      "timestamp": "2026-09-25T03:43:11.395582",
+      "level": "INFO",
+      "logger": "app.services.document_service",
+      "message": "Document archived: 75b063c4-2f44-4f07-968a-5e6f7ff8360b",
+      "module": "document_service",
+      "function": "archive_document",
+      "line": 775
+    }
+  },
+  "audit_evaluation": {
+    "rows_returned": 10,
+    "rows_missing_required_fields": 0,
+    "sample_row": {
+      "audit_log_id": "ba0c8ffd-55e7-4f59-947e-6349a9492d60",
+      "timestamp": "2026-09-25T03:46:04.043790",
+      "user_id": "a5054f6a-7065-4be6-bcac-0cb930f1b0e4",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "success",
+      "message": "Successfully logged in",
+      "ipAddress": "172.28.0.1"
+    }
+  },
+  "checks": [
+    {
+      "name": "docker logs captured successfully",
+      "pass": true,
+      "evidence": "docker exit code 0; 1000 raw line(s) searched"
+    },
+    {
+      "name": "backend emits structured JSON application logs",
+      "pass": true,
+      "evidence": "132 JSON line(s) found in the last 1000 raw lines"
+    },
+    {
+      "name": "structured log lines contain all required JSONFormatter fields",
+      "pass": true,
+      "evidence": "0/30 sampled JSON line(s) missing a required field"
+    },
+    {
+      "name": "audit log API returns rows",
+      "pass": true,
+      "evidence": "10 row(s) returned"
+    },
+    {
+      "name": "audit log rows contain all required fields",
+      "pass": true,
+      "evidence": "0/10 row(s) missing a required field"
+    }
+  ],
+  "summary": {
+    "total_checks": 5,
+    "passed": 5,
+    "failed": 0,
+    "overall_pass": true
+  }
+}

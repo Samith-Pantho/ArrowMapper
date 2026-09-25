@@ -34,6 +34,8 @@ import requests
 from tabulate import tabulate
 import psycopg2
 
+from db_test_cleanup import get_connection, hard_delete_documents, hard_delete_users
+
 BASE_URL = "http://localhost:8000"
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Security_results")
 
@@ -77,19 +79,27 @@ def login_standard_user(email, password):
 
 
 def fetch_companies(admin_headers, company_a_id, company_b_id):
-    """Resolve both tenants' company records; each is a standard user's own company."""
+    """Resolve both tenants' company records; each is a standard user's own company.
+
+    Looks each one up directly by id rather than paginating GET /companies (default
+    limit=100) and filtering client-side — the companies table accumulates
+    throwaway rows from other Evaluation scripts (concurrency/performance tests),
+    so a fixed-size page can easily miss either tenant once the total exceeds it.
+    """
     if company_a_id == company_b_id:
         raise RuntimeError(
             f"{USER_EMAIL} and {PEER_EMAIL} are both in company {company_a_id}; "
             "the isolation check needs two distinct tenants."
         )
-    companies = requests.get(f"{BASE_URL}/api/v1/companies", headers=admin_headers).json()
-    by_id = {c["company_id"]: c for c in companies}
-    if company_a_id not in by_id:
-        raise RuntimeError(f"Company {company_a_id} for {USER_EMAIL} not found")
-    if company_b_id not in by_id:
-        raise RuntimeError(f"Company {company_b_id} for {PEER_EMAIL} not found")
-    return by_id[company_a_id], by_id[company_b_id]
+
+    def _get(company_id, email):
+        resp = requests.get(f"{BASE_URL}/api/v1/companies/{company_id}", headers=admin_headers)
+        if resp.status_code == 404:
+            raise RuntimeError(f"Company {company_id} for {email} not found")
+        resp.raise_for_status()
+        return resp.json()
+
+    return _get(company_a_id, USER_EMAIL), _get(company_b_id, PEER_EMAIL)
 
 
 def signup_user(company_id, label):
@@ -363,10 +373,21 @@ def main():
 
     doc_b_id = create_document(headers_b, "B")
 
+    system_admin_isolation_result = check_system_admin_isolation(non_system_admin_headers, user_b_id)
+    # Defensive: this check attempts to promote a real account (b@b.com) and relies
+    # on the app refusing it (403) to keep that from actually happening. If the app
+    # ever fails open — the exact regression this check exists to catch — restore
+    # b@b.com's role rather than leaving a live account permanently promoted as a
+    # side effect of the probe.
+    requests.patch(
+        f"{BASE_URL}/api/v1/users/{user_b_id}/role", headers=admin_headers,
+        json={"role": user_b.get("role", "user")},
+    )
+
     results = [
         check_unauthenticated_access(),
         check_admin_only_endpoint(headers_a),
-        check_system_admin_isolation(non_system_admin_headers, user_b_id),
+        system_admin_isolation_result,
         check_company_data_isolation(headers_a, doc_b_id),
         check_rate_limiting(),
         check_rate_limiting_unknown_user(),
@@ -398,8 +419,13 @@ def main():
 
     generate_markdown_report(results, path=os.path.join(OUTPUT_DIR, "Security_Evaluation_Results.md"))
 
-    print("\nCleaning up throwaway document...")
-    requests.delete(f"{BASE_URL}/api/v1/documents/{doc_b_id}", headers=headers_b)
+    print("\nHard-deleting throwaway document and user from the database...")
+    conn = get_connection()
+    try:
+        hard_delete_documents(conn, [doc_b_id])
+        hard_delete_users(conn, [user_promo_id])
+    finally:
+        conn.close()
     print("Done.")
 
 

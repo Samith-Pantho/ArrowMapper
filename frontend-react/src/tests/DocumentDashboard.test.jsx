@@ -6,9 +6,6 @@ import { DocumentDashboard } from '../pages/DocumentDashboard';
 import { useAuthStore } from '../store';
 import { documentsAPI } from '../api/client';
 
-// This suite runs many userEvent-driven interactions per test; give it headroom
-// above the 5s default so it isn't flaky under a loaded CI machine.
-jest.setTimeout(20000);
 
 jest.mock('../api/client', () => ({
   documentsAPI: {

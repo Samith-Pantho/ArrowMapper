@@ -41,6 +41,8 @@ matplotlib.use("Agg")
 import matplotlib.image as mpimg
 import matplotlib.pyplot as plt
 
+from db_test_cleanup import get_connection, hard_delete_documents
+
 FRONTEND_URL = "http://localhost:5000"
 API_BASE_URL = "http://localhost:8000"
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "NFR5_results")
@@ -256,8 +258,12 @@ def main():
 
     generate_markdown_report(result, path=os.path.join(OUTPUT_DIR, "NFR5_Responsive_Results.md"))
 
-    print("\nCleaning up throwaway document...")
-    requests.delete(f"{API_BASE_URL}/api/v1/documents/{document_id}", headers=user_api_headers)
+    print("\nHard-deleting throwaway document from the database...")
+    conn = get_connection()
+    try:
+        hard_delete_documents(conn, [document_id])
+    finally:
+        conn.close()
 
     print(f"\n{passed}/{total} checks passed | NFR5: {'PASS' if passed == total else 'FAIL'}")
     if passed != total:

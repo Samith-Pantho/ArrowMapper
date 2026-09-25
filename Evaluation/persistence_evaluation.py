@@ -54,6 +54,8 @@ from datetime import datetime
 
 import requests
 
+from db_test_cleanup import get_connection, hard_delete_documents
+
 BASE_URL = "http://localhost:8000"
 ADMIN_EMAIL = "admin@admin.com"
 ADMIN_PASSWORD = "admin"
@@ -463,6 +465,14 @@ def main():
         archive_resp = request("DELETE", f"/api/v1/documents/{doc_id}", headers=headers)
         archive_resp.raise_for_status()
         print(f"  Archived: {archive_resp.json()}")
+
+        print("  Hard-deleting test data from the database...")
+        conn = get_connection()
+        try:
+            hard_delete_documents(conn, [doc_id])
+        finally:
+            conn.close()
+        print("  Test data removed.")
 
     except Prerequisite as e:
         print(f"\n[ERROR] Missing prerequisite: {e}")

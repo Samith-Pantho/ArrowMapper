@@ -1,0 +1,34 @@
+{
+  "coverage_target_pct": 80.0,
+  "backend": {
+    "statements": 6288,
+    "missed_statements": 0,
+    "covered_statements": 6288,
+    "statement_coverage_pct": 100.0,
+    "tests_passed": 585,
+    "tests_failed": 0,
+    "tests_errors": 0,
+    "tests_skipped": 0,
+    "tests_total": 585
+  },
+  "frontend": {
+    "statement_coverage_pct": 98.1,
+    "branch_coverage_pct": 94.51,
+    "function_coverage_pct": 98.89,
+    "line_coverage_pct": 99.51,
+    "statements_covered": 2541,
+    "statements_total": 2590,
+    "test_suites_passed": 24,
+    "test_suites_total": 24,
+    "tests_passed": 646,
+    "tests_failed": 0,
+    "tests_total": 646
+  },
+  "verdict": {
+    "backend_pass": true,
+    "frontend_pass": true,
+    "combined_coverage_pct": 99.05,
+    "overall_pass": true,
+    "overall_pass_label": "PASS"
+  }
+}

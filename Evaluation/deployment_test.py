@@ -6,7 +6,8 @@ NFR4 verification: "The entire system can be deployed with a single command
 (`docker-compose up`), starting all services and bringing them to a healthy
 state without manual intervention."
 
-Modes (both run in a single invocation, hard first then soft — see main()):
+Modes (run in a single invocation, hard first then soft — see main(). Soft mode
+is skipped if hard mode fails, since there's nothing healthy to restart on top of):
   Hard mode: full teardown-and-rebuild. `docker compose down -v --rmi all
         --remove-orphans` (removes containers, named volumes, and images)
         + `docker compose build --no-cache` (rebuilds from scratch, no
@@ -38,6 +39,7 @@ import json
 import os
 import socket
 import subprocess
+import sys
 import time
 from datetime import datetime
 
@@ -298,15 +300,19 @@ def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     compose_cmd = docker_compose_cmd()
 
-    # Hard mode first (full teardown + rebuild from scratch), then soft mode
-    # (restart on top of what hard mode just built) — both in one invocation.
-    results_by_mode = {
-        "hard": run_deployment_test("hard", compose_cmd),
-        "soft": run_deployment_test("soft", compose_cmd),
-    }
+    # Hard mode first (full teardown + rebuild from scratch). Soft mode only
+    # runs if hard mode passed — restarting "on top of" images/volumes from a
+    # hard-mode run that never came up clean would just measure a broken stack.
+    results_by_mode = {"hard": run_deployment_test("hard", compose_cmd)}
+
+    if results_by_mode["hard"]["summary"]["overall_pass"]:
+        results_by_mode["soft"] = run_deployment_test("soft", compose_cmd)
+    else:
+        print("\nHard mode failed — skipping soft mode (nothing healthy to restart on top of).")
 
     overall_pass = all(r["summary"]["overall_pass"] for r in results_by_mode.values())
-    print(f"\n{'=' * 70}\nOverall NFR4 (hard + soft): {'PASS' if overall_pass else 'FAIL'}\n{'=' * 70}")
+    print(f"\n{'=' * 70}\nOverall NFR4 (hard{' + soft' if 'soft' in results_by_mode else ', soft skipped'}): "
+          f"{'PASS' if overall_pass else 'FAIL'}\n{'=' * 70}")
 
     result = {
         "overall_pass": overall_pass,
@@ -319,6 +325,8 @@ def main():
     print(f"Results saved to {json_path}")
 
     generate_markdown_report(results_by_mode, path=os.path.join(OUTPUT_DIR, "NFR4_Deployment_Results.md"))
+
+    sys.exit(0 if overall_pass else 1)
 
 
 if __name__ == "__main__":

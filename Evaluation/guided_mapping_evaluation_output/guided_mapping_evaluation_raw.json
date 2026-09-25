@@ -1,0 +1,190 @@
+{
+  "config": {
+    "target_class": "Centrifugal Pump",
+    "random_seed": 20260828,
+    "frontend_url": "http://localhost:5000",
+    "headless": true,
+    "started_at": "2026-09-25T06:47:44",
+    "finished_at": "2026-09-25T06:47:58"
+  },
+  "steps": [
+    {
+      "name": "login",
+      "started_at": "2026-09-25T06:47:45",
+      "finished_at": "2026-09-25T06:47:46",
+      "duration_s": 1.133,
+      "interactions": 3,
+      "api_calls": 1,
+      "ok": true
+    },
+    {
+      "name": "create_document",
+      "started_at": "2026-09-25T06:47:46",
+      "finished_at": "2026-09-25T06:47:47",
+      "duration_s": 0.414,
+      "interactions": 3,
+      "api_calls": 2,
+      "ok": true
+    },
+    {
+      "name": "open_editor",
+      "started_at": "2026-09-25T06:47:47",
+      "finished_at": "2026-09-25T06:47:47",
+      "duration_s": 0.112,
+      "interactions": 0,
+      "api_calls": 4,
+      "ok": true
+    },
+    {
+      "name": "load_classes",
+      "started_at": "2026-09-25T06:47:47",
+      "finished_at": "2026-09-25T06:47:47",
+      "duration_s": 0.115,
+      "interactions": 1,
+      "api_calls": 0,
+      "ok": true
+    },
+    {
+      "name": "select_class",
+      "started_at": "2026-09-25T06:47:47",
+      "finished_at": "2026-09-25T06:47:48",
+      "duration_s": 0.457,
+      "interactions": 2,
+      "api_calls": 1,
+      "ok": true
+    },
+    {
+      "name": "fill_qualities",
+      "started_at": "2026-09-25T06:47:48",
+      "finished_at": "2026-09-25T06:47:53",
+      "duration_s": 6.098,
+      "interactions": 24,
+      "api_calls": 11,
+      "ok": true
+    },
+    {
+      "name": "fill_activities",
+      "started_at": "2026-09-25T06:47:53",
+      "finished_at": "2026-09-25T06:47:56",
+      "duration_s": 3.538,
+      "interactions": 19,
+      "api_calls": 10,
+      "ok": true
+    },
+    {
+      "name": "validate",
+      "started_at": "2026-09-25T06:47:56",
+      "finished_at": "2026-09-25T06:47:57",
+      "duration_s": 0.558,
+      "interactions": 1,
+      "api_calls": 1,
+      "ok": true
+    },
+    {
+      "name": "save",
+      "started_at": "2026-09-25T06:47:57",
+      "finished_at": "2026-09-25T06:47:57",
+      "duration_s": 0.695,
+      "interactions": 2,
+      "api_calls": 2,
+      "ok": true
+    },
+    {
+      "name": "cache_revisit",
+      "started_at": "2026-09-25T06:47:57",
+      "finished_at": "2026-09-25T06:47:58",
+      "duration_s": 0.912,
+      "interactions": 3,
+      "api_calls": 4,
+      "ok": true
+    }
+  ],
+  "totals": {
+    "duration_s": 14.032,
+    "interaction_count": 58,
+    "api_calls_total": 36,
+    "api_calls_by_endpoint": {
+      "/api/v1/auth/login": 1,
+      "/api/v1/documents": 3,
+      "/api/v1/documents/4501b631-415b-4c08-b740-aaaf9f80f2d3": 2,
+      "/api/v1/documents/4501b631-415b-4c08-b740-aaaf9f80f2d3/versions/latest": 2,
+      "/api/v1/documents/4501b631-415b-4c08-b740-aaaf9f80f2d3/versions": 4,
+      "/api/v1/ontology/mapped-classes-with-labels": 1,
+      "/api/v1/ontology/class-mappings": 1,
+      "/api/v1/validation/4501b631-415b-4c08-b740-aaaf9f80f2d3/validate-inline": 21,
+      "/api/v1/validation/validate": 1
+    }
+  },
+  "coverage": {
+    "classes_offered": 1,
+    "qualities_offered": 48,
+    "activities_offered": 21,
+    "qualities_mapped": 3,
+    "activities_mapped": 3,
+    "custom_activities": 1,
+    "qualities_mapped_detail": [
+      {
+        "pca_name": "electrical resistance",
+        "internal_name": "gm_quality_1",
+        "internal_unit": "\u03a9",
+        "data_type": "float"
+      },
+      {
+        "pca_name": "kinematic viscosity",
+        "internal_name": "gm_quality_2",
+        "internal_unit": "",
+        "data_type": "boolean"
+      },
+      {
+        "pca_name": "mass",
+        "internal_name": "gm_quality_3",
+        "internal_unit": "kg",
+        "data_type": "dateTime"
+      }
+    ],
+    "activities_mapped_detail": [
+      {
+        "pca_name": "Opening",
+        "internal_name": "gm_activity_1",
+        "custom": false
+      },
+      {
+        "pca_name": "Transporting",
+        "internal_name": "gm_activity_2",
+        "custom": false
+      },
+      {
+        "pca_name": null,
+        "internal_name": "gm_custom_activity",
+        "custom": true
+      }
+    ]
+  },
+  "cache": {
+    "ontology_requests_first_visit": 1,
+    "ontology_requests_second_visit": 0,
+    "cache_hit": true
+  },
+  "validation": {
+    "verdict": "warning",
+    "by_layer": {
+      "completeness": {
+        "status": "warning",
+        "violation_count": 7
+      },
+      "iri_syntax": {
+        "status": "pass",
+        "violation_count": 0
+      },
+      "term_existence": {
+        "status": "pass",
+        "violation_count": 0
+      },
+      "applicability": {
+        "status": "pass",
+        "violation_count": 0
+      }
+    }
+  },
+  "overall_pass": true
+}

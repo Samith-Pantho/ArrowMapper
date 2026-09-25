@@ -8,7 +8,7 @@ NFR2 verification: "System supports 20+ concurrent users"
 Usage:
     python concurrent_users_test.py
 
-Prereqs: pip install requests tabulate matplotlib
+Prereqs: pip install requests tabulate matplotlib psycopg2-binary
 """
 
 import os
@@ -23,6 +23,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
+
+from db_test_cleanup import get_connection, hard_delete_companies, hard_delete_documents, hard_delete_users, hard_delete_ontology_files
 
 BASE_URL = "http://localhost:8000"
 CONCURRENT_USERS = 30
@@ -53,11 +55,18 @@ def get_auth_token(email=LOGIN_EMAIL, password=LOGIN_PASSWORD):
 
 
 def fetch_test_data(headers, user, user_headers):
-    """Pull a real document/version/company to exercise instead of hardcoded IDs.
+    """Create a fresh throwaway document/version to exercise instead of hardcoded
+    IDs, and reuse-or-create another company for the read-only company benchmarks
+    (Update company/Delete company create their own throwaway targets, so an
+    existing other-tenant company here is only ever read, never mutated).
 
-    Document lookups go through user_headers: those routes are user-only."""
+    The document is always freshly created rather than reused from whatever the
+    user already has: "Save document version" below fires 30 concurrent PUT
+    requests with {"sections": []}, which would otherwise silently overwrite a
+    real document's content 30 times over. Document lookups go through
+    user_headers: those routes are user-only.
+    """
     own_company_id = user["company_id"]
-    user_id = user["user_id"]
 
     # Find or create another company
     companies = requests.get(f"{BASE_URL}/api/v1/companies", headers=headers).json()
@@ -72,32 +81,19 @@ def fetch_test_data(headers, user, user_headers):
     else:
         company_id = other_companies[0]["company_id"]
 
-    # Find or create a document
-    documents_resp = requests.get(f"{BASE_URL}/api/v1/documents", headers=user_headers).json()
-    documents = documents_resp.get("items", [])
-    if not documents:
-        create_resp = requests.post(
-            f"{BASE_URL}/api/v1/documents",
-            headers=user_headers,
-            json={"document_name": f"FetchSetupDoc_{int(time.time())}"}
-        ).json()
-        document_id = create_resp["document_id"]
-    else:
-        document_id = documents[0]["document_id"]
-
-    versions_resp = requests.get(
-        f"{BASE_URL}/api/v1/documents/{document_id}/versions", headers=user_headers
+    create_resp = requests.post(
+        f"{BASE_URL}/api/v1/documents",
+        headers=user_headers,
+        json={"document_name": f"NFR2SetupDoc_{int(time.time())}"}
     ).json()
-    versions = versions_resp.get("versions", [])
-    if not versions:
-        save_resp = requests.put(
-            f"{BASE_URL}/api/v1/documents/{document_id}/versions",
-            headers=user_headers,
-            json={"content_json": {"sections": []}}
-        ).json()
-        document_version_id = save_resp["document_history_id"]
-    else:
-        document_version_id = versions[0]["document_history_id"]
+    document_id = create_resp["document_id"]
+
+    save_resp = requests.put(
+        f"{BASE_URL}/api/v1/documents/{document_id}/versions",
+        headers=user_headers,
+        json={"content_json": {"sections": []}}
+    ).json()
+    document_version_id = save_resp["document_history_id"]
 
     # Fetch an ontology file id for download benchmark (optional — skip if none)
     ontology_file_id = None
@@ -106,31 +102,56 @@ def fetch_test_data(headers, user, user_headers):
     if files:
         ontology_file_id = files[0].get("file_id") or files[0].get("ontology_file_id") or files[0].get("id")
 
-    # Fetch another user's ID for role-update test
-    users_resp = requests.get(f"{BASE_URL}/api/v1/users", headers=headers).json()
-    users = users_resp.get("users", [])
-    other_user_id = None
-    for u in users:
-        if u["user_id"] != user_id:
-            other_user_id = u["user_id"]
-            break
-    if not other_user_id:
-        signup_resp = requests.post(f"{BASE_URL}/api/v1/auth/signup", json={
-            "email": f"role_test_{int(time.time())}@example.com",
-            "password": "TestPass123!",
-            "full_name": "Role Test User",
-            "company_id": company_id
-        }).json()
-        other_user_id = signup_resp["user"]["user_id"]
-
-    return document_id, document_version_id, company_id, ontology_file_id, other_user_id
+    return document_id, document_version_id, company_id, ontology_file_id
 
 
 def strip_api_prefix(path):
     return path[len(API_PREFIX):] if path.startswith(API_PREFIX) else path
 
 
-def build_endpoints(refresh_token, document_id, document_version_id, company_id, ontology_file_id, other_user_id):
+def _setup_delete_document(headers, i):
+    """Create a fresh throwaway document for the 'Delete document' benchmark to
+    target, and report its id so it can be hard-deleted at cleanup regardless
+    of whether the benchmarked DELETE call itself succeeds."""
+    new_id = requests.post(
+        f"{BASE_URL}/api/v1/documents", headers=headers,
+        json={"document_name": f"DelDoc_{int(time.time())}_{i}"}
+    ).json()["document_id"]
+    return {"path": f"/api/v1/documents/{new_id}", "created_id": new_id}
+
+
+def _setup_delete_company(headers, i):
+    """Same as _setup_delete_document, for the 'Delete company' benchmark."""
+    new_id = requests.post(
+        f"{BASE_URL}/api/v1/companies", headers=headers,
+        json={"company_name": f"DelCo_{int(time.time())}_{i}"}
+    ).json()["company_id"]
+    return {"path": f"/api/v1/companies/{new_id}", "created_id": new_id}
+
+
+def _setup_update_company(headers, i):
+    """Create a fresh throwaway company for the 'Update company' benchmark to
+    rename"""
+    new_id = requests.post(
+        f"{BASE_URL}/api/v1/companies", headers=headers,
+        json={"company_name": f"UpdCoTarget_{int(time.time())}_{i}"}
+    ).json()["company_id"]
+    return {"path": f"/api/v1/companies/{new_id}", "created_id": new_id}
+
+
+def build_endpoints(refresh_token, document_id, document_version_id, company_id, ontology_file_id):
+    def _setup_update_user_role(headers, i):
+        """Sign up a fresh throwaway user for the 'Update user role' PATCH to
+        target, so it never touches a real account's role — that's live data,
+        not a test fixture, and previously got clobbered by this benchmark
+        picking whichever other user it happened to find."""
+        new_user_id = requests.post(f"{BASE_URL}/api/v1/auth/signup", json={
+            "email": f"nfr2_roletarget_{int(time.time())}_{i}@example.com",
+            "password": "TestPass123!", "full_name": f"NFR2 Role Target_{i}",
+            "company_id": company_id,
+        }).json()["user"]["user_id"]
+        return {"path": f"/api/v1/users/{new_user_id}/role", "created_id": new_user_id}
+
     endpoints = [
         # ─── Authentication (5 endpoints) ───
         {"method": "POST", "path": "/api/v1/auth/login",
@@ -140,7 +161,8 @@ def build_endpoints(refresh_token, document_id, document_version_id, company_id,
          "body": lambda i: {"email": f"nfr2_test_{int(time.time())}_{i}@example.com",
                             "password": "TestPass123!", "full_name": f"NFR2 Test User_{i}",
                             "company_id": company_id},
-         "label": "Signup", "category": "Auth"},
+         "label": "Signup", "category": "Auth",
+         "capture_id_fn": lambda body: (body.get("user") or {}).get("user_id")},
         {"method": "GET", "path": "/api/v1/auth/companies",
          "label": "List companies (public)", "category": "Auth"},
         {"method": "POST", "path": "/api/v1/auth/refresh",
@@ -152,7 +174,8 @@ def build_endpoints(refresh_token, document_id, document_version_id, company_id,
         # ─── Documents (9 endpoints) ───
         {"method": "POST", "path": "/api/v1/documents",
          "body": lambda i: {"document_name": f"NFR2Doc_{int(time.time())}_{i}"},
-         "label": "Create document", "category": "Documents", "auth": "user"},
+         "label": "Create document", "category": "Documents", "auth": "user",
+         "capture_id_fn": lambda body: body.get("document_id")},
         {"method": "GET", "path": "/api/v1/documents",
          "label": "List documents", "category": "Documents", "auth": "user"},
         {"method": "GET", "path": f"/api/v1/documents/{document_id}",
@@ -169,13 +192,7 @@ def build_endpoints(refresh_token, document_id, document_version_id, company_id,
         {"method": "GET", "path": f"/api/v1/documents/{document_id}/export",
          "label": "Export document", "category": "Documents", "auth": "user"},
         {"method": "DELETE", "path": f"/api/v1/documents/{document_id}",
-         "setup_func": lambda headers, i: {
-             "path": f"/api/v1/documents/" + requests.post(
-                 f"{BASE_URL}/api/v1/documents",
-                 headers=headers,
-                 json={"document_name": f"DelDoc_{int(time.time())}_{i}"}
-             ).json()["document_id"]
-         },
+         "setup_func": _setup_delete_document,
          "label": "Delete document", "category": "Documents", "auth": "user"},
 
         # ─── Ontology (12 endpoints) ───
@@ -200,7 +217,8 @@ def build_endpoints(refresh_token, document_id, document_version_id, company_id,
         {"method": "POST", "path": "/api/v1/ontology/generate",
          "body": {"name": "nfr2_test", "mapped_classes": [{"classUri": "http://example.com/Class1",
                    "classLabel": "Class1", "qualities": [], "activities": []}]},
-         "label": "Generate ontology TTL", "category": "Ontology"},
+         "label": "Generate ontology TTL", "category": "Ontology",
+         "capture_id_fn": lambda body: body.get("file_id")},
         {"method": "GET", "path": "/api/v1/ontology/files",
          "label": "Ontology files list", "category": "Ontology"},
 
@@ -229,29 +247,26 @@ def build_endpoints(refresh_token, document_id, document_version_id, company_id,
         # ─── Companies (5 endpoints) ───
         {"method": "POST", "path": "/api/v1/companies",
          "body": lambda i: {"company_name": f"NFR2TestCo_{int(time.time())}_{i}"},
-         "label": "Create company", "category": "Companies"},
+         "label": "Create company", "category": "Companies",
+         "capture_id_fn": lambda body: body.get("company_id")},
         {"method": "GET", "path": "/api/v1/companies",
          "label": "List companies", "category": "Companies"},
         {"method": "GET", "path": f"/api/v1/companies/{company_id}",
          "label": "Get company", "category": "Companies"},
         {"method": "PUT", "path": f"/api/v1/companies/{company_id}",
          "body": lambda i: {"company_name": f"NFR2TestCo_{int(time.time())}_{i}"},
+         "setup_func": _setup_update_company,
          "label": "Update company", "category": "Companies"},
         {"method": "DELETE", "path": f"/api/v1/companies/{company_id}",
-         "setup_func": lambda headers, i: {
-             "path": f"/api/v1/companies" + requests.post(
-                 f"{BASE_URL}/api/v1/companies",
-                 headers=headers,
-                 json={"company_name": f"DelCo_{int(time.time())}_{i}"}
-             ).json()["company_id"]
-         },
+         "setup_func": _setup_delete_company,
          "label": "Delete company", "category": "Companies"},
 
         # ─── Users (2 endpoints) ───
         {"method": "GET", "path": "/api/v1/users",
          "label": "List users", "category": "Users"},
-        {"method": "PATCH", "path": f"/api/v1/users/{other_user_id}/role",
+        {"method": "PATCH", "path": "/api/v1/users/placeholder/role",
          "body": {"role": "user"},
+         "setup_func": _setup_update_user_role,
          "label": "Update user role", "category": "Users"},
 
         # ─── Audit (4 endpoints) ───
@@ -286,10 +301,16 @@ def measure(method, url, headers, json_body=None):
         error_msg = None
         if r.status_code >= 400:
             error_msg = f"HTTP {r.status_code}: {r.text}"
-        return elapsed_ms, r.status_code, error_msg
+        body = None
+        if error_msg is None:
+            try:
+                body = r.json()
+            except ValueError:
+                body = None
+        return elapsed_ms, r.status_code, error_msg, body
     except requests.RequestException as e:
         elapsed_ms = (time.perf_counter() - start) * 1000
-        return elapsed_ms, None, str(e)
+        return elapsed_ms, None, str(e), None
 
 
 def run_concurrent_endpoint(ep, headers, concurrency):
@@ -298,10 +319,12 @@ def run_concurrent_endpoint(ep, headers, concurrency):
     base_path = ep["path"]
     base_body = ep.get("body")
     has_setup = "setup_func" in ep
+    capture_id_fn = ep.get("capture_id_fn")
 
     def worker(i):
         path = base_path
         body = base_body
+        setup_created_id = None
         if has_setup:
             try:
                 setup_data = ep["setup_func"](headers, i)
@@ -309,12 +332,14 @@ def run_concurrent_endpoint(ep, headers, concurrency):
                     path = setup_data["path"]
                 if "body" in setup_data:
                     body = setup_data["body"]
+                setup_created_id = setup_data.get("created_id")
             except Exception as e:
-                return 0.0, None, f"Setup failed: {e}"
+                return 0.0, None, f"Setup failed: {e}", None, None
         if callable(body):
             body = body(i)
         url = f"{BASE_URL}{path}"
-        return measure(method, url, headers, body)
+        elapsed_ms, status_code, error_msg, resp_body = measure(method, url, headers, body)
+        return elapsed_ms, status_code, error_msg, resp_body, setup_created_id
 
     batch_start = time.perf_counter()
     with ThreadPoolExecutor(max_workers=concurrency) as executor:
@@ -322,10 +347,22 @@ def run_concurrent_endpoint(ep, headers, concurrency):
         outcomes = [f.result() for f in futures]
     batch_elapsed_s = time.perf_counter() - batch_start
 
-    times = [elapsed for elapsed, _, _ in outcomes]
-    success_count = sum(1 for _, code, _ in outcomes if code is not None and 200 <= code < 400)
+    times = [elapsed for elapsed, _, _, _, _ in outcomes]
+    success_count = sum(1 for _, code, _, _, _ in outcomes if code is not None and 200 <= code < 400)
     failed_count = concurrency - success_count
-    last_error = next((error or f"HTTP {code}" for _, code, error in outcomes if not (code is not None and 200 <= code < 400)), None)
+    last_error = next((error or f"HTTP {code}" for _, code, error, _, _ in outcomes if not (code is not None and 200 <= code < 400)), None)
+    created_ids = []
+    if capture_id_fn:
+        created_ids = [
+            extracted for _, code, _, body, _ in outcomes
+            if code is not None and 200 <= code < 400 and body
+            for extracted in [capture_id_fn(body)] if extracted
+        ]
+    # setup_func-created resources (e.g. "Delete company"/"Delete document" benchmarks
+    # create a fresh throwaway resource per worker, then only soft-delete it via the
+    # endpoint under test) are tracked regardless of the benchmarked call's own outcome —
+    # the setup POST already persisted the row either way.
+    created_ids += [setup_id for _, _, _, _, setup_id in outcomes if setup_id]
 
     return {
         "category": ep.get("category", "General"),
@@ -333,6 +370,7 @@ def run_concurrent_endpoint(ep, headers, concurrency):
         "method": method,
         "path": strip_api_prefix(ep["path"]),
         "concurrency": concurrency,
+        "created_ids": created_ids,
         "requests_per_second": round(concurrency / batch_elapsed_s, 2) if batch_elapsed_s > 0 else None,
         "batch_wall_time_s": round(batch_elapsed_s, 3),
         "success_count": success_count,
@@ -435,6 +473,48 @@ def generate_markdown_report(results, summary, path):
     print(f"Markdown report saved to {path}")
 
 
+def _ids_for(results, label):
+    result = next((r for r in results if r["label"] == label), None)
+    return result.get("created_ids", []) if result else []
+
+
+def cleanup_created_resources(results, setup_document_id=None):
+    """Hard-delete every row this run created, across every table — not just
+    the companies/documents from the 'Create'/'Delete' benchmarks (30 of each,
+    every run, previously left behind entirely), but also the 30 throwaway
+    users from 'Signup', the ontology_file rows from 'Generate ontology TTL',
+    and the throwaway document fetch_test_data() creates up front to drive the
+    read/version-save document benchmarks (setup_document_id — its
+    document_history rows include every version 'Save document version' wrote
+    during the run, not just the initial one). The API's own DELETE endpoints
+    only soft-delete (status flag), so this connects to Postgres directly via
+    db_test_cleanup — see that module for why raw SQL is needed and the
+    FK-safe deletion order it follows.
+    """
+    company_ids = (_ids_for(results, "Create company") + _ids_for(results, "Delete company")
+                   + _ids_for(results, "Update company"))
+    document_ids = _ids_for(results, "Create document") + _ids_for(results, "Delete document")
+    if setup_document_id:
+        document_ids.append(setup_document_id)
+    user_ids = _ids_for(results, "Signup") + _ids_for(results, "Update user role")
+    ontology_file_ids = _ids_for(results, "Generate ontology TTL")
+
+    print("\nHard-deleting created test data from the database...")
+    conn = get_connection()
+    try:
+        hard_delete_companies(conn, company_ids)
+        print(f"  Companies: removed {len(company_ids)} (and everything under them)")
+        hard_delete_documents(conn, document_ids)
+        print(f"  Documents: removed {len(document_ids)} (and everything under them)")
+        hard_delete_ontology_files(conn, ontology_file_ids)
+        print(f"  Ontology files: removed {len(ontology_file_ids)} database row(s) "
+              "(the .ttl file itself lives on the backend's storage volume and isn't reachable from here)")
+        hard_delete_users(conn, user_ids)
+        print(f"  Signed-up users: removed {len(user_ids)}")
+    finally:
+        conn.close()
+
+
 def main():
     print("=" * 70)
     print("ArrowMapper API Concurrency Benchmark (NFR2)")
@@ -444,14 +524,14 @@ def main():
     headers = {"Authorization": f"Bearer {token}"}
     user_token, _, _ = get_auth_token(USER_EMAIL, USER_PASSWORD)
     user_headers = {"Authorization": f"Bearer {user_token}"}
-    document_id, document_version_id, company_id, ontology_file_id, other_user_id = fetch_test_data(headers, user, user_headers)
+    document_id, document_version_id, company_id, ontology_file_id = fetch_test_data(headers, user, user_headers)
     print(f"Using document_id={document_id} document_version_id={document_version_id} company_id={company_id} ontology_file_id={ontology_file_id}\n")
 
-    endpoints = build_endpoints(refresh_token, document_id, document_version_id, company_id, ontology_file_id, other_user_id)
+    endpoints = build_endpoints(refresh_token, document_id, document_version_id, company_id, ontology_file_id)
     print(f"{len(endpoints)} endpoints × {CONCURRENT_USERS} concurrent users = "
           f"{len(endpoints) * CONCURRENT_USERS} requests\n")
 
-    results = run_all(endpoints, headers, CONCURRENT_USERS)
+    results = run_all(endpoints, headers, user_headers, CONCURRENT_USERS)
 
     table_data = [
         [
@@ -508,6 +588,8 @@ def main():
         results, CONCURRENT_USERS, path=os.path.join(OUTPUT_DIR, "NFR2_concurrency_line_chart.png")
     )
     generate_markdown_report(results, summary, path=os.path.join(OUTPUT_DIR, "NFR2_Concurrency_Results.md"))
+
+    cleanup_created_resources(results, document_id)
 
 
 if __name__ == "__main__":

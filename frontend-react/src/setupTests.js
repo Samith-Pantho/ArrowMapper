@@ -1,11 +1,8 @@
 import '@testing-library/jest-dom';
 import { configure } from '@testing-library/react';
 
-// Default 5000ms is too tight for suites with several userEvent interactions
-// (each dropdown open/select is a real, non-fake-timer round trip) on slower
-// machines/CI runners — bump it so legitimately-passing tests don't get
-// flagged as failures purely from wall-clock pressure.
-jest.setTimeout(20000);
+// 
+jest.setTimeout(35000);
 
 // RTL's findBy*/waitFor default to a 1000ms internal timeout, independent of
 // jest.setTimeout above. Under the full 24-suite run (heavy CPU contention

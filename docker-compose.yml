@@ -29,7 +29,7 @@ services:
     environment:
       GDB_JAVA_OPTS: "-Xmx1g -Xms1g"
     volumes:
-      - graphdb_data:/opt/graphdb/data
+      - graphdb_data:/opt/graphdb/home
     ports:
       - "${GRAPHDB_PORT:-7200}:7200"
     healthcheck:

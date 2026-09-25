@@ -45,6 +45,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from db_test_cleanup import get_connection, hard_delete_documents, hard_delete_users
+
 PROBE_CLASS_URI = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
 BASE_URL = "http://localhost:8000"
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "NFR3_results")
@@ -85,11 +87,15 @@ def login_standard_user(email, password):
 
 
 def fetch_company(admin_headers, company_id):
-    companies = requests.get(f"{BASE_URL}/api/v1/companies", headers=admin_headers).json()
-    for c in companies:
-        if c["company_id"] == company_id:
-            return c
-    raise RuntimeError(f"Company {company_id} not found")
+    """Looks the company up directly by id rather than paginating GET /companies
+    (default limit=100) and filtering client-side — the companies table
+    accumulates throwaway rows from other Evaluation scripts, so a fixed-size
+    page can easily miss it once the total exceeds that limit."""
+    resp = requests.get(f"{BASE_URL}/api/v1/companies/{company_id}", headers=admin_headers)
+    if resp.status_code == 404:
+        raise RuntimeError(f"Company {company_id} not found")
+    resp.raise_for_status()
+    return resp.json()
 
 
 def signup_throwaway_user(company_id, label):
@@ -454,9 +460,13 @@ def main():
 
     generate_isolation_chart(results, path=os.path.join(OUTPUT_DIR, "NFR3_isolation_chart.png"))
 
-    print("\nCleaning up throwaway documents...")
-    requests.delete(f"{BASE_URL}/api/v1/documents/{doc_a}", headers=headers_a)
-    requests.delete(f"{BASE_URL}/api/v1/documents/{doc_b}", headers=headers_b)
+    print("\nHard-deleting throwaway documents and user from the database...")
+    conn = get_connection()
+    try:
+        hard_delete_documents(conn, [doc_a, doc_b])
+        hard_delete_users(conn, [user_id_admin_a])
+    finally:
+        conn.close()
     print("Done.")
 
 

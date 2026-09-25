@@ -667,5 +667,5 @@ app/tests/test_validation_service.py      175      0      0      0   100%
 -----------------------------------------------------------------------------------
 TOTAL                                    6288      0    536      0   100%
 Coverage JSON written to file /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/Test_coverage/backend_coverage.json
-======================= 585 passed in 574.32s (0:09:34) ========================
+======================= 585 passed in 469.82s (0:07:49) ========================
 ```

@@ -1,0 +1,169 @@
+{
+  "coverage_target_pct": 80.0,
+  "backend_modules": [
+    {
+      "module": "(root)",
+      "display_name": "app root",
+      "statements": 59,
+      "covered_statements": 59,
+      "coverage_pct": 100.0,
+      "file_count": 2,
+      "pass": true
+    },
+    {
+      "module": "api",
+      "display_name": "api",
+      "statements": 47,
+      "covered_statements": 47,
+      "coverage_pct": 100.0,
+      "file_count": 2,
+      "pass": true
+    },
+    {
+      "module": "api/routes",
+      "display_name": "routes",
+      "statements": 623,
+      "covered_statements": 623,
+      "coverage_pct": 100.0,
+      "file_count": 9,
+      "pass": true
+    },
+    {
+      "module": "infrastructure",
+      "display_name": "infra",
+      "statements": 410,
+      "covered_statements": 410,
+      "coverage_pct": 100.0,
+      "file_count": 4,
+      "pass": true
+    },
+    {
+      "module": "models",
+      "display_name": "models",
+      "statements": 152,
+      "covered_statements": 152,
+      "coverage_pct": 100.0,
+      "file_count": 2,
+      "pass": true
+    },
+    {
+      "module": "schemas",
+      "display_name": "schemas",
+      "statements": 53,
+      "covered_statements": 53,
+      "coverage_pct": 100.0,
+      "file_count": 1,
+      "pass": true
+    },
+    {
+      "module": "services",
+      "display_name": "services",
+      "statements": 971,
+      "covered_statements": 971,
+      "coverage_pct": 100.0,
+      "file_count": 8,
+      "pass": true
+    },
+    {
+      "module": "shared",
+      "display_name": "shared",
+      "statements": 56,
+      "covered_statements": 56,
+      "coverage_pct": 100.0,
+      "file_count": 2,
+      "pass": true
+    },
+    {
+      "module": "tests",
+      "display_name": "tests",
+      "statements": 3626,
+      "covered_statements": 3626,
+      "coverage_pct": 100.0,
+      "file_count": 29,
+      "pass": true
+    },
+    {
+      "module": "tests/integration",
+      "display_name": "tests/integration",
+      "statements": 291,
+      "covered_statements": 291,
+      "coverage_pct": 100.0,
+      "file_count": 2,
+      "pass": true
+    }
+  ],
+  "frontend_modules": [
+    {
+      "module": "pages",
+      "display_name": "pages",
+      "statements": 982,
+      "covered_statements": 958,
+      "coverage_pct": 97.6,
+      "file_count": 6,
+      "pass": true
+    },
+    {
+      "module": "components/editor",
+      "display_name": "components/editor",
+      "statements": 524,
+      "covered_statements": 514,
+      "coverage_pct": 98.1,
+      "file_count": 7,
+      "pass": true
+    },
+    {
+      "module": "pages/admin",
+      "display_name": "pages/admin",
+      "statements": 671,
+      "covered_statements": 659,
+      "coverage_pct": 98.2,
+      "file_count": 6,
+      "pass": true
+    },
+    {
+      "module": "store",
+      "display_name": "store",
+      "statements": 196,
+      "covered_statements": 193,
+      "coverage_pct": 98.5,
+      "file_count": 2,
+      "pass": true
+    },
+    {
+      "module": "(root)",
+      "display_name": "app root",
+      "statements": 6,
+      "covered_statements": 6,
+      "coverage_pct": 100.0,
+      "file_count": 2,
+      "pass": true
+    },
+    {
+      "module": "api",
+      "display_name": "api",
+      "statements": 97,
+      "covered_statements": 97,
+      "coverage_pct": 100.0,
+      "file_count": 1,
+      "pass": true
+    },
+    {
+      "module": "components",
+      "display_name": "components",
+      "statements": 98,
+      "covered_statements": 98,
+      "coverage_pct": 100.0,
+      "file_count": 2,
+      "pass": true
+    },
+    {
+      "module": "utils",
+      "display_name": "utils",
+      "statements": 16,
+      "covered_statements": 16,
+      "coverage_pct": 100.0,
+      "file_count": 2,
+      "pass": true
+    }
+  ]
+}

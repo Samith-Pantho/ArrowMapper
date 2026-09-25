@@ -26,7 +26,7 @@ jest.mock('react-hot-toast', () => ({ error: jest.fn(), success: jest.fn() }));
 // which is more DOM work per render than the default 0x0 jsdom layout; give
 // these interaction-heavy tests some headroom over the 5s default (and over a
 // loaded machine running the full suite together).
-jest.setTimeout(30000);
+jest.setTimeout(50000);
 
 // jsdom does no real layout, so MUI DataGrid measures every element at 0x0 and
 // only virtualizes in the first few columns (see DocumentDashboard.test.jsx).

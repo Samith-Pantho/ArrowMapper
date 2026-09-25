@@ -1,20 +1,19 @@
 # Frontend Test & Coverage Results
 
 ```text
-PASS src/tests/store.test.js (88.357 s)
-PASS src/tests/apiClient.test.js (94.392 s)
-PASS src/tests/App.test.jsx (146.337 s)
-PASS src/tests/CascadingDropdowns.test.jsx (150.677 s)
-PASS src/tests/maskName.test.js (27.273 s)
-PASS src/tests/shared.test.jsx (105.767 s)
-PASS src/tests/ValidationPanel.test.jsx (704.111 s)
-PASS src/tests/SaveConfirmationDialog.test.jsx (558.701 s)
-PASS src/tests/VersionHistorySidebar.test.jsx (629.783 s)
-PASS src/tests/AppShell.test.jsx (756.071 s)
-PASS src/tests/VersionComparisonDialog.test.jsx (761.711 s)
-PASS src/tests/MappingTable.test.jsx (766.097 s)
-PASS src/tests/OntologyManagement.test.jsx (789.385 s)
-PASS src/tests/OntologySection.test.jsx (792.308 s)
+PASS src/tests/CascadingDropdowns.test.jsx (59.319 s)
+PASS src/tests/shared.test.jsx (17.622 s)
+PASS src/tests/App.test.jsx (14.716 s)
+PASS src/tests/maskName.test.js (5.97 s)
+PASS src/tests/store.test.js (6.202 s)
+PASS src/tests/apiClient.test.js (6.264 s)
+PASS src/tests/SaveConfirmationDialog.test.jsx (370.755 s)
+PASS src/tests/ValidationPanel.test.jsx (370.93 s)
+PASS src/tests/VersionHistorySidebar.test.jsx (372.831 s)
+PASS src/tests/AppShell.test.jsx (380.173 s)
+PASS src/tests/VersionComparisonDialog.test.jsx (383.404 s)
+PASS src/tests/MappingTable.test.jsx (383.673 s)
+PASS src/tests/OntologySection.test.jsx (384.807 s)
   ● Console
 
     console.error
@@ -45,24 +44,8 @@ PASS src/tests/OntologySection.test.jsx (792.308 s)
       at setLoadingMappings (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
       at src/components/editor/OntologySection.jsx:174:9
 
-FAIL src/tests/Login.test.jsx (796.772 s)
-  ● LoginPage › a 429 from the signup API shows the rate-limit message
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      141 |   });
-      142 |
-    > 143 |   test('a 429 from the signup API shows the rate-limit message', async () => {
-          |   ^
-      144 |     const user = userEvent.setup();
-      145 |     authAPI.signup.mockRejectedValue({ response: { status: 429 } });
-      146 |     renderLogin();
-
-      at src/tests/Login.test.jsx:143:3
-      at Object.<anonymous> (src/tests/Login.test.jsx:58:1)
-
-FAIL src/tests/UserAuditLog.test.jsx (798.411 s)
+PASS src/tests/OntologyManagement.test.jsx (385.773 s)
+PASS src/tests/UserAuditLog.test.jsx (388.617 s)
   ● Console
 
     console.error
@@ -402,1187 +385,6 @@ FAIL src/tests/UserAuditLog.test.jsx (798.411 s)
       at Object.<anonymous> (src/tests/UserAuditLog.test.jsx:146:5)
 
     console.error
-      Warning: An update to TransitionGroup inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at TransitionGroup (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/TransitionGroup.js:57:30)
-          at span
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TouchRipple (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/TouchRipple.js:139:59)
-          at button
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at ButtonBase (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/ButtonBase.js:94:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Button (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Button/Button.js:231:30)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at TransitionGroup.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at TransitionGroup.componentDidMount (node_modules/react-transition-group/cjs/TransitionGroup.js:76:10)
-      at commitLayoutEffectOnFiber (node_modules/react-dom/cjs/react-dom.development.js:23349:28)
-      at commitLayoutMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24727:9)
-      at commitLayoutEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24713:7)
-      at commitLayoutEffects (node_modules/react-dom/cjs/react-dom.development.js:24651:3)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26862:5)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(GridRoot) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(GridPreferencesPanel) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridPreferencesPanel (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/panel/GridPreferencesPanel.js:20:59)
-          at GridHeader (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridHeader.js:15:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to GridBody inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to GridBody inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to GridBody inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGridVirtualScroller) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGridVirtualScroller) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGrid) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at Object.forceUpdate (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:97:47)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:58:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to GridOverlays inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridOverlays (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridOverlays.js:99:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/rows/useGridRows.js:421:24
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGrid) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at Object.forceUpdate (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:97:47)
-      at node_modules/@mui/x-data-grid/node/hooks/features/rows/useGridRows.js:427:24
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGrid) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/filter/useGridFilter.js:70:20
-      at Object.unstable_applyFilters (node_modules/@mui/x-data-grid/node/hooks/features/filter/useGridFilter.js:98:5)
-      at Object.current (node_modules/@mui/x-data-grid/node/hooks/features/filter/useGridFilter.js:332:22)
-      at EventManager.enhancedHandler (node_modules/@mui/x-data-grid/node/hooks/utils/useGridApiEventHandler.js:43:31)
-      at EventManager.emit (node_modules/@mui/x-data-grid/node/utils/EventManager.js:63:18)
-      at Object.publishEvent (node_modules/@mui/x-data-grid/node/hooks/core/useGridApiInitialization.js:97:40)
-      at Object.registerStrategyProcessor (node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridStrategyProcessing.js:80:22)
-      at node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridRegisterStrategyProcessor.js:13:20
-      at node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridRegisterStrategyProcessor.js:23:7
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGrid) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at Object.forceUpdate (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:97:47)
-      at Object.unstable_applyFilters (node_modules/@mui/x-data-grid/node/hooks/features/filter/useGridFilter.js:99:20)
-      at Object.current (node_modules/@mui/x-data-grid/node/hooks/features/filter/useGridFilter.js:332:22)
-      at EventManager.enhancedHandler (node_modules/@mui/x-data-grid/node/hooks/utils/useGridApiEventHandler.js:43:31)
-      at EventManager.emit (node_modules/@mui/x-data-grid/node/utils/EventManager.js:63:18)
-      at Object.publishEvent (node_modules/@mui/x-data-grid/node/hooks/core/useGridApiInitialization.js:97:40)
-      at Object.registerStrategyProcessor (node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridStrategyProcessing.js:80:22)
-      at node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridRegisterStrategyProcessor.js:13:20
-      at node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridRegisterStrategyProcessor.js:23:7
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGrid) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserAuditLog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/UserAuditLog.jsx:21:28)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/pagination/useGridPaginationModel.js:174:20
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
@@ -1666,374 +468,9 @@ FAIL src/tests/UserAuditLog.test.jsx (798.411 s)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
       at Object.<anonymous> (src/tests/UserAuditLog.test.jsx:304:5)
 
-  ● UserAuditLog › applying filters re-fetches logs with the selected action, type, and dates
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      136 |   });
-      137 |
-    > 138 |   test('applying filters re-fetches logs with the selected action, type, and dates', async () => {
-          |   ^
-      139 |     const user = userEvent.setup();
-      140 |     renderPage();
-      141 |     await waitFor(() => expect(auditAPI.getLogs).toHaveBeenCalledTimes(1));
-
-      at src/tests/UserAuditLog.test.jsx:138:3
-      at Object.<anonymous> (src/tests/UserAuditLog.test.jsx:83:1)
-
-FAIL src/tests/UserManagement.test.jsx (801.425 s)
-  ● Console
-
-    console.error
-      Warning: An update to TransitionGroup inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at TransitionGroup (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/TransitionGroup.js:57:30)
-          at span
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TouchRipple (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/TouchRipple.js:139:59)
-          at button
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at ButtonBase (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/ButtonBase.js:94:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at IconButton (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/IconButton/IconButton.js:113:59)
-          at td
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableCell (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableCell/TableCell.js:108:59)
-          at tr
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableRow/TableRow.js:70:59)
-          at UserRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/UserManagement.jsx:38:20)
-          at tbody
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableBody/TableBody.js:44:59)
-          at table
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Table (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Table/Table.js:61:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableContainer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableContainer/TableContainer.js:40:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/UserManagement.jsx:155:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at TransitionGroup.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at TransitionGroup.componentDidMount (node_modules/react-transition-group/cjs/TransitionGroup.js:76:10)
-      at commitLayoutEffectOnFiber (node_modules/react-dom/cjs/react-dom.development.js:23349:28)
-      at commitLayoutMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24727:9)
-      at commitLayoutEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24713:7)
-      at commitLayoutEffects (node_modules/react-dom/cjs/react-dom.development.js:24651:3)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26862:5)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to TransitionGroup inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at TransitionGroup (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/TransitionGroup.js:57:30)
-          at span
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TouchRipple (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/TouchRipple.js:139:59)
-          at button
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at ButtonBase (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/ButtonBase.js:94:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at IconButton (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/IconButton/IconButton.js:113:59)
-          at Tooltip (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Tooltip/Tooltip.js:229:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at td
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableCell (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableCell/TableCell.js:108:59)
-          at tr
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableRow/TableRow.js:70:59)
-          at UserRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/UserManagement.jsx:38:20)
-          at tbody
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableBody/TableBody.js:44:59)
-          at table
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Table (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Table/Table.js:61:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableContainer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableContainer/TableContainer.js:40:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/UserManagement.jsx:155:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at TransitionGroup.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at TransitionGroup.componentDidMount (node_modules/react-transition-group/cjs/TransitionGroup.js:76:10)
-      at commitLayoutEffectOnFiber (node_modules/react-dom/cjs/react-dom.development.js:23349:28)
-      at commitLayoutMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24727:9)
-      at commitLayoutEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24713:7)
-      at commitLayoutEffects (node_modules/react-dom/cjs/react-dom.development.js:24651:3)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26862:5)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to TransitionGroup inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at TransitionGroup (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/TransitionGroup.js:57:30)
-          at span
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TouchRipple (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/TouchRipple.js:139:59)
-          at button
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at ButtonBase (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/ButtonBase.js:94:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at IconButton (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/IconButton/IconButton.js:113:59)
-          at Tooltip (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Tooltip/Tooltip.js:229:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at td
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableCell (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableCell/TableCell.js:108:59)
-          at tr
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableRow/TableRow.js:70:59)
-          at UserRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/UserManagement.jsx:38:20)
-          at tbody
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableBody/TableBody.js:44:59)
-          at table
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Table (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Table/Table.js:61:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableContainer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableContainer/TableContainer.js:40:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/UserManagement.jsx:155:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at TransitionGroup.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at TransitionGroup.componentDidMount (node_modules/react-transition-group/cjs/TransitionGroup.js:76:10)
-      at commitLayoutEffectOnFiber (node_modules/react-dom/cjs/react-dom.development.js:23349:28)
-      at commitLayoutMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24727:9)
-      at commitLayoutEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24713:7)
-      at commitLayoutEffects (node_modules/react-dom/cjs/react-dom.development.js:24651:3)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26862:5)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to TransitionGroup inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at TransitionGroup (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/TransitionGroup.js:57:30)
-          at span
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TouchRipple (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/TouchRipple.js:139:59)
-          at button
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at ButtonBase (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/ButtonBase.js:94:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at IconButton (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/IconButton/IconButton.js:113:59)
-          at td
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableCell (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableCell/TableCell.js:108:59)
-          at tr
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableRow/TableRow.js:70:59)
-          at UserRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/UserManagement.jsx:38:20)
-          at tbody
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableBody/TableBody.js:44:59)
-          at table
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Table (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Table/Table.js:61:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableContainer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableContainer/TableContainer.js:40:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/UserManagement.jsx:155:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at TransitionGroup.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at TransitionGroup.componentDidMount (node_modules/react-transition-group/cjs/TransitionGroup.js:76:10)
-      at commitLayoutEffectOnFiber (node_modules/react-dom/cjs/react-dom.development.js:23349:28)
-      at commitLayoutMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24727:9)
-      at commitLayoutEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24713:7)
-      at commitLayoutEffects (node_modules/react-dom/cjs/react-dom.development.js:24651:3)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26862:5)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to TransitionGroup inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at TransitionGroup (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/TransitionGroup.js:57:30)
-          at span
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TouchRipple (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/TouchRipple.js:139:59)
-          at button
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at ButtonBase (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/ButtonBase.js:94:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at IconButton (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/IconButton/IconButton.js:113:59)
-          at Tooltip (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Tooltip/Tooltip.js:229:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at td
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableCell (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableCell/TableCell.js:108:59)
-          at tr
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableRow/TableRow.js:70:59)
-          at UserRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/UserManagement.jsx:38:20)
-          at tbody
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableBody/TableBody.js:44:59)
-          at table
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Table (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Table/Table.js:61:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TableContainer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/TableContainer/TableContainer.js:40:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at UserManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/UserManagement.jsx:155:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at TransitionGroup.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at TransitionGroup.componentDidMount (node_modules/react-transition-group/cjs/TransitionGroup.js:76:10)
-      at commitLayoutEffectOnFiber (node_modules/react-dom/cjs/react-dom.development.js:23349:28)
-      at commitLayoutMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24727:9)
-      at commitLayoutEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24713:7)
-      at commitLayoutEffects (node_modules/react-dom/cjs/react-dom.development.js:24651:3)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26862:5)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-  ● UserManagement › shows the disabled/saving state while a role update is in flight
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      274 |   });
-      275 |
-    > 276 |   test('shows the disabled/saving state while a role update is in flight', async () => {
-          |   ^
-      277 |     const user = userEvent.setup();
-      278 |     let resolveUpdate;
-      279 |     usersAPI.updateRole.mockReturnValue(new Promise((resolve) => { resolveUpdate = resolve; }));
-
-      at src/tests/UserManagement.test.jsx:276:3
-      at Object.<anonymous> (src/tests/UserManagement.test.jsx:67:1)
-
-FAIL src/tests/AuditLogViewer.test.jsx (809.782 s)
+PASS src/tests/Login.test.jsx (389.275 s)
+PASS src/tests/UserManagement.test.jsx (389.882 s)
+PASS src/tests/AuditLogViewer.test.jsx (390.983 s)
   ● Console
 
     console.error
@@ -2541,1209 +978,6 @@ FAIL src/tests/AuditLogViewer.test.jsx (809.782 s)
       at Object.<anonymous> (src/tests/AuditLogViewer.test.jsx:162:5)
 
     console.error
-      Warning: An update to TransitionGroup inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at TransitionGroup (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/TransitionGroup.js:57:30)
-          at span
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TouchRipple (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/TouchRipple.js:139:59)
-          at button
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at ButtonBase (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/ButtonBase.js:94:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Button (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Button/Button.js:231:30)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at TransitionGroup.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at TransitionGroup.componentDidMount (node_modules/react-transition-group/cjs/TransitionGroup.js:76:10)
-      at commitLayoutEffectOnFiber (node_modules/react-dom/cjs/react-dom.development.js:23349:28)
-      at commitLayoutMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24727:9)
-      at commitLayoutEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24713:7)
-      at commitLayoutEffects (node_modules/react-dom/cjs/react-dom.development.js:24651:3)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26862:5)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(GridRoot) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(GridPreferencesPanel) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridPreferencesPanel (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/panel/GridPreferencesPanel.js:20:59)
-          at GridHeader (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridHeader.js:15:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to GridBody inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to GridBody inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to GridBody inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGridVirtualScroller) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGridVirtualScroller) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:57:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGrid) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at Object.forceUpdate (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:97:47)
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:58:20
-      at node_modules/@mui/x-data-grid/node/hooks/features/columns/useGridColumns.js:306:5
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to GridOverlays inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at GridOverlays (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridOverlays.js:99:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/rows/useGridRows.js:421:24
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGrid) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at Object.forceUpdate (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:97:47)
-      at node_modules/@mui/x-data-grid/node/hooks/features/rows/useGridRows.js:427:24
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGrid) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/x-data-grid/node/hooks/utils/useGridSelector.js:50:9
-      at node_modules/@mui/x-data-grid/node/utils/Store.js:25:35
-          at Set.forEach (<anonymous>)
-      at Store.update (node_modules/@mui/x-data-grid/node/utils/Store.js:25:22)
-      at Object.setState (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:64:28)
-      at node_modules/@mui/x-data-grid/node/hooks/features/filter/useGridFilter.js:70:20
-      at Object.unstable_applyFilters (node_modules/@mui/x-data-grid/node/hooks/features/filter/useGridFilter.js:98:5)
-      at Object.current (node_modules/@mui/x-data-grid/node/hooks/features/filter/useGridFilter.js:332:22)
-      at EventManager.enhancedHandler (node_modules/@mui/x-data-grid/node/hooks/utils/useGridApiEventHandler.js:43:31)
-      at EventManager.emit (node_modules/@mui/x-data-grid/node/utils/EventManager.js:63:18)
-      at Object.publishEvent (node_modules/@mui/x-data-grid/node/hooks/core/useGridApiInitialization.js:97:40)
-      at Object.registerStrategyProcessor (node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridStrategyProcessing.js:80:22)
-      at node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridRegisterStrategyProcessor.js:13:20
-      at node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridRegisterStrategyProcessor.js:23:7
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(DataGrid) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at AuditLogViewer (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/AuditLogViewer.jsx:21:51)
-          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
-          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
-          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
-          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at Object.forceUpdate (node_modules/@mui/x-data-grid/node/hooks/core/useGridStateInitialization.js:97:47)
-      at Object.unstable_applyFilters (node_modules/@mui/x-data-grid/node/hooks/features/filter/useGridFilter.js:99:20)
-      at Object.current (node_modules/@mui/x-data-grid/node/hooks/features/filter/useGridFilter.js:332:22)
-      at EventManager.enhancedHandler (node_modules/@mui/x-data-grid/node/hooks/utils/useGridApiEventHandler.js:43:31)
-      at EventManager.emit (node_modules/@mui/x-data-grid/node/utils/EventManager.js:63:18)
-      at Object.publishEvent (node_modules/@mui/x-data-grid/node/hooks/core/useGridApiInitialization.js:97:40)
-      at Object.registerStrategyProcessor (node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridStrategyProcessing.js:80:22)
-      at node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridRegisterStrategyProcessor.js:13:20
-      at node_modules/@mui/x-data-grid/node/hooks/core/strategyProcessing/useGridRegisterStrategyProcessor.js:23:7
-      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
-      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
-      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
-      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
-      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
-      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
-      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
-      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
-      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
-      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
@@ -3827,40 +1061,9 @@ FAIL src/tests/AuditLogViewer.test.jsx (809.782 s)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
       at Object.<anonymous> (src/tests/AuditLogViewer.test.jsx:314:5)
 
-  ● AuditLogViewer › applying filters re-fetches logs with the selected user, action, type, and dates
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      149 |   });
-      150 |
-    > 151 |   test('applying filters re-fetches logs with the selected user, action, type, and dates', async () => {
-          |   ^
-      152 |     const user = userEvent.setup();
-      153 |     renderPage();
-      154 |     await waitFor(() => expect(auditAPI.getLogs).toHaveBeenCalledTimes(1));
-
-      at src/tests/AuditLogViewer.test.jsx:151:3
-      at Object.<anonymous> (src/tests/AuditLogViewer.test.jsx:87:1)
-
-  ● AuditLogViewer › changing page triggers a new API call for that page
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      185 |   });
-      186 |
-    > 187 |   test('changing page triggers a new API call for that page', async () => {
-          |   ^
-      188 |     const user = userEvent.setup();
-      189 |     auditAPI.getLogs.mockResolvedValue({
-      190 |       data: { logs: ONE_LOG_RESPONSE.data.logs, total: 200 },
-
-      at src/tests/AuditLogViewer.test.jsx:187:3
-      at Object.<anonymous> (src/tests/AuditLogViewer.test.jsx:87:1)
-
-PASS src/tests/pagesIndex.test.js (732.605 s)
-PASS src/tests/DocumentWorkspace.test.jsx (930.21 s)
+PASS src/tests/pagesIndex.test.js (424.359 s)
+PASS src/tests/CompanyManagement.test.jsx (426.206 s)
+PASS src/tests/DocumentWorkspace.test.jsx (430.628 s)
   ● Console
 
     console.error
@@ -3999,11 +1202,8 @@ PASS src/tests/DocumentWorkspace.test.jsx (930.21 s)
       at exports.navigate (node_modules/jsdom/lib/jsdom/living/window/navigation.js:54:3)
       at Timeout._onTimeout (node_modules/jsdom/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js:81:7)
 
-FAIL src/tests/CompanyManagement.test.jsx (930.588 s)
-  ● Console
-
     console.error
-      Warning: An update to ForwardRef(Tooltip) inside a test was not wrapped in act(...).
+      Warning: An update to ForwardRef(Popper) inside a test was not wrapped in act(...).
       
       When testing, code that causes React state updates should be wrapped into act(...):
       
@@ -4013,126 +1213,6 @@ FAIL src/tests/CompanyManagement.test.jsx (930.588 s)
       /* assert on the output */
       
       This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at Tooltip (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Tooltip/Tooltip.js:229:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at CompanyManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/CompanyManagement.jsx:22:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/utils/useControlled/useControlled.js:41:7
-      at handleOpen (node_modules/@mui/material/node/Tooltip/Tooltip.js:315:5)
-      at node_modules/@mui/material/node/Tooltip/Tooltip.js:351:9
-      at node_modules/@mui/utils/useTimeout/useTimeout.js:35:7
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to ForwardRef(Tooltip) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at Tooltip (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Tooltip/Tooltip.js:229:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at CompanyManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/CompanyManagement.jsx:22:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
-      at node_modules/@mui/utils/useControlled/useControlled.js:41:7
-      at node_modules/@mui/material/node/Tooltip/Tooltip.js:328:5
-      at node_modules/@mui/utils/useEventCallback/useEventCallback.js:25:19
-      at node_modules/@mui/material/node/Tooltip/Tooltip.js:360:7
-      at node_modules/@mui/utils/useTimeout/useTimeout.js:35:7
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to Transition inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at Transition (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/Transition.js:135:30)
-          at Grow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Grow/Grow.js:51:7)
-          at div
-          at PopperTooltip (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Popper/BasePopper.js:63:7)
-          at Portal (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Portal/Portal.js:34:5)
           at Popper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Popper/BasePopper.js:186:7)
           at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
           at Popper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Popper/Popper.js:43:53)
@@ -4140,315 +1220,49 @@ FAIL src/tests/CompanyManagement.test.jsx (930.588 s)
           at Tooltip (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Tooltip/Tooltip.js:229:59)
           at div
           at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
+          at Toolbar (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Toolbar/Toolbar.js:63:59)
+          at header
           at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
           at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
+          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
+          at AppBar (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/AppBar/AppBar.js:120:59)
           at div
           at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
           at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at CompanyManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/CompanyManagement.jsx:22:35)
+          at div
+          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
+          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
+          at DocumentWorkspace (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/DocumentWorkspace.jsx:43:31)
+          at RenderedRoute (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/hooks.tsx:658:26)
+          at Routes (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:512:3)
+          at Router (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:421:13)
+          at MemoryRouter (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-router/lib/components.tsx:225:3)
 
       at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
       at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
       at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
       at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at Transition.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at Transition.safeSetState (node_modules/react-transition-group/cjs/Transition.js:353:10)
-      at node_modules/react-transition-group/cjs/Transition.js:300:16
-      at nextCallback (node_modules/react-transition-group/cjs/Transition.js:365:9)
+      at dispatchSetState (node_modules/react-dom/cjs/react-dom.development.js:16708:7)
+      at handleExited (node_modules/@mui/material/node/Popper/BasePopper.js:208:5)
+      at Object.onExited (node_modules/@mui/material/node/Grow/Grow.js:79:9)
+      at node_modules/react-transition-group/cjs/Transition.js:335:24
+      at Transition.nextCallback (node_modules/react-transition-group/cjs/Transition.js:365:9)
+      at callCallback (node_modules/react-dom/cjs/react-dom.development.js:15036:12)
+      at commitUpdateQueue (node_modules/react-dom/cjs/react-dom.development.js:15057:9)
+      at commitLayoutEffectOnFiber (node_modules/react-dom/cjs/react-dom.development.js:23403:13)
+      at commitLayoutMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24727:9)
+      at commitLayoutEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24713:7)
+      at commitLayoutEffects (node_modules/react-dom/cjs/react-dom.development.js:24651:3)
+      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26862:5)
+      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
+      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
+      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
+      at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
+      at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
+      at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
       at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
 
-    console.error
-      Warning: An update to TransitionGroup inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at TransitionGroup (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/TransitionGroup.js:57:30)
-          at span
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TouchRipple (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/TouchRipple.js:139:59)
-          at button
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at ButtonBase (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/ButtonBase.js:94:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at IconButton (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/IconButton/IconButton.js:113:59)
-          at Tooltip (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Tooltip/Tooltip.js:229:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at CompanyManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/CompanyManagement.jsx:22:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at TransitionGroup.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at TransitionGroup.handleExited (node_modules/react-transition-group/cjs/TransitionGroup.js:107:12)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to TransitionGroup inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at TransitionGroup (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/TransitionGroup.js:57:30)
-          at span
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at TouchRipple (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/TouchRipple.js:139:59)
-          at button
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at ButtonBase (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/ButtonBase/ButtonBase.js:94:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at IconButton (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/IconButton/IconButton.js:113:59)
-          at Tooltip (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Tooltip/Tooltip.js:229:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/cell/GridCell.js:397:7
-          at div
-          at GridRow (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/GridRow.js:66:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerRenderZone (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerRenderZone.js:41:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScrollerContent (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScrollerContent.js:33:60)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/virtualization/GridVirtualScroller.js:42:60)
-          at DataGridVirtualScroller (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/DataGridVirtualScroller.js:22:7)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridMainContainer.js:39:60
-          at GridBody (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/base/GridBody.js:28:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at GridRoot (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/components/containers/GridRoot.js:37:60)
-          at GridContextProvider (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/context/GridContextProvider.js:15:3)
-          at DataGrid (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/x-data-grid/node/DataGrid/DataGrid.js:21:56)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Paper (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Paper/Paper.js:70:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at CompanyManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/CompanyManagement.jsx:22:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at TransitionGroup.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at TransitionGroup.handleExited (node_modules/react-transition-group/cjs/TransitionGroup.js:107:12)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to Transition inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at Transition (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/Transition.js:135:30)
-          at Fade (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Fade/Fade.js:37:39)
-          at Backdrop (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Backdrop/Backdrop.js:60:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Portal (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Portal/Portal.js:34:5)
-          at Modal (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Modal/Modal.js:88:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Dialog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Dialog/Dialog.js:161:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at CompanyManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/CompanyManagement.jsx:22:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at Transition.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at Transition.safeSetState (node_modules/react-transition-group/cjs/Transition.js:353:10)
-      at node_modules/react-transition-group/cjs/Transition.js:300:16
-      at nextCallback (node_modules/react-transition-group/cjs/Transition.js:365:9)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-    console.error
-      Warning: An update to Transition inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-          at Transition (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/react-transition-group/cjs/Transition.js:135:30)
-          at Fade (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Fade/Fade.js:37:39)
-          at FocusTrap (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Unstable_TrapFocus/FocusTrap.js:86:5)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Portal (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Portal/Portal.js:34:5)
-          at Modal (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Modal/Modal.js:88:59)
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Dialog (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/material/node/Dialog/Dialog.js:161:59)
-          at div
-          at /mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@emotion/react/dist/emotion-element-a1829a1e.cjs.js:58:23
-          at Box (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/@mui/system/createBox.js:31:41)
-          at CompanyManagement (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/pages/admin/CompanyManagement.jsx:22:35)
-
-      at printWarning (node_modules/react-dom/cjs/react-dom.development.js:86:30)
-      at error (node_modules/react-dom/cjs/react-dom.development.js:60:7)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-dom/cjs/react-dom.development.js:27628:9)
-      at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom.development.js:25547:5)
-      at Object.enqueueSetState (node_modules/react-dom/cjs/react-dom.development.js:17925:7)
-      at Transition.Object.<anonymous>.Component.setState (node_modules/react/cjs/react.development.js:354:16)
-      at Transition.safeSetState (node_modules/react-transition-group/cjs/Transition.js:353:10)
-      at node_modules/react-transition-group/cjs/Transition.js:300:16
-      at nextCallback (node_modules/react-transition-group/cjs/Transition.js:365:9)
-      at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
-
-  ● CompanyManagement › registers a new company successfully
-
-    thrown: "Exceeded timeout of 30000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      158 |   });
-      159 |
-    > 160 |   test('registers a new company successfully', async () => {
-          |   ^
-      161 |     const user = userEvent.setup();
-      162 |     companiesAPI.createCompany.mockResolvedValue({
-      163 |       data: { company_id: 'c3', company_name: 'Gamma Inc', contact_email: 'hi@gamma.com', contact_phone: '999', status: 'active' },
-
-      at src/tests/CompanyManagement.test.jsx:160:3
-      at Object.<anonymous> (src/tests/CompanyManagement.test.jsx:97:1)
-
-  ● CompanyManagement › shows a saving spinner and disables the dialog while the register request is in flight
-
-    thrown: "Exceeded timeout of 30000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      187 |   });
-      188 |
-    > 189 |   test('shows a saving spinner and disables the dialog while the register request is in flight', async () => {
-          |   ^
-      190 |     const user = userEvent.setup();
-      191 |     let resolveCreate;
-      192 |     companiesAPI.createCompany.mockReturnValue(
-
-      at src/tests/CompanyManagement.test.jsx:189:3
-      at Object.<anonymous> (src/tests/CompanyManagement.test.jsx:97:1)
-
-  ● CompanyManagement › clicking the backdrop while saving does not close the register dialog
-
-    thrown: "Exceeded timeout of 30000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      210 |   });
-      211 |
-    > 212 |   test('clicking the backdrop while saving does not close the register dialog', async () => {
-          |   ^
-      213 |     const user = userEvent.setup();
-      214 |     let resolveCreate;
-      215 |     companiesAPI.createCompany.mockReturnValue(
-
-      at src/tests/CompanyManagement.test.jsx:212:3
-      at Object.<anonymous> (src/tests/CompanyManagement.test.jsx:97:1)
-
-  ● CompanyManagement › shows a deleting spinner and disables the confirm dialog while the delete request is in flight
-
-    thrown: "Exceeded timeout of 30000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      237 |   });
-      238 |
-    > 239 |   test('shows a deleting spinner and disables the confirm dialog while the delete request is in flight', async () => {
-          |   ^
-      240 |     const user = userEvent.setup();
-      241 |     let resolveDelete;
-      242 |     companiesAPI.deleteCompany.mockReturnValue(
-
-      at src/tests/CompanyManagement.test.jsx:239:3
-      at Object.<anonymous> (src/tests/CompanyManagement.test.jsx:97:1)
-
-PASS src/tests/OntologyBuilder.test.jsx (942.084 s)
+PASS src/tests/OntologyBuilder.test.jsx (436.893 s)
   ● Console
 
     console.error
@@ -4481,12 +1295,12 @@ PASS src/tests/OntologyBuilder.test.jsx (942.084 s)
       at exports.navigate (node_modules/jsdom/lib/jsdom/living/window/navigation.js:54:3)
       at Timeout._onTimeout (node_modules/jsdom/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js:81:7)
 
-FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
+PASS src/tests/DocumentDashboard.test.jsx (437.659 s)
   ● Console
 
     console.error
       Failed to load documents Error: network down
-          at Object.<anonymous> (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/tests/DocumentDashboard.test.jsx:183:53)
+          at Object.<anonymous> (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/src/tests/DocumentDashboard.test.jsx:180:53)
           at Promise.then.completed (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/jest-circus/build/utils.js:391:28)
           at new Promise (<anonymous>)
           at callAsyncCircusFn (/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/frontend-react/node_modules/jest-circus/build/utils.js:316:10)
@@ -4516,13 +1330,13 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      234 |     await waitFor(() => expect(documentsAPI.getDocuments).toHaveBeenCalledTimes(1));
-      235 |
-    > 236 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      231 |     await waitFor(() => expect(documentsAPI.getDocuments).toHaveBeenCalledTimes(1));
+      232 |
+    > 233 |     await user.click(screen.getByRole('button', { name: /filters/i }));
           |     ^
-      237 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
-      238 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
-      239 |
+      234 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
+      235 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
+      236 |
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4552,20 +1366,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:236:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:233:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      234 |     await waitFor(() => expect(documentsAPI.getDocuments).toHaveBeenCalledTimes(1));
-      235 |
-    > 236 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      231 |     await waitFor(() => expect(documentsAPI.getDocuments).toHaveBeenCalledTimes(1));
+      232 |
+    > 233 |     await user.click(screen.getByRole('button', { name: /filters/i }));
           |     ^
-      237 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
-      238 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
-      239 |
+      234 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
+      235 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
+      236 |
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4593,20 +1407,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:236:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:233:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      235 |
-      236 |     await user.click(screen.getByRole('button', { name: /filters/i }));
-    > 237 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
+      232 |
+      233 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+    > 234 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
           |     ^
-      238 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
-      239 |
-      240 |     await waitFor(() =>
+      235 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
+      236 |
+      237 |     await waitFor(() =>
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4636,20 +1450,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:51:43)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:15)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:237:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:234:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      235 |
-      236 |     await user.click(screen.getByRole('button', { name: /filters/i }));
-    > 237 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
+      232 |
+      233 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+    > 234 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
           |     ^
-      238 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
-      239 |
-      240 |     await waitFor(() =>
+      235 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
+      236 |
+      237 |     await waitFor(() =>
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4677,20 +1491,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:51:43)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:15)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:237:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:234:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      236 |     await user.click(screen.getByRole('button', { name: /filters/i }));
-      237 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
-    > 238 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
+      233 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      234 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
+    > 235 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
           |     ^
-      239 |
-      240 |     await waitFor(() =>
-      241 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, 'active', undefined, undefined, undefined)
+      236 |
+      237 |     await waitFor(() =>
+      238 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, 'active', undefined, undefined, undefined)
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4718,20 +1532,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:238:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:235:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      236 |     await user.click(screen.getByRole('button', { name: /filters/i }));
-      237 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
-    > 238 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
+      233 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      234 |     await user.click(screen.getByRole('combobox', { name: 'Status' }));
+    > 235 |     await user.click(await screen.findByRole('option', { name: 'Active' }));
           |     ^
-      239 |
-      240 |     await waitFor(() =>
-      241 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, 'active', undefined, undefined, undefined)
+      236 |
+      237 |     await waitFor(() =>
+      238 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, 'active', undefined, undefined, undefined)
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4761,7 +1575,7 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:238:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:235:5)
 
     console.error
       MUI: The popover component is too tall.
@@ -4778,12 +1592,7 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
       at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
       at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
-      at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:26115:3)
-      at flushSyncCallbacks (node_modules/react-dom/cjs/react-dom.development.js:12042:22)
-      at commitRootImpl (node_modules/react-dom/cjs/react-dom.development.js:26998:3)
-      at commitRoot (node_modules/react-dom/cjs/react-dom.development.js:26721:5)
-      at finishConcurrentRender (node_modules/react-dom/cjs/react-dom.development.js:26020:9)
-      at performConcurrentWorkOnRoot (node_modules/react-dom/cjs/react-dom.development.js:25848:7)
+      at node_modules/react-dom/cjs/react-dom.development.js:26808:9
       at workLoop (node_modules/scheduler/cjs/scheduler.development.js:266:34)
       at flushWork (node_modules/scheduler/cjs/scheduler.development.js:239:14)
       at performWorkUntilDeadline (node_modules/scheduler/cjs/scheduler.development.js:533:21)
@@ -4794,13 +1603,13 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      260 |     expect(screen.getByText('Other Doc')).toBeInTheDocument();
-      261 |
-    > 262 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      257 |     expect(screen.getByText('Other Doc')).toBeInTheDocument();
+      258 |
+    > 259 |     await user.click(screen.getByRole('button', { name: /filters/i }));
           |     ^
-      263 |     await user.click(screen.getByRole('combobox', { name: 'Company' }));
-      264 |     await user.click(await screen.findByRole('option', { name: 'OtherCo' }));
-      265 |
+      260 |     await user.click(screen.getByRole('combobox', { name: 'Company' }));
+      261 |     await user.click(await screen.findByRole('option', { name: 'OtherCo' }));
+      262 |
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4830,20 +1639,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:262:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:259:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      260 |     expect(screen.getByText('Other Doc')).toBeInTheDocument();
-      261 |
-    > 262 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      257 |     expect(screen.getByText('Other Doc')).toBeInTheDocument();
+      258 |
+    > 259 |     await user.click(screen.getByRole('button', { name: /filters/i }));
           |     ^
-      263 |     await user.click(screen.getByRole('combobox', { name: 'Company' }));
-      264 |     await user.click(await screen.findByRole('option', { name: 'OtherCo' }));
-      265 |
+      260 |     await user.click(screen.getByRole('combobox', { name: 'Company' }));
+      261 |     await user.click(await screen.findByRole('option', { name: 'OtherCo' }));
+      262 |
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4871,20 +1680,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:262:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:259:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      261 |
-      262 |     await user.click(screen.getByRole('button', { name: /filters/i }));
-    > 263 |     await user.click(screen.getByRole('combobox', { name: 'Company' }));
+      258 |
+      259 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+    > 260 |     await user.click(screen.getByRole('combobox', { name: 'Company' }));
           |     ^
-      264 |     await user.click(await screen.findByRole('option', { name: 'OtherCo' }));
-      265 |
-      266 |     expect(screen.queryByText('Acme Doc')).not.toBeInTheDocument();
+      261 |     await user.click(await screen.findByRole('option', { name: 'OtherCo' }));
+      262 |
+      263 |     expect(screen.queryByText('Acme Doc')).not.toBeInTheDocument();
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4914,20 +1723,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:51:43)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:15)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:263:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:260:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      261 |
-      262 |     await user.click(screen.getByRole('button', { name: /filters/i }));
-    > 263 |     await user.click(screen.getByRole('combobox', { name: 'Company' }));
+      258 |
+      259 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+    > 260 |     await user.click(screen.getByRole('combobox', { name: 'Company' }));
           |     ^
-      264 |     await user.click(await screen.findByRole('option', { name: 'OtherCo' }));
-      265 |
-      266 |     expect(screen.queryByText('Acme Doc')).not.toBeInTheDocument();
+      261 |     await user.click(await screen.findByRole('option', { name: 'OtherCo' }));
+      262 |
+      263 |     expect(screen.queryByText('Acme Doc')).not.toBeInTheDocument();
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4955,20 +1764,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:51:43)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:15)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:263:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:260:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      262 |     await user.click(screen.getByRole('button', { name: /filters/i }));
-      263 |     await user.click(screen.getByRole('combobox', { name: 'Company' }));
-    > 264 |     await user.click(await screen.findByRole('option', { name: 'OtherCo' }));
+      259 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      260 |     await user.click(screen.getByRole('combobox', { name: 'Company' }));
+    > 261 |     await user.click(await screen.findByRole('option', { name: 'OtherCo' }));
           |     ^
-      265 |
-      266 |     expect(screen.queryByText('Acme Doc')).not.toBeInTheDocument();
-      267 |     expect(screen.getByText('Other Doc')).toBeInTheDocument();
+      262 |
+      263 |     expect(screen.queryByText('Acme Doc')).not.toBeInTheDocument();
+      264 |     expect(screen.getByText('Other Doc')).toBeInTheDocument();
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -4996,20 +1805,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:264:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:261:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      273 |     await waitFor(() => expect(documentsAPI.getDocuments).toHaveBeenCalledTimes(1));
-      274 |
-    > 275 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      270 |     await waitFor(() => expect(documentsAPI.getDocuments).toHaveBeenCalledTimes(1));
+      271 |
+    > 272 |     await user.click(screen.getByRole('button', { name: /filters/i }));
           |     ^
-      276 |     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-01-01' } });
-      277 |     await waitFor(() =>
-      278 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, '2026-01-01', undefined)
+      273 |     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-01-01' } });
+      274 |     await waitFor(() =>
+      275 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, '2026-01-01', undefined)
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -5039,20 +1848,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:275:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:272:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      273 |     await waitFor(() => expect(documentsAPI.getDocuments).toHaveBeenCalledTimes(1));
-      274 |
-    > 275 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      270 |     await waitFor(() => expect(documentsAPI.getDocuments).toHaveBeenCalledTimes(1));
+      271 |
+    > 272 |     await user.click(screen.getByRole('button', { name: /filters/i }));
           |     ^
-      276 |     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-01-01' } });
-      277 |     await waitFor(() =>
-      278 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, '2026-01-01', undefined)
+      273 |     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-01-01' } });
+      274 |     await waitFor(() =>
+      275 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, '2026-01-01', undefined)
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -5080,20 +1889,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:275:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:272:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      274 |
-      275 |     await user.click(screen.getByRole('button', { name: /filters/i }));
-    > 276 |     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-01-01' } });
+      271 |
+      272 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+    > 273 |     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-01-01' } });
           |               ^
-      277 |     await waitFor(() =>
-      278 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, '2026-01-01', undefined)
-      279 |     );
+      274 |     await waitFor(() =>
+      275 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, '2026-01-01', undefined)
+      276 |     );
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -5131,20 +1940,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at fireEvent (node_modules/@testing-library/dom/dist/events.js:12:35)
       at Function.fireEvent.<computed> [as change] (node_modules/@testing-library/dom/dist/events.js:110:36)
       at Function.change (node_modules/@testing-library/react/dist/fire-event.js:15:52)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:276:15)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:273:15)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      274 |
-      275 |     await user.click(screen.getByRole('button', { name: /filters/i }));
-    > 276 |     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-01-01' } });
+      271 |
+      272 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+    > 273 |     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-01-01' } });
           |               ^
-      277 |     await waitFor(() =>
-      278 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, '2026-01-01', undefined)
-      279 |     );
+      274 |     await waitFor(() =>
+      275 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, '2026-01-01', undefined)
+      276 |     );
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -5169,20 +1978,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at fireEvent (node_modules/@testing-library/dom/dist/events.js:12:35)
       at Function.fireEvent.<computed> [as change] (node_modules/@testing-library/dom/dist/events.js:110:36)
       at Function.change (node_modules/@testing-library/react/dist/fire-event.js:15:52)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:276:15)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:273:15)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      279 |     );
-      280 |
-    > 281 |     fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-01-31' } });
+      276 |     );
+      277 |
+    > 278 |     fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-01-31' } });
           |               ^
-      282 |     await waitFor(() =>
-      283 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, '2026-01-01', '2026-01-31')
-      284 |     );
+      279 |     await waitFor(() =>
+      280 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, '2026-01-01', '2026-01-31')
+      281 |     );
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -5220,7 +2029,7 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at fireEvent (node_modules/@testing-library/dom/dist/events.js:12:35)
       at Function.fireEvent.<computed> [as change] (node_modules/@testing-library/dom/dist/events.js:110:36)
       at Function.change (node_modules/@testing-library/react/dist/fire-event.js:15:52)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:281:15)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:278:15)
 
     console.error
       MUI: The popover component is too tall.
@@ -5253,13 +2062,13 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      291 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, undefined, undefined)
-      292 |     );
-    > 293 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      288 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, undefined, undefined)
+      289 |     );
+    > 290 |     await user.click(screen.getByRole('button', { name: /filters/i }));
           |     ^
-      294 |     expect(screen.getByLabelText('From')).toHaveValue('');
-      295 |     expect(screen.getByLabelText('To')).toHaveValue('');
-      296 |   });
+      291 |     expect(screen.getByLabelText('From')).toHaveValue('');
+      292 |     expect(screen.getByLabelText('To')).toHaveValue('');
+      293 |   });
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -5289,20 +2098,20 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:293:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:290:5)
 
     console.error
       MUI: The popover component is too tall.
       Some part of it can not be seen on the screen (48px).
       Please consider adding a `max-height` to improve the user-experience.
 
-      291 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, undefined, undefined)
-      292 |     );
-    > 293 |     await user.click(screen.getByRole('button', { name: /filters/i }));
+      288 |       expect(documentsAPI.getDocuments).toHaveBeenLastCalledWith(0, 20, undefined, undefined, undefined, undefined)
+      289 |     );
+    > 290 |     await user.click(screen.getByRole('button', { name: /filters/i }));
           |     ^
-      294 |     expect(screen.getByLabelText('From')).toHaveValue('');
-      295 |     expect(screen.getByLabelText('To')).toHaveValue('');
-      296 |   });
+      291 |     expect(screen.getByLabelText('From')).toHaveValue('');
+      292 |     expect(screen.getByLabelText('To')).toHaveValue('');
+      293 |   });
 
       at node_modules/@mui/material/node/Popover/Popover.js:232:17
       at node_modules/@mui/material/node/Popover/Popover.js:258:25
@@ -5330,7 +2139,7 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at pointerAction (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:54:47)
       at Object.pointer (node_modules/@testing-library/user-event/dist/cjs/pointer/index.js:27:9)
       at Object.asyncWrapper (node_modules/@testing-library/react/dist/pure.js:88:22)
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:293:5)
+      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:290:5)
 
     console.error
       Error: Not implemented: navigation (except hash changes)
@@ -5347,40 +2156,7 @@ FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
       at exports.navigate (node_modules/jsdom/lib/jsdom/living/window/navigation.js:54:3)
       at Timeout._onTimeout (node_modules/jsdom/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js:81:7)
 
-  ● DocumentDashboard › creating a document with a duplicate name shows a 409 error
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      139 |   });
-      140 |
-    > 141 |   test('creating a document with a duplicate name shows a 409 error', async () => {
-          |   ^
-      142 |     const user = userEvent.setup();
-      143 |     documentsAPI.createDocument.mockRejectedValue({
-      144 |       response: { status: 409, data: { detail: 'A document with this name already exists.' } },
-
-      at src/tests/DocumentDashboard.test.jsx:141:3
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:106:1)
-
-  ● DocumentDashboard › row actions (copy / download / archive) › pressing Escape while not archiving closes the confirm dialog via the Dialog onClose
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      478 |     });
-      479 |
-    > 480 |     test('pressing Escape while not archiving closes the confirm dialog via the Dialog onClose', async () => {
-          |     ^
-      481 |       const user = userEvent.setup();
-      482 |       renderDashboard();
-      483 |       await screen.findByText('Doc One');
-
-      at src/tests/DocumentDashboard.test.jsx:480:5
-      at src/tests/DocumentDashboard.test.jsx:370:3
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:106:1)
-
-PASS src/tests/CrossCompanyComparison.test.jsx (967.503 s)
+PASS src/tests/CrossCompanyComparison.test.jsx (440.248 s)
   ● Console
 
     console.error
@@ -5447,200 +2223,10 @@ PASS src/tests/CrossCompanyComparison.test.jsx (967.503 s)
       at Timeout.task [as _onTimeout] (node_modules/jsdom/lib/jsdom/browser/Window.js:516:19)
 
 
-Summary of all failing tests
-FAIL src/tests/Login.test.jsx (796.772 s)
-  ● LoginPage › a 429 from the signup API shows the rate-limit message
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      141 |   });
-      142 |
-    > 143 |   test('a 429 from the signup API shows the rate-limit message', async () => {
-          |   ^
-      144 |     const user = userEvent.setup();
-      145 |     authAPI.signup.mockRejectedValue({ response: { status: 429 } });
-      146 |     renderLogin();
-
-      at src/tests/Login.test.jsx:143:3
-      at Object.<anonymous> (src/tests/Login.test.jsx:58:1)
-
-FAIL src/tests/UserAuditLog.test.jsx (798.411 s)
-  ● UserAuditLog › applying filters re-fetches logs with the selected action, type, and dates
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      136 |   });
-      137 |
-    > 138 |   test('applying filters re-fetches logs with the selected action, type, and dates', async () => {
-          |   ^
-      139 |     const user = userEvent.setup();
-      140 |     renderPage();
-      141 |     await waitFor(() => expect(auditAPI.getLogs).toHaveBeenCalledTimes(1));
-
-      at src/tests/UserAuditLog.test.jsx:138:3
-      at Object.<anonymous> (src/tests/UserAuditLog.test.jsx:83:1)
-
-FAIL src/tests/UserManagement.test.jsx (801.425 s)
-  ● UserManagement › shows the disabled/saving state while a role update is in flight
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      274 |   });
-      275 |
-    > 276 |   test('shows the disabled/saving state while a role update is in flight', async () => {
-          |   ^
-      277 |     const user = userEvent.setup();
-      278 |     let resolveUpdate;
-      279 |     usersAPI.updateRole.mockReturnValue(new Promise((resolve) => { resolveUpdate = resolve; }));
-
-      at src/tests/UserManagement.test.jsx:276:3
-      at Object.<anonymous> (src/tests/UserManagement.test.jsx:67:1)
-
-FAIL src/tests/AuditLogViewer.test.jsx (809.782 s)
-  ● AuditLogViewer › applying filters re-fetches logs with the selected user, action, type, and dates
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      149 |   });
-      150 |
-    > 151 |   test('applying filters re-fetches logs with the selected user, action, type, and dates', async () => {
-          |   ^
-      152 |     const user = userEvent.setup();
-      153 |     renderPage();
-      154 |     await waitFor(() => expect(auditAPI.getLogs).toHaveBeenCalledTimes(1));
-
-      at src/tests/AuditLogViewer.test.jsx:151:3
-      at Object.<anonymous> (src/tests/AuditLogViewer.test.jsx:87:1)
-
-  ● AuditLogViewer › changing page triggers a new API call for that page
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      185 |   });
-      186 |
-    > 187 |   test('changing page triggers a new API call for that page', async () => {
-          |   ^
-      188 |     const user = userEvent.setup();
-      189 |     auditAPI.getLogs.mockResolvedValue({
-      190 |       data: { logs: ONE_LOG_RESPONSE.data.logs, total: 200 },
-
-      at src/tests/AuditLogViewer.test.jsx:187:3
-      at Object.<anonymous> (src/tests/AuditLogViewer.test.jsx:87:1)
-
-FAIL src/tests/CompanyManagement.test.jsx (930.588 s)
-  ● CompanyManagement › registers a new company successfully
-
-    thrown: "Exceeded timeout of 30000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      158 |   });
-      159 |
-    > 160 |   test('registers a new company successfully', async () => {
-          |   ^
-      161 |     const user = userEvent.setup();
-      162 |     companiesAPI.createCompany.mockResolvedValue({
-      163 |       data: { company_id: 'c3', company_name: 'Gamma Inc', contact_email: 'hi@gamma.com', contact_phone: '999', status: 'active' },
-
-      at src/tests/CompanyManagement.test.jsx:160:3
-      at Object.<anonymous> (src/tests/CompanyManagement.test.jsx:97:1)
-
-  ● CompanyManagement › shows a saving spinner and disables the dialog while the register request is in flight
-
-    thrown: "Exceeded timeout of 30000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      187 |   });
-      188 |
-    > 189 |   test('shows a saving spinner and disables the dialog while the register request is in flight', async () => {
-          |   ^
-      190 |     const user = userEvent.setup();
-      191 |     let resolveCreate;
-      192 |     companiesAPI.createCompany.mockReturnValue(
-
-      at src/tests/CompanyManagement.test.jsx:189:3
-      at Object.<anonymous> (src/tests/CompanyManagement.test.jsx:97:1)
-
-  ● CompanyManagement › clicking the backdrop while saving does not close the register dialog
-
-    thrown: "Exceeded timeout of 30000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      210 |   });
-      211 |
-    > 212 |   test('clicking the backdrop while saving does not close the register dialog', async () => {
-          |   ^
-      213 |     const user = userEvent.setup();
-      214 |     let resolveCreate;
-      215 |     companiesAPI.createCompany.mockReturnValue(
-
-      at src/tests/CompanyManagement.test.jsx:212:3
-      at Object.<anonymous> (src/tests/CompanyManagement.test.jsx:97:1)
-
-  ● CompanyManagement › shows a deleting spinner and disables the confirm dialog while the delete request is in flight
-
-    thrown: "Exceeded timeout of 30000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      237 |   });
-      238 |
-    > 239 |   test('shows a deleting spinner and disables the confirm dialog while the delete request is in flight', async () => {
-          |   ^
-      240 |     const user = userEvent.setup();
-      241 |     let resolveDelete;
-      242 |     companiesAPI.deleteCompany.mockReturnValue(
-
-      at src/tests/CompanyManagement.test.jsx:239:3
-      at Object.<anonymous> (src/tests/CompanyManagement.test.jsx:97:1)
-
-FAIL src/tests/DocumentDashboard.test.jsx (962.663 s)
-  ● DocumentDashboard › creating a document with a duplicate name shows a 409 error
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      139 |   });
-      140 |
-    > 141 |   test('creating a document with a duplicate name shows a 409 error', async () => {
-          |   ^
-      142 |     const user = userEvent.setup();
-      143 |     documentsAPI.createDocument.mockRejectedValue({
-      144 |       response: { status: 409, data: { detail: 'A document with this name already exists.' } },
-
-      at src/tests/DocumentDashboard.test.jsx:141:3
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:106:1)
-
-  ● DocumentDashboard › row actions (copy / download / archive) › pressing Escape while not archiving closes the confirm dialog via the Dialog onClose
-
-    thrown: "Exceeded timeout of 20000 ms for a test.
-    Use jest.setTimeout(newTimeout) to increase the timeout value, if this is a long-running test."
-
-      478 |     });
-      479 |
-    > 480 |     test('pressing Escape while not archiving closes the confirm dialog via the Dialog onClose', async () => {
-          |     ^
-      481 |       const user = userEvent.setup();
-      482 |       renderDashboard();
-      483 |       await screen.findByText('Doc One');
-
-      at src/tests/DocumentDashboard.test.jsx:480:5
-      at src/tests/DocumentDashboard.test.jsx:370:3
-      at Object.<anonymous> (src/tests/DocumentDashboard.test.jsx:106:1)
-
-
-Test Suites: 6 failed, 18 passed, 24 total
-Tests:       11 failed, 635 passed, 646 total
+Test Suites: 24 passed, 24 total
+Tests:       646 passed, 646 total
 Snapshots:   0 total
-Time:        1037.391 s
+Time:        478.417 s, estimated 838 s
 Ran all test suites.
 Test results written to: ../Evaluation/Test_coverage/frontend_test_results.json
-npm notice
-npm notice New major version of npm available! 10.8.2 -> 12.1.0
-npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.1.0
-npm notice To update run: npm install -g npm@12.1.0
-npm notice
 ```

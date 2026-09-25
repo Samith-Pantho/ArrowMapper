@@ -1,0 +1,105 @@
+{
+  "total": 336,
+  "logs": [
+    {
+      "audit_log_id": "ba0c8ffd-55e7-4f59-947e-6349a9492d60",
+      "timestamp": "2026-09-25T03:46:04.043790",
+      "user_id": "a5054f6a-7065-4be6-bcac-0cb930f1b0e4",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "success",
+      "message": "Successfully logged in",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "e2bee586-601e-4d19-ab51-0b92571f4ca9",
+      "timestamp": "2026-09-25T03:43:11.393836",
+      "user_id": "e5340e4a-2ff2-476b-92f4-3fd914411d8c",
+      "user_name": "b",
+      "actionType": "DOCUMENT_DELETE",
+      "logType": "success",
+      "message": "Archived document \"Comparison Eval Doc B 76a25ed2\"",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "f73842a8-b859-4940-b80d-95534d48c3a0",
+      "timestamp": "2026-09-25T03:43:11.381705",
+      "user_id": "18846b47-38f6-4cb2-994d-07033fa1e930",
+      "user_name": "a",
+      "actionType": "DOCUMENT_DELETE",
+      "logType": "success",
+      "message": "Archived document \"Comparison Eval Doc A 4c7c7a97\"",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "0dc2d4b8-c19c-41e6-9813-06bc60e89f4a",
+      "timestamp": "2026-09-25T03:43:11.316632",
+      "user_id": "e5340e4a-2ff2-476b-92f4-3fd914411d8c",
+      "user_name": "b",
+      "actionType": "DOCUMENT_UPDATE",
+      "logType": "success",
+      "message": "Updated document \"Comparison Eval Doc B 76a25ed2\" to version 2.0",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "34e68f34-1e32-4d02-b055-0f5c4ea054f6",
+      "timestamp": "2026-09-25T03:43:11.291150",
+      "user_id": "e5340e4a-2ff2-476b-92f4-3fd914411d8c",
+      "user_name": "b",
+      "actionType": "DOCUMENT_CREATE",
+      "logType": "success",
+      "message": "Created document \"Comparison Eval Doc B 76a25ed2\"",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "854ab6d2-ae48-458e-bb49-0d82581d0c6b",
+      "timestamp": "2026-09-25T03:43:11.275095",
+      "user_id": "18846b47-38f6-4cb2-994d-07033fa1e930",
+      "user_name": "a",
+      "actionType": "DOCUMENT_UPDATE",
+      "logType": "success",
+      "message": "Updated document \"Comparison Eval Doc A 4c7c7a97\" to version 2.0",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "00eb3f9b-f5d0-402f-8c1c-39b5cce40c3d",
+      "timestamp": "2026-09-25T03:43:11.249216",
+      "user_id": "18846b47-38f6-4cb2-994d-07033fa1e930",
+      "user_name": "a",
+      "actionType": "DOCUMENT_CREATE",
+      "logType": "success",
+      "message": "Created document \"Comparison Eval Doc A 4c7c7a97\"",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "bb7df9dc-a7f0-4273-8624-990e5baf29bb",
+      "timestamp": "2026-09-25T03:43:11.148506",
+      "user_id": "e5340e4a-2ff2-476b-92f4-3fd914411d8c",
+      "user_name": "b",
+      "actionType": "USER_LOGIN",
+      "logType": "success",
+      "message": "Successfully logged in",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "e5de4392-3cc5-402d-a383-f24215937187",
+      "timestamp": "2026-09-25T03:43:10.928130",
+      "user_id": "18846b47-38f6-4cb2-994d-07033fa1e930",
+      "user_name": "a",
+      "actionType": "USER_LOGIN",
+      "logType": "success",
+      "message": "Successfully logged in",
+      "ipAddress": "172.28.0.1"
+    },
+    {
+      "audit_log_id": "debbd8c6-d3d0-49ed-b911-53df8c0338c7",
+      "timestamp": "2026-09-25T03:43:10.703511",
+      "user_id": "a5054f6a-7065-4be6-bcac-0cb930f1b0e4",
+      "user_name": "Admin User",
+      "actionType": "USER_LOGIN",
+      "logType": "success",
+      "message": "Successfully logged in",
+      "ipAddress": "172.28.0.1"
+    }
+  ]
+}

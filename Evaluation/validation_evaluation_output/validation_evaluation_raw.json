@@ -1,0 +1,372 @@
+{
+  "completeness": {
+    "status": "warning",
+    "violations": [
+      {
+        "title": "Quality 'thermodynamic temperature' has no internal name mapped",
+        "description": "thermodynamic temperature \u00b7 Quality \u00b7 Field: internalName",
+        "section_id": "section-pump",
+        "row_id": "q-missing-name",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "internalName",
+        "uri": null
+      },
+      {
+        "title": "Quality 'volumetric flow rate' has no internal unit mapped",
+        "description": "volumetric flow rate \u00b7 Quality \u00b7 Field: internalUnit",
+        "section_id": "section-pump",
+        "row_id": "q-missing-unit",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "internalUnit",
+        "uri": null
+      },
+      {
+        "title": "Quality 'power' has no data type mapped",
+        "description": "power \u00b7 Quality \u00b7 Field: dataType",
+        "section_id": "section-pump",
+        "row_id": "q-missing-dtype",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "dataType",
+        "uri": null
+      },
+      {
+        "title": "Quality 'mass' has no internal mapping",
+        "description": "mass \u00b7 Quality \u00b7 Field: row",
+        "section_id": "section-pump",
+        "row_id": "q-unmapped",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "row",
+        "uri": null
+      },
+      {
+        "title": "Quality 'thermodynamic temperature' has no internal unit mapped",
+        "description": "thermodynamic temperature \u00b7 Quality \u00b7 Field: internalUnit",
+        "section_id": "section-pump",
+        "row_id": "q-L1-L2-combo",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "internalUnit",
+        "uri": null
+      },
+      {
+        "title": "Quality 'Kelvin\u2013Joule effect' has no internal name mapped",
+        "description": "Kelvin\u2013Joule effect \u00b7 Quality \u00b7 Field: internalName",
+        "section_id": "section-pump",
+        "row_id": "q-L1-L4-combo",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "internalName",
+        "uri": null
+      },
+      {
+        "title": "Quality 'FakeProperty2' has no data type mapped",
+        "description": "FakeProperty2 \u00b7 Quality \u00b7 Field: dataType",
+        "section_id": "section-pump",
+        "row_id": "q-L1-L2-L3",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "dataType",
+        "uri": null
+      },
+      {
+        "title": "Activity 'Pumping' has no return type mapped",
+        "description": "Pumping \u00b7 Activity \u00b7 Field: returnType",
+        "section_id": "section-pump",
+        "row_id": "a-missing-return",
+        "row_type": "activity",
+        "severity": "warning",
+        "field": "returnType",
+        "uri": null
+      },
+      {
+        "title": "Activity 'Transporting' has no return type mapped",
+        "description": "Transporting \u00b7 Activity \u00b7 Field: returnType",
+        "section_id": "section-pump",
+        "row_id": "a-L1-L2-combo",
+        "row_type": "activity",
+        "severity": "warning",
+        "field": "returnType",
+        "uri": null
+      },
+      {
+        "title": "Activity 'Measuring' has no internal mapping",
+        "description": "Measuring \u00b7 Activity \u00b7 Field: row",
+        "section_id": "section-pump",
+        "row_id": "a-unmapped",
+        "row_type": "activity",
+        "severity": "warning",
+        "field": "row",
+        "uri": null
+      }
+    ]
+  },
+  "iri_syntax": {
+    "status": "error",
+    "violations": [
+      {
+        "title": "Invalid IRI for 'pressure': Invalid IRI format",
+        "description": "pressure \u00b7 Quality \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "q-invalid-iri",
+        "row_type": "quality",
+        "severity": "error",
+        "field": "internalUri",
+        "uri": null
+      },
+      {
+        "title": "Invalid IRI for 'InvalidPcaProperty': Invalid IRI format",
+        "description": "InvalidPcaProperty \u00b7 Quality \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "q-invalid-pca-iri",
+        "row_type": "quality",
+        "severity": "error",
+        "field": "pcaUri",
+        "uri": null
+      },
+      {
+        "title": "Invalid IRI for 'pressure': Invalid IRI format",
+        "description": "pressure \u00b7 Quality \u00b7 Field: uom",
+        "section_id": "section-pump",
+        "row_id": "q-invalid-uom",
+        "row_type": "quality",
+        "severity": "error",
+        "field": "uom",
+        "uri": null
+      },
+      {
+        "title": "Invalid IRI for 'thermodynamic temperature': Invalid IRI format",
+        "description": "thermodynamic temperature \u00b7 Quality \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "q-L1-L2-combo",
+        "row_type": "quality",
+        "severity": "error",
+        "field": "internalUri",
+        "uri": null
+      },
+      {
+        "title": "Invalid IRI for 'Kelvin\u2013Joule effect': Invalid IRI format",
+        "description": "Kelvin\u2013Joule effect \u00b7 Quality \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "q-L2-L4-combo",
+        "row_type": "quality",
+        "severity": "error",
+        "field": "internalUri",
+        "uri": null
+      },
+      {
+        "title": "Invalid IRI for 'FakeProperty2': Invalid IRI format",
+        "description": "FakeProperty2 \u00b7 Quality \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "q-L1-L2-L3",
+        "row_type": "quality",
+        "severity": "error",
+        "field": "internalUri",
+        "uri": null
+      },
+      {
+        "title": "Invalid IRI for 'InvalidPcaActivity': Invalid IRI format",
+        "description": "InvalidPcaActivity \u00b7 Activity \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "a-invalid-pca-iri",
+        "row_type": "activity",
+        "severity": "error",
+        "field": "pcaUri",
+        "uri": null
+      },
+      {
+        "title": "Invalid IRI for 'Transporting': Invalid IRI format",
+        "description": "Transporting \u00b7 Activity \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "a-L1-L2-combo",
+        "row_type": "activity",
+        "severity": "error",
+        "field": "internalUri",
+        "uri": null
+      },
+      {
+        "title": "Invalid IRI for 'Transporting': Invalid IRI format",
+        "description": "Transporting \u00b7 Activity \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "a-invalid-iri",
+        "row_type": "activity",
+        "severity": "error",
+        "field": "internalUri",
+        "uri": null
+      }
+    ]
+  },
+  "term_existence": {
+    "status": "error",
+    "violations": [
+      {
+        "title": "URI not found in knowledge graph: http://example.org/fake/nonexistent/property",
+        "description": "FakeProperty \u00b7 Quality \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "q-fake-uri",
+        "row_type": "quality",
+        "severity": "error",
+        "field": "pcaUri",
+        "uri": "http://example.org/fake/nonexistent/property"
+      },
+      {
+        "title": "URI not found in knowledge graph: http://example.org/fake/uom",
+        "description": "pressure \u00b7 Quality \u00b7 Field: uom",
+        "section_id": "section-pump",
+        "row_id": "q-fake-uom",
+        "row_type": "quality",
+        "severity": "error",
+        "field": "uom",
+        "uri": "http://example.org/fake/uom"
+      },
+      {
+        "title": "URI not found in knowledge graph: http://example.org/fake/prop2",
+        "description": "FakeProperty2 \u00b7 Quality \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "q-L1-L2-L3",
+        "row_type": "quality",
+        "severity": "error",
+        "field": "pcaUri",
+        "uri": "http://example.org/fake/prop2"
+      },
+      {
+        "title": "URI not found in knowledge graph: http://example.org/fake/internal/flow",
+        "description": "volumetric flow rate \u00b7 Quality \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "q-fake-internal-uri",
+        "row_type": "quality",
+        "severity": "error",
+        "field": "internalUri",
+        "uri": "http://example.org/fake/internal/flow"
+      },
+      {
+        "title": "URI not found in knowledge graph: http://example.org/fake/act",
+        "description": "FakeActivity \u00b7 Activity \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "a-fake-uri",
+        "row_type": "activity",
+        "severity": "error",
+        "field": "pcaUri",
+        "uri": "http://example.org/fake/act"
+      },
+      {
+        "title": "URI not found in knowledge graph: http://example.org/fake/internal/act",
+        "description": "Transporting \u00b7 Activity \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "a-fake-internal-uri",
+        "row_type": "activity",
+        "severity": "error",
+        "field": "internalUri",
+        "uri": "http://example.org/fake/internal/act"
+      }
+    ],
+    "available": true
+  },
+  "applicability": {
+    "status": "warning",
+    "violations": [
+      {
+        "title": "'FakeProperty' is not defined as applicable to 'Centrifugal Pump' in the knowledge graph",
+        "description": "FakeProperty \u00b7 Quality \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "q-fake-uri",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "pcaUri",
+        "uri": "http://example.org/fake/nonexistent/property"
+      },
+      {
+        "title": "'angular momentum' is not defined as applicable to 'Centrifugal Pump' in the knowledge graph",
+        "description": "angular momentum \u00b7 Quality \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "q-wrong-domain",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "pcaUri",
+        "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003819"
+      },
+      {
+        "title": "Internal URI http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003819 of 'pressure' is not defined as applicable to 'Centrifugal Pump' in the knowledge graph",
+        "description": "pressure \u00b7 Quality \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "q-wrong-domain-internal",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "internalUri",
+        "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003819"
+      },
+      {
+        "title": "'Kelvin\u2013Joule effect' is not defined as applicable to 'Centrifugal Pump' in the knowledge graph",
+        "description": "Kelvin\u2013Joule effect \u00b7 Quality \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "q-L1-L4-combo",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "pcaUri",
+        "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003846"
+      },
+      {
+        "title": "'Kelvin\u2013Joule effect' is not defined as applicable to 'Centrifugal Pump' in the knowledge graph",
+        "description": "Kelvin\u2013Joule effect \u00b7 Quality \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "q-L2-L4-combo",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "pcaUri",
+        "uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003846"
+      },
+      {
+        "title": "'FakeProperty2' is not defined as applicable to 'Centrifugal Pump' in the knowledge graph",
+        "description": "FakeProperty2 \u00b7 Quality \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "q-L1-L2-L3",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "pcaUri",
+        "uri": "http://example.org/fake/prop2"
+      },
+      {
+        "title": "Internal URI http://example.org/fake/internal/flow of 'volumetric flow rate' is not defined as applicable to 'Centrifugal Pump' in the knowledge graph",
+        "description": "volumetric flow rate \u00b7 Quality \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "q-fake-internal-uri",
+        "row_type": "quality",
+        "severity": "warning",
+        "field": "internalUri",
+        "uri": "http://example.org/fake/internal/flow"
+      },
+      {
+        "title": "'FakeActivity' is not defined as applicable to 'Centrifugal Pump' in the knowledge graph",
+        "description": "FakeActivity \u00b7 Activity \u00b7 Field: pcaUri",
+        "section_id": "section-pump",
+        "row_id": "a-fake-uri",
+        "row_type": "activity",
+        "severity": "warning",
+        "field": "pcaUri",
+        "uri": "http://example.org/fake/act"
+      },
+      {
+        "title": "Internal URI http://example.org/fake/internal/act of 'Transporting' is not defined as applicable to 'Centrifugal Pump' in the knowledge graph",
+        "description": "Transporting \u00b7 Activity \u00b7 Field: internalUri",
+        "section_id": "section-pump",
+        "row_id": "a-fake-internal-uri",
+        "row_type": "activity",
+        "severity": "warning",
+        "field": "internalUri",
+        "uri": "http://example.org/fake/internal/act"
+      }
+    ],
+    "available": true
+  },
+  "sections": [
+    {
+      "section_id": "section-pump",
+      "errorCount": 15,
+      "warningCount": 19
+    }
+  ],
+  "overall_status": "error"
+}

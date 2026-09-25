@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-ArrowMapper Structured JSON Logging Evaluation (NFR8)
+ArrowMapper Structured JSON Logging Evaluation (NFR1)
 =========================================================
-Verifies NFR8: "The system produces structured JSON logs, and every
+Verifies NFR1: "The system produces structured JSON logs, and every
 significant user action is captured in a queryable audit trail."
 (Results_and_Evaluation_Planning.md §7.6.8 / §12.)
 
@@ -37,7 +37,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
 BASE_URL = "http://localhost:8000"
-OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "NFR8_results")
+OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "NFR1_results")
 
 # Greyscale only — Method A (dark grey) vs. Method B (medium grey), each
 # also direct-labeled beside its row, so no separate legend is needed.
@@ -117,7 +117,7 @@ def generate_architecture_diagram(path):
     ax.set_xlim(0, 9.1)
     ax.set_ylim(-0.3, 5.0)
     ax.axis("off")
-    ax.set_title("NFR8: Two structured JSON logging channels", fontweight="bold", fontsize=13, pad=12)
+    ax.set_title("NFR1: Two structured JSON logging channels", fontweight="bold", fontsize=13, pad=12)
 
     plt.tight_layout()
     plt.savefig(path, dpi=150, bbox_inches="tight")
@@ -207,14 +207,14 @@ def generate_markdown_report(log_eval, audit_eval, checks, path):
     total = len(checks)
     passed = sum(1 for c in checks if c["pass"])
     lines = [
-        "# NFR8: Structured JSON Logging — Results",
+        "# NFR1: Structured JSON Logging — Results",
         "",
         f"**Result: {passed}/{total} checks passed** — "
         f"{'PASS' if passed == total else 'FAIL — see failures below'}",
         "",
         "## Two structured JSON logging channels",
         "",
-        "![Two structured JSON logging channels](NFR8_Logging_Architecture.png)",
+        "![Two structured JSON logging channels](NFR1_Logging_Architecture.png)",
         "",
         "## Evidence channel A — System logs (`docker_log_sample.txt`)",
         "",
@@ -252,12 +252,12 @@ def generate_markdown_report(log_eval, audit_eval, checks, path):
 
 def main():
     print("=" * 70)
-    print("ArrowMapper Structured JSON Logging Evaluation (NFR8)")
+    print("ArrowMapper Structured JSON Logging Evaluation (NFR1)")
     print("=" * 70)
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-    diagram_path = os.path.join(OUTPUT_DIR, "NFR8_Logging_Architecture.png")
+    diagram_path = os.path.join(OUTPUT_DIR, "NFR1_Logging_Architecture.png")
     generate_architecture_diagram(diagram_path)
 
     print(f"\n[A] Searching last {LOG_SEARCH_WINDOW} lines of `docker logs {BACKEND_CONTAINER}` "
@@ -326,7 +326,7 @@ def main():
 
     total = len(checks)
     passed = sum(1 for c in checks if c["pass"])
-    print(f"\n{passed}/{total} checks passed | NFR8: {'PASS' if passed == total else 'FAIL'}")
+    print(f"\n{passed}/{total} checks passed | NFR1: {'PASS' if passed == total else 'FAIL'}")
     if passed != total:
         print("Failures:")
         for c in checks:
@@ -344,12 +344,12 @@ def main():
             "overall_pass": passed == total,
         },
     }
-    json_path = os.path.join(OUTPUT_DIR, "NFR8_Logging_Results.json")
+    json_path = os.path.join(OUTPUT_DIR, "NFR1_Logging_Results.json")
     with open(json_path, "w") as f:
         json.dump(result, f, indent=2)
     print(f"\nResults saved to {json_path}")
 
-    generate_markdown_report(log_eval, audit_eval, checks, path=os.path.join(OUTPUT_DIR, "NFR8_Logging_Results.md"))
+    generate_markdown_report(log_eval, audit_eval, checks, path=os.path.join(OUTPUT_DIR, "NFR1_Logging_Results.md"))
 
 
 if __name__ == "__main__":

@@ -91,6 +91,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from db_test_cleanup import get_connection, hard_delete_documents
+
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5000")
 BASE_URL = os.environ.get("BASE_URL", "http://localhost:8000")
 USER_EMAIL = os.environ.get("USER_EMAIL", "a@a.com")
@@ -578,10 +580,13 @@ def main():
             context.close()
             browser.close()
             if document_id:
-                print(f"\nCleaning up: deleting document {document_id}...")
+                print(f"\nCleaning up: hard-deleting document {document_id} from the database...")
                 try:
-                    del_resp = requests.delete(f"{BASE_URL}/api/v1/documents/{document_id}", headers=api_headers)
-                    del_resp.raise_for_status()
+                    cleanup_conn = get_connection()
+                    try:
+                        hard_delete_documents(cleanup_conn, [document_id])
+                    finally:
+                        cleanup_conn.close()
                     print("  Deleted.")
                 except Exception as cleanup_err:
                     print(f"  [WARNING] Cleanup failed — delete document {document_id} manually: {cleanup_err}")
