@@ -24,6 +24,7 @@ import { CrossCompanyComparison } from './CrossCompanyComparison';
 import { documentsAPI, versionsAPI, validationAPI } from '../api/client';
 import { useDocumentStore, useAuthStore, useDocumentDraftHydrated, pointDraftAtVersion } from '../store';
 import toast from 'react-hot-toast';
+import { parseModuleVersions } from '../utils/parseModuleVersions';
 
 function TabPanel({ children, value, index, ...rest }) {
   return (
@@ -44,6 +45,7 @@ export const DocumentWorkspace = () => {
   const [tab, setTab] = useState(0);
   const [versionSidebarOpen, setVersionSidebarOpen] = useState(false);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [lastSavedHistoryId, setLastSavedHistoryId] = useState(null);
   const [validationOpen, setValidationOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState('section1');
   const [autoSaveTime, setAutoSaveTime] = useState('');
@@ -414,6 +416,7 @@ export const DocumentWorkspace = () => {
         pointDraftAtVersion(documentId, res.data.document_history_id, { rehydrate: false });
       }
       setAutoSaveTime(new Date().toLocaleTimeString());
+      setLastSavedHistoryId(res?.data?.document_history_id ?? null);
       setSaveDialogOpen(savedVersion);
       await loadVersionHistory();
     } catch (err) {
@@ -423,64 +426,21 @@ export const DocumentWorkspace = () => {
     }
   };
 
-  const handleExport = () => {
-    const companyId = String(user?.company_id || '');
-    const companyName = user?.company_name || '';
-    const data = {
-      Title: documentMeta?.document_name || '',
-      Version: documentMeta?.current_version || '',
-      Ontologydata: sections
-        .filter((s) => s.pcaClass?.classUri)
-        .map((s) => ({
-          PCA_RDL_Class: s.pcaClass.classLabel || s.pcaClass.classUri,
-          PCA_RDL_Class_URI: s.pcaClass.classUri,
-          Mapped_Data: {
-            Quality: (s.qualities || []).map((q) => {
-              const unitStr = q.uomLabel && q.uomSymbol
-                ? `${q.uomLabel} (${q.uomSymbol})`
-                : (q.uomLabel || q.uomSymbol || '');
-              return {
-                pca_rdl_quality_name: q.pcaName || '',
-                pca_rdl_quality_uri: q.pcaUri || '',
-                unit: unitStr || null,
-                symbol: q.symbol || null,
-                company_mapping_quality: q.internalName ? [{
-                  company_id: companyId,
-                  company_name: companyName,
-                  company_mapping_quality_name: q.internalName,
-                  company_mapping_quality_uri: q.internalUri || null,
-                  company_mapping_quality_data_type: q.dataType || null,
-                  company_mapping_quality_unit: q.internalUnit || null,
-                }] : [],
-              };
-            }),
-            Activities: (s.activities || []).map((a) => ({
-              pca_rdl_function_name: a.pcaName || '',
-              pca_rdl_function_uri: a.pcaUri || '',
-              company_mapping_potential: a.internalName ? [{
-                company_id: companyId,
-                company_name: companyName,
-                company_mapping_potential_name: a.internalName,
-                company_mapping_potential_uri: a.internalUri || null,
-                company_mapping_potential_return_type: a.returnType || null,
-              }] : [],
-            })),
-          },
-        })),
-      Metadata: {
-        created_by: latestVersionInfo?.author_name || null,
-        created_date: latestVersionInfo?.created_dt || new Date().toISOString(),
-        ontology_version: latestVersionInfo?.ontology_version || null,
-        previous_version: null,
-      },
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${(documentMeta?.document_name || 'document').replace(/\s+/g, '_')}_export.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleExport = async () => {
+    try {
+      const res = await documentsAPI.exportDocument(documentId, lastSavedHistoryId);
+      const filename = `${(documentMeta?.document_name || 'document').replace(/\s+/g, '_')}_export.json`;
+      const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to export document', err);
+      toast.error('Failed to export document');
+    }
   };
 
   const loadVersionHistory = async () => {
@@ -861,14 +821,28 @@ export const DocumentWorkspace = () => {
               variant="outlined"
               sx={{ fontWeight: 700 }}
             />
-            {latestVersionInfo?.ontology_version && (
-              <Chip
-                label={`Ontology ${latestVersionInfo.ontology_version}`}
-                size="small"
-                variant="outlined"
-                sx={{ fontWeight: 600, fontSize: '0.69rem', color: 'text.secondary', borderColor: 'divider' }}
-              />
-            )}
+            {(() => {
+              const ontologyModules = parseModuleVersions(latestVersionInfo?.ontology_version);
+              if (ontologyModules.length > 0) {
+                return ontologyModules.map(({ name, version: moduleVersion }) => (
+                  <Chip
+                    key={name}
+                    label={`${name} ${moduleVersion}`}
+                    size="small"
+                    variant="outlined"
+                    sx={{ fontWeight: 600, fontSize: '0.69rem', color: 'text.secondary', borderColor: 'divider' }}
+                  />
+                ));
+              }
+              return latestVersionInfo?.ontology_version ? (
+                <Chip
+                  label={`Ontology ${latestVersionInfo.ontology_version}`}
+                  size="small"
+                  variant="outlined"
+                  sx={{ fontWeight: 600, fontSize: '0.69rem', color: 'text.secondary', borderColor: 'divider' }}
+                />
+              ) : null;
+            })()}
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.secondary' }}>
               <ClockIcon sx={{ fontSize: 15 }} />

@@ -10,8 +10,7 @@ const VERSIONS = [
     created_dt: '2026-07-20T10:00:00Z',
     author_name: 'Jonathan Smith',
     company_name: 'Acme',
-    ido_version: '1.1',
-    pca_rdl_version: '3.2',
+    ontology_version: 'core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1',
   },
   {
     document_history_id: 'v2',
@@ -34,14 +33,16 @@ describe('VersionHistorySidebar', () => {
     expect(screen.getByText(/Al\*ce • Acme/)).toBeInTheDocument();
   });
 
-  test('renders IDO and PCA chips when both versions are present', () => {
+  test('renders one chip per module dynamically parsed from ontology_version', () => {
     render(<VersionHistorySidebar versions={VERSIONS} onVersionSelect={jest.fn()} />);
 
-    expect(screen.getByText('IDO 1.1')).toBeInTheDocument();
-    expect(screen.getByText('PCA 3.2')).toBeInTheDocument();
+    expect(screen.getByText('core 0.9.1')).toBeInTheDocument();
+    expect(screen.getByText('equipment 0.9.1')).toBeInTheDocument();
+    expect(screen.getByText('process 0.9.1')).toBeInTheDocument();
+    expect(screen.getByText('uom 0.9.1')).toBeInTheDocument();
   });
 
-  test('falls back to a single ontology_version chip when ido/pca are absent', () => {
+  test('falls back to a single raw ontology_version chip when it does not parse into modules', () => {
     render(<VersionHistorySidebar versions={VERSIONS} onVersionSelect={jest.fn()} />);
 
     expect(screen.getByText('legacy-1.0')).toBeInTheDocument();

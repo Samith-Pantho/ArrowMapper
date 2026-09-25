@@ -119,7 +119,7 @@ class DocumentHistory(BaseModel):
     company_id = Column(String(36), ForeignKey("company.company_id"), nullable=False)
     document_version = Column(String(10), nullable=False)
     previous_history_id = Column(String(36), ForeignKey("document_history.document_history_id"), nullable=True)
-    ontology_version = Column(String(50), nullable=True)
+    ontology_version = Column(String(500), nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
     create_dt = Column(DateTime, default=utcnow, nullable=False, index=True)
 
@@ -143,7 +143,7 @@ class PCArdlOntology(BaseModel):
     document_history_id = Column(String(36), ForeignKey("document_history.document_history_id"), nullable=True, index=True)
     pca_rdl_class = Column(String(255), nullable=False)
     pca_rdl_class_uri = Column(String(500), nullable=False, index=True)
-    pca_rdl_ontology_version = Column(String(50), nullable=False)
+    pca_rdl_ontology_version = Column(String(500), nullable=False)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
     create_dt = Column(DateTime, default=utcnow, nullable=False)
 

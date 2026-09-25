@@ -16,26 +16,42 @@ class OntologyService:
 
     @staticmethod
     async def refresh_pca_rdl_version(db: Session) -> str:
-        """Fetch PCA RDL core version from GraphDB and persist it in system_config."""
+        """Fetch each PCA RDL module's version from GraphDB and persist it in
+        system_config — one row per module (key=module name, e.g. "core", value=
+        its version, e.g. "0.9.1"). The combined "name:version, ..." string that
+        every other caller (document save, export metadata, admin status) reads
+        as a single ontology_version value is derived on read from these rows
+        (see get_cached_pca_rdl_version), rather than stored separately."""
         from app.models.models import SystemConfig
-        version = await graphdb_client.get_pca_rdl_core_version()
-        config = db.query(SystemConfig).filter(SystemConfig.config_key == "pca_rdl_version").first()
-        if config:
-            config.config_value = version
-            config.updated_at = utcnow()
+
+        def _upsert(key: str, value: str):
+            config = db.query(SystemConfig).filter(SystemConfig.config_key == key).first()
+            if config:
+                config.config_value = value
+                config.updated_at = utcnow()
+            else:
+                db.add(SystemConfig(config_key=key, config_value=value))
+
+        modules = await graphdb_client.get_pca_rdl_module_versions()
+        if modules:
+            for m in modules:
+                _upsert(m["name"], m["version"])
+            version = graphdb_client.join_module_versions(modules)
         else:
-            db.add(SystemConfig(config_key="pca_rdl_version", config_value=version))
+            version = settings.ontology_version
+
         db.commit()
         return version
 
     @staticmethod
     async def get_cached_pca_rdl_version(db: Session) -> str:
-        """Return the DB-cached PCA RDL version.
-        If no cache entry exists, fetches from GraphDB via refresh_pca_rdl_version and stores it."""
+        """Return the DB-cached PCA RDL version, built dynamically from the
+        per-module system_config rows written by refresh_pca_rdl_version.
+        If no rows exist, fetches from GraphDB via refresh_pca_rdl_version and stores them."""
         from app.models.models import SystemConfig
-        config = db.query(SystemConfig).filter(SystemConfig.config_key == "pca_rdl_version").first()
-        if config and config.config_value:
-            return config.config_value
+        configs = db.query(SystemConfig).order_by(SystemConfig.config_key).all()
+        if configs:
+            return ", ".join(f"{c.config_key}:{c.config_value}" for c in configs)
         try:
             return await OntologyService.refresh_pca_rdl_version(db)
         except Exception:

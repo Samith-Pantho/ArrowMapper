@@ -118,7 +118,7 @@ create_dt       DATETIME INDEXED        | Event timestamp
 
 #### 4. system_config (Key-value store)
 ```
-config_key      VARCHAR(100) PRIMARY KEY | e.g., "pca_rdl_version"
+config_key      VARCHAR(100) PRIMARY KEY | one row per PCA RDL module, e.g. "core"
 config_value    TEXT                     | Cached value
 updated_at      DATETIME                 | Auto-updated on write
 ```
@@ -156,7 +156,7 @@ document_id          FK → document           | Indexed
 company_id           FK → company            |
 document_version     VARCHAR(10)             | e.g., "1.0"
 previous_history_id  FK → document_history   | NULL for first version
-ontology_version     VARCHAR(50)             | PCA RDL version at save time
+ontology_version     VARCHAR(500)            | PCA RDL version at save time (comma-separated per module)
 create_by            FK → user               |
 create_dt            DATETIME INDEXED        |
 
@@ -169,7 +169,7 @@ pca_rdl_id              VARCHAR(36) PRIMARY KEY | UUID
 document_history_id     FK → document_history   | Indexed
 pca_rdl_class           VARCHAR(255) NOT NULL   | Class label
 pca_rdl_class_uri       VARCHAR(500) INDEXED    | PCA RDL class URI
-pca_rdl_ontology_version VARCHAR(50)            | Snapshot version
+pca_rdl_ontology_version VARCHAR(500)           | Snapshot version (comma-separated per module)
 create_by               FK → user               |
 create_dt               DATETIME                |
 

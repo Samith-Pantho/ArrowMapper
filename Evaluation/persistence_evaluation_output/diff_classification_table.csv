@@ -1,6 +1,0 @@
-Quality,PCA URI,Expected,Observed,Match
-angular speed,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003564,unchanged,unchanged,True
-mass flow,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590,unchanged,unchanged,True
-pressure,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003596,unchanged,unchanged,True
-volumetric flow rate,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003606,added,added,True
-thermodynamic temperature,http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003601,removed,removed,True

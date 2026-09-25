@@ -460,36 +460,89 @@ class TestGetNamedGraphs:
         assert result == []
 
 
+class TestGetPcaRdlModuleVersions:
+    """GraphDBClient.get_pca_rdl_module_versions"""
+
+    @staticmethod
+    def _binding(uri, version=None):
+        b = {"o": {"value": uri}}
+        if version is not None:
+            b["version"] = {"value": version}
+        return b
+
+    @pytest.mark.asyncio
+    async def test_parses_module_name_from_uri_and_sorts_by_name(self):
+        result_data = {"results": {"bindings": [
+            self._binding("http://rds.posccaesar.org/ontology/plm/ont/uom", "0.9.1"),
+            self._binding("http://rds.posccaesar.org/ontology/plm/ont/core", "0.9.1"),
+            self._binding("http://rds.posccaesar.org/ontology/plm/ont/equipment", "0.9.1"),
+            self._binding("http://rds.posccaesar.org/ontology/plm/ont/process", "0.9.1"),
+        ]}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            modules = await graphdb_client.get_pca_rdl_module_versions()
+
+        assert modules == [
+            {"name": "core", "version": "0.9.1"},
+            {"name": "equipment", "version": "0.9.1"},
+            {"name": "process", "version": "0.9.1"},
+            {"name": "uom", "version": "0.9.1"},
+        ]
+
+    @pytest.mark.asyncio
+    async def test_missing_version_becomes_empty_string(self):
+        result_data = {"results": {"bindings": [self._binding("http://x/core")]}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            modules = await graphdb_client.get_pca_rdl_module_versions()
+
+        assert modules == [{"name": "core", "version": ""}]
+
+    @pytest.mark.asyncio
+    async def test_binding_without_uri_is_skipped(self):
+        result_data = {"results": {"bindings": [{}]}}
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+            modules = await graphdb_client.get_pca_rdl_module_versions()
+
+        assert modules == []
+
+    @pytest.mark.asyncio
+    async def test_exception_returns_empty_list(self):
+        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+            modules = await graphdb_client.get_pca_rdl_module_versions()
+
+        assert modules == []
+
+
+class TestJoinModuleVersions:
+    """GraphDBClient.join_module_versions"""
+
+    def test_joins_name_colon_version_comma_separated(self):
+        modules = [
+            {"name": "core", "version": "0.9.1"},
+            {"name": "equipment", "version": "0.9.1"},
+        ]
+        assert graphdb_client.join_module_versions(modules) == "core:0.9.1, equipment:0.9.1"
+
+    def test_empty_list_joins_to_empty_string(self):
+        assert graphdb_client.join_module_versions([]) == ""
+
+
 class TestGetPcaRdlCoreVersion:
     """GraphDBClient.get_pca_rdl_core_version"""
 
     @pytest.mark.asyncio
-    async def test_returns_version_from_bindings(self):
-        result_data = {"results": {"bindings": [{"version": {"value": "2.3"}}]}}
-        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
+    async def test_returns_combined_string_from_modules(self):
+        modules = [
+            {"name": "core", "version": "0.9.1"},
+            {"name": "equipment", "version": "0.9.1"},
+        ]
+        with patch.object(graphdb_client, "get_pca_rdl_module_versions", new=AsyncMock(return_value=modules)):
             version = await graphdb_client.get_pca_rdl_core_version()
 
-        assert version == "2.3"
+        assert version == "core:0.9.1, equipment:0.9.1"
 
     @pytest.mark.asyncio
-    async def test_falls_back_when_binding_has_no_version_key(self):
-        result_data = {"results": {"bindings": [{}]}}
-        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
-            version = await graphdb_client.get_pca_rdl_core_version()
-
-        assert version == settings.ontology_version
-
-    @pytest.mark.asyncio
-    async def test_falls_back_when_no_bindings(self):
-        result_data = {"results": {"bindings": []}}
-        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(return_value=result_data)):
-            version = await graphdb_client.get_pca_rdl_core_version()
-
-        assert version == settings.ontology_version
-
-    @pytest.mark.asyncio
-    async def test_exception_falls_back(self):
-        with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
+    async def test_falls_back_when_no_modules(self):
+        with patch.object(graphdb_client, "get_pca_rdl_module_versions", new=AsyncMock(return_value=[])):
             version = await graphdb_client.get_pca_rdl_core_version()
 
         assert version == settings.ontology_version

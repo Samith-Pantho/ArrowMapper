@@ -10,6 +10,7 @@ import {
   CompareArrows as CompareIcon,
 } from '@mui/icons-material';
 import { maskName } from '../../utils/maskName';
+import { parseModuleVersions } from '../../utils/parseModuleVersions';
 
 export const VersionHistorySidebar = ({
   versions = [],
@@ -45,6 +46,7 @@ export const VersionHistorySidebar = ({
           const active = selectedVersionId
             ? selectedVersionId === version.document_history_id
             : index === 0;
+          const ontologyModules = parseModuleVersions(version.ontology_version);
           return (
             <ListItem
               key={version.document_history_id}
@@ -75,13 +77,16 @@ export const VersionHistorySidebar = ({
                       {maskName(version.author_name)} • {version.company_name}
                     </Typography>
                     <Box sx={{ mt: 0.5, display: 'flex', gap: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
-                      {version.ido_version && (
-                        <Chip size="small" label={`IDO ${version.ido_version}`} sx={{ fontSize: '0.65rem', height: '20px' }} />
-                      )}
-                      {version.pca_rdl_version && (
-                        <Chip size="small" label={`PCA ${version.pca_rdl_version}`} sx={{ fontSize: '0.65rem', height: '20px' }} />
-                      )}
-                      {!version.ido_version && !version.pca_rdl_version && version.ontology_version && (
+                      {ontologyModules.length > 0 ? (
+                        ontologyModules.map(({ name, version: moduleVersion }) => (
+                          <Chip
+                            key={name}
+                            size="small"
+                            label={`${name} ${moduleVersion}`}
+                            sx={{ fontSize: '0.65rem', height: '20px' }}
+                          />
+                        ))
+                      ) : version.ontology_version && (
                         <Chip size="small" label={version.ontology_version} sx={{ fontSize: '0.65rem', height: '20px' }} />
                       )}
                     </Box>

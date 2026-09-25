@@ -825,17 +825,8 @@ describe('DocumentWorkspace — save flow', () => {
     errSpy.mockRestore();
   });
 
-  test('export from the save dialog builds a downloadable JSON blob using latestVersionInfo metadata', async () => {
+  test('export from the save dialog calls export_document for the just-saved version and downloads the result', async () => {
     const user = userEvent.setup();
-    versionsAPI.getLatestVersion.mockResolvedValue({
-      data: {
-        version: '1.0',
-        author_name: 'Carol',
-        created_dt: '2024-01-01T00:00:00Z',
-        ontology_version: '2.1',
-        content_json: buildOntologydata(),
-      },
-    });
     validationAPI.validateAll.mockResolvedValue({
       data: {
         overall_status: 'pass',
@@ -844,15 +835,12 @@ describe('DocumentWorkspace — save flow', () => {
         sections: [],
       },
     });
-    versionsAPI.saveVersion.mockResolvedValue({ data: { version: '1.1' } });
+    versionsAPI.saveVersion.mockResolvedValue({ data: { version: '1.1', document_history_id: 'dh-1.1' } });
+    documentsAPI.exportDocument.mockResolvedValue({ data: { Title: 'exported', Version: '1.1' } });
     renderWorkspace();
-    await screen.findAllByTestId('ontology-section');
+    await screen.findByTestId('ontology-section');
 
-    // Content already exists (stub-loaded); expand+load, then tick a row to create a
-    // genuine change (loading alone just mirrors the already-saved state), then validate+save
-    await user.click(screen.getByRole('button', { name: 'Load Section http://pca/ClassOne' }));
-    await user.click(screen.getByRole('button', { name: 'Select Quality http://pca/ClassOne' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: /validate/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /simulate edit/i }));
     await user.click(screen.getByRole('button', { name: /validate/i }));
     await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: /^save$/i }));
@@ -860,6 +848,7 @@ describe('DocumentWorkspace — save flow', () => {
 
     await user.click(screen.getByRole('button', { name: 'Export From Dialog' }));
 
+    await waitFor(() => expect(documentsAPI.exportDocument).toHaveBeenCalledWith('d1', 'dh-1.1'));
     expect(global.URL.createObjectURL).toHaveBeenCalled();
     const blobArg = global.URL.createObjectURL.mock.calls[0][0];
     // jsdom's Blob polyfill has no .text() — read it via FileReader instead.
@@ -870,10 +859,38 @@ describe('DocumentWorkspace — save flow', () => {
       reader.readAsText(blobArg);
     });
     const parsed = JSON.parse(text);
-    expect(parsed.Metadata.created_by).toBe('Carol');
-    expect(parsed.Metadata.ontology_version).toBe('2.1');
+    expect(parsed.Title).toBe('exported');
     // Dialog closes after export
     expect(screen.queryByText(/save confirmed/i)).not.toBeInTheDocument();
+  });
+
+  test('export from the save dialog surfaces an error toast when export_document fails', async () => {
+    const user = userEvent.setup();
+    validationAPI.validateAll.mockResolvedValue({
+      data: {
+        overall_status: 'pass',
+        iri_syntax: { violations: [] }, completeness: { violations: [] },
+        term_existence: { violations: [], available: true }, applicability: { violations: [], available: true },
+        sections: [],
+      },
+    });
+    versionsAPI.saveVersion.mockResolvedValue({ data: { version: '1.1', document_history_id: 'dh-1.1' } });
+    documentsAPI.exportDocument.mockRejectedValueOnce(new Error('export failed'));
+    const toast = require('react-hot-toast');
+    const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    renderWorkspace();
+    await screen.findByTestId('ontology-section');
+
+    await user.click(screen.getByRole('button', { name: /simulate edit/i }));
+    await user.click(screen.getByRole('button', { name: /validate/i }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^save$/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(screen.getByText(/save confirmed/i)).toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: 'Export From Dialog' }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Failed to export document'));
+    errSpy.mockRestore();
   });
 
   test('View History from the save dialog closes it and opens the version sidebar', async () => {
@@ -1194,9 +1211,13 @@ describe('DocumentWorkspace — document loading: draft resumption branches', ()
     expect(savedSection.Mapped_Data.Quality[1].company_mapping_quality).toEqual([]); // no internalName -> []
     expect(savedSection.Mapped_Data.Activities[0].company_mapping_potential).toEqual([]); // no internalName -> []
 
+    documentsAPI.exportDocument.mockResolvedValue({
+      data: { Title: '', Version: '1.1', Ontologydata: [{ PCA_RDL_Class: 'http://x/C1' }] },
+    });
     await waitFor(() => expect(screen.getByText(/save confirmed/i)).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Export From Dialog' }));
 
+    await waitFor(() => expect(documentsAPI.exportDocument).toHaveBeenCalledWith('d1', null));
     expect(lastAnchor).toBeTruthy();
     expect(lastAnchor.download).toBe('document_export.json'); // documentMeta.document_name fallback to 'document'
     expect(global.URL.createObjectURL).toHaveBeenCalled();
@@ -1210,16 +1231,16 @@ describe('DocumentWorkspace — document loading: draft resumption branches', ()
       reader.readAsText(blobArg);
     });
     const parsed = JSON.parse(text);
-    expect(parsed.Title).toBe(''); // documentMeta.document_name is never set, even after save
-    // documentMeta.current_version was updated to '1.1' by the save that just completed,
-    // so export's fallback (documentMeta?.current_version || '') now resolves truthy.
+    // Export downloads whatever export_document returns for the just-saved version —
+    // it no longer builds its own payload from documentMeta/sections client-side.
+    expect(parsed.Title).toBe('');
     expect(parsed.Version).toBe('1.1');
     expect(parsed.Ontologydata[0].PCA_RDL_Class).toBe('http://x/C1');
 
     document.createElement.mockRestore();
   });
 
-  test('falls back to empty companyId/companyName in save and export payloads when the user has no company info', async () => {
+  test('falls back to empty companyId/companyName in the save payload when the user has no company info', async () => {
     const user = userEvent.setup();
     useAuthStore.setState({
       user: { user_id: 'u1' }, // no company_id / company_name
@@ -1252,22 +1273,6 @@ describe('DocumentWorkspace — document loading: draft resumption branches', ()
     const savedSection = body.content_json.Ontologydata.find((s) => s.PCA_RDL_Class_URI === 'http://x/C1');
     expect(savedSection.Mapped_Data.Quality[0].company_mapping_quality[0].company_id).toBe('');
     expect(savedSection.Mapped_Data.Activities[0].company_mapping_potential[0].company_id).toBe('');
-
-    await waitFor(() => expect(screen.getByText(/save confirmed/i)).toBeInTheDocument());
-    await user.click(screen.getByRole('button', { name: 'Export From Dialog' }));
-
-    const blobArg = global.URL.createObjectURL.mock.calls[
-      global.URL.createObjectURL.mock.calls.length - 1
-    ][0];
-    const text = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsText(blobArg);
-    });
-    const parsed = JSON.parse(text);
-    const exportedSection = parsed.Ontologydata.find((s) => s.PCA_RDL_Class_URI === 'http://x/C1');
-    expect(exportedSection.Mapped_Data.Quality[0].company_mapping_quality[0].company_id).toBe('');
   });
 
   test('the saved version falls back to the existing document version when the server response omits one', async () => {
@@ -1441,7 +1446,7 @@ describe('DocumentWorkspace — comparison target: workspace-resolution fallback
     expect(await screen.findByText(/Compare Dialog:/)).toBeInTheDocument();
   });
 
-  test('buildFilteredSections and loadComparisonTarget include unselected custom rows via the !pcaUri fallback, and save/export use the empty-URI fallback for them', async () => {
+  test('buildFilteredSections and loadComparisonTarget include unselected custom rows via the !pcaUri fallback, and save uses the empty-URI fallback for them', async () => {
     const user = userEvent.setup();
     useDocumentStore.setState({
       documentId: 'd1',
@@ -1504,19 +1509,6 @@ describe('DocumentWorkspace — comparison target: workspace-resolution fallback
     expect(savedA2.pca_rdl_function_uri).toBe('');
 
     await waitFor(() => expect(screen.getByText(/save confirmed/i)).toBeInTheDocument());
-    await user.click(screen.getByRole('button', { name: 'Export From Dialog' }));
-    const blobArg = global.URL.createObjectURL.mock.calls[
-      global.URL.createObjectURL.mock.calls.length - 1
-    ][0];
-    const text = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsText(blobArg);
-    });
-    const parsed = JSON.parse(text);
-    const exportedQ3 = parsed.Ontologydata[0].Mapped_Data.Quality.find((q) => q.pca_rdl_quality_name === 'Custom Q');
-    expect(exportedQ3.pca_rdl_quality_uri).toBe('');
 
     // Same custom rows flow through loadComparisonTarget's workspace-target resolution too
     // (qIds/aIds truthy branch), exercising its own `|| !q.pcaUri` fallback.

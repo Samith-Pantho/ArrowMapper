@@ -35,63 +35,80 @@ class TestVersionManagement:
 
     @pytest.mark.asyncio
     async def test_refresh_pca_rdl_version_success(self, test_db):
-        """Mocks graphdb_client.get_pca_rdl_core_version and verifies DB cache is created, then updated."""
-        with patch.object(graphdb_client, "get_pca_rdl_core_version", new=AsyncMock(return_value="2.1.0")):
+        """Mocks graphdb_client.get_pca_rdl_module_versions and verifies the
+        per-module rows are created (no separate combined cache row), then
+        updated in place on a second refresh."""
+        modules_v1 = [{"name": "core", "version": "2.1.0"}, {"name": "equipment", "version": "2.1.0"}]
+        with patch.object(graphdb_client, "get_pca_rdl_module_versions", new=AsyncMock(return_value=modules_v1)):
             version = await OntologyService.refresh_pca_rdl_version(test_db)
 
-        assert version == "2.1.0"
-        config = test_db.query(SystemConfig).filter(SystemConfig.config_key == "pca_rdl_version").first()
-        assert config is not None
-        assert config.config_value == "2.1.0"
+        assert version == "core:2.1.0, equipment:2.1.0"
+        core = test_db.query(SystemConfig).filter(SystemConfig.config_key == "core").first()
+        equipment = test_db.query(SystemConfig).filter(SystemConfig.config_key == "equipment").first()
+        assert core.config_value == "2.1.0"
+        assert equipment.config_value == "2.1.0"
+        assert test_db.query(SystemConfig).count() == 2
 
-        with patch.object(graphdb_client, "get_pca_rdl_core_version", new=AsyncMock(return_value="2.2.0")):
+        modules_v2 = [{"name": "core", "version": "2.2.0"}, {"name": "equipment", "version": "2.2.0"}]
+        with patch.object(graphdb_client, "get_pca_rdl_module_versions", new=AsyncMock(return_value=modules_v2)):
             version = await OntologyService.refresh_pca_rdl_version(test_db)
 
-        assert version == "2.2.0"
-        test_db.refresh(config)
-        assert config.config_value == "2.2.0"
-        assert test_db.query(SystemConfig).count() == 1
+        assert version == "core:2.2.0, equipment:2.2.0"
+        test_db.refresh(core)
+        assert core.config_value == "2.2.0"
+        assert test_db.query(SystemConfig).count() == 2  # updated in place, no new rows
+
+    @pytest.mark.asyncio
+    async def test_refresh_pca_rdl_version_no_modules_falls_back_to_settings(self, test_db):
+        """GraphDB has no owl:Ontology declarations → combined value falls back to
+        settings.ontology_version, and no per-module rows are written."""
+        with patch.object(graphdb_client, "get_pca_rdl_module_versions", new=AsyncMock(return_value=[])):
+            version = await OntologyService.refresh_pca_rdl_version(test_db)
+
+        assert version == settings.ontology_version
+        assert test_db.query(SystemConfig).count() == 0
 
     @pytest.mark.asyncio
     async def test_refresh_pca_rdl_version_graphdb_unavailable(self, test_db):
         """GraphDB raises → exception propagates, no cache row is written."""
-        with patch.object(graphdb_client, "get_pca_rdl_core_version", new=AsyncMock(side_effect=RuntimeError("GraphDB down"))):
+        with patch.object(graphdb_client, "get_pca_rdl_module_versions", new=AsyncMock(side_effect=RuntimeError("GraphDB down"))):
             with pytest.raises(RuntimeError, match="GraphDB down"):
                 await OntologyService.refresh_pca_rdl_version(test_db)
 
-        assert test_db.query(SystemConfig).filter(SystemConfig.config_key == "pca_rdl_version").first() is None
+        assert test_db.query(SystemConfig).count() == 0
 
     @pytest.mark.asyncio
     async def test_get_cached_version_from_db(self, test_db):
-        """SystemConfig row exists → returns cached value, no GraphDB call."""
-        test_db.add(SystemConfig(config_key="pca_rdl_version", config_value="1.5.0"))
+        """Per-module SystemConfig rows exist → returns them joined, no GraphDB call."""
+        test_db.add(SystemConfig(config_key="core", config_value="1.5.0"))
         test_db.commit()
 
-        with patch.object(graphdb_client, "get_pca_rdl_core_version", new=AsyncMock()) as mock_version:
+        with patch.object(graphdb_client, "get_pca_rdl_module_versions", new=AsyncMock()) as mock_version:
             result = await OntologyService.get_cached_pca_rdl_version(test_db)
 
-        assert result == "1.5.0"
+        assert result == "core:1.5.0"
         mock_version.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_get_cached_version_fallback_to_graphdb(self, test_db):
-        """No SystemConfig row → falls back to refresh_pca_rdl_version and persists the result."""
-        with patch.object(graphdb_client, "get_pca_rdl_core_version", new=AsyncMock(return_value="3.0.0")):
+        """No SystemConfig rows → falls back to refresh_pca_rdl_version and persists the result."""
+        modules = [{"name": "core", "version": "3.0.0"}]
+        with patch.object(graphdb_client, "get_pca_rdl_module_versions", new=AsyncMock(return_value=modules)):
             result = await OntologyService.get_cached_pca_rdl_version(test_db)
 
-        assert result == "3.0.0"
-        config = test_db.query(SystemConfig).filter(SystemConfig.config_key == "pca_rdl_version").first()
+        assert result == "core:3.0.0"
+        config = test_db.query(SystemConfig).filter(SystemConfig.config_key == "core").first()
         assert config is not None
         assert config.config_value == "3.0.0"
 
     @pytest.mark.asyncio
     async def test_get_cached_version_fallback_to_settings(self, test_db):
-        """No DB row AND GraphDB fails → returns settings.ontology_version, no row persisted."""
-        with patch.object(graphdb_client, "get_pca_rdl_core_version", new=AsyncMock(side_effect=RuntimeError("down"))):
+        """No DB rows AND GraphDB fails → returns settings.ontology_version, no row persisted."""
+        with patch.object(graphdb_client, "get_pca_rdl_module_versions", new=AsyncMock(side_effect=RuntimeError("down"))):
             result = await OntologyService.get_cached_pca_rdl_version(test_db)
 
         assert result == settings.ontology_version
-        assert test_db.query(SystemConfig).filter(SystemConfig.config_key == "pca_rdl_version").first() is None
+        assert test_db.query(SystemConfig).count() == 0
 
 
 class TestClassPropertyRetrieval:

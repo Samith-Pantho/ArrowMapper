@@ -12,6 +12,7 @@ import {
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { ontologyAPI } from '../../api/client';
+import { parseModuleVersions } from '../../utils/parseModuleVersions';
 
 const CORE_STATUS_FIELDS = [
   { label: 'Version', key: 'pca_rdl_version' },
@@ -48,7 +49,6 @@ const NamedGraphRow = ({ graph, expanded, onToggle, statusData, loadingStatus })
         alignItems="center"
         gap={1.5}
         px={2}
-        py={1.25}
         onClick={onToggle}
         sx={{
           cursor: 'pointer',
@@ -78,12 +78,25 @@ const NamedGraphRow = ({ graph, expanded, onToggle, statusData, loadingStatus })
             <Alert severity="error" sx={{ py: 0.5 }}>{statusData.error}</Alert>
           ) : (
             <Box display="flex" gap={4} flexWrap="wrap">
-              {fields.map(({ label, key }) => (
-                <Box key={key}>
-                  <Typography variant="caption" color="text.secondary" display="block">{label}</Typography>
-                  <Typography variant="h6" fontWeight={700}>{formatValue(statusData?.[key])}</Typography>
-                </Box>
-              ))}
+              {fields.map(({ label, key }) => {
+                const moduleVersions = key === 'pca_rdl_version'
+                  ? parseModuleVersions(statusData?.[key])
+                  : [];
+                return (
+                  <Box key={key}>
+                    <Typography variant="caption" color="text.secondary" display="block">{label}</Typography>
+                    {moduleVersions.length > 0 ? (
+                      <Box display="flex" gap={0.5} flexWrap="wrap" mt={0.5}>
+                        {moduleVersions.map(({ name, version }) => (
+                          <Chip key={name} size="small" label={`${name}: ${version}`} />
+                        ))}
+                      </Box>
+                    ) : (
+                      <Typography variant="h6" fontWeight={700}>{formatValue(statusData?.[key])}</Typography>
+                    )}
+                  </Box>
+                );
+              })}
             </Box>
           )}
         </Box>

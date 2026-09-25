@@ -107,17 +107,20 @@ class GraphDBClient:
     
     
     async def get_pca_rdl_classes(self) -> List[Dict[str, str]]:
-        """Fetch PCA RDL classes for a given IDO subclass."""
+        """Fetch the equipment classes offered by the ontology builder.
+
+        A label is required, since it is what the administrator reads and searches
+        on; the comment is optional, so a class that carries none is still listed.
+        """
         query = f"""
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-        PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
         PREFIX plm: <http://rds.posccaesar.org/ontology/plm/rdl/>
         PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
 
         SELECT ?uri ?label ?description WHERE {{
             ?uri rdfs:subClassOf lis:InanimatePhysicalObject .
             ?uri rdfs:label ?label .
-            ?uri rdfs:comment ?description .
+            OPTIONAL {{ ?uri rdfs:comment ?description . }}
         }}
         ORDER BY ?label
         """
@@ -182,13 +185,11 @@ class GraphDBClient:
         query = """
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        PREFIX plm: <http://rds.posccaesar.org/ontology/plm/rdl/>
         SELECT DISTINCT ?class WHERE {
             GRAPH ?g {
                 ?class rdfs:subClassOf ?r .
                 ?r a owl:Restriction .
             }
-            FILTER(STRSTARTS(STR(?class), STR(plm:)))
             FILTER NOT EXISTS {
                 GRAPH ?g { ?ontology a owl:Ontology }
             }
@@ -206,13 +207,11 @@ class GraphDBClient:
         query = """
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        PREFIX plm: <http://rds.posccaesar.org/ontology/plm/rdl/>
         SELECT DISTINCT ?class ?label WHERE {
             GRAPH ?g {
                 ?class rdfs:subClassOf ?r .
                 ?r a owl:Restriction .
             }
-            FILTER(STRSTARTS(STR(?class), STR(plm:)))
             FILTER NOT EXISTS {
                 GRAPH ?g { ?ontology a owl:Ontology }
             }
@@ -313,34 +312,52 @@ class GraphDBClient:
             logger.error(f"Failed to fetch named graphs: {e}")
             return []
     
-    async def get_pca_rdl_core_version(self) -> str:
-        """Query the PCA RDL repository for owl:versionInfo of the core ontology."""
+    async def get_pca_rdl_module_versions(self) -> List[Dict[str, str]]:
+        """Query each PCA RDL ontology module (core, process, equipment, uom, ...)
+        for its owl:versionInfo, one row per named graph. The module name is the
+        last path segment of its ontology URI, e.g.
+        http://rds.posccaesar.org/ontology/plm/ont/equipment -> "equipment".
+        """
         query = """
         PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        SELECT ?version WHERE {
-            {
+
+        SELECT ?o ?version WHERE {
+            GRAPH ?g {
                 ?o a owl:Ontology .
                 OPTIONAL { ?o owl:versionInfo ?version . }
             }
-            UNION
-            {
-                GRAPH ?g {
-                    ?o a owl:Ontology .
-                    OPTIONAL { ?o owl:versionInfo ?version . }
-                }
-            }
         }
-        LIMIT 1
         """
         try:
             result = await self.query_sparql(query, repository=self.pca_rdl_repository)
             bindings = result.get("results", {}).get("bindings", [])
-            if bindings and "version" in bindings[0]:
-                return bindings[0]["version"]["value"]
-            return settings.ontology_version
+            modules: Dict[str, str] = {}
+            for b in bindings:
+                uri = b.get("o", {}).get("value", "")
+                if not uri:
+                    continue
+                name = uri.rstrip("/").rsplit("/", 1)[-1]
+                modules[name] = b.get("version", {}).get("value", "")
+            return [{"name": name, "version": modules[name]} for name in sorted(modules)]
         except Exception as e:
-            logger.error(f"Failed to fetch PCA RDL core version: {e}")
+            logger.error(f"Failed to fetch PCA RDL module versions: {e}")
+            return []
+
+    @staticmethod
+    def join_module_versions(modules: List[Dict[str, str]]) -> str:
+        """"name:version, name:version, ..." — the single combined ontology-version
+        value used everywhere a document/export/status needs one string (admin
+        ontology status, document_history.ontology_version, pca_rdl_ontology_version)."""
+        return ", ".join(f"{m['name']}:{m['version']}" for m in modules)
+
+    async def get_pca_rdl_core_version(self) -> str:
+        """Combined ontology-version string across all PCA RDL modules — see
+        join_module_versions(). Falls back to settings.ontology_version if GraphDB
+        has no owl:Ontology declarations (e.g. nothing loaded yet)."""
+        modules = await self.get_pca_rdl_module_versions()
+        if not modules:
             return settings.ontology_version
+        return self.join_module_versions(modules)
 
     async def get_pca_rdl_ontology_status(self) -> Dict[str, Any]:
         """Query PCA RDL ontology for class, quality, and activity (potential) counts."""
@@ -350,7 +367,9 @@ class GraphDBClient:
             except (KeyError, IndexError, ValueError):
                 return 0
 
-        # Count equipment classes (subclasses of InanimatePhysicalObject with plm: prefix)
+        # Count equipment classes (labelled subclasses of InanimatePhysicalObject).
+        # Same criterion as get_pca_rdl_classes, so the figure the status endpoint
+        # reports is the number of classes the builder actually lists.
         pca_class_count_query = """
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
@@ -359,7 +378,6 @@ class GraphDBClient:
         WHERE {
             ?c rdfs:subClassOf lis:InanimatePhysicalObject .
             ?c rdfs:label ?label .
-            FILTER(STRSTARTS(STR(?c), STR(plm:)))
         }
         """
 

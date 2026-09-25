@@ -145,6 +145,25 @@ describe('OntologyManagement', () => {
     expect(screen.getByText('Version')).toBeInTheDocument();
   });
 
+  test('renders one version chip per module when pca_rdl_version is a comma-separated multi-module string', async () => {
+    ontologyAPI.getStatus.mockResolvedValue({
+      data: {
+        pca_rdl_version: 'core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1',
+        pca_class_count: 1200, qualities_count: 340, activities_count: 58,
+      },
+    });
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('http://example.com/pca-rdl');
+
+    await user.click(screen.getByText('http://example.com/pca-rdl'));
+
+    expect(await screen.findByText('core: 0.9.1')).toBeInTheDocument();
+    expect(screen.getByText('equipment: 0.9.1')).toBeInTheDocument();
+    expect(screen.getByText('process: 0.9.1')).toBeInTheDocument();
+    expect(screen.getByText('uom: 0.9.1')).toBeInTheDocument();
+  });
+
   test('expanding a custom graph fetches its status via getCustomStatus with the graph name', async () => {
     const user = userEvent.setup();
     renderPage();
