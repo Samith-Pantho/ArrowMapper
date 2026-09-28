@@ -139,12 +139,23 @@ def _setup_update_company(headers, i):
     return {"path": f"/api/v1/companies/{new_id}", "created_id": new_id}
 
 
-def build_endpoints(refresh_token, document_id, document_version_id, company_id, ontology_file_id):
+def build_endpoints(refresh_token, document_id, document_version_id, company_id, ontology_file_id, results):
     def _setup_update_user_role(headers, i):
-        """Sign up a fresh throwaway user for the 'Update user role' PATCH to
-        target, so it never touches a real account's role — that's live data,
-        not a test fixture, and previously got clobbered by this benchmark
-        picking whichever other user it happened to find."""
+        """Target one of the 30 throwaway users the earlier 'Signup' benchmark
+        already created (it runs before this endpoint in run_all()'s sequential
+        loop, so its results are already in `results` by the time this fires),
+        instead of signing up 30 more here. 30 concurrent signups each cost a
+        blocking bcrypt hash (~300ms, not offloaded to a thread pool — see
+        NFR2 report), which previously serialized on the backend's single
+        event loop and made this endpoint's own PATCH calls queue up behind
+        them, inflating 'Update user role' to a ~4.6s mean / 9.2s max that had
+        nothing to do with the role-update logic itself. Reusing existing
+        users never touches a real account's role either way — still not live
+        data. Falls back to a fresh signup only if Signup didn't leave enough
+        ids (e.g. some of its 30 requests failed)."""
+        signup_ids = _ids_for(results, "Signup")
+        if i < len(signup_ids):
+            return {"path": f"/api/v1/users/{signup_ids[i]}/role"}
         new_user_id = requests.post(f"{BASE_URL}/api/v1/auth/signup", json={
             "email": f"nfr2_roletarget_{int(time.time())}_{i}@example.com",
             "password": "TestPass123!", "full_name": f"NFR2 Role Target_{i}",
@@ -387,8 +398,7 @@ def run_concurrent_endpoint(ep, headers, concurrency):
     }
 
 
-def run_all(endpoints, headers, user_headers, concurrency):
-    results = []
+def run_all(endpoints, headers, user_headers, concurrency, results):
     total = len(endpoints)
     for i, ep in enumerate(endpoints, 1):
         print(f"[{i}/{total}] {ep['method']:5s} {ep['path']} — firing {concurrency} concurrent requests...",
@@ -527,11 +537,12 @@ def main():
     document_id, document_version_id, company_id, ontology_file_id = fetch_test_data(headers, user, user_headers)
     print(f"Using document_id={document_id} document_version_id={document_version_id} company_id={company_id} ontology_file_id={ontology_file_id}\n")
 
-    endpoints = build_endpoints(refresh_token, document_id, document_version_id, company_id, ontology_file_id)
+    results = []
+    endpoints = build_endpoints(refresh_token, document_id, document_version_id, company_id, ontology_file_id, results)
     print(f"{len(endpoints)} endpoints × {CONCURRENT_USERS} concurrent users = "
           f"{len(endpoints) * CONCURRENT_USERS} requests\n")
 
-    results = run_all(endpoints, headers, user_headers, CONCURRENT_USERS)
+    run_all(endpoints, headers, user_headers, CONCURRENT_USERS, results)
 
     table_data = [
         [
