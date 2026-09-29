@@ -1,0 +1,16 @@
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+
+# A generated restriction on a registered predicate must carry exactly one
+# owl:someValuesFrom filler. A class that selects only qualities or only
+# activities is a valid registered output and must not be reported here.
+SELECT DISTINCT ?entity ?property ?value
+WHERE {
+  ?class rdfs:subClassOf ?entity .
+  ?entity a owl:Restriction ;
+          owl:onProperty ?property .
+  VALUES ?property { lis:hasQuality lis:participantIn }
+  FILTER NOT EXISTS { ?entity owl:someValuesFrom ?filler }
+  BIND("owl:someValuesFrom is missing from this restriction" AS ?value)
+}

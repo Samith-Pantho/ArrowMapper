@@ -1,0 +1,80 @@
+{
+  "account_count": 10,
+  "accounts": [
+    {
+      "company_id": "024f0f26-19f3-498a-b591-07337100bbc9",
+      "company_name": "Company A",
+      "email": "a@a.com",
+      "role": "user",
+      "user_id": "f29922d8-2e60-4ef2-ae0a-08b6a728a357"
+    },
+    {
+      "company_id": "024f0f26-19f3-498a-b591-07337100bbc9",
+      "company_name": "Company A",
+      "email": "admin-a@validation.example.com",
+      "role": "admin",
+      "user_id": "50c3f8ca-7e44-4610-8987-85acaaceab7e"
+    },
+    {
+      "company_id": "00e67ada-e1a4-4192-83f9-05cc311260ff",
+      "company_name": "Company B",
+      "email": "b@b.com",
+      "role": "user",
+      "user_id": "a7dad3be-845c-428b-9486-35d30ab2401e"
+    },
+    {
+      "company_id": "00e67ada-e1a4-4192-83f9-05cc311260ff",
+      "company_name": "Company B",
+      "email": "admin-b@validation.example.com",
+      "role": "admin",
+      "user_id": "a5b660cc-62e6-472d-a09d-7183e8d6ad45"
+    },
+    {
+      "company_id": "a240d730-7ed9-42f7-8f55-0b3b15d4b334",
+      "company_name": "Company C",
+      "email": "c@validation.example.com",
+      "role": "user",
+      "user_id": "150274eb-258a-401c-8457-a59a5bf0a5e3"
+    },
+    {
+      "company_id": "a240d730-7ed9-42f7-8f55-0b3b15d4b334",
+      "company_name": "Company C",
+      "email": "admin-c@validation.example.com",
+      "role": "admin",
+      "user_id": "e1702077-7c0d-45a9-954a-84983f2035c3"
+    },
+    {
+      "company_id": "c9e4e159-422c-4826-9a75-89222c5b4c5e",
+      "company_name": "Company D",
+      "email": "d@validation.example.com",
+      "role": "user",
+      "user_id": "db149128-6f52-4200-ab8b-222263d2e2a6"
+    },
+    {
+      "company_id": "c9e4e159-422c-4826-9a75-89222c5b4c5e",
+      "company_name": "Company D",
+      "email": "admin-d@validation.example.com",
+      "role": "admin",
+      "user_id": "1a77a563-00d6-4a4d-8ca6-2e2d236123cf"
+    },
+    {
+      "company_id": "c87dd0d3-05ba-49ea-8552-3cc9f0b157b8",
+      "company_name": "Company E",
+      "email": "e@validation.example.com",
+      "role": "user",
+      "user_id": "7eab77d4-28fd-40b8-bdea-d7cf6743e880"
+    },
+    {
+      "company_id": "c87dd0d3-05ba-49ea-8552-3cc9f0b157b8",
+      "company_name": "Company E",
+      "email": "admin-e@validation.example.com",
+      "role": "admin",
+      "user_id": "0a167d76-5a68-4e82-830f-f2a6a0c4a163"
+    }
+  ],
+  "api_url": "http://localhost:8100",
+  "company_count": 5,
+  "created_at_utc": "2026-09-29T17:14:56.697396+00:00",
+  "database": "arrow_mapper_validation_test",
+  "schema_version": 1
+}

@@ -103,4 +103,5 @@ converted/evaluation-criteria.md
 converted/guidelines.md
 converted/tau-template.md
 Evaluation/seed_test_data.py
+Evaluation/.tools/
 planning/*

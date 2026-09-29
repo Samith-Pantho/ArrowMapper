@@ -87,6 +87,22 @@ class RdlOracle:
                 queue.append(child)
         return {str(value) for value in found}
 
+    def transitive_superclasses(self, child: str, *, include_child: bool = False) -> set[str]:
+        """Return named RDFS superclasses from the pinned asserted source graph."""
+        child_ref = URIRef(child)
+        found: set = {child_ref} if include_child else set()
+        queue = deque([child_ref])
+        visited = {child_ref}
+        while queue:
+            current = queue.popleft()
+            for parent in self.graph.objects(current, RDFS.subClassOf):
+                if not isinstance(parent, URIRef) or parent in visited:
+                    continue
+                visited.add(parent)
+                found.add(parent)
+                queue.append(parent)
+        return {str(value) for value in found}
+
     def subproperties(self, root: str, *, include_root: bool = True) -> set[str]:
         root_ref = URIRef(root)
         found: set = {root_ref} if include_root else set()

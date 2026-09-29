@@ -1,0 +1,14 @@
+{
+  "robot": {
+    "version": "1.9.10",
+    "url": "https://github.com/ontodev/robot/releases/download/v1.9.10/robot.jar",
+    "sha256": "16a73c074f3df359a7338a84b4e0788785fe06117f931bb9796e9619ea776105"
+  },
+  "python_packages": {
+    "playwright": "1.61.0",
+    "psycopg2-binary": "2.9.9",
+    "rdflib": "6.3.2",
+    "requests": "2.34.2"
+  },
+  "browser": "chromium"
+}

@@ -25,7 +25,7 @@ services:
     image: ontotext/graphdb:10.5.0
     container_name: arrow_mapper_validation_test_graphdb
     environment:
-      GDB_JAVA_OPTS: "-Xmx1g -Xms1g"
+      GDB_JAVA_OPTS: "-Xms1g -Xmx${ARROWMAPPER_VALIDATION_GRAPHDB_MAX_HEAP:-4g}"
     volumes:
       - validation_test_graphdb_data:/opt/graphdb/home
     ports:
@@ -61,9 +61,23 @@ services:
       PCA_RDL_REPOSITORY: ${ARROWMAPPER_VALIDATION_PCA_RDL_REPOSITORY:-pca_rdl_validation_test}
       SECRET_KEY: ${ARROWMAPPER_VALIDATION_SECRET_KEY:-validation-only-secret}
       JWT_ALGORITHM: HS256
+      # Registered deviation from the deployed stack, which uses 5 minutes.
+      # A 3,510-case RO1 run lasts several hours, so a five-minute access token
+      # would spend a large share of the run renewing credentials and would add
+      # thousands of auth rows to the audit table that the evaluation then has
+      # to reason about. Sixty minutes still expires during every full run, so
+      # the client's renewal path is exercised for real; the counts are
+      # recorded as api_token_refresh_count and api_reauthentication_count.
+      # The deviation is recorded in preregistration.yaml under E-RO1.
       ACCESS_TOKEN_EXPIRE_MINUTES: 60
-      REFRESH_TOKEN_EXPIRE_DAYS: 1
-      RATE_LIMIT_ENABLED: "false"
+      # Matches the deployed stack (docker-compose.yml).
+      REFRESH_TOKEN_EXPIRE_DAYS: 7
+      # Login rate limiting counts only failed USER_LOGIN audit rows, so a run
+      # with valid fixture credentials never trips it; leaving it off would
+      # have evaluated a configuration that is not the deployed one.
+      RATE_LIMIT_ENABLED: "true"
+      RATE_LIMIT_REQUESTS: 5
+      RATE_LIMIT_WINDOW_SECONDS: 900
       CORS_ORIGINS: "*"
       LOG_LEVEL: INFO
       LOG_FORMAT: json

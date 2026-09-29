@@ -1,0 +1,15 @@
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Every generated restriction filler must be an absolute PCA RDL IRI. A relative
+# or otherwise malformed IRI is resolved against the document base when the file
+# is parsed, so it leaves the registered namespace and is reported here even
+# when the RDF parser itself accepts the document.
+SELECT DISTINCT ?entity ?property ?value
+WHERE {
+  ?class rdfs:subClassOf ?entity .
+  ?entity a owl:Restriction ;
+          owl:someValuesFrom ?value .
+  FILTER (!STRSTARTS(STR(?value), "http://rds.posccaesar.org/ontology/plm/rdl/"))
+  BIND(owl:someValuesFrom AS ?property)
+}

@@ -1,0 +1,28 @@
+# Which RO1 run artefacts are version-controlled.
+#
+# Kept, because Chapter 7 cites them directly and they are small:
+#   boundary/  15 seeds x 2 single-category controls plus the no-filler and
+#              duplicate-filler controls (~24 KB) - the edge-case table.
+#   browser/   one screenshot per registered UI seed (~1.5 MB) - the only
+#              evidence that the administrator workflow ran in a real browser.
+#
+# Not kept, because they are bulky and fully reconstructible:
+#   generated/         3,510 generated Turtle modules. Every file's SHA-256 is
+#                      recorded in ../builder_workflow.json, so the evidence
+#                      chain survives without committing 3,510 files, and
+#                      `run_validations.sh RO1` regenerates them.
+#   external_tools/    ROBOT merge/reason output. Each merged closure contains
+#                      the whole pinned PCA RDL release, so one case is tens of
+#                      megabytes and the sample is fifteen cases. Tool versions,
+#                      exit codes, per-rule violation counts and file hashes are
+#                      recorded in ../external_tools.json.
+#
+# Anything ignored here must have its hash or its result recorded in the
+# corresponding evidence JSON; do not ignore an artefact that nothing else
+# attests to.
+
+generated/*
+!generated/.gitkeep
+
+external_tools/*
+!external_tools/.gitkeep

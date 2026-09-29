@@ -48,6 +48,10 @@ REQUIRED_CLAIM_FIELDS = {
     "verdict",
 }
 ALLOWED_VERDICTS = {"supported", "partially_supported", "not_supported", "out_of_scope", "pending"}
+# How much a verdict claims. A claim in claims.yaml may never assert more than
+# the weakest evidence file it rests on; "out_of_scope" is a scope decision
+# rather than a strength and is excluded from the comparison.
+VERDICT_STRENGTH = {"not_supported": 0, "pending": 1, "partially_supported": 2, "supported": 3}
 
 
 def load_config(path: Path) -> dict[str, Any]:
@@ -153,21 +157,69 @@ def evidence_details(relative_paths: list[str], evidence_root: Path) -> list[dic
             "exists": path.is_file(),
             "sha256": sha256_file(path) if path.is_file() else None,
             "git_commit": None,
+            "verdict": None,
+            "git_dirty": None,
         }
         if path.is_file() and path.suffix.lower() == ".json":
             try:
                 payload = json.loads(path.read_text(encoding="utf-8"))
-                entry["git_commit"] = payload.get("provenance", {}).get("git", {}).get("commit")
+                git = payload.get("provenance", {}).get("git", {})
+                entry["git_commit"] = git.get("commit")
+                entry["git_dirty"] = git.get("dirty")
+                entry["verdict"] = payload.get("verdict")
             except (json.JSONDecodeError, AttributeError):
                 entry["read_error"] = "JSON evidence is not a valid evidence object"
         details.append(entry)
     return details
 
 
-def build_report(claim_config: dict[str, Any], evidence_root: Path) -> dict[str, Any]:
+def scope_rows(rows: list[dict[str, Any]], scope: list[str] | None) -> list[dict[str, Any]]:
+    """Narrow the strict checks to the objectives that were actually run.
+
+    The matrix always covers every claim, because that is what makes it a
+    traceability matrix. The pass/fail decision is a different question: after
+    ``run_validations.sh RO1`` the RO2-RO5 claims are pending because nobody
+    ran them, which says nothing about whether RO1's evidence is citable.
+    """
+    if not scope:
+        return rows
+    wanted = {value.upper() for value in scope}
+    return [row for row in rows if wanted & {str(value).upper() for value in row["ro"]}]
+
+
+def strict_failures(rows: list[dict[str, Any]]) -> dict[str, int]:
+    return {
+        "claims": len(rows),
+        "unresolved": sum(row["verdict"] == "pending" for row in rows),
+        "incomplete_evidence": sum(not row["evidence_complete"] for row in rows),
+        "without_machine_readable_verdict": sum(
+            row["verdict_agrees_with_evidence"] is None for row in rows
+        ),
+        "from_a_dirty_tree": sum(bool(row["evidence_from_dirty_tree"]) for row in rows),
+    }
+
+
+def build_report(
+    claim_config: dict[str, Any],
+    evidence_root: Path,
+    strict_scope: list[str] | None = None,
+) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     for claim in claim_config["claims"]:
         evidence = evidence_details(claim["evidence_files"], evidence_root)
+        recorded = [item["verdict"] for item in evidence if item["verdict"] in VERDICT_STRENGTH]
+        weakest = (
+            min(recorded, key=lambda value: VERDICT_STRENGTH[value]) if recorded else None
+        )
+        claim_verdict = claim["verdict"]
+        if claim_verdict == "out_of_scope" or weakest is None:
+            # Nothing to compare against yet: a claim with no machine-readable
+            # evidence verdict is reported as unverified rather than agreeing.
+            verdict_agrees = None if weakest is None else True
+        else:
+            verdict_agrees = (
+                VERDICT_STRENGTH[claim_verdict] <= VERDICT_STRENGTH[weakest]
+            )
         rows.append(
             {
                 "claim_id": claim["id"],
@@ -182,6 +234,12 @@ def build_report(claim_config: dict[str, Any], evidence_root: Path) -> dict[str,
                 "evidence": evidence,
                 "evidence_complete": bool(evidence) and all(item["exists"] for item in evidence),
                 "verdict": claim["verdict"],
+                "evidence_verdicts": recorded,
+                "weakest_evidence_verdict": weakest,
+                "verdict_agrees_with_evidence": verdict_agrees,
+                "evidence_from_dirty_tree": sorted(
+                    item["path"] for item in evidence if item.get("git_dirty") is True
+                ),
             }
         )
 
@@ -203,6 +261,10 @@ def build_report(claim_config: dict[str, Any], evidence_root: Path) -> dict[str,
     independent_count = len(independent_clause_ids)
     unresolved_count = sum(row["verdict"] == "pending" for row in rows)
     complete_evidence_count = sum(row["evidence_complete"] for row in rows)
+    overstated = [row for row in rows if row["verdict_agrees_with_evidence"] is False]
+    unverified = [row for row in rows if row["verdict_agrees_with_evidence"] is None]
+    dirty_rows = [row for row in rows if row["evidence_from_dirty_tree"]]
+    scoped = scope_rows(rows, strict_scope)
     return {
         "schema_version": 1,
         "research_question": claim_config["research_question"],
@@ -216,7 +278,24 @@ def build_report(claim_config: dict[str, Any], evidence_root: Path) -> dict[str,
             "independent_oracle_coverage": independent_count / clause_count if clause_count else None,
             "claims_with_complete_evidence": complete_evidence_count,
             "unresolved_claims": unresolved_count,
+            "claims_overstating_their_evidence": len(overstated),
+            "claims_without_a_machine_readable_verdict": len(unverified),
+            "claims_resting_on_a_dirty_working_tree": len(dirty_rows),
         },
+        "strict_scope": {
+            "objectives": [value.upper() for value in strict_scope] if strict_scope else None,
+            "scoped_claim_ids": [row["claim_id"] for row in scoped],
+            "counts": strict_failures(scoped),
+        },
+        "verdict_mismatches": [
+            {
+                "claim_id": row["claim_id"],
+                "claim_verdict": row["verdict"],
+                "weakest_evidence_verdict": row["weakest_evidence_verdict"],
+                "evidence_verdicts": row["evidence_verdicts"],
+            }
+            for row in overstated
+        ],
         "claims": rows,
     }
 
@@ -226,7 +305,7 @@ def write_csv(path: Path, report: dict[str, Any]) -> None:
     fields = [
         "claim_id", "rq_clause_ids", "rq_clause", "test_scale", "ro", "requirements", "components", "evaluations",
         "independent_oracle", "evidence_files", "evidence_checksums", "evidence_git_commits",
-        "evidence_complete", "verdict",
+        "evidence_complete", "verdict", "weakest_evidence_verdict", "verdict_agrees_with_evidence",
     ]
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -249,6 +328,12 @@ def write_csv(path: Path, report: dict[str, Any]) -> None:
                     "evidence_git_commits": "; ".join(item["git_commit"] or "UNRECORDED" for item in evidence),
                     "evidence_complete": row["evidence_complete"],
                     "verdict": row["verdict"],
+                    "weakest_evidence_verdict": row["weakest_evidence_verdict"] or "UNRECORDED",
+                    "verdict_agrees_with_evidence": (
+                        "unverified"
+                        if row["verdict_agrees_with_evidence"] is None
+                        else row["verdict_agrees_with_evidence"]
+                    ),
                 }
             )
 
@@ -266,6 +351,9 @@ def write_markdown(path: Path, report: dict[str, Any]) -> None:
         f"- Independent-oracle coverage: {metrics['clauses_with_independent_oracle']}/{metrics['rq_clause_count']}",
         f"- Claims with complete evidence: {metrics['claims_with_complete_evidence']}/{metrics['claim_count']}",
         f"- Unresolved claims: {metrics['unresolved_claims']}",
+        f"- Claims asserting more than their evidence: {metrics['claims_overstating_their_evidence']}",
+        f"- Claims with no machine-readable evidence verdict: {metrics['claims_without_a_machine_readable_verdict']}",
+        f"- Claims resting on evidence from a dirty working tree: {metrics['claims_resting_on_a_dirty_working_tree']}",
         "",
         "| Claim | RO | Test scale | Requirements | Evaluation | Evidence | Verdict |",
         "|---|---|---|---|---|---|---|",
@@ -293,7 +381,21 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--config-dir", type=Path, default=PACKAGE_ROOT / "config")
     parser.add_argument("--evidence-root", type=Path, default=PACKAGE_ROOT / "outputs")
     parser.add_argument("--output-dir", type=Path, default=PACKAGE_ROOT / "outputs" / "supporting")
-    parser.add_argument("--strict", action="store_true", help="fail if any claim has a pending verdict or missing evidence")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="fail if a claim has a pending verdict, missing evidence, no machine-readable "
+        "verdict, or evidence produced from a dirty working tree",
+    )
+    parser.add_argument(
+        "--strict-scope",
+        action="append",
+        metavar="RO",
+        help="limit the --strict pass/fail decision to claims for this objective "
+        "(repeatable). The generated matrix still covers every claim. Use it after a "
+        "single-objective run, where the other objectives are pending simply because "
+        "they were not executed.",
+    )
     return parser.parse_args()
 
 
@@ -309,7 +411,14 @@ def main() -> int:
             for error in errors:
                 print(f"CONFIG ERROR: {error}", file=sys.stderr)
             return 2
-        report = build_report(claims, args.evidence_root)
+        report = build_report(claims, args.evidence_root, args.strict_scope)
+        if args.strict_scope and not report["strict_scope"]["scoped_claim_ids"]:
+            print(
+                f"CONFIG ERROR: --strict-scope {args.strict_scope} matches no claim in "
+                "claims.yaml",
+                file=sys.stderr,
+            )
+            return 2
         args.output_dir.mkdir(parents=True, exist_ok=True)
         write_json_atomic(args.output_dir / "claim_traceability.json", report)
         write_csv(args.output_dir / "claim_traceability.csv", report)
@@ -324,12 +433,38 @@ def main() -> int:
         f"{metrics['clauses_with_evaluation']}/{metrics['rq_clause_count']} RQ clauses mapped; "
         f"{metrics['unresolved_claims']} unresolved."
     )
-    if args.strict and (
-        metrics["unresolved_claims"] > 0
-        or metrics["claims_with_complete_evidence"] != metrics["claim_count"]
-    ):
+    for mismatch in report["verdict_mismatches"]:
+        print(
+            f"VERDICT MISMATCH: {mismatch['claim_id']} is recorded as "
+            f"{mismatch['claim_verdict']} but its evidence reports "
+            f"{mismatch['weakest_evidence_verdict']}",
+            file=sys.stderr,
+        )
+    # An overstated claim is always an error: it is the one failure mode a
+    # traceability matrix exists to catch, so it does not wait for --strict.
+    if report["verdict_mismatches"]:
         return 1
-    return 0
+
+    if not args.strict:
+        return 0
+
+    scope = report["strict_scope"]
+    counts = scope["counts"]
+    label = ", ".join(scope["objectives"]) if scope["objectives"] else "all objectives"
+    reasons = [
+        (counts["unresolved"], "still pending"),
+        (counts["incomplete_evidence"], "missing an evidence file"),
+        (counts["without_machine_readable_verdict"], "without a machine-readable verdict"),
+        (counts["from_a_dirty_tree"], "resting on evidence from a dirty working tree"),
+    ]
+    failing = [(count, text) for count, text in reasons if count]
+    if not failing:
+        print(f"Strict traceability passed for {label}: {counts['claims']} claim(s) checked.")
+        return 0
+    print(f"STRICT TRACEABILITY FAILED for {label}:", file=sys.stderr)
+    for count, text in failing:
+        print(f"  {count} claim(s) {text}", file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":

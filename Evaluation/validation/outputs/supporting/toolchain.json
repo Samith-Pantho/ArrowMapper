@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-09-29T17:12:17.632812+00:00",
+  "python": {
+    "executable": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/.venv/bin/python3",
+    "version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+  },
+  "packages": {
+    "playwright": "1.61.0",
+    "psycopg2-binary": "2.9.9",
+    "rdflib": "6.3.2",
+    "requests": "2.34.2"
+  },
+  "robot": {
+    "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/.tools/robot-1.9.10.jar",
+    "sha256": "16a73c074f3df359a7338a84b4e0788785fe06117f931bb9796e9619ea776105",
+    "version_check": {
+      "command": [
+        "/usr/bin/java",
+        "-jar",
+        "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/.tools/robot-1.9.10.jar",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "ROBOT version 1.9.10",
+      "stderr": ""
+    }
+  },
+  "browser": {
+    "name": "chromium",
+    "version": "149.0.7827.55",
+    "install": {
+      "command": [
+        "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/.venv/bin/python3",
+        "-m",
+        "playwright",
+        "install",
+        "chromium"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "environment": {
+    "ARROWMAPPER_ROBOT_JAR": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/.tools/robot-1.9.10.jar",
+    "ARROWMAPPER_RO1_BROWSER": "1",
+    "ARROWMAPPER_RO1_OOPS": "1"
+  }
+}

@@ -1,6 +1,6 @@
 # ArrowMapper claim traceability
 
-Git commit: `928aaddb1c7c2f8fb551e7086ea697ac2a1e8a86`
+Git commit: `49430c29b41854a0353f29ed4c993051de216199`
 
 - RQ clauses registered: 8
 - Detailed claims registered: 17
@@ -11,9 +11,9 @@ Git commit: `928aaddb1c7c2f8fb551e7086ea697ac2a1e8a86`
 
 | Claim | RO | Test scale | Requirements | Evaluation | Evidence | Verdict |
 |---|---|---|---|---|---|---|
-| C-RQ-DEFINE | RO1 | All 234 equipment classes across 15 registered seeds (3,510 generated class/seed cases), with all 144 qualities and 42 activities covered across the generated inputs. | FR9, FR10, FR11, FR12 | E-RO1 | `ro1/competency_questions.json` (missing), `ro1/conformance_reasoning.json` (missing), `ro1/semantics.csv` (missing) | pending |
-| C-RO1-ROUNDTRIP | RO1 | All 234 equipment classes across 15 registered seeds: 3,510 file-to-GraphDB-to-API round trips. | FR9, FR11, FR12 | E-RO1 | `ro1/all_class_roundtrip.json` (missing) | pending |
-| C-RO1-ISOLATION | RO1 | Named-graph and core-hash invariants checked for all 3,510 RO1 class/seed round trips. | FR9, FR12 | E-RO1 | `ro1/all_class_roundtrip.json` (missing) | pending |
+| C-RQ-DEFINE | RO1 | All 234 equipment classes across 15 registered seeds (3,510 generated class/seed cases), with all 144 qualities and 42 activities covered across the generated inputs. | FR9, FR10, FR11, FR12 | E-RO1 | `ro1/builder_workflow.json` (missing), `ro1/selection_fidelity.json` (missing), `ro1/competency_questions.json` (missing), `ro1/conformance_reasoning.json` (missing), `ro1/external_tools.json` (missing), `ro1/semantics.csv` (missing) | pending |
+| C-RO1-ROUNDTRIP | RO1 | All 234 equipment classes across 15 registered seeds: 3,510 file-to-GraphDB-to-API round trips. | FR9, FR11, FR12 | E-RO1 | `ro1/builder_workflow.json` (missing), `ro1/selection_fidelity.json` (missing), `ro1/all_class_roundtrip.json` (missing), `ro1/external_tools.json` (missing) | pending |
+| C-RO1-ISOLATION | RO1 | Named-graph and core-hash invariants checked for all 3,510 RO1 class/seed round trips. | FR9, FR12 | E-RO1 | `ro1/all_class_roundtrip.json` (missing), `ro1/external_tools.json` (missing) | pending |
 | C-RQ-CREATE | RO2 | All 234 equipment classes across 15 registered seeds: 3,510 guided mapping scenarios. | FR10, FR11, FR13, FR14 | E-RO2 | `ro2/selection_correctness.json` (missing), `ro2/unit_entailment.json` (missing) | pending |
 | C-RO2-SELECTION | RO2 | All 234 equipment classes across 15 registered seeds, evaluated with reasoning enabled and with the no-reasoning ablation. | FR10, FR11, FR13, FR14 | E-RO2 | `ro2/selection_correctness.json` (missing), `ro2/unit_entailment.json` (missing) | pending |
 | C-RO2-COST | RO2 | 234 equipment classes x 15 registered seeds = 3,510 instrumented walkthroughs and KLM calculations. | FR10, FR11, FR13, FR14 | E-RO2 | `ro2/walkthrough_runs.csv` (missing), `ro2/klm_model.csv` (missing) | pending |

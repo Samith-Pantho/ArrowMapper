@@ -15,6 +15,18 @@
         {
           "exists": false,
           "git_commit": null,
+          "path": "ro1/builder_workflow.json",
+          "sha256": null
+        },
+        {
+          "exists": false,
+          "git_commit": null,
+          "path": "ro1/selection_fidelity.json",
+          "sha256": null
+        },
+        {
+          "exists": false,
+          "git_commit": null,
           "path": "ro1/competency_questions.json",
           "sha256": null
         },
@@ -27,12 +39,18 @@
         {
           "exists": false,
           "git_commit": null,
+          "path": "ro1/external_tools.json",
+          "sha256": null
+        },
+        {
+          "exists": false,
+          "git_commit": null,
           "path": "ro1/semantics.csv",
           "sha256": null
         }
       ],
       "evidence_complete": false,
-      "independent_oracle": "Pinned source-file graph plus RDF isomorphism and OWL reasoner.",
+      "independent_oracle": "Registered administrator selections, a pinned source-file graph, independently constructed RDF graphs, RDF isomorphism, and HermiT reasoning through ROBOT.",
       "requirements": [
         "FR9",
         "FR10",
@@ -62,7 +80,25 @@
         {
           "exists": false,
           "git_commit": null,
+          "path": "ro1/builder_workflow.json",
+          "sha256": null
+        },
+        {
+          "exists": false,
+          "git_commit": null,
+          "path": "ro1/selection_fidelity.json",
+          "sha256": null
+        },
+        {
+          "exists": false,
+          "git_commit": null,
           "path": "ro1/all_class_roundtrip.json",
+          "sha256": null
+        },
+        {
+          "exists": false,
+          "git_commit": null,
+          "path": "ro1/external_tools.json",
           "sha256": null
         }
       ],
@@ -97,6 +133,12 @@
           "exists": false,
           "git_commit": null,
           "path": "ro1/all_class_roundtrip.json",
+          "sha256": null
+        },
+        {
+          "exists": false,
+          "git_commit": null,
+          "path": "ro1/external_tools.json",
           "sha256": null
         }
       ],
@@ -693,7 +735,7 @@
   ],
   "git": {
     "branch": "main",
-    "commit": "928aaddb1c7c2f8fb551e7086ea697ac2a1e8a86",
+    "commit": "49430c29b41854a0353f29ed4c993051de216199",
     "dirty": true
   },
   "metrics": {

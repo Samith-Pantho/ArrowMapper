@@ -21,6 +21,18 @@ def sha256_file(path: Path | str) -> str:
     return digest.hexdigest()
 
 
+# Generated evidence is the output of a run, not an input to it. Counting it as
+# "dirty" would make a run's own results, or the previous run's results that it is
+# about to clear, mark the tree dirty and so make every citable run impossible.
+# Only source, configuration and pinned inputs decide whether a commit describes
+# what was evaluated.
+DIRTY_EXCLUDES = ("Evaluation/validation/outputs",)
+
+
+def dirty_pathspec() -> list[str]:
+    return [".", *(f":(exclude){path}" for path in DIRTY_EXCLUDES)]
+
+
 def git_revision(repo_root: Path | str) -> dict[str, Any]:
     """Capture revision and dirty state without failing outside a Git checkout."""
     root = Path(repo_root)
@@ -34,7 +46,8 @@ def git_revision(repo_root: Path | str) -> dict[str, Any]:
         return {
             "commit": run("rev-parse", "HEAD"),
             "branch": run("branch", "--show-current"),
-            "dirty": bool(run("status", "--porcelain")),
+            "dirty": bool(run("status", "--porcelain", "--", *dirty_pathspec())),
+            "dirty_excludes": list(DIRTY_EXCLUDES),
         }
     except (OSError, subprocess.CalledProcessError):
         return {"commit": None, "branch": None, "dirty": None}
