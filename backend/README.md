@@ -265,7 +265,7 @@ GET    /companies          # Public list of active companies (for signup dropdow
 POST   /                            # Create document (auto-stamps ontology version)
 GET    /                            # List documents (pagination, search, status, date filters)
 GET    /{document_id}               # Get document metadata
-PUT    /{document_id}/versions      # Save new version
+PUT    /{document_id}/versions      # Server-side revalidate, then save pass/warning or reject error/incomplete
 GET    /{document_id}/versions      # List all versions
 GET    /{document_id}/versions/latest     # Get latest version with content
 GET    /{document_id}/versions/{version_id} # Get specific version
@@ -299,6 +299,11 @@ The four layers (Completeness, IRI Syntax, Term Existence, Class–Property Appl
 invoked internally by the `/validate` pipeline endpoint — they are not exposed as separate routes.
 `/{document_version_id}/validate-inline` is a lighter-weight, per-row check used by the document
 editor on field blur (required name, URI format, and completeness of the remaining fields).
+
+The version-save endpoint invokes the same pipeline independently of any earlier frontend
+validation. `pass` and `warning` create a version and persist the validation status and summary;
+`error` returns HTTP 422, while an unavailable/incomplete ontology check returns HTTP 503. Both
+rejection outcomes create an audit entry and no version-scoped rows.
 
 ### Comparison (`/api/v1/comparison`)
 ```

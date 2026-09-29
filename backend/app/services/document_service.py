@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from datetime import datetime, timedelta
 from fastapi import HTTPException, status
 from typing import Optional, List, Dict, Any
+import json
 import logging
 
 from app.models.models import (
@@ -36,6 +37,37 @@ class DocumentService:
         }
 
     @staticmethod
+    def _validation_summary(validation_result: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        if not validation_result:
+            return {}
+        sections = validation_result.get("sections") or []
+        return {
+            "overall_status": validation_result.get("overall_status", "not_validated"),
+            "error_count": sum(int(section.get("errorCount", 0)) for section in sections),
+            "warning_count": sum(int(section.get("warningCount", 0)) for section in sections),
+            "layers": {
+                name: {
+                    "status": validation_result.get(name, {}).get("status", "unavailable"),
+                    **(
+                        {"available": validation_result.get(name, {}).get("available")}
+                        if "available" in validation_result.get(name, {}) else {}
+                    ),
+                }
+                for name in ("completeness", "iri_syntax", "term_existence", "applicability")
+            },
+        }
+
+    @staticmethod
+    def _stored_validation_summary(version: DocumentHistory) -> Optional[Dict[str, Any]]:
+        if not version.validation_summary:
+            return None
+        try:
+            return json.loads(version.validation_summary)
+        except (TypeError, json.JSONDecodeError):
+            logger.warning("Invalid validation summary on version %s", version.document_history_id)
+            return None
+
+    @staticmethod
     def _insert_versioned_ontology_data(
         db: Session,
         sections: List[Dict[str, Any]],
@@ -49,7 +81,7 @@ class DocumentService:
         Each save creates fresh pca_rdl_ontology / quality / potential / mapping rows
         tied to history_id. Custom items (no PCA URI) get a '-' sentinel quality row
         so company mappings can still be stored and foreign-keyed correctly.
-        Validation is set to 'valid' automatically for all rows.
+        The owning DocumentHistory row stores the authoritative validation outcome.
         """
         for section in sections:
             pca_class = section.get("pcaClass") or {}
@@ -303,7 +335,9 @@ class DocumentService:
                 "author_name": (author.full_name or author.email) if author else None,
                 "created_dt": version.create_dt.isoformat(),
                 "ontology_version": version.ontology_version,
-                "previous_history_id": version.previous_history_id
+                "previous_history_id": version.previous_history_id,
+                "validation_status": version.validation_status,
+                "validation_summary": DocumentService._stored_validation_summary(version),
             })
 
         return result
@@ -332,6 +366,8 @@ class DocumentService:
             "created_dt": version.create_dt.isoformat(),
             "ontology_version": version.ontology_version,
             "previous_history_id": version.previous_history_id,
+            "validation_status": version.validation_status,
+            "validation_summary": DocumentService._stored_validation_summary(version),
             "content_json": DocumentService._build_content_json_from_db(db, version, version.company_id),
         }
 
@@ -339,21 +375,22 @@ class DocumentService:
     def _canonical_to_sections(content_json: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Convert canonical Ontologydata format to internal sections format for DB upsert."""
         sections = []
-        for item in content_json.get("Ontologydata", []):
+        for section_index, item in enumerate(content_json.get("Ontologydata", [])):
             class_uri = item.get("PCA_RDL_Class_URI")
             class_label = item.get("PCA_RDL_Class")
             qualities = []
-            for q in item.get("Mapped_Data", {}).get("Quality", []):
+            for quality_index, q in enumerate(item.get("Mapped_Data", {}).get("Quality", [])):
                 cm_list = q.get("company_mapping_quality") or []
                 cm = cm_list[0] if cm_list else {}
                 raw_uri = q.get("pca_rdl_quality_uri") or ""
                 qualities.append({
+                    "id": q.get("id") or f"section-{section_index}-quality-{quality_index}",
                     "pcaName": q.get("pca_rdl_quality_name", ""),
                     "pcaUri": "" if raw_uri == "-" else raw_uri,
-                    "uomSymbol": q.get("unit") or "",
+                    "uomSymbol": q.get("uomSymbol") or q.get("unit") or "",
                     "symbol": q.get("symbol") or "",
                     "uom": q.get("uom") or "",
-                    "uomLabel": q.get("uomLabel") or "",
+                    "uomLabel": q.get("uomLabel") or q.get("unit") or "",
                     "internalName": cm.get("company_mapping_quality_name", ""),
                     "internalUri": cm.get("company_mapping_quality_uri") or "",
                     "internalUnit": cm.get("company_mapping_quality_unit") or "",
@@ -362,11 +399,12 @@ class DocumentService:
             activities = []
             raw_activities = item.get("Mapped_Data", {}).get("Activities") \
                 or item.get("Mapped_Data", {}).get("Potential") or []
-            for a in raw_activities:
+            for activity_index, a in enumerate(raw_activities):
                 cm_list = a.get("company_mapping_potential") or []
                 cm = cm_list[0] if cm_list else {}
                 raw_uri = a.get("pca_rdl_function_uri") or ""
                 activities.append({
+                    "id": a.get("id") or f"section-{section_index}-activity-{activity_index}",
                     "pcaName": a.get("pca_rdl_function_name", ""),
                     "pcaUri": "" if raw_uri == "-" else raw_uri,
                     "internalName": cm.get("company_mapping_potential_name", ""),
@@ -374,6 +412,7 @@ class DocumentService:
                     "returnType": cm.get("company_mapping_potential_return_type") or "",
                 })
             sections.append({
+                "id": item.get("id") or f"section-{section_index}",
                 "pcaClass": {"classUri": class_uri, "classLabel": class_label},
                 "qualities": qualities,
                 "activities": activities,
@@ -511,6 +550,8 @@ class DocumentService:
             "created_dt": latest.create_dt.isoformat(),
             "ontology_version": latest.ontology_version,
             "previous_history_id": latest.previous_history_id,
+            "validation_status": latest.validation_status,
+            "validation_summary": DocumentService._stored_validation_summary(latest),
             "content_json": DocumentService._build_content_json_from_db(db, latest, company_id),
         }
 
@@ -522,6 +563,7 @@ class DocumentService:
         user_id: str,
         content_json: Dict[str, Any],
         ontology_version: str = "1.0",
+        validation_result: Optional[Dict[str, Any]] = None,
         commit: bool = True,
         ip_address: Optional[str] = None,
     ) -> DocumentHistory:
@@ -551,6 +593,9 @@ class DocumentService:
         else:
             sections = content_json.get("sections") or []
 
+        validation_summary = DocumentService._validation_summary(validation_result)
+        validation_status = validation_summary.get("overall_status", "not_validated")
+
         try:
             # Step 1: create the DocumentHistory row so we get document_history_id
             version = DocumentHistory(
@@ -559,6 +604,8 @@ class DocumentService:
                 document_version=new_version,
                 previous_history_id=previous_history_id,
                 ontology_version=ontology_version,
+                validation_status=validation_status,
+                validation_summary=json.dumps(validation_summary, sort_keys=True) if validation_summary else None,
                 create_by=user_id,
             )
             db.add(version)
@@ -595,7 +642,11 @@ class DocumentService:
                 entity_type="document",
                 log_type="success",
                 entity_id=document.document_id,
-                details={"document_name": document.document_name, "new_version": new_version},
+                details={
+                    "document_name": document.document_name,
+                    "new_version": new_version,
+                    "validation_status": validation_status,
+                },
                 ip_address=ip_address,
             )
 

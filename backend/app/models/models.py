@@ -120,6 +120,8 @@ class DocumentHistory(BaseModel):
     document_version = Column(String(10), nullable=False)
     previous_history_id = Column(String(36), ForeignKey("document_history.document_history_id"), nullable=True)
     ontology_version = Column(String(500), nullable=True)
+    validation_status = Column(String(20), nullable=False, default="not_validated", server_default="not_validated")
+    validation_summary = Column(Text, nullable=True)
     create_by = Column(String(36), ForeignKey("user.user_id"), nullable=False)
     create_dt = Column(DateTime, default=utcnow, nullable=False, index=True)
 

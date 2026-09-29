@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import Optional, List, Dict, Any
 from datetime import datetime
 
@@ -60,6 +60,62 @@ class PaginatedResponse(BaseModel):
 
 class DocumentVersionSaveRequest(BaseModel):
     content_json: Dict[str, Any]
+
+
+# ===== Document Validation Schemas =====
+
+class QualityRow(BaseModel):
+    id: str
+    pcaName: str = ""
+    pcaUri: str = ""
+    symbol: str = ""
+    uom: str = ""
+    uomLabel: str = ""
+    uomSymbol: str = ""
+    internalName: str = ""
+    internalUri: str = ""
+    internalUnit: str = ""
+    dataType: str = ""
+    status: str = ""
+
+
+class ActivityRow(BaseModel):
+    id: str
+    pcaName: str = ""
+    pcaUri: str = ""
+    internalName: str = ""
+    internalUri: str = ""
+    returnType: str = ""
+    status: str = ""
+
+
+class SectionData(BaseModel):
+    id: str
+    pcaClass: Optional[Dict[str, Any]] = None
+    qualities: List[QualityRow] = Field(default_factory=list)
+    activities: List[ActivityRow] = Field(default_factory=list)
+
+    @field_validator("pcaClass", mode="before")
+    @classmethod
+    def normalise_pca_class(cls, value):
+        """Accept the editor and validation-pipeline PCA class shapes."""
+        if value is None:
+            return None
+        if isinstance(value, str):
+            value = {"pcaUri": value}
+        if not isinstance(value, dict):
+            return value
+        normalised = dict(value)
+        if not normalised.get("pcaUri") and normalised.get("classUri"):
+            normalised["pcaUri"] = normalised["classUri"]
+        if not normalised.get("pcaName") and normalised.get("classLabel"):
+            normalised["pcaName"] = normalised["classLabel"]
+        return normalised
+
+
+class ValidateAllRequest(BaseModel):
+    document_id: Optional[str] = None
+    sections: List[SectionData] = Field(default_factory=list)
 
 
 # ===== Mapping Schemas =====

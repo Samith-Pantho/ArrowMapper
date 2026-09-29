@@ -11,6 +11,7 @@ AUDIT_ACTIONS = [
     "COMPANY_DELETE",
     "DOCUMENT_CREATE",
     "DOCUMENT_UPDATE",
+    "DOCUMENT_SAVE_REJECTED",
     "DOCUMENT_DELETE",
     "ONTOLOGY_LOAD",
     "ONTOLOGY_GENERATE",
@@ -84,6 +85,14 @@ def format_audit_message(action_type: str, details: dict, user_name: str = None,
         if log_type == "error":
             return f'Failed to update document "{name}" to version {version}' if name else _with_reason("Failed to update document")
         return f'Updated document "{name}" to version {version}' if name else "Updated a document"
+
+    elif action_type == "DOCUMENT_SAVE_REJECTED":
+        name = d.get("document_name", "")
+        outcome = d.get("validation_status", "unknown")
+        return (
+            f'Rejected save for document "{name}": validation status {outcome}'
+            if name else f"Rejected document save: validation status {outcome}"
+        )
 
     elif action_type == "DOCUMENT_DELETE":
         name = d.get("document_name", "")

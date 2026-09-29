@@ -373,6 +373,9 @@ export const DocumentWorkspace = () => {
                     pca_rdl_quality_uri: q.pcaUri || '',
                     unit: unitStr || null,
                     symbol: q.symbol || null,
+                    uom: q.uom || null,
+                    uomLabel: q.uomLabel || null,
+                    uomSymbol: q.uomSymbol || null,
                     company_mapping_quality: q.internalName ? [{
                       company_id: companyId,
                       company_name: companyName,

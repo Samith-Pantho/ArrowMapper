@@ -255,6 +255,106 @@ class ValidationService:
     # Document validation pipeline (POST /api/v1/validation/validate)
     # ══════════════════════════════════════════════════════════════════
 
+    @staticmethod
+    def _format_violations(violations: List[Dict]) -> List[Dict]:
+        return [
+            {
+                "title": violation["message"],
+                "description": (
+                    f"{violation.get('name', '-')} · {violation.get('row_type', '-').capitalize()}"
+                    + (f" · Field: {violation.get('field', '')}" if violation.get("field") else "")
+                ),
+                "section_id": violation.get("section_id"),
+                "row_id": violation.get("row_id"),
+                "row_type": violation.get("row_type"),
+                "severity": violation.get("severity", "error"),
+                "field": violation.get("field"),
+                "uri": violation.get("uri"),
+            }
+            for violation in violations
+        ]
+
+    @staticmethod
+    def _layer_status(violations: List[Dict]) -> str:
+        if not violations:
+            return "pass"
+        return "warning" if all(v.get("severity") == "warning" for v in violations) else "error"
+
+    @staticmethod
+    async def validate_sections(sections) -> Dict[str, Any]:
+        """Run the authoritative four-layer pipeline for validation and saving."""
+        completeness_violations = ValidationService.validate_completeness(sections)
+        iri_violations = ValidationService.validate_iri_format(sections)
+        term_violations, term_available = await ValidationService.verify_uris(sections)
+
+        applicability_available = term_available
+        if applicability_available:
+            applicability_violations, applicability_available = (
+                await ValidationService.validate_domain_range(sections)
+            )
+        else:
+            applicability_violations = []
+
+        section_counts: Dict[str, Dict[str, int]] = {
+            section.id: {"errorCount": 0, "warningCount": 0} for section in sections
+        }
+        for violation in (
+            completeness_violations
+            + iri_violations
+            + term_violations
+            + applicability_violations
+        ):
+            counts = section_counts.get(violation.get("section_id"))
+            if counts is None:
+                continue
+            key = "warningCount" if violation.get("severity") == "warning" else "errorCount"
+            counts[key] += 1
+
+        completeness_status = ValidationService._layer_status(completeness_violations)
+        iri_status = ValidationService._layer_status(iri_violations)
+        term_status = ValidationService._layer_status(term_violations)
+        applicability_status = ValidationService._layer_status(applicability_violations)
+        degraded = not (term_available and applicability_available)
+        overall_status = (
+            "error"
+            if iri_status == "error" or term_status == "error"
+            else "incomplete"
+            if degraded
+            else "warning"
+            if completeness_status != "pass" or applicability_status == "warning"
+            else "pass"
+        )
+
+        return {
+            "completeness": {
+                "status": completeness_status,
+                "violations": ValidationService._format_violations(completeness_violations),
+            },
+            "iri_syntax": {
+                "status": iri_status,
+                "violations": ValidationService._format_violations(iri_violations),
+            },
+            "term_existence": {
+                "status": term_status if term_available else "unavailable",
+                "violations": ValidationService._format_violations(term_violations),
+                "available": term_available,
+            },
+            "applicability": {
+                "status": applicability_status if applicability_available else "unavailable",
+                "violations": ValidationService._format_violations(applicability_violations),
+                "available": applicability_available,
+            },
+            "sections": [
+                {
+                    "section_id": section_id,
+                    "errorCount": counts["errorCount"],
+                    "warningCount": counts["warningCount"],
+                }
+                for section_id, counts in section_counts.items()
+            ],
+            "overall_status": overall_status,
+        }
+
     # ── Layer 1: Completeness ─────────────────────────────────────────
 
     @staticmethod

@@ -5,10 +5,12 @@ from typing import Optional
 from app.api.deps import get_db, get_standard_user, require_document_access
 from app.schemas.schemas import (
     DocumentResponse, DocumentCreate, DocumentVersionSaveRequest,
-    PaginatedResponse
+    PaginatedResponse, SectionData,
 )
 from app.services.document_service import DocumentService
 from app.services.ontology_service import OntologyService
+from app.services.validation_service import ValidationService
+from app.services.audit_service import log_audit
 from app.models.models import User
 
 router = APIRouter(prefix="/api/v1/documents", tags=["Documents"])
@@ -97,18 +99,57 @@ async def save_document_version(
     current_user: User = Depends(get_standard_user)
 ):
     try:
-        require_document_access(db, document_id, current_user)
+        document = require_document_access(db, document_id, current_user)
         ip = request.client.host if request.client else None
+        raw_sections = (
+            DocumentService._canonical_to_sections(body.content_json)
+            if "Ontologydata" in body.content_json
+            else body.content_json.get("sections") or []
+        )
+        sections = [SectionData.model_validate(section) for section in raw_sections]
+        validation_result = await ValidationService.validate_sections(sections)
+        validation_status = validation_result["overall_status"]
+
+        if validation_status not in {"pass", "warning"}:
+            log_audit(
+                db,
+                user_id=current_user.user_id,
+                action_type="DOCUMENT_SAVE_REJECTED",
+                entity_type="document",
+                log_type="error",
+                entity_id=document.document_id,
+                details={
+                    "document_name": document.document_name,
+                    "validation_status": validation_status,
+                },
+                ip_address=ip,
+            )
+            rejection_status = (
+                status.HTTP_422_UNPROCESSABLE_ENTITY
+                if validation_status == "error"
+                else status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+            raise HTTPException(
+                status_code=rejection_status,
+                detail={
+                    "message": "Document version was not saved because server-side validation did not pass.",
+                    "validation": validation_result,
+                },
+            )
+
         ontology_version = await OntologyService.get_cached_pca_rdl_version(db)
         version = DocumentService.save_document_version(
             db, document_id, current_user.company_id, current_user.user_id, body.content_json,
             ontology_version=ontology_version,
+            validation_result=validation_result,
             ip_address=ip,
         )
         return {
             "version": version.document_version,
             "document_history_id": version.document_history_id,
             "created_dt": version.create_dt.isoformat() if version.create_dt else None,
+            "validation_status": validation_status,
+            "validation": validation_result,
         }
     except HTTPException:
         raise
