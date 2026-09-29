@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "system_admin": {
+    "email": "admin@admin.com",
+    "password_environment_variable": "ARROWMAPPER_VALIDATION_SYSTEM_ADMIN_PASSWORD",
+    "default_password": "admin"
+  },
+  "companies": [
+    {
+      "company_name": "Company A",
+      "contact_email": "a@validation.example.com",
+      "contact_phone": "+1-555-0101",
+      "accounts": [
+        {"email": "a@a.com", "password": "a", "full_name": "User A", "role": "user"},
+        {"email": "admin-a@validation.example.com", "password": "validation-admin-a", "full_name": "Admin A", "role": "admin"}
+      ]
+    },
+    {
+      "company_name": "Company B",
+      "contact_email": "b@validation.example.com",
+      "contact_phone": "+1-555-0102",
+      "accounts": [
+        {"email": "b@b.com", "password": "b", "full_name": "User B", "role": "user"},
+        {"email": "admin-b@validation.example.com", "password": "validation-admin-b", "full_name": "Admin B", "role": "admin"}
+      ]
+    },
+    {
+      "company_name": "Company C",
+      "contact_email": "c@validation.example.com",
+      "contact_phone": "+1-555-0103",
+      "accounts": [
+        {"email": "c@validation.example.com", "password": "validation-user-c", "full_name": "User C", "role": "user"},
+        {"email": "admin-c@validation.example.com", "password": "validation-admin-c", "full_name": "Admin C", "role": "admin"}
+      ]
+    },
+    {
+      "company_name": "Company D",
+      "contact_email": "d@validation.example.com",
+      "contact_phone": "+1-555-0104",
+      "accounts": [
+        {"email": "d@validation.example.com", "password": "validation-user-d", "full_name": "User D", "role": "user"},
+        {"email": "admin-d@validation.example.com", "password": "validation-admin-d", "full_name": "Admin D", "role": "admin"}
+      ]
+    },
+    {
+      "company_name": "Company E",
+      "contact_email": "e@validation.example.com",
+      "contact_phone": "+1-555-0105",
+      "accounts": [
+        {"email": "e@validation.example.com", "password": "validation-user-e", "full_name": "User E", "role": "user"},
+        {"email": "admin-e@validation.example.com", "password": "validation-admin-e", "full_name": "Admin E", "role": "admin"}
+      ]
+    }
+  ]
+}

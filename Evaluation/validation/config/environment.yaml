@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "compose_file": "Evaluation/docker-compose.validation.yml",
+  "compose_project": "arrowmapper-validation",
+  "compose_profile": "validation",
+  "services": ["test-db", "test-graphdb", "backend", "frontend"],
+  "database": {
+    "service": "test-db",
+    "name": "arrow_mapper_validation_test",
+    "user": "arrow_mapper_test",
+    "host_port": 55432,
+    "url_environment_variable": "ARROWMAPPER_VALIDATION_DATABASE_URL",
+    "required_name_suffix": "_test"
+  },
+  "graphdb": {
+    "service": "test-graphdb",
+    "repository": "pca_rdl_validation_test",
+    "host_port": 7300
+  },
+  "backend": {
+    "service": "backend",
+    "base_url": "http://localhost:8100"
+  },
+  "fixtures": {
+    "config": "Evaluation/validation/config/test_fixtures.yaml",
+    "seed_script": "Evaluation/validation/seed_test_data.py",
+    "companies": 5,
+    "standard_users_per_company": 1,
+    "administrators_per_company": 1,
+    "creation_path": "ArrowMapper HTTP API"
+  },
+  "frontend": {
+    "service": "frontend",
+    "base_url": "http://localhost:5100"
+  },
+  "guards": [
+    "ARROWMAPPER_VALIDATION_MODE must equal 1.",
+    "New evaluation code reads ARROWMAPPER_VALIDATION_DATABASE_URL and never falls back to DATABASE_URL.",
+    "The connected PostgreSQL database name must end in _test.",
+    "The fixture loader accepts only the configured loopback validation backend port.",
+    "Five tenant companies and their user/admin accounts are created through the HTTP API before RO studies run.",
+    "The evaluation stack uses separate PostgreSQL, GraphDB, storage, and log volumes.",
+    "The evaluation runner stops the isolated stack after execution unless ARROWMAPPER_VALIDATION_KEEP_STACK=1 is explicitly set."
+  ]
+}
