@@ -117,7 +117,6 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
         },
         metrics=metrics,
         verdict_value=verdict,
-        repo_root=REPO_ROOT,
         seeds=seeds,
         limitations=[
             "Asserted restriction fidelity is checked exhaustively; DL reasoning uses the registered external-tool sample.",

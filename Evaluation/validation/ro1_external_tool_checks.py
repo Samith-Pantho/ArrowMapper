@@ -909,7 +909,6 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
         },
         metrics=metrics,
         verdict_value=verdict,
-        repo_root=REPO_ROOT,
         seeds=seeds,
         limitations=[
             "ROBOT/HermiT receive import-free copies of the pinned files so mutable remote imports cannot change the registered input set; removed import IRIs are recorded below.",

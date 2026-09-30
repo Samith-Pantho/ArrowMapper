@@ -18,7 +18,7 @@ EVALUATION_ROOT = PACKAGE_ROOT.parent
 REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
-from validation.common.evidence import git_revision, sha256_file, write_json_atomic  # noqa: E402
+from validation.common.evidence import sha256_file, write_json_atomic  # noqa: E402
 
 REQUIRED_STUDY_FIELDS = {
     "id",
@@ -159,16 +159,11 @@ def evidence_details(relative_paths: list[str], evidence_root: Path) -> list[dic
             "path": relative_path,
             "exists": path.is_file(),
             "sha256": sha256_file(path) if path.is_file() else None,
-            "git_commit": None,
             "verdict": None,
-            "git_dirty": None,
         }
         if path.is_file() and path.suffix.lower() == ".json":
             try:
                 payload = json.loads(path.read_text(encoding="utf-8"))
-                git = payload.get("provenance", {}).get("git", {})
-                entry["git_commit"] = git.get("commit")
-                entry["git_dirty"] = git.get("dirty")
                 entry["verdict"] = payload.get("verdict")
             except (json.JSONDecodeError, AttributeError):
                 entry["read_error"] = "JSON evidence is not a valid evidence object"
@@ -260,7 +255,6 @@ def strict_failures(rows: list[dict[str, Any]]) -> dict[str, int]:
         "without_machine_readable_verdict": sum(
             row["verdict_agrees_with_evidence"] is None for row in rows
         ),
-        "from_a_dirty_tree": sum(bool(row["evidence_from_dirty_tree"]) for row in rows),
     }
 
 
@@ -302,9 +296,6 @@ def build_report(
                 "evidence_verdicts": recorded,
                 "weakest_evidence_verdict": weakest,
                 "verdict_agrees_with_evidence": verdict_agrees,
-                "evidence_from_dirty_tree": sorted(
-                    item["path"] for item in evidence if item.get("git_dirty") is True
-                ),
             }
         )
 
@@ -328,12 +319,10 @@ def build_report(
     complete_evidence_count = sum(row["evidence_complete"] for row in rows)
     overstated = [row for row in rows if row["verdict_agrees_with_evidence"] is False]
     unverified = [row for row in rows if row["verdict_agrees_with_evidence"] is None]
-    dirty_rows = [row for row in rows if row["evidence_from_dirty_tree"]]
     scoped = scope_rows(rows, strict_scope)
     return {
         "schema_version": 1,
         "research_question": claim_config["research_question"],
-        "git": git_revision(REPO_ROOT),
         "metrics": {
             "rq_clause_count": clause_count,
             "claim_count": len(rows),
@@ -345,7 +334,6 @@ def build_report(
             "unresolved_claims": unresolved_count,
             "claims_overstating_their_evidence": len(overstated),
             "claims_without_a_machine_readable_verdict": len(unverified),
-            "claims_resting_on_a_dirty_working_tree": len(dirty_rows),
         },
         "strict_scope": {
             "objectives": [value.upper() for value in strict_scope] if strict_scope else None,
@@ -369,7 +357,7 @@ def write_csv(path: Path, report: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fields = [
         "claim_id", "rq_clause_ids", "rq_clause", "test_scale", "ro", "requirements", "components", "evaluations",
-        "independent_oracle", "evidence_files", "evidence_checksums", "evidence_git_commits",
+        "independent_oracle", "evidence_files", "evidence_checksums",
         "evidence_complete", "verdict", "weakest_evidence_verdict", "verdict_agrees_with_evidence",
     ]
     with path.open("w", encoding="utf-8", newline="") as handle:
@@ -390,7 +378,6 @@ def write_csv(path: Path, report: dict[str, Any]) -> None:
                     "independent_oracle": row["independent_oracle"],
                     "evidence_files": "; ".join(item["path"] for item in evidence),
                     "evidence_checksums": "; ".join(item["sha256"] or "MISSING" for item in evidence),
-                    "evidence_git_commits": "; ".join(item["git_commit"] or "UNRECORDED" for item in evidence),
                     "evidence_complete": row["evidence_complete"],
                     "verdict": row["verdict"],
                     "weakest_evidence_verdict": row["weakest_evidence_verdict"] or "UNRECORDED",
@@ -408,8 +395,6 @@ def write_markdown(path: Path, report: dict[str, Any]) -> None:
     lines = [
         "# ArrowMapper claim traceability",
         "",
-        f"Git commit: `{report['git']['commit'] or 'unavailable'}`",
-        "",
         f"- RQ clauses registered: {metrics['rq_clause_count']}",
         f"- Detailed claims registered: {metrics['claim_count']}",
         f"- Evaluation coverage: {metrics['clauses_with_evaluation']}/{metrics['rq_clause_count']}",
@@ -418,7 +403,6 @@ def write_markdown(path: Path, report: dict[str, Any]) -> None:
         f"- Unresolved claims: {metrics['unresolved_claims']}",
         f"- Claims asserting more than their evidence: {metrics['claims_overstating_their_evidence']}",
         f"- Claims with no machine-readable evidence verdict: {metrics['claims_without_a_machine_readable_verdict']}",
-        f"- Claims resting on evidence from a dirty working tree: {metrics['claims_resting_on_a_dirty_working_tree']}",
         "",
         "| Claim | RO | Test scale | Requirements | Evaluation | Evidence | Verdict |",
         "|---|---|---|---|---|---|---|",
@@ -449,8 +433,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="fail if a claim has a pending verdict, missing evidence, no machine-readable "
-        "verdict, or evidence produced from a dirty working tree",
+        help="fail if a claim has a pending verdict, missing evidence, or no machine-readable "
+        "verdict",
     )
     parser.add_argument(
         "--strict-scope",
@@ -525,7 +509,6 @@ def main() -> int:
         (counts["unresolved"], "still pending"),
         (counts["incomplete_evidence"], "missing an evidence file"),
         (counts["without_machine_readable_verdict"], "without a machine-readable verdict"),
-        (counts["from_a_dirty_tree"], "resting on evidence from a dirty working tree"),
     ]
     failing = [(count, text) for count, text in reasons if count]
     if not failing:

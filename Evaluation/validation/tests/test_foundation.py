@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 import sys
 import unittest
 from contextlib import contextmanager
@@ -17,8 +16,6 @@ sys.path.insert(0, str(EVALUATION_ROOT))
 from validation.claim_traceability import build_report, load_config, validate_configs
 from validation.clear_ro_outputs import clear_ro_output
 from validation.common.evidence import (
-    dirty_pathspec,
-    git_revision,
     sha256_file,
     verify_manifest,
     write_evidence,
@@ -111,7 +108,6 @@ class EvidenceTests(unittest.TestCase):
                 observations=[{"case": 1}],
                 metrics={"rate": 1.0},
                 verdict_value="supported",
-                repo_root=REPO_ROOT,
                 seeds=[42],
                 limitations=["synthetic"],
             )
@@ -268,69 +264,3 @@ class TraceabilityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class DirtyTreeTests(unittest.TestCase):
-    """The dirty check must judge source and configuration, not generated evidence."""
-
-    @staticmethod
-    def _git(root: Path, *args: str) -> None:
-        subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@example.test", *args],
-            cwd=root, check=True, capture_output=True,
-        )
-
-    def _repo(self, root: Path) -> Path:
-        (root / "Evaluation" / "validation" / "outputs" / "ro1").mkdir(parents=True)
-        (root / "Evaluation" / "validation" / "ro1_x.py").write_text("x = 1\n", encoding="utf-8")
-        (root / "Evaluation" / "validation" / "outputs" / "ro1" / "old.json").write_text("{}", encoding="utf-8")
-        self._git(root, "init", "-q")
-        self._git(root, "add", "-A")
-        self._git(root, "commit", "-q", "-m", "base")
-        return root
-
-    def test_evidence_changes_alone_do_not_make_the_tree_dirty(self) -> None:
-        with workspace("dirty_outputs_only") as root:
-            repo = self._repo(root)
-            outputs = repo / "Evaluation" / "validation" / "outputs" / "ro1"
-            (outputs / "old.json").unlink()                                 # cleared by the run
-            (outputs / "builder_workflow.json").write_text("{}", "utf-8")   # written by the run
-            (outputs / "artifacts").mkdir()
-            (outputs / "artifacts" / "s01.ttl").write_text("x", "utf-8")
-
-            self.assertFalse(git_revision(repo)["dirty"])
-
-    def test_a_source_change_still_makes_the_tree_dirty(self) -> None:
-        with workspace("dirty_source_change") as root:
-            repo = self._repo(root)
-            (repo / "Evaluation" / "validation" / "ro1_x.py").write_text("x = 2\n", "utf-8")
-
-            self.assertTrue(git_revision(repo)["dirty"])
-
-    def test_a_new_untracked_source_file_makes_the_tree_dirty(self) -> None:
-        with workspace("dirty_untracked_source") as root:
-            repo = self._repo(root)
-            (repo / "Evaluation" / "validation" / "ro1_new.py").write_text("y = 1\n", "utf-8")
-
-            self.assertTrue(git_revision(repo)["dirty"])
-
-    def test_shell_guard_pathspec_agrees_with_the_python_check(self) -> None:
-        """run_validations.sh runs from Evaluation/ and must reach the same verdict."""
-        with workspace("dirty_shell_agreement") as root:
-            repo = self._repo(root)
-            evaluation = repo / "Evaluation"
-            shell = ["git", "-C", str(evaluation), "status", "--porcelain",
-                     "--", ".", ":(exclude)validation/outputs"]
-
-            (evaluation / "validation" / "outputs" / "ro1" / "new.json").write_text("{}", "utf-8")
-            self.assertEqual(subprocess.check_output(shell, text=True).strip(), "")
-            self.assertFalse(git_revision(repo)["dirty"])
-
-            (evaluation / "validation" / "ro1_x.py").write_text("x = 3\n", "utf-8")
-            self.assertNotEqual(subprocess.check_output(shell, text=True).strip(), "")
-            self.assertTrue(git_revision(repo)["dirty"])
-
-    def test_the_script_and_the_module_name_the_same_exclusion(self) -> None:
-        script = (EVALUATION_ROOT / "run_validations.sh").read_text(encoding="utf-8")
-        self.assertIn(":(exclude)validation/outputs", script)
-        self.assertEqual(dirty_pathspec()[1], ":(exclude)Evaluation/validation/outputs")

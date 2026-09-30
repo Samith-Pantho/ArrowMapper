@@ -203,7 +203,6 @@ def execute(seed_limit: int | None = None) -> tuple[dict[str, Any], str]:
         },
         metrics=metrics,
         verdict_value=verdict,
-        repo_root=REPO_ROOT,
         seeds=seeds,
         limitations=[
             "The independent generator reuses the same registered seed selection (qualities/activities per case) that expected_restrictions already encodes; what it adds is a second, independently implemented OWL-writing engine (ROBOT's template expander) applied to that same selection, not a second opinion on which fillers should have been selected.",

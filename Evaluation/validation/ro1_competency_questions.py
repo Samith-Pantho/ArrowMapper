@@ -111,7 +111,6 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
         observations={"cases": observations, "missing_artifacts": missing_artifacts},
         metrics=metrics,
         verdict_value=verdict,
-        repo_root=REPO_ROOT,
         seeds=seeds,
         limitations=["Competency questions establish encoding fidelity, not industrial suitability."],
     )

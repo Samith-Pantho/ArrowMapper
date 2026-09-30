@@ -522,7 +522,6 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         observations=builder_payload,
         metrics=metrics,
         verdict_value=verdict,
-        repo_root=REPO_ROOT,
         seeds=seeds,
         limitations=[
             "Synthetic administrator selections do not establish domain-expert agreement.",
@@ -537,7 +536,6 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         observations=selection_payload,
         metrics=metrics,
         verdict_value=verdict,
-        repo_root=REPO_ROOT,
         seeds=seeds,
         limitations=["The registered selections are synthetic."],
     )

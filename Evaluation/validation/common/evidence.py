@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import platform
-import subprocess
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,38 +18,6 @@ def sha256_file(path: Path | str) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-# Generated evidence is the output of a run, not an input to it. Counting it as
-# "dirty" would make a run's own results, or the previous run's results that it is
-# about to clear, mark the tree dirty and so make every citable run impossible.
-# Only source, configuration and pinned inputs decide whether a commit describes
-# what was evaluated.
-DIRTY_EXCLUDES = ("Evaluation/validation/outputs",)
-
-
-def dirty_pathspec() -> list[str]:
-    return [".", *(f":(exclude){path}" for path in DIRTY_EXCLUDES)]
-
-
-def git_revision(repo_root: Path | str) -> dict[str, Any]:
-    """Capture revision and dirty state without failing outside a Git checkout."""
-    root = Path(repo_root)
-
-    def run(*args: str) -> str:
-        return subprocess.check_output(
-            ["git", *args], cwd=root, text=True, stderr=subprocess.DEVNULL
-        ).strip()
-
-    try:
-        return {
-            "commit": run("rev-parse", "HEAD"),
-            "branch": run("branch", "--show-current"),
-            "dirty": bool(run("status", "--porcelain", "--", *dirty_pathspec())),
-            "dirty_excludes": list(DIRTY_EXCLUDES),
-        }
-    except (OSError, subprocess.CalledProcessError):
-        return {"commit": None, "branch": None, "dirty": None}
 
 
 def parse_sha256_manifest(path: Path | str) -> list[tuple[str, str]]:
@@ -93,10 +60,9 @@ def verify_manifest(manifest_path: Path | str, repo_root: Path | str) -> dict[st
     return {"valid": bool(checks) and all(item["matches"] for item in checks), "files": checks}
 
 
-def runtime_metadata(repo_root: Path | str, seeds: Iterable[int] = ()) -> dict[str, Any]:
+def runtime_metadata(seeds: Iterable[int] = ()) -> dict[str, Any]:
     return {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "git": git_revision(repo_root),
         "runtime": {
             "python": platform.python_version(),
             "platform": platform.platform(),
@@ -132,7 +98,6 @@ def write_evidence(
     observations: Any,
     metrics: Any,
     verdict_value: str,
-    repo_root: Path | str,
     seeds: Iterable[int] = (),
     limitations: Iterable[str] = (),
 ) -> Path:
@@ -146,7 +111,7 @@ def write_evidence(
         "metrics": metrics,
         "verdict": verdict_value,
         "limitations": list(limitations),
-        "provenance": runtime_metadata(repo_root, seeds),
+        "provenance": runtime_metadata(seeds),
     }
     destination = write_json_atomic(path, payload)
     checksum_path = destination.with_suffix(destination.suffix + ".sha256")

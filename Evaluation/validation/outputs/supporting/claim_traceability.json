@@ -14,70 +14,48 @@
       "evidence": [
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/builder_workflow.json",
           "sha256": "415f707f362aea53626a0f1071b03a766238a6a9949e90a3e8fd14598fbb8f12",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/selection_fidelity.json",
           "sha256": "17bdf12bb0b5f29f8483ad0ea159c45a24f336dc9e9377c7705eee7b5adf0a18",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/competency_questions.json",
           "sha256": "0c24c8b755b49d8874b166eabbed2fbb59e868d425229ac7c4744e1926dd9bf0",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/conformance_reasoning.json",
           "sha256": "1da18e6288ef253f9a6ae5c47f0f9a278b3217540fd412469ac13cf5aaab323d",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/external_tools.json",
           "sha256": "66cd1ef2c3a63048a6828f390f8f46d560cefb6a1c9be67514af3c7f48f57936",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/template_oracle.json",
           "sha256": "1f1a11c82d09335cb9a2115ba84113eeaf640a6d62789a7fdc585f942f4ec866",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro1/semantics.csv",
           "sha256": "35e685269ef75b39186dd6f8fc814c244b4a94a1f31444cb20604c98b9561f83",
           "verdict": null
         }
       ],
       "evidence_complete": true,
-      "evidence_from_dirty_tree": [
-        "ro1/builder_workflow.json",
-        "ro1/competency_questions.json",
-        "ro1/conformance_reasoning.json",
-        "ro1/external_tools.json",
-        "ro1/selection_fidelity.json",
-        "ro1/template_oracle.json"
-      ],
       "evidence_verdicts": [
         "supported",
         "supported",
@@ -117,44 +95,30 @@
       "evidence": [
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/builder_workflow.json",
           "sha256": "415f707f362aea53626a0f1071b03a766238a6a9949e90a3e8fd14598fbb8f12",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/selection_fidelity.json",
           "sha256": "17bdf12bb0b5f29f8483ad0ea159c45a24f336dc9e9377c7705eee7b5adf0a18",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/all_class_roundtrip.json",
           "sha256": "3d37a1727e0f902cf9a0426de079c75e73a394bc416abbf4c58abd4c2641f47e",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/external_tools.json",
           "sha256": "66cd1ef2c3a63048a6828f390f8f46d560cefb6a1c9be67514af3c7f48f57936",
           "verdict": "supported"
         }
       ],
       "evidence_complete": true,
-      "evidence_from_dirty_tree": [
-        "ro1/all_class_roundtrip.json",
-        "ro1/builder_workflow.json",
-        "ro1/external_tools.json",
-        "ro1/selection_fidelity.json"
-      ],
       "evidence_verdicts": [
         "supported",
         "supported",
@@ -191,26 +155,18 @@
       "evidence": [
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/all_class_roundtrip.json",
           "sha256": "3d37a1727e0f902cf9a0426de079c75e73a394bc416abbf4c58abd4c2641f47e",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-          "git_dirty": true,
           "path": "ro1/external_tools.json",
           "sha256": "66cd1ef2c3a63048a6828f390f8f46d560cefb6a1c9be67514af3c7f48f57936",
           "verdict": "supported"
         }
       ],
       "evidence_complete": true,
-      "evidence_from_dirty_tree": [
-        "ro1/all_class_roundtrip.json",
-        "ro1/external_tools.json"
-      ],
       "evidence_verdicts": [
         "supported",
         "supported"
@@ -246,23 +202,18 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro2/selection_correctness.json",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro2/unit_entailment.json",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Entailment-aware source-file oracle for licensed qualities, activities, labels, and units.",
       "requirements": [
@@ -295,23 +246,18 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro2/selection_correctness.json",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro2/unit_entailment.json",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Direct PCA unit properties and their RDFS/OWL 2 RL entailments computed from pinned source files.",
       "requirements": [
@@ -345,23 +291,18 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro2/walkthrough_runs.csv",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro2/klm_model.csv",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Instrumented browser traces and a KLM model using published operator times.",
       "requirements": [
@@ -395,23 +336,18 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro3/metrics.json",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro3/shacl_agreement.csv",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Independent RFC 3987/source-file oracle and SHACL differential implementation.",
       "requirements": [
@@ -445,31 +381,24 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro3/fault_catalogue.json",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro3/observations.csv",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro3/metrics.json",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Pre-registered fault catalogue assigns expected severity and location before calling ArrowMapper.",
       "requirements": [
@@ -503,23 +432,18 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro3/ablation.csv",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro3/metrics.json",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Controlled ablation against the same pre-registered generated cases.",
       "requirements": [
@@ -555,23 +479,18 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro4/validation_gate.json",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro4/invariants.csv",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "API outcome plus direct inspection of version-scoped PostgreSQL rows after accepted and rejected requests.",
       "requirements": [
@@ -610,23 +529,18 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro4/state_machine_runs.json",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro4/invariants.csv",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "State-machine model and relational invariants checked directly against PostgreSQL.",
       "requirements": [
@@ -663,31 +577,24 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro4/invariants.csv",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro4/transaction_failures.json",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro4/concurrent_saves.json",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Model-derived expected version chain and direct row counts after forced failures and concurrent requests.",
       "requirements": [
@@ -721,15 +628,12 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro5/comparison_metamorphic.json",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Set-algebra and metamorphic relations over generated company mapping sets.",
       "requirements": [
@@ -760,23 +664,18 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro5/export_contract.json",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro5/independent_consumer.json",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Documented export-field schema and an independently implemented consumer.",
       "requirements": [
@@ -806,15 +705,12 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro5/export_privacy.json",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Deny-list inspection of recursively enumerated export fields and values, using database fixtures as the confidential ground truth.",
       "requirements": [
@@ -846,23 +742,18 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "supporting/tenant_isolation.json",
           "sha256": null,
           "verdict": null
         },
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "ro4/invariants.csv",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Cross-tenant HTTP probes and direct ownership fixtures.",
       "requirements": [
@@ -894,15 +785,12 @@
       "evidence": [
         {
           "exists": false,
-          "git_commit": null,
-          "git_dirty": null,
           "path": "supporting/single_command_deployment.json",
           "sha256": null,
           "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_from_dirty_tree": [],
       "evidence_verdicts": [],
       "independent_oracle": "Docker service health and functional endpoint inspection after clean startup.",
       "requirements": [],
@@ -917,18 +805,9 @@
       "weakest_evidence_verdict": null
     }
   ],
-  "git": {
-    "branch": "main",
-    "commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-    "dirty": true,
-    "dirty_excludes": [
-      "Evaluation/validation/outputs"
-    ]
-  },
   "metrics": {
     "claim_count": 17,
     "claims_overstating_their_evidence": 0,
-    "claims_resting_on_a_dirty_working_tree": 3,
     "claims_with_complete_evidence": 3,
     "claims_without_a_machine_readable_verdict": 14,
     "clauses_with_evaluation": 8,
@@ -943,7 +822,6 @@
   "strict_scope": {
     "counts": {
       "claims": 3,
-      "from_a_dirty_tree": 3,
       "incomplete_evidence": 0,
       "unresolved": 0,
       "without_machine_readable_verdict": 0

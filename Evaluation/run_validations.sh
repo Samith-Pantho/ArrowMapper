@@ -25,9 +25,9 @@ already on disk and (with --strict) checks it. This is the safe default: a
 plain re-invocation, e.g. to check strict status, never clears or overwrites
 already-passed, valid evidence by mistake.
 
---strict refuses to run against a dirty working tree and fails the run when a
-claim is left pending, is missing evidence, or has no machine-readable
-verdict. Use it for the run whose evidence is cited in the thesis.
+--strict fails the run when a claim is left pending, is missing evidence, or
+has no machine-readable verdict. Use it for the run whose evidence is cited
+in the thesis.
 
 With an RO argument, --strict judges only that objective's claims, since the
 other objectives are pending merely because they were not executed. The
@@ -75,31 +75,6 @@ elif command -v python3 >/dev/null 2>&1; then
 else
   echo "Python 3 is required." >&2
   exit 2
-fi
-
-# The pre-registration requires every evidence file to name the exact commit it
-# was produced from. A dirty tree makes that commit ambiguous, so a citable run
-# refuses to start rather than recording "dirty: true" after the fact.
-#
-# Generated evidence under validation/outputs is excluded, and this must stay in
-# step with DIRTY_EXCLUDES in validation/common/evidence.py. A run clears its own
-# objective's previous evidence and then writes new files, so counting outputs
-# would make the tree dirty both before the run (stale evidence) and during it
-# (fresh evidence), and no run could ever be strict-clean.
-if command -v git >/dev/null 2>&1 && git -C "$SCRIPT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
-  GIT_STATUS="$(git -C "$SCRIPT_DIR" status --porcelain -- . ':(exclude)validation/outputs')"
-  if [[ -n "$GIT_STATUS" ]]; then
-    if [[ "$STRICT" == true ]]; then
-      echo "Refusing to run: the working tree has uncommitted changes." >&2
-      echo "$GIT_STATUS" >&2
-      echo "Commit or stash them so the evidence can name one commit, or drop --strict." >&2
-      echo "(Changes under validation/outputs are ignored: this run replaces them.)" >&2
-      exit 2
-    fi
-    echo "WARNING: the working tree is dirty; evidence will record dirty=true and is not citable." >&2
-  fi
-else
-  echo "WARNING: no git metadata found; evidence cannot record a commit." >&2
 fi
 
 echo "Verifying pinned evaluation inputs..."

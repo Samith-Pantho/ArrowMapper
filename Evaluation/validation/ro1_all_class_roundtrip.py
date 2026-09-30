@@ -288,7 +288,6 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
         },
         metrics=metrics,
         verdict_value=verdict,
-        repo_root=REPO_ROOT,
         seeds=seeds,
         limitations=[
             "API expectations include source restrictions inherited through named superclass traversal.",

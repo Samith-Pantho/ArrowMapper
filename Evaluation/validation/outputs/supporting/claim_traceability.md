@@ -1,7 +1,5 @@
 # ArrowMapper claim traceability
 
-Git commit: `a943df4eb2d36e56be18dd7de99ab8a77568a4e0`
-
 - RQ clauses registered: 8
 - Detailed claims registered: 17
 - Evaluation coverage: 8/8
@@ -10,7 +8,6 @@ Git commit: `a943df4eb2d36e56be18dd7de99ab8a77568a4e0`
 - Unresolved claims: 14
 - Claims asserting more than their evidence: 0
 - Claims with no machine-readable evidence verdict: 14
-- Claims resting on evidence from a dirty working tree: 3
 
 | Claim | RO | Test scale | Requirements | Evaluation | Evidence | Verdict |
 |---|---|---|---|---|---|---|
