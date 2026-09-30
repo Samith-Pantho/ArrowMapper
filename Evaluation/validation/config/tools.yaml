@@ -4,11 +4,47 @@
     "url": "https://github.com/ontodev/robot/releases/download/v1.9.10/robot.jar",
     "sha256": "16a73c074f3df359a7338a84b4e0788785fe06117f931bb9796e9619ea776105"
   },
+  "reasoners": {
+    "note": "Both reasoners are vendored inside robot-1.9.10.jar (W5), not separately installed; versions extracted from the jar's own META-INF/maven/*/pom.properties, not from documentation.",
+    "elk": {"groupId": "io.github.liveontologies", "artifactId": "elk-reasoner", "version": "0.6.0"},
+    "hermit": {"groupId": "net.sourceforge.owlapi", "artifactId": "org.semanticweb.hermit", "version": "1.4.5.456"}
+  },
   "python_packages": {
     "playwright": "1.61.0",
     "psycopg2-binary": "2.9.9",
     "rdflib": "6.3.2",
     "requests": "2.34.2"
   },
-  "browser": "chromium"
+  "browser": "chromium",
+  "robot_commands": {
+    "confirmed_against": "the pinned jar at Evaluation/.tools/robot-1.9.10.jar, Java 17.0.19 (Temurin), on 2026-09-30; --help captures are archived under Evaluation/validation/tests/fixtures/robot_help/",
+    "report": {
+      "output_formats": ["TSV", "YAML"],
+      "flags_confirmed": ["--input", "--output", "--format", "--fail-on", "--profile"],
+      "finding": "The TSV output already carries the violated check name in a dedicated 'Rule Name' column (Level, Rule Name, Subject, Property, Value), so a per-check classification (W1) does not require the YAML format. This corrects the plan's assumption in Implementation Plan section 3/4 that YAML is required. The project's tools.yaml pins no YAML dependency, so W1 parses report.tsv with the stdlib csv module (delimiter '\\t') instead of adding pyyaml. A YAML capture was still taken once for the record; it is not read by any code path.",
+      "default_profile_source": "The default OBO profile and every check name ROBOT can produce (33 SPARQL queries under report_queries/, 32 of them wired into the default profile via report_profile.txt bundled in the jar) were extracted directly from the jar, not from documentation or memory, and used verbatim to build validation/config/robot_report_classification.yaml. 'multiple_asserted_superclasses' has a query file but no line in the default report_profile.txt, so it never fires under the invocation this study uses; it is still classified for completeness in case a future ROBOT version enables it by default."
+    },
+    "template": {
+      "flags_confirmed": ["--input", "--template", "--prefix", "--output"],
+      "existential_restriction_header": "SC %",
+      "multi_value_separator": "SPLIT=| (not yet exercised; confirmed from published documentation, not the jar's --help, which does not document cell syntax)",
+      "finding": "Properties referenced inside a Manchester 'some' expression in a template cell MUST be given by rdfs:label, not by CURIE or IRI; a CURIE property (e.g. 'lis:hasQuality some rdl:PCA_100003588') fails with MANCHESTER PARSE ERROR even when the property is declared as an owl:ObjectProperty in the --input ontology. Classes on the filler side may be given by CURIE or by quoted label. Confirmed empirically against the pinned jar using the real s01-c001 generated module and its merged pinned inputs: '(hasQuality some rdl:PCA_100003588)' with 'hasQuality' resolved from its rdfs:label in the merged ontology produced the exact axiom shape ArrowMapper emits. This is load-bearing for W4's TSV construction."
+    },
+    "diff": {
+      "flags_confirmed": ["--left", "--right", "--output", "--format"],
+      "signal": "Exit code is always 0 whether or not the two ontologies differ; robot diff never signals a difference through the process exit code. The only signal is the report content: the literal text 'Ontologies are identical' when there is no difference, otherwise an 'N axioms in left/right ontology but not in the other' listing. W6 must parse the output text (or check for the literal 'identical' sentence) rather than trust the exit code. Confirmed by diffing merged.owl against itself (identical, exit 0) and against reasoned.owl (6 added SubClassOf(... owl:Thing) axioms, exit 0)."
+    },
+    "reason": {
+      "flags_confirmed": ["--reasoner", "--equivalent-classes-allowed", "--input", "--output", "--axiom-generators"],
+      "reasoner_names": "ELK, HermiT, JFact per --help; case-insensitive in practice ('hermit' and 'elk' both accepted and already used by the existing pipeline/probes).",
+      "equivalent_classes_flag": "-e/--equivalent-classes-allowed, values none | all | asserted-only, confirmed present for W7's inferred-equivalence guard.",
+      "finding": "ELK accepted the full merged PCA RDL/IDO closure with exit 0 and produced no skipped-axiom warning in stdout/stderr even at -v, so ROBOT does not surface an 'axioms skipped' count on its own; W5's elk_axioms_skipped metric is instead computed by ArrowMapper's own code (filter_to_el_profile counts the owl:allValuesFrom restrictions it removes before ELK ever sees the ontology).",
+      "axiom_generators_finding": "The plausible-looking OWLAPI class name 'SubClassOfAxiomGenerator' is rejected outright ('UNKNOWN AXIOM GENERATOR SubClassOfAxiomGenerator is not a valid inferred axiom generator'); the pinned jar's --axiom-generators instead takes the short, case-insensitive mnemonic 'SubClass' (confirmed by a real reason invocation that produced a materialised SubClassOf axiom with exit 0). W5's EL-filtered ELK/HermiT comparison (run_elk_reasoning, run_hermit_reason_only) uses 'SubClass' for both reasoners so their outputs are directly diff-comparable."
+    },
+    "reduce": {
+      "flags_confirmed": ["--input", "--output", "--reasoner"],
+      "reasoner_names": "ELK, HermiT per --help (JFact is not offered for reduce).",
+      "finding": "reduce only writes the reduced ontology; it never reports what it removed, even at -v/-vv (only a timing line is logged). W7 must compute 'reduce_redundant_axioms' by running 'robot diff' between the pre- and post-reduce files and counting the removed-axiom lines, since reduce itself is silent. Confirmed on the real s01-c001 baseline/merged.owl: reduce with --reasoner ELK produced an output that 'robot diff' reported as identical to the input, i.e. 0 redundant axioms, consistent with the registered acceptance criterion."
+    }
+  }
 }

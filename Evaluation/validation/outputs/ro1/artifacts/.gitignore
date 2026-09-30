@@ -16,6 +16,10 @@
 #                      megabytes and the sample is fifteen cases. Tool versions,
 #                      exit codes, per-rule violation counts and file hashes are
 #                      recorded in ../external_tools.json.
+#   template_oracle/   W4's merged pinned closure plus one TSV and one expanded
+#                      Turtle file per registered seed (~11 MB for all 15).
+#                      Per-case isomorphism, counts and any divergence are
+#                      recorded in ../template_oracle.json.
 #
 # Anything ignored here must have its hash or its result recorded in the
 # corresponding evidence JSON; do not ignore an artefact that nothing else
@@ -26,3 +30,6 @@ generated/*
 
 external_tools/*
 !external_tools/.gitkeep
+
+template_oracle/*
+!template_oracle/.gitkeep

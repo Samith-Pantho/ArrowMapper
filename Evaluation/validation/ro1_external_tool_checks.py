@@ -10,6 +10,7 @@ is reported as ``incomplete`` and never counted as a successful control.
 from __future__ import annotations
 
 import argparse
+import csv
 import sys
 from pathlib import Path
 from typing import Any
@@ -31,11 +32,21 @@ from validation.common.ro1 import (
     structural_violations,
 )
 from validation.common.ro1_tools import (
+    filter_to_el_profile,
     inspect_reasoned_graph,
+    is_equivalent_class_guard_violation,
+    load_json_config,
     materialize_offline_inputs,
     mutate_turtle,
+    normalized_conversion_graphs,
+    parse_robot_report_tsv,
+    run_elk_reasoning,
+    run_hermit_reason_only,
     run_hermit_reasoning,
+    run_robot_diff,
     run_robot_pipeline,
+    run_robot_reduce,
+    run_robot_report,
     run_robot_verify,
     scan_oops,
 )
@@ -46,6 +57,11 @@ CASE_MANIFEST = OUTPUT_ROOT / "case_manifest.json"
 GENERATED_ROOT = OUTPUT_ROOT / "artifacts" / "generated"
 TOOL_ROOT = OUTPUT_ROOT / "artifacts" / "external_tools"
 RULE_ROOT = PACKAGE_ROOT / "rules"
+CONFIG_ROOT = PACKAGE_ROOT / "config"
+MUTATION_OPERATORS_CONFIG = CONFIG_ROOT / "mutation_operators.yaml"
+REPORT_CLASSIFICATION_CONFIG = CONFIG_ROOT / "robot_report_classification.yaml"
+REPORT_CUSTOM_PROFILE = CONFIG_ROOT / "robot_report_profile.txt"
+PREREGISTRATION_CONFIG = CONFIG_ROOT / "preregistration.yaml"
 
 REQUIRED_RULES = (
     "ro1_invalid_property",
@@ -54,49 +70,185 @@ REQUIRED_RULES = (
     "ro1_filler_namespace",
 )
 
-# The pre-registered fault-injection matrix. ``detector`` names the check that
-# is expected to reject the mutant; every other check is allowed to stay quiet.
-MUTATION_MATRIX: tuple[dict[str, str], ...] = (
-    {
-        "name": "wrong_property",
-        "defect": "restriction asserted on a predicate outside the registered pair",
-        "detector": "robot_verify",
-        "rule": "ro1_invalid_property",
-    },
-    {
-        "name": "missing_filler",
-        "defect": "restriction left without an owl:someValuesFrom filler",
-        "detector": "signature_oracle",
-        "violation": "filler_cardinality",
-    },
-    {
-        "name": "malformed_iri",
-        "defect": "filler written as a relative reference that leaves the PCA RDL namespace",
-        "detector": "robot_verify",
-        "rule": "ro1_filler_namespace",
-    },
-    {
-        "name": "wrong_filler_category",
-        "defect": "activity URI used as the filler of a hasQuality restriction",
-        "detector": "signature_oracle",
-        "violation": "predicate_filler_signature",
-    },
-    {
-        "name": "unsatisfiable_class",
-        "defect": "generated class made disjoint with itself",
-        "detector": "hermit",
-    },
-)
+
+def load_mutation_matrix() -> tuple[dict[str, Any], ...]:
+    """Read the registered fault-injection matrix from ``mutation_operators.yaml``.
+
+    W3: the matrix is a data file, not a Python literal, so adding an operator
+    is a config change. ``detector`` names the check expected to reject the
+    mutant; every other check is allowed to stay quiet. ``rule_or_violation``
+    is remapped to the ``rule``/``violation`` key each detector branch in
+    ``_evaluate_mutation`` already expects.
+    """
+    config = load_json_config(MUTATION_OPERATORS_CONFIG)
+    matrix = []
+    for operator in config["operators"]:
+        spec = {
+            "name": operator["id"],
+            "defect": operator["defect"],
+            "detector": operator["detector"],
+        }
+        key = {"robot_verify": "rule", "signature_oracle": "violation"}.get(operator["detector"])
+        if key is not None:
+            spec[key] = operator["rule_or_violation"]
+        matrix.append(spec)
+    return tuple(matrix)
 
 
-def _sample_by_seed(cases, sample_limit: int | None = None):
-    """Pick one case per seed, spread deterministically across the class list.
+MUTATION_MATRIX: tuple[dict[str, str], ...] = load_mutation_matrix()
+
+
+def load_report_classification() -> dict[str, dict[str, Any]]:
+    """W1: the registered {check_name: {default_level, category, rationale}} table."""
+    config = load_json_config(REPORT_CLASSIFICATION_CONFIG)
+    return {entry["check"]: entry for entry in config["checks"]}
+
+
+def classify_report_findings(
+    counts: dict[str, int], classification: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    """W1: turn a raw per-check finding count into a registered classification.
+
+    Principle 3 (unknown input fails the study): a check name absent from the
+    registered table is reported as unclassified rather than silently ignored
+    or silently counted as in-scope.
+    """
+    by_category: dict[str, int] = {}
+    unclassified: list[str] = []
+    in_scope_findings = 0
+    for check_name, count in counts.items():
+        entry = classification.get(check_name)
+        if entry is None:
+            unclassified.append(check_name)
+            continue
+        category = entry["category"]
+        by_category[category] = by_category.get(category, 0) + count
+        if category == "in_scope":
+            in_scope_findings += count
+    return {
+        "total_findings": sum(counts.values()),
+        "findings_by_category": by_category,
+        "in_scope_findings": in_scope_findings,
+        "unclassified_checks": sorted(unclassified),
+    }
+
+
+def load_oops_dispositions() -> dict[str, dict[str, Any]]:
+    """W2: the registered {pitfall_code: {disposition, justification, citation}} table."""
+    config = load_json_config(PREREGISTRATION_CONFIG)
+    study = next(item for item in config["studies"] if item["id"] == "E-RO1")
+    return {entry["code"]: entry for entry in study["oops_pitfall_dispositions"]}
+
+
+def classify_oops_pitfalls(
+    codes: list[str], dispositions: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    """W2: attach the registered disposition to each pitfall OOPS! reported.
+
+    Principle 3: an observed pitfall with no registered disposition, or one
+    registered ``in_scope`` (a defect class this study tests for) or
+    ``absent_by_construction`` (a positively wrong construct the registered
+    grammar never emits under any code path -- its presence would mean the
+    generator emitted something entirely outside its registered shape), is a
+    candidate RO1 defect and must not be waved through as diagnostic noise.
+    ``diagnostic_packaging`` and ``diagnostic_isolated_scan_artifact`` are the
+    only dispositions that do not fail the study.
+    """
+    dispositioned = []
+    unregistered: list[str] = []
+    in_scope: list[str] = []
+    absent_by_construction: list[str] = []
+    for code in codes:
+        entry = dispositions.get(code)
+        if entry is None:
+            unregistered.append(code)
+            continue
+        dispositioned.append(entry)
+        if entry["disposition"] == "in_scope":
+            in_scope.append(code)
+        elif entry["disposition"] == "absent_by_construction":
+            absent_by_construction.append(code)
+    return {
+        "pitfalls": dispositioned,
+        "unregistered_pitfalls": sorted(set(unregistered)),
+        "in_scope_pitfalls": sorted(set(in_scope)),
+        "absent_by_construction_pitfalls": sorted(set(absent_by_construction)),
+    }
+
+
+def write_mutation_coverage_csv(path: Path) -> dict[str, Any]:
+    """W3: two-way operator<->pitfall coverage tables, from the registered config.
+
+    Returns the summary counters ``ro1_external_tool_checks.execute`` needs;
+    the CSV itself is the artefact §7 point 4 of the implementation plan asks
+    for.
+    """
+    config = load_json_config(MUTATION_OPERATORS_CONFIG)
+    operators = config["operators"]
+    pitfalls = config["catalogue_coverage"]["pitfalls"]
+    pitfall_names = load_oops_dispositions()
+
+    operators_without_counterpart = [op["id"] for op in operators if op.get("catalogue_pitfall") is None]
+    status_counts: dict[str, int] = {}
+    for pitfall in pitfalls:
+        status_counts[pitfall["status"]] = status_counts.get(pitfall["status"], 0) + 1
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["table", "key", "value", "detail"])
+        writer.writerow(["operators_to_pitfalls", "", "", ""])
+        for operator in operators:
+            pitfall_code = operator.get("catalogue_pitfall")
+            if pitfall_code is None:
+                writer.writerow(
+                    ["operators_to_pitfalls", operator["id"], "no catalogue counterpart",
+                     operator.get("catalogue_note", "")]
+                )
+            else:
+                name = pitfall_names.get(pitfall_code, {}).get("name", "")
+                writer.writerow(
+                    ["operators_to_pitfalls", operator["id"], pitfall_code, name]
+                )
+        writer.writerow(["pitfalls_to_operators", "", "", ""])
+        operators_by_pitfall: dict[str, list[str]] = {}
+        for operator in operators:
+            code = operator.get("catalogue_pitfall")
+            if code is not None:
+                operators_by_pitfall.setdefault(code, []).append(operator["id"])
+        for pitfall in sorted(pitfalls, key=lambda item: item["code"]):
+            code = pitfall["code"]
+            name = pitfall_names.get(code, {}).get("name", "")
+            mapped = ", ".join(operators_by_pitfall.get(code, [])) or "(none)"
+            writer.writerow(["pitfalls_to_operators", code, pitfall["status"], f"{name} -> {mapped}"])
+
+    return {
+        "catalogue_pitfalls_total": len(pitfalls),
+        "catalogue_pitfalls_injectable": status_counts.get("injectable", 0),
+        "catalogue_pitfalls_observable_only": status_counts.get("observable_only", 0),
+        "catalogue_pitfalls_not_expressible": status_counts.get("not_expressible", 0),
+        "operators_without_catalogue_counterpart": len(operators_without_counterpart),
+    }
+
+
+# Registered in preregistration.yaml's sample_tier_runtime_and_size decision:
+# n=30 (two cases per registered seed), raised from the plan's default of one
+# per seed after measuring real per-case runtime on the pinned jar.
+SAMPLE_CASES_PER_SEED = 2
+
+
+def _sample_by_seed(cases, sample_limit: int | None = None, *, per_seed: int = SAMPLE_CASES_PER_SEED):
+    """Pick ``per_seed`` cases per seed, spread deterministically across the
+    class list.
 
     The manifest is ordered seed-major with the classes in a fixed order, so
-    taking the first case of each seed would test the same equipment class
-    fifteen times. The k-th seed therefore contributes the class at position
-    ``k * n / seeds``, which keeps the sample deterministic and reproducible
-    while spreading it over the 234 registered classes.
+    taking the first ``per_seed`` cases of each seed would test the same
+    handful of equipment classes in every seed. Instead, the registered seeds
+    and their per-seed picks are flattened into one combined index (seed-major,
+    pick-minor) and spread evenly over the 234-class group with
+    ``combined * n // (seeds * per_seed)``, which keeps the sample
+    deterministic and reproducible while covering distinct classes both across
+    seeds and within a seed's own two picks.
     """
     groups: dict[int, list] = {}
     order: list[int] = []
@@ -105,11 +257,13 @@ def _sample_by_seed(cases, sample_limit: int | None = None):
             groups[case.seed] = []
             order.append(case.seed)
         groups[case.seed].append(case)
-    total = len(order)
+    total_positions = len(order) * per_seed
     selected = []
-    for position, seed in enumerate(order):
+    for seed_index, seed in enumerate(order):
         group = groups[seed]
-        selected.append(group[(position * len(group)) // total])
+        for pick_index in range(per_seed):
+            combined = seed_index * per_seed + pick_index
+            selected.append(group[(combined * len(group)) // total_positions])
     return selected[:sample_limit] if sample_limit is not None else selected
 
 
@@ -146,6 +300,122 @@ def _signature_oracle(path: Path, population) -> dict[str, Any]:
     }
 
 
+def _evaluate_w5_w6_w7(
+    *, generated: Path, case_root: Path, baseline: dict[str, Any], class_uri: str
+) -> dict[str, Any]:
+    """W5 (ELK/HermiT differential), W6 (`robot diff` as a second comparison
+    oracle) and W7 (`reduce` and the inferred-equivalence guard) for one
+    sampled baseline. Reuses the merge/reason/convert already produced by
+    ``run_robot_pipeline`` rather than repeating any of those steps."""
+    baseline_dir = case_root / "baseline"
+    merged = baseline_dir / "merged.owl"
+    converted = baseline_dir / "generated.rdf"
+    result: dict[str, Any] = {}
+
+    # W6: robot diff cross-checks the one pair rdflib already compares on the
+    # sample tier (the conversion round trip). The plan's second pair ("pre-
+    # versus post-replacement graphs") has no sample-tier rdflib counterpart in
+    # this codebase -- the closest analogue, the sentinel digest check in
+    # ro1_all_class_roundtrip.py, runs at the full 3,510-case tier, where an
+    # added JVM launch per case would violate the plan's own tiering
+    # discipline. That discrepancy is registered in preregistration.yaml
+    # rather than silently adding a mismatched or overly expensive pair.
+    conversion_diff: dict[str, Any] = {"status": "not_run"}
+    if converted.is_file():
+        try:
+            original_graph, converted_graph = normalized_conversion_graphs(generated, converted)
+            normalized_dir = case_root / "diff_normalized"
+            normalized_dir.mkdir(parents=True, exist_ok=True)
+            left = normalized_dir / "original_normalized.ttl"
+            right = normalized_dir / "converted_normalized.ttl"
+            original_graph.serialize(destination=left, format="turtle")
+            converted_graph.serialize(destination=right, format="turtle")
+            conversion_diff = run_robot_diff(
+                left=left, right=right, output_path=case_root / "diff_conversion.txt"
+            )
+        except Exception as exc:
+            conversion_diff = {
+                "status": "tool_error",
+                "identical": None,
+                "detail": f"{type(exc).__name__}: {exc}",
+            }
+    conversion_isomorphic = baseline.get("conversion_isomorphic")
+    conversion_diff_ran = conversion_diff.get("status") in {"identical", "different"}
+    result["conversion_diff"] = conversion_diff
+    result["conversion_diff_agrees_with_rdflib"] = (
+        (conversion_diff.get("identical") is conversion_isomorphic)
+        if conversion_diff_ran and conversion_isomorphic is not None
+        else None
+    )
+
+    # W7: reduce never reports what it removed, so a second robot diff between
+    # the pre- and post-reduce files is how the redundant-axiom count is read.
+    reduce_result: dict[str, Any] = {"status": "not_run"}
+    reduce_diff: dict[str, Any] = {"status": "not_run"}
+    redundant_axioms = None
+    if merged.is_file():
+        reduce_result = run_robot_reduce(source=merged, output_path=baseline_dir / "reduced.owl")
+        if reduce_result["status"] == "complete":
+            reduce_diff = run_robot_diff(
+                left=merged,
+                right=baseline_dir / "reduced.owl",
+                output_path=case_root / "diff_reduce.txt",
+            )
+            if reduce_diff["status"] == "identical":
+                redundant_axioms = 0
+            elif reduce_diff["status"] == "different":
+                redundant_axioms = reduce_diff["left_only_axioms"]
+    result["reduce"] = reduce_result
+    result["reduce_diff"] = reduce_diff
+    result["redundant_axioms"] = redundant_axioms
+
+    # W7: distinguish an equivalence-guard rejection from any other reasoning
+    # rejection using ROBOT's own, empirically-confirmed error text.
+    reasoning_detail = baseline.get("reasoning", {}).get("detail")
+    result["inferred_equivalence_violation"] = is_equivalent_class_guard_violation(reasoning_detail)
+
+    # W5: ELK/HermiT differential. The merged closure is pre-filtered to the
+    # OWL 2 EL fragment both profiles are complete for (see
+    # filter_to_el_profile's docstring for why a raw diff over the unfiltered
+    # closure would produce false disagreements), then ELK and a second,
+    # comparison-only HermiT run reason over the identical filtered input, and
+    # a single literal robot diff decides agreement -- a real, unrestricted
+    # axiom diff rather than a restriction-shape extraction.
+    el_filter: dict[str, Any] = {"status": "not_run"}
+    elk_result: dict[str, Any] = {"status": "not_run"}
+    hermit_comparison_result: dict[str, Any] = {"status": "not_run"}
+    reasoner_diff: dict[str, Any] = {"status": "not_run"}
+    reasoner_agreement = None
+    if merged.is_file():
+        el_filtered = baseline_dir / "merged_el.owl"
+        el_filter = filter_to_el_profile(merged, el_filtered)
+        if el_filter["status"] == "complete":
+            elk_result = run_elk_reasoning(merged=el_filtered, output_dir=baseline_dir)
+            hermit_comparison_result = run_hermit_reason_only(
+                source=el_filtered, output_path=baseline_dir / "reasoned_hermit_el.owl"
+            )
+            if elk_result["status"] == "complete" and hermit_comparison_result["status"] == "complete":
+                reasoner_diff = run_robot_diff(
+                    left=baseline_dir / "reasoned_elk.owl",
+                    right=baseline_dir / "reasoned_hermit_el.owl",
+                    output_path=case_root / "diff_reasoners.txt",
+                )
+                if reasoner_diff["status"] in {"identical", "different"}:
+                    reasoner_agreement = reasoner_diff["status"] == "identical"
+    result["el_filter"] = el_filter
+    result["elk"] = elk_result
+    result["hermit_comparison"] = hermit_comparison_result
+    result["reasoner_diff"] = reasoner_diff
+    result["reasoner_agreement"] = reasoner_agreement
+    # elk_axioms_skipped: retained under its registered name, but now counts
+    # the owl:allValuesFrom restrictions filter_to_el_profile removed before
+    # ELK ever saw the ontology, rather than axioms ELK silently carried
+    # through (see preregistration.yaml's elk_profile_mismatch decision).
+    result["elk_axioms_skipped"] = el_filter.get("axioms_removed")
+
+    return result
+
+
 def _evaluate_mutation(
     spec: dict[str, str],
     *,
@@ -168,7 +438,8 @@ def _evaluate_mutation(
             generated,
             case_root / "mutations" / f"{name}.ttl",
             name,
-            replacement_uri=case.activities[0].uri if name == "wrong_filler_category" else None,
+            case=case,
+            population=population,
         )
     except Ro1Error as error:
         record.update(status="incomplete", detected=None, error=str(error))
@@ -205,6 +476,15 @@ def _evaluate_mutation(
         else:
             record.update(status="not_detected", detected=False)
     elif spec["detector"] == "signature_oracle":
+        # No robot_verify call here: the four SPARQL rules run on the module
+        # alone, which carries no class hierarchy, so they cannot decide any
+        # of this detector's violation types and a run would only add JVM
+        # overhead without informing the verdict. With the full 30-operator
+        # enumeration (28 of which use this detector), running verify "for
+        # completeness" on every one would multiply the sample-tier's JVM
+        # launches several times over for data that was never read; see
+        # preregistration.yaml's sample_tier_runtime_and_size decision, which
+        # is registered against the runtime this omission produces.
         oracle = record["signature_oracle"]
         if oracle["status"] == "parse_rejected":
             record.update(status="detected", detected=True, detection_route="input_rejected_by_loader")
@@ -212,13 +492,6 @@ def _evaluate_mutation(
             record.update(status="detected", detected=True)
         else:
             record.update(status="not_detected", detected=False)
-        # The SPARQL rules run on the module alone, which carries no class
-        # hierarchy, so they cannot decide filler category. Recorded for
-        # completeness, not used for the verdict.
-        record["verify"] = run_robot_verify(
-            source=mutant, rules=rules, output_dir=case_root / f"verify_{name}"
-        )
-        record["triggered_rules"] = record["verify"].get("triggered_rules") or []
     else:  # hermit
         reasoning = run_hermit_reasoning(
             source=mutant,
@@ -251,6 +524,10 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
     if missing:
         raise Ro1Error(f"RO1 ROBOT verification rules are missing: {', '.join(missing)}")
 
+    report_classification = load_report_classification()
+    oops_dispositions = load_oops_dispositions()
+    mutation_coverage_metrics = write_mutation_coverage_csv(OUTPUT_ROOT / "mutation_coverage.csv")
+
     observations: list[dict[str, Any]] = []
     for index, case in enumerate(samples, 1):
         generated = GENERATED_ROOT / f"{case.case_id}.ttl"
@@ -275,12 +552,39 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
             class_uri=case.class_uri,
             expected=expected_restrictions(case),
         )
+        w5_w6_w7 = _evaluate_w5_w6_w7(
+            generated=generated,
+            case_root=case_root,
+            baseline=baseline,
+            class_uri=case.class_uri,
+        )
         report_path = case_root / "baseline" / "report.tsv"
         report_finding_count = (
             max(0, len(report_path.read_text(encoding="utf-8").splitlines()) - 1)
             if report_path.is_file()
             else None
         )
+        report_classified = (
+            classify_report_findings(parse_robot_report_tsv(report_path), report_classification)
+            if report_path.is_file()
+            else None
+        )
+        report_custom_profile = None
+        if report_path.is_file():
+            custom = run_robot_report(
+                source=case_root / "baseline" / "merged.owl",
+                output_path=case_root / "baseline" / "report_custom_profile.tsv",
+                profile=REPORT_CUSTOM_PROFILE,
+            )
+            custom_classified = classify_report_findings(custom["counts"], report_classification)
+            report_custom_profile = {
+                "status": custom["status"],
+                "in_scope_findings": custom_classified["in_scope_findings"],
+                "agrees_with_default_profile": (
+                    custom["status"] == "complete"
+                    and custom_classified["in_scope_findings"] == report_classified["in_scope_findings"]
+                ),
+            }
         mutations = {
             spec["name"]: _evaluate_mutation(
                 spec,
@@ -294,13 +598,18 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
             for spec in MUTATION_MATRIX
         }
         oops = scan_oops(generated, case_root / "oops_response.xml")
+        oops_classified = classify_oops_pitfalls(oops.get("pitfall_codes") or [], oops_dispositions)
         record.update(
             status="complete",
             baseline=baseline,
             baseline_reasoning=reasoning,
             robot_report_finding_count=report_finding_count,
+            robot_report_classified=report_classified,
+            robot_report_custom_profile=report_custom_profile,
             mutations=mutations,
             oops=oops,
+            oops_classified=oops_classified,
+            w5_w6_w7=w5_w6_w7,
         )
         observations.append(record)
         print(f"RO1 external tools: {index}/{len(samples)}")
@@ -353,6 +662,108 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
         for item in observations
     )
 
+    # W1: per-check classification of ROBOT `report` findings.
+    report_findings_by_category: dict[str, int] = {}
+    report_unclassified_checks: set[str] = set()
+    report_in_scope_findings = 0
+    custom_profile_ran = 0
+    custom_profile_agreeing = 0
+    for item in observations:
+        classified = item.get("robot_report_classified")
+        if classified is None:
+            continue
+        for category, subtotal in classified["findings_by_category"].items():
+            report_findings_by_category[category] = report_findings_by_category.get(category, 0) + subtotal
+        report_unclassified_checks.update(classified["unclassified_checks"])
+        report_in_scope_findings += classified["in_scope_findings"]
+        custom_profile = item.get("robot_report_custom_profile")
+        if custom_profile is not None and custom_profile["status"] == "complete":
+            custom_profile_ran += 1
+            if custom_profile["agrees_with_default_profile"]:
+                custom_profile_agreeing += 1
+
+    # W2: registered disposition of every OOPS! pitfall observed on a baseline.
+    oops_pitfalls_observed: set[str] = set()
+    oops_unregistered_pitfalls: set[str] = set()
+    oops_in_scope_pitfalls: set[str] = set()
+    oops_absent_by_construction_pitfalls: set[str] = set()
+    for item in observations:
+        classified = item.get("oops_classified")
+        if classified is None:
+            continue
+        oops_pitfalls_observed.update(entry["code"] for entry in classified["pitfalls"])
+        oops_unregistered_pitfalls.update(classified["unregistered_pitfalls"])
+        oops_in_scope_pitfalls.update(classified["in_scope_pitfalls"])
+        oops_absent_by_construction_pitfalls.update(classified["absent_by_construction_pitfalls"])
+
+    # Principle 3 (unknown input fails the study): an unclassified ROBOT check
+    # or an unregistered OOPS! pitfall is a registration gap, not a tool
+    # hiccup, so it is never folded into the ordinary "pending" path below.
+    registration_gap = bool(report_unclassified_checks) or bool(oops_unregistered_pitfalls)
+    in_scope_defect_observed = (
+        report_in_scope_findings > 0
+        or bool(oops_in_scope_pitfalls)
+        or bool(oops_absent_by_construction_pitfalls)
+    )
+
+    # W5/W6/W7 aggregation.
+    def w567(item: dict[str, Any]) -> dict[str, Any]:
+        return item.get("w5_w6_w7") or {}
+
+    complete_observations = [item for item in observations if item.get("status") == "complete"]
+    robot_diff_compared = sum(
+        1 for item in complete_observations
+        if w567(item).get("conversion_diff", {}).get("status") in {"identical", "different"}
+    )
+    robot_diff_agreeing = sum(
+        1 for item in complete_observations
+        if w567(item).get("conversion_diff_agrees_with_rdflib") is True
+    )
+    robot_diff_disagreements = sum(
+        1 for item in complete_observations
+        if w567(item).get("conversion_diff_agrees_with_rdflib") is False
+    )
+    reduce_ran = sum(1 for item in complete_observations if w567(item).get("reduce", {}).get("status") == "complete")
+    reduce_redundant_total = sum(
+        w567(item).get("redundant_axioms") or 0
+        for item in complete_observations
+        if w567(item).get("redundant_axioms") is not None
+    )
+    inferred_equivalence_violations = sum(
+        1 for item in complete_observations if w567(item).get("inferred_equivalence_violation") is True
+    )
+    elk_ran = sum(1 for item in complete_observations if w567(item).get("elk", {}).get("status") == "complete")
+    reasoner_compared = sum(
+        1 for item in complete_observations if w567(item).get("reasoner_agreement") is not None
+    )
+    reasoner_agreeing = sum(
+        1 for item in complete_observations if w567(item).get("reasoner_agreement") is True
+    )
+    reasoner_divergences_unexpected = sum(
+        1 for item in complete_observations if w567(item).get("reasoner_agreement") is False
+    )
+    elk_axioms_skipped_total = sum(
+        w567(item).get("elk_axioms_skipped") or 0
+        for item in complete_observations
+        if w567(item).get("elk_axioms_skipped") is not None
+    )
+    w567_defect_observed = (
+        robot_diff_disagreements > 0
+        or reduce_redundant_total > 0
+        or inferred_equivalence_violations > 0
+        or reasoner_divergences_unexpected > 0
+    )
+    w567_incomplete = any(
+        w567(item).get("conversion_diff", {}).get("status") == "incomplete"
+        or w567(item).get("reduce", {}).get("status") == "incomplete"
+        or w567(item).get("reduce_diff", {}).get("status") == "incomplete"
+        or w567(item).get("el_filter", {}).get("status") == "incomplete"
+        or w567(item).get("elk", {}).get("status") == "incomplete"
+        or w567(item).get("hermit_comparison", {}).get("status") == "incomplete"
+        or w567(item).get("reasoner_diff", {}).get("status") == "incomplete"
+        for item in complete_observations
+    )
+
     tool_incomplete = (
         any(item.get("status") == "incomplete" for item in observations)
         or any(
@@ -365,24 +776,33 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
             if item.get("status") == "complete"
         )
         or mutation_incomplete > 0
+        or w567_incomplete
     )
-    full_sample = len(samples) == len(seeds)
+    full_sample = len(samples) == len(seeds) * SAMPLE_CASES_PER_SEED
     core_pass = (
         bool(samples)
         and baseline_complete == len(samples)
         and hermit_consistent == len(samples)
         and verify_clean == len(samples)
         and all(value == len(samples) for value in detected.values())
+        and not in_scope_defect_observed
+        and not w567_defect_observed
+        and custom_profile_ran > 0
+        and custom_profile_agreeing == custom_profile_ran
+        and reduce_ran > 0
+        and elk_ran > 0
     )
     verdict = (
-        "supported"
+        "not_supported"
+        if registration_gap
+        else "supported"
         if full_sample and core_pass
         else "pending"
         if tool_incomplete or not full_sample
         else "not_supported"
     )
     metrics = {
-        "registered_seed_sample": len(seeds),
+        "registered_seed_sample": len(seeds) * SAMPLE_CASES_PER_SEED,
         "executed_sample": len(samples),
         "robot_baseline_complete_and_isomorphic": baseline_complete,
         "robot_verify_clean_baselines": verify_clean,
@@ -390,11 +810,11 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
         "hermit_entailment_recall_one": entailment_recall_one,
         "baseline_unsatisfiable_named_class_count": baseline_unsatisfiable_named_classes,
         "registered_mutations": len(MUTATION_MATRIX),
-        "wrong_property_mutations_detected": detected["wrong_property"],
-        "missing_filler_mutations_detected": detected["missing_filler"],
-        "malformed_iri_mutations_detected": detected["malformed_iri"],
-        "wrong_filler_category_mutations_detected": detected["wrong_filler_category"],
-        "hermit_unsatisfiable_mutations_detected": detected["unsatisfiable_class"],
+        "mutation_detected_by_operator": detected,
+        "mutation_operators_fully_detected": sum(
+            1 for spec in MUTATION_MATRIX if detected[spec["name"]] == len(samples)
+        ),
+        "hermit_unsatisfiable_mutations_detected": detected.get("unsatisfiable_class"),
         "mutation_controls_incomplete": mutation_incomplete,
         "rule_attributions_exclusive": exclusive_attribution,
         "rule_attributions_expected": rule_detector_count * len(samples),
@@ -403,6 +823,27 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
         "robot_report_finding_count": sum(
             item.get("robot_report_finding_count") or 0 for item in observations
         ),
+        "robot_report_findings_by_category": report_findings_by_category,
+        "robot_report_in_scope_findings": report_in_scope_findings,
+        "robot_report_unclassified_checks": sorted(report_unclassified_checks),
+        "robot_report_custom_profile_ran": custom_profile_ran,
+        "robot_report_custom_profile_agreeing": custom_profile_agreeing,
+        "oops_pitfalls_observed": sorted(oops_pitfalls_observed),
+        "oops_pitfalls_unregistered": sorted(oops_unregistered_pitfalls),
+        "oops_in_scope_pitfalls": sorted(oops_in_scope_pitfalls),
+        "oops_absent_by_construction_pitfalls": sorted(oops_absent_by_construction_pitfalls),
+        **mutation_coverage_metrics,
+        "robot_diff_compared": robot_diff_compared,
+        "robot_diff_agreeing_with_rdflib": robot_diff_agreeing,
+        "robot_diff_disagreements": robot_diff_disagreements,
+        "reduce_ran": reduce_ran,
+        "reduce_redundant_axioms": reduce_redundant_total,
+        "inferred_equivalence_violations": inferred_equivalence_violations,
+        "elk_ran": elk_ran,
+        "reasoner_agreement_rate": (reasoner_agreeing / reasoner_compared) if reasoner_compared else None,
+        "reasoner_divergences_expected": 0,
+        "reasoner_divergences_unexpected": reasoner_divergences_unexpected,
+        "elk_axioms_skipped": elk_axioms_skipped_total,
     }
     write_evidence(
         OUTPUT_ROOT / "external_tools.json",
@@ -418,11 +859,15 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
         seeds=seeds,
         limitations=[
             "ROBOT/HermiT receive import-free copies of the pinned files so mutable remote imports cannot change the registered input set; removed import IRIs are recorded below.",
-            "OOPS! findings are diagnostic and require manual disposition.",
+            "Every OOPS! pitfall carries a registered disposition (diagnostic_packaging, diagnostic_isolated_scan_artifact, absent_by_construction or in_scope), cited against the OOPS! catalogue paper and, where relevant, whether the pitfall is one of the 32 the tool automates; an observed pitfall with no registered disposition, or a registered in_scope or absent_by_construction disposition, fails the study rather than being waved through as diagnostic noise. Three of the four in_scope pitfalls (P14, P16, P23) are not automated by OOPS! at all (confirmed empirically for P14 by submitting a real allValuesFrom-misusing mutant to the live service), so RO1's actual protection against those defect classes is the mutation-operator matrix (W3), not the OOPS! scan.",
             "HermiT is invoked through the pinned ROBOT workflow; the workflow result and the reasoner result are recorded separately.",
-            "External-tool checks use one registered output per seed rather than all inexpensive cases.",
+            "External-tool checks use two registered outputs per seed rather than all inexpensive cases.",
             "The SPARQL rules read the generated module in isolation, so filler-category defects are caught by the independent signature oracle rather than by ROBOT verify.",
-            "Mutation controls establish sensitivity to the injected defect classes only; they are not an estimate of the defect rate in unseen implementations.",
+            "Mutation controls are a full single-fault enumeration over the registered four-triple restriction shape (14 fault kinds, each applied once to the hasQuality restriction and once to the participantIn restriction) plus 2 class-level operators, 30 operators in total; this establishes sensitivity to that registered set and its catalogue mapping, not an estimate of the defect rate in unseen implementations. The mapping only reaches 4 of the 40 published pitfalls (P14, P16, P23, P40) as expressible in this generator's single-restriction grammar (see mutation_coverage.csv); perturbations that are provably semantically identical to the unmutated module (blank-node relabelling, triple reordering, CURIE-vs-full-IRI choice, or duplicating an already-asserted restriction) are excluded from the operator set rather than run and treated as coincidental non-survivors (see mutation_operators.yaml's excluded_as_equivalent table).",
+            "ROBOT `report` findings are classified against a registered per-check table (in_scope / packaging / reference_data / not_applicable) derived from the pinned jar's own report_queries and default profile; only in_scope findings are candidate RO1 defects, and an unclassified check name fails the study.",
+            "`robot diff` cross-checks only the conversion round trip rdflib already compares on the sample tier; a second, registered pair was not available at this tier (see preregistration.yaml's W6 note), so `robot_diff_compared` counts that one pair per case.",
+            "`reduce` never reports what it removed, so `reduce_redundant_axioms` is read from a second `robot diff` between the pre- and post-reduce merged ontology.",
+            "The ELK/HermiT comparison pre-filters the merged closure to the OWL 2 EL fragment (removing owl:allValuesFrom restrictions, the only non-EL construct found in the pinned reference ontologies) before either reasoner runs, because ELK silently carries non-EL axioms through without a skipped-axiom warning; both reasoners then materialise only entailed subclass axioms over the identical filtered input, and a single robot diff decides agreement.",
         ],
     )
     return metrics, verdict

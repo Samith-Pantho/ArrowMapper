@@ -18,7 +18,10 @@ sys.path.insert(0, str(EVALUATION_ROOT))
 from validation.common.ro1 import (
     EXPECTED_POPULATION,
     HAS_QUALITY,
+    LIS,
     PARTICIPANT_IN,
+    OntologyTerm,
+    TemplateCase,
     build_registered_cases,
     evaluate_generated_graph,
     expected_graph,
@@ -28,15 +31,28 @@ from validation.common.ro1 import (
     registered_seed_book,
     structural_violations,
 )
+from validation.common.ro1_template_oracle import (
+    build_seed_template,
+    compare_case_against_template,
+)
 from validation.common.ro1_api import Ro1ApiClient, validate_graphdb_url
 from validation.common.ro1_tools import (
     compare_robot_conversion,
     inspect_reasoned_graph,
+    is_equivalent_class_guard_violation,
+    load_json_config,
     mutate_turtle,
+    parse_robot_report_tsv,
     robot_command,
+    run_elk_reasoning,
+    run_hermit_reason_only,
+    run_robot_diff,
     run_robot_pipeline,
+    run_robot_reduce,
     scan_oops,
 )
+
+FIXTURES_ROOT = PACKAGE_ROOT / "tests" / "fixtures"
 
 
 class Ro1PopulationTests(unittest.TestCase):
@@ -81,6 +97,13 @@ class Ro1PopulationTests(unittest.TestCase):
 
 
 class Ro1MutationTests(unittest.TestCase):
+    """W3: one local (no-JVM) test per fault kind in the full single-fault
+    enumeration, run against both restriction slots via subTest. Each asserts
+    both that the graph was perturbed exactly as the operator's registered
+    defect describes and that the independent signature oracle's structural
+    check the operator names actually fires -- the same shadow-verification
+    style the original five-operator tests used."""
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.population, _ = load_population(REPO_ROOT)
@@ -91,98 +114,251 @@ class Ro1MutationTests(unittest.TestCase):
         shutil.rmtree(WORK_ROOT, ignore_errors=True)
         WORK_ROOT.mkdir(parents=True)
         self.source = WORK_ROOT / "source.ttl"
-        expected_graph(self.case).serialize(destination=self.source, format="turtle")
+        graph = expected_graph(self.case)
+        # The malformed_property_iri_*/malformed_filler_iri_* mutations splice
+        # the serialised text at a literal "owl:onProperty lis:hasQuality"
+        # marker, matching ArrowMapper's own writer (see the real
+        # tests/fixtures generated/*.ttl); binding the same prefix here makes
+        # this independently-built fixture serialise the same way, instead of
+        # rdflib's default full-IRI form for an unbound namespace.
+        graph.bind("lis", LIS)
+        graph.serialize(destination=self.source, format="turtle")
 
     def tearDown(self) -> None:
         shutil.rmtree(WORK_ROOT, ignore_errors=True)
 
-    def test_wrong_property_mutation_is_detected_locally(self) -> None:
-        target = mutate_turtle(self.source, WORK_ROOT / "wrong.ttl", "wrong_property")
-        result = evaluate_generated_graph(self.case, parse_turtle(target.read_bytes()), self.population)
-        self.assertFalse(result["pass"])
-        self.assertTrue(
-            any(item["type"] == "predicate_filler_signature" for item in result["structural_violations"])
-        )
-
-    def test_missing_filler_mutation_is_detected_locally(self) -> None:
-        from rdflib.namespace import OWL
-
-        target = mutate_turtle(self.source, WORK_ROOT / "missing.ttl", "missing_filler")
-        mutated = parse_turtle(target.read_bytes())
-        violations = structural_violations(
-            mutated,
-            equipment_uris={term.uri for term in self.population.equipment_classes},
-            quality_uris={term.uri for term in self.population.qualities},
-            activity_uris={term.uri for term in self.population.activities},
-        )
-        self.assertTrue(any(item["type"] == "filler_cardinality" for item in violations))
-        properties = set(mutated.objects(None, OWL.onProperty))
-        self.assertTrue(
-            any(
-                all(
-                    mutated.value(restriction, OWL.someValuesFrom) is None
-                    for restriction in mutated.subjects(OWL.onProperty, property_uri)
-                )
-                for property_uri in properties
-            )
-        )
-
-    def test_wrong_filler_category_mutation_targets_the_quality_restriction(self) -> None:
-        """An activity URI in a hasQuality restriction must break the signature."""
-        replacement = self.case.activities[0].uri
-        target = mutate_turtle(
+    def _mutate(self, name: str) -> Path:
+        return mutate_turtle(
             self.source,
-            WORK_ROOT / "category.ttl",
-            "wrong_filler_category",
-            replacement_uri=replacement,
+            WORK_ROOT / f"{name}.ttl",
+            name,
+            case=self.case,
+            population=self.population,
         )
-        mutated = parse_turtle(target.read_bytes())
-        violations = structural_violations(
-            mutated,
+
+    def _violations(self, graph) -> list[dict[str, str]]:
+        return structural_violations(
+            graph,
             equipment_uris={term.uri for term in self.population.equipment_classes},
             quality_uris={term.uri for term in self.population.qualities},
             activity_uris={term.uri for term in self.population.activities},
         )
-        self.assertTrue(
-            any(item["type"] == "predicate_filler_signature" for item in violations),
-            "an activity filler under hasQuality must violate the registered signature",
-        )
+
+    def test_wrong_property_to_unregistered_mutation_is_detected_locally(self) -> None:
+        for slot in ("quality", "activity"):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"wrong_property_to_unregistered_{slot}").read_bytes())
+                self.assertTrue(
+                    any(item["type"] == "predicate_filler_signature" for item in self._violations(mutated))
+                )
+
+    def test_wrong_property_to_other_registered_mutation_is_detected_locally(self) -> None:
         from rdflib import URIRef
         from rdflib.namespace import OWL
 
-        mutated_quality_fillers = {
-            str(filler)
-            for restriction in mutated.subjects(OWL.onProperty, URIRef(HAS_QUALITY))
-            for filler in mutated.objects(restriction, OWL.someValuesFrom)
-        }
-        self.assertIn(replacement, mutated_quality_fillers)
+        for slot, other_property in (("quality", PARTICIPANT_IN), ("activity", HAS_QUALITY)):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"wrong_property_to_other_registered_{slot}").read_bytes())
+                self.assertTrue(
+                    any(item["type"] == "predicate_filler_signature" for item in self._violations(mutated))
+                )
+                self.assertTrue(list(mutated.subjects(OWL.onProperty, URIRef(other_property))))
 
-    def test_wrong_filler_category_mutation_requires_a_replacement(self) -> None:
-        with self.assertRaises(Exception):
-            mutate_turtle(self.source, WORK_ROOT / "category2.ttl", "wrong_filler_category")
+    def test_malformed_property_iri_mutation_leaves_the_registered_predicates(self) -> None:
+        for slot in ("quality", "activity"):
+            with self.subTest(slot=slot):
+                target = self._mutate(f"malformed_property_iri_{slot}")
+                self.assertIn("not a registered property", target.read_text(encoding="utf-8"))
+                try:
+                    mutated = parse_turtle(target.read_bytes())
+                except Exception:
+                    continue  # A strict parser rejecting the document is also detection.
+                from rdflib.namespace import OWL
 
-    def test_malformed_iri_mutation_leaves_the_registered_namespace(self) -> None:
-        """A relative reference either fails to load or resolves outside PCA RDL."""
-        target = mutate_turtle(self.source, WORK_ROOT / "malformed.ttl", "malformed_iri")
-        self.assertIn("not a registered iri", target.read_text(encoding="utf-8"))
-        try:
-            mutated = parse_turtle(target.read_bytes())
-        except Exception:
-            return  # A strict parser rejecting the document is also detection.
+                properties = {str(value) for value in mutated.objects(None, OWL.onProperty)}
+                self.assertTrue(any(value not in (HAS_QUALITY, PARTICIPANT_IN) for value in properties))
+
+    def test_missing_filler_mutation_is_detected_locally(self) -> None:
+        from rdflib import URIRef
         from rdflib.namespace import OWL
 
-        fillers = {str(value) for value in mutated.objects(None, OWL.someValuesFrom)}
-        self.assertTrue(
-            any(
-                not value.startswith("http://rds.posccaesar.org/ontology/plm/rdl/")
-                for value in fillers
-            ),
-            "the mutated filler must not remain inside the registered namespace",
-        )
+        for slot, property_uri in (("quality", HAS_QUALITY), ("activity", PARTICIPANT_IN)):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"missing_filler_{slot}").read_bytes())
+                self.assertTrue(any(item["type"] == "filler_cardinality" for item in self._violations(mutated)))
+                self.assertTrue(
+                    any(
+                        mutated.value(restriction, OWL.someValuesFrom) is None
+                        for restriction in mutated.subjects(OWL.onProperty, URIRef(property_uri))
+                    )
+                )
+
+    def test_wrong_filler_category_mutation_is_detected_locally(self) -> None:
+        from rdflib import URIRef
+        from rdflib.namespace import OWL
+
+        cases = {
+            "quality": (HAS_QUALITY, self.case.activities[0].uri),
+            "activity": (PARTICIPANT_IN, self.case.qualities[0].uri),
+        }
+        for slot, (property_uri, replacement) in cases.items():
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"wrong_filler_category_{slot}").read_bytes())
+                self.assertTrue(
+                    any(item["type"] == "predicate_filler_signature" for item in self._violations(mutated))
+                )
+                fillers = {
+                    str(filler)
+                    for restriction in mutated.subjects(OWL.onProperty, URIRef(property_uri))
+                    for filler in mutated.objects(restriction, OWL.someValuesFrom)
+                }
+                self.assertIn(replacement, fillers)
+
+    def test_malformed_filler_iri_mutation_leaves_the_registered_namespace(self) -> None:
+        for slot in ("quality", "activity"):
+            with self.subTest(slot=slot):
+                target = self._mutate(f"malformed_filler_iri_{slot}")
+                self.assertIn("not a registered iri", target.read_text(encoding="utf-8"))
+                try:
+                    mutated = parse_turtle(target.read_bytes())
+                except Exception:
+                    continue
+                from rdflib.namespace import OWL
+
+                fillers = {str(value) for value in mutated.objects(None, OWL.someValuesFrom)}
+                self.assertTrue(any(not value.startswith(PCA_RDL) for value in fillers))
+
+    def test_wrong_quantifier_mutation_is_detected_locally(self) -> None:
+        from rdflib import URIRef
+        from rdflib.namespace import OWL
+
+        for slot, property_uri in (("quality", HAS_QUALITY), ("activity", PARTICIPANT_IN)):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"wrong_quantifier_{slot}").read_bytes())
+                self.assertTrue(any(item["type"] == "wrong_quantifier" for item in self._violations(mutated)))
+                self.assertTrue(
+                    any(
+                        mutated.value(restriction, OWL.someValuesFrom) is None
+                        and mutated.value(restriction, OWL.allValuesFrom) is not None
+                        for restriction in mutated.subjects(OWL.onProperty, URIRef(property_uri))
+                    )
+                )
+
+    def test_duplicate_filler_mutation_is_detected_locally(self) -> None:
+        from rdflib import URIRef
+        from rdflib.namespace import OWL
+
+        for slot, property_uri in (("quality", HAS_QUALITY), ("activity", PARTICIPANT_IN)):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"duplicate_filler_{slot}").read_bytes())
+                self.assertTrue(any(item["type"] == "filler_cardinality" for item in self._violations(mutated)))
+                restriction = next(mutated.subjects(OWL.onProperty, URIRef(property_uri)))
+                fillers = set(mutated.objects(restriction, OWL.someValuesFrom))
+                self.assertEqual(len(fillers), 2, "the added filler must differ from the registered one")
+
+    def test_duplicate_property_mutation_is_detected_locally(self) -> None:
+        from rdflib import URIRef
+        from rdflib.namespace import OWL
+
+        for slot, property_uri, other_uri in (
+            ("quality", HAS_QUALITY, PARTICIPANT_IN),
+            ("activity", PARTICIPANT_IN, HAS_QUALITY),
+        ):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"duplicate_property_{slot}").read_bytes())
+                self.assertTrue(
+                    any(item["type"] == "on_property_cardinality" for item in self._violations(mutated))
+                )
+                restriction = next(mutated.subjects(OWL.onProperty, URIRef(property_uri)))
+                properties = {str(value) for value in mutated.objects(restriction, OWL.onProperty)}
+                self.assertEqual(properties, {property_uri, other_uri})
+
+    def test_restriction_type_missing_mutation_is_detected_locally(self) -> None:
+        from rdflib import URIRef
+        from rdflib.namespace import OWL, RDF
+
+        for slot, property_uri in (("quality", HAS_QUALITY), ("activity", PARTICIPANT_IN)):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"restriction_type_missing_{slot}").read_bytes())
+                self.assertTrue(
+                    any(item["type"] == "missing_restriction_type" for item in self._violations(mutated))
+                )
+                restriction = next(mutated.subjects(OWL.onProperty, URIRef(property_uri)))
+                self.assertNotIn((restriction, RDF.type, OWL.Restriction), mutated)
+
+    def test_restriction_not_blank_mutation_is_detected_locally(self) -> None:
+        from rdflib import BNode, URIRef
+        from rdflib.namespace import OWL
+
+        for slot, property_uri in (("quality", HAS_QUALITY), ("activity", PARTICIPANT_IN)):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"restriction_not_blank_{slot}").read_bytes())
+                self.assertTrue(
+                    any(item["type"] == "restriction_not_blank_node" for item in self._violations(mutated))
+                )
+                self.assertFalse(
+                    any(isinstance(r, BNode) for r in mutated.subjects(OWL.onProperty, URIRef(property_uri)))
+                )
+
+    def test_subclassof_edge_removed_mutation_is_detected_locally(self) -> None:
+        for slot in ("quality", "activity"):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"subclassof_edge_removed_{slot}").read_bytes())
+                self.assertTrue(any(item["type"] == "orphan_restriction" for item in self._violations(mutated)))
+
+    def test_subclassof_to_equivalentclass_mutation_is_detected_locally(self) -> None:
+        from rdflib.namespace import OWL
+
+        for slot in ("quality", "activity"):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"subclassof_to_equivalentclass_{slot}").read_bytes())
+                self.assertTrue(any(item["type"] == "unexpected_predicate" for item in self._violations(mutated)))
+                self.assertTrue(list(mutated.subjects(OWL.equivalentClass, None)))
+
+    def test_subject_wrong_class_mutation_is_detected_locally(self) -> None:
+        for slot in ("quality", "activity"):
+            with self.subTest(slot=slot):
+                mutated = parse_turtle(self._mutate(f"subject_wrong_class_{slot}").read_bytes())
+                self.assertTrue(any(item["type"] == "subject_signature" for item in self._violations(mutated)))
+
+    def test_unexpected_predicate_added_mutation_is_detected_locally(self) -> None:
+        mutated = parse_turtle(self._mutate("unexpected_predicate_added").read_bytes())
+        self.assertTrue(any(item["type"] == "unexpected_predicate" for item in self._violations(mutated)))
 
     def test_unknown_mutation_is_rejected(self) -> None:
         with self.assertRaises(Exception):
             mutate_turtle(self.source, WORK_ROOT / "nope.ttl", "not_a_registered_mutation")
+
+    def test_every_operator_in_the_config_has_a_local_mutation_test(self) -> None:
+        """Registration-gap guard: a new operator added to mutation_operators.yaml
+        without a corresponding local test above must fail this test rather than
+        silently ship untested."""
+        config = load_json_config(PACKAGE_ROOT / "config" / "mutation_operators.yaml")
+        tested_prefixes = {
+            "wrong_property_to_unregistered",
+            "wrong_property_to_other_registered",
+            "malformed_property_iri",
+            "missing_filler",
+            "wrong_filler_category",
+            "malformed_filler_iri",
+            "wrong_quantifier",
+            "duplicate_filler",
+            "duplicate_property",
+            "restriction_type_missing",
+            "restriction_not_blank",
+            "subclassof_edge_removed",
+            "subclassof_to_equivalentclass",
+            "subject_wrong_class",
+            "unsatisfiable_class",
+            "unexpected_predicate_added",
+        }
+        for operator in config["operators"]:
+            kind = operator["id"]
+            for slot in ("_quality", "_activity"):
+                if kind.endswith(slot):
+                    kind = kind[: -len(slot)]
+                    break
+            self.assertIn(kind, tested_prefixes, f"{operator['id']} has no local mutation test")
 
     def test_reasoned_graph_summary_checks_entailment_and_unsatisfiable_classes(self) -> None:
         reasoned = WORK_ROOT / "reasoned.owl"
@@ -423,15 +599,23 @@ class Ro1EvaluationDesignTests(unittest.TestCase):
         self.assertEqual(set(REQUIRED_RULES) - available, set())
 
     def test_seed_sample_spreads_across_equipment_classes(self) -> None:
-        """One case per seed, and not the same class fifteen times."""
-        from validation.ro1_external_tool_checks import _sample_by_seed
+        """Two cases per seed (registered n=30), and not the same class thirty times."""
+        from validation.ro1_external_tool_checks import SAMPLE_CASES_PER_SEED, _sample_by_seed
 
         population, _ = load_population(REPO_ROOT)
         seeds = registered_seed_book(PACKAGE_ROOT).for_group("ro1")
         cases = build_registered_cases(population, seeds)
         sample = _sample_by_seed(cases)
-        self.assertEqual(len(sample), len(seeds))
+        self.assertEqual(len(sample), len(seeds) * SAMPLE_CASES_PER_SEED)
         self.assertEqual(len({case.seed for case in sample}), len(seeds))
+        for seed in {case.seed for case in sample}:
+            picks = [case for case in sample if case.seed == seed]
+            self.assertEqual(len(picks), SAMPLE_CASES_PER_SEED)
+            self.assertEqual(
+                len({case.class_uri for case in picks}),
+                SAMPLE_CASES_PER_SEED,
+                "a seed's own picks must not repeat the same equipment class",
+            )
         self.assertGreater(
             len({case.class_uri for case in sample}),
             1,
@@ -479,3 +663,617 @@ class Ro1EvaluationDesignTests(unittest.TestCase):
                 expected,
                 f"{key} drifted from the deployed stack without being registered",
             )
+
+
+class Ro1RegistrationTests(unittest.TestCase):
+    """W1/W2/W3: registered classification tables cannot silently drift.
+
+    These stub the tool layer entirely (real captured fixtures in, or
+    hand-built counts/codes) and check only the decision logic: how a report
+    is classified, how an OOPS! pitfall is dispositioned, and that the
+    mutation-operator config resolves and covers its domains. No claim in the
+    thesis comes from these fixtures; they exist so a logic bug is caught in
+    milliseconds rather than at hour three of a full run.
+    """
+
+    def test_report_classification_covers_fixture_checks(self) -> None:
+        """Every check name in the real captured report fixture must be registered;
+        a synthetic unknown check name must fail the run (§11.4 W1)."""
+        from validation.ro1_external_tool_checks import (
+            classify_report_findings,
+            load_report_classification,
+        )
+
+        classification = load_report_classification()
+        fixture = FIXTURES_ROOT / "robot_capture_s01-c001" / "report.tsv"
+        counts = parse_robot_report_tsv(fixture)
+        self.assertGreater(len(counts), 0, "the captured report fixture must have real findings")
+        result = classify_report_findings(counts, classification)
+        self.assertEqual(result["unclassified_checks"], [])
+
+        synthetic_counts = dict(counts)
+        synthetic_counts["totally_unregistered_check"] = 1
+        synthetic_result = classify_report_findings(synthetic_counts, classification)
+        self.assertEqual(synthetic_result["unclassified_checks"], ["totally_unregistered_check"])
+
+    def test_report_classification_table_matches_the_jar_extracted_catalogue(self) -> None:
+        """The table's domain is exactly the 33 report_queries/*.rq the jar ships,
+        not a hand-picked subset (Implementation Plan §4 point 2)."""
+        from validation.ro1_external_tool_checks import load_report_classification
+
+        classification = load_report_classification()
+        rq_dir = FIXTURES_ROOT / "robot_report_queries"
+        rq_names = {path.stem for path in rq_dir.glob("*.rq")}
+        self.assertEqual(set(classification.keys()), rq_names)
+        for entry in classification.values():
+            self.assertIn(
+                entry["category"],
+                {"in_scope", "packaging", "reference_data", "not_applicable"},
+            )
+
+    def test_oops_disposition_covers_the_full_catalogue(self) -> None:
+        from validation.ro1_external_tool_checks import load_oops_dispositions
+
+        dispositions = load_oops_dispositions()
+        self.assertEqual(len(dispositions), 41)
+        self.assertEqual({f"P{index:02d}" for index in range(1, 42)}, set(dispositions.keys()))
+        for entry in dispositions.values():
+            self.assertIn(
+                entry["disposition"],
+                {
+                    "diagnostic_packaging",
+                    "diagnostic_isolated_scan_artifact",
+                    "absent_by_construction",
+                    "in_scope",
+                },
+            )
+            self.assertIn("automated_by_oops", entry)
+
+    def test_oops_automated_pitfalls_match_the_papers_figure_8(self) -> None:
+        """The 32 pitfalls Figure 8 lists as automated (structural pattern
+        matching, lexical content analysis, specific characteristic search);
+        every other P01-P40 pitfall (P41 postdates the paper) must be marked
+        not automated. Getting this wrong is exactly what let P14/P16/P23 be
+        registered in_scope without anyone checking OOPS! could ever report
+        them at all."""
+        from validation.ro1_external_tool_checks import load_oops_dispositions
+
+        dispositions = load_oops_dispositions()
+        automated = {
+            "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P10", "P11", "P12", "P13",
+            "P19", "P20", "P21", "P22", "P24", "P25", "P26", "P27", "P28", "P29", "P30",
+            "P31", "P32", "P33", "P34", "P35", "P36", "P37", "P38", "P39", "P40",
+        }
+        self.assertEqual(len(automated), 32)
+        for code in (f"P{index:02d}" for index in range(1, 41)):
+            self.assertEqual(
+                dispositions[code]["automated_by_oops"],
+                code in automated,
+                f"{code} automation status disagrees with the paper's Figure 8",
+            )
+
+    def test_unregistered_oops_pitfall_fails_the_study(self) -> None:
+        from validation.ro1_external_tool_checks import (
+            classify_oops_pitfalls,
+            load_oops_dispositions,
+        )
+
+        dispositions = load_oops_dispositions()
+        result = classify_oops_pitfalls(["P99"], dispositions)
+        self.assertEqual(result["unregistered_pitfalls"], ["P99"])
+        self.assertEqual(result["in_scope_pitfalls"], [])
+        self.assertEqual(result["absent_by_construction_pitfalls"], [])
+
+    def test_in_scope_oops_pitfall_is_flagged_not_diagnostic(self) -> None:
+        from validation.ro1_external_tool_checks import (
+            classify_oops_pitfalls,
+            load_oops_dispositions,
+        )
+
+        dispositions = load_oops_dispositions()
+        # P14, P16 and P23 are in_scope but not automated by OOPS! (confirmed
+        # empirically for P14 against the live service); P40 is in_scope and
+        # is one of the 32 automated pitfalls.
+        for code in ("P14", "P16", "P23", "P40"):
+            with self.subTest(code=code):
+                result = classify_oops_pitfalls([code], dispositions)
+                self.assertEqual(result["in_scope_pitfalls"], [code])
+                self.assertEqual(result["unregistered_pitfalls"], [])
+
+    def test_absent_by_construction_oops_pitfall_fails_the_study(self) -> None:
+        """A pitfall requiring a positively wrong construct the registered
+        grammar never emits (e.g. P02's owl:equivalentClass-based synonym
+        classes) must fail the study exactly like an in_scope pitfall, not be
+        waved through as diagnostic noise."""
+        from validation.ro1_external_tool_checks import (
+            classify_oops_pitfalls,
+            load_oops_dispositions,
+        )
+
+        dispositions = load_oops_dispositions()
+        result = classify_oops_pitfalls(["P02"], dispositions)
+        self.assertEqual(result["absent_by_construction_pitfalls"], ["P02"])
+        self.assertEqual(result["in_scope_pitfalls"], [])
+        self.assertEqual(result["unregistered_pitfalls"], [])
+
+    def test_diagnostic_oops_pitfalls_do_not_fail_the_study(self) -> None:
+        from validation.ro1_external_tool_checks import (
+            classify_oops_pitfalls,
+            load_oops_dispositions,
+        )
+
+        dispositions = load_oops_dispositions()
+        result = classify_oops_pitfalls(["P34", "P38", "P39"], dispositions)
+        self.assertEqual(result["unregistered_pitfalls"], [])
+        self.assertEqual(result["in_scope_pitfalls"], [])
+        self.assertEqual(result["absent_by_construction_pitfalls"], [])
+        self.assertEqual({entry["code"] for entry in result["pitfalls"]}, {"P34", "P38", "P39"})
+
+    def test_every_mutation_operator_resolves_to_a_detector(self) -> None:
+        from validation.ro1_external_tool_checks import MUTATION_OPERATORS_CONFIG
+
+        config = load_json_config(MUTATION_OPERATORS_CONFIG)
+        for operator in config["operators"]:
+            self.assertIn(operator["detector"], {"robot_verify", "signature_oracle", "hermit"})
+            if operator["detector"] in {"robot_verify", "signature_oracle"}:
+                self.assertIsNotNone(operator["rule_or_violation"])
+
+    def test_mutation_matrix_matches_the_operator_config(self) -> None:
+        from validation.ro1_external_tool_checks import MUTATION_MATRIX, MUTATION_OPERATORS_CONFIG
+
+        config = load_json_config(MUTATION_OPERATORS_CONFIG)
+        self.assertEqual(
+            [item["name"] for item in MUTATION_MATRIX],
+            [operator["id"] for operator in config["operators"]],
+        )
+
+    def test_pitfall_coverage_table_is_total_over_both_domains(self) -> None:
+        """Both coverage tables in mutation_operators.yaml must be total: every
+        operator names a pitfall or an explicit 'no counterpart', and every one
+        of the 40 catalogue pitfalls has a status (§11.4 W3)."""
+        from validation.ro1_external_tool_checks import MUTATION_OPERATORS_CONFIG
+
+        config = load_json_config(MUTATION_OPERATORS_CONFIG)
+        operators = config["operators"]
+        for operator in operators:
+            self.assertIn("catalogue_pitfall", operator)
+            if operator["catalogue_pitfall"] is None:
+                self.assertIn(
+                    "catalogue_note", operator, f"{operator['id']} needs a no-counterpart reason"
+                )
+
+        pitfalls = config["catalogue_coverage"]["pitfalls"]
+        self.assertEqual(len(pitfalls), 40)
+        self.assertEqual({f"P{index:02d}" for index in range(1, 41)}, {p["code"] for p in pitfalls})
+        for pitfall in pitfalls:
+            self.assertIn(pitfall["status"], {"injectable", "observable_only", "not_expressible"})
+
+        # Every operator's catalogue_pitfall (when not null) must itself be
+        # marked injectable in the pitfalls table, or the two tables disagree.
+        pitfall_status = {p["code"]: p["status"] for p in pitfalls}
+        for operator in operators:
+            code = operator["catalogue_pitfall"]
+            if code is not None:
+                self.assertEqual(
+                    pitfall_status[code],
+                    "injectable",
+                    f"{operator['id']} claims {code} but the pitfall table does not mark it injectable",
+                )
+
+    def test_write_mutation_coverage_csv_matches_the_config(self) -> None:
+        from validation.ro1_external_tool_checks import write_mutation_coverage_csv
+
+        shutil.rmtree(WORK_ROOT, ignore_errors=True)
+        WORK_ROOT.mkdir(parents=True)
+        try:
+            destination = WORK_ROOT / "mutation_coverage.csv"
+            metrics = write_mutation_coverage_csv(destination)
+            self.assertEqual(metrics["catalogue_pitfalls_total"], 40)
+            self.assertEqual(
+                metrics["catalogue_pitfalls_injectable"]
+                + metrics["catalogue_pitfalls_observable_only"]
+                + metrics["catalogue_pitfalls_not_expressible"],
+                40,
+            )
+            self.assertTrue(destination.is_file())
+            rows = destination.read_text(encoding="utf-8").splitlines()
+            self.assertIn("table,key,value,detail", rows[0])
+        finally:
+            shutil.rmtree(WORK_ROOT, ignore_errors=True)
+
+
+def _stub_run_command(*, exit_code=0, timed_out=False, report_fixture=None):
+    """Build a ``run_command`` stand-in that writes a captured fixture's
+    content to whatever ``--output`` path the real command would have
+    written, instead of invoking ROBOT (W5/W6/W7 tests never need a JVM)."""
+
+    def _run(command, *, cwd, timeout=600.0):
+        if report_fixture is not None and "--output" in command:
+            destination = Path(command[command.index("--output") + 1])
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(report_fixture.read_text(encoding="utf-8"), encoding="utf-8")
+        return {
+            "command": " ".join(str(item) for item in command),
+            "exit_code": None if timed_out else exit_code,
+            "stdout": "",
+            "stderr": "",
+            "elapsed_seconds": 0.01,
+            "timed_out": timed_out,
+        }
+
+    return _run
+
+
+class Ro1W5W6W7Tests(unittest.TestCase):
+    """W5 (ELK/HermiT differential), W6 (robot diff second oracle) and W7
+    (reduce + equivalence-guard invariants): stub the subprocess layer with
+    real captured fixtures from tests/fixtures/robot_capture_s01-c001/, per
+    the same rationale as Ro1RegistrationTests -- these check the decision
+    logic, not ROBOT itself, and must run in milliseconds without a JVM."""
+
+    def setUp(self) -> None:
+        shutil.rmtree(WORK_ROOT, ignore_errors=True)
+        WORK_ROOT.mkdir(parents=True)
+        self.fixtures = FIXTURES_ROOT / "robot_capture_s01-c001"
+
+    def tearDown(self) -> None:
+        shutil.rmtree(WORK_ROOT, ignore_errors=True)
+
+    def _left_right(self) -> tuple[Path, Path]:
+        left = WORK_ROOT / "left.owl"
+        right = WORK_ROOT / "right.owl"
+        left.write_text("left placeholder", encoding="utf-8")
+        right.write_text("right placeholder", encoding="utf-8")
+        return left, right
+
+    # --- W6: robot diff as a second comparison oracle -----------------
+
+    def test_robot_diff_identical_from_a_real_captured_fixture(self) -> None:
+        left, right = self._left_right()
+        stub = _stub_run_command(report_fixture=self.fixtures / "diff_identical.txt")
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=stub):
+            result = run_robot_diff(left=left, right=right, output_path=WORK_ROOT / "diff.txt")
+        self.assertEqual(result["status"], "identical")
+        self.assertTrue(result["identical"])
+
+    def test_robot_diff_different_from_a_real_captured_fixture(self) -> None:
+        left, right = self._left_right()
+        stub = _stub_run_command(report_fixture=self.fixtures / "diff_merged_vs_reasoned.txt")
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=stub):
+            result = run_robot_diff(left=left, right=right, output_path=WORK_ROOT / "diff.txt")
+        self.assertEqual(result["status"], "different")
+        self.assertFalse(result["identical"])
+        self.assertEqual(result["left_only_axioms"], 0)
+        self.assertEqual(result["right_only_axioms"], 6)
+
+    def test_robot_diff_exit_code_is_never_the_signal(self) -> None:
+        """robot diff always exits 0 even when the ontologies differ
+        (confirmed against the pinned jar); a non-zero exit is a genuine
+        tool error, not a 'different' result."""
+        left, right = self._left_right()
+        stub = _stub_run_command(exit_code=1)
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=stub):
+            result = run_robot_diff(left=left, right=right, output_path=WORK_ROOT / "diff.txt")
+        self.assertEqual(result["status"], "tool_error")
+        self.assertIsNone(result["identical"])
+
+    def test_robot_diff_timeout_is_incomplete(self) -> None:
+        left, right = self._left_right()
+        stub = _stub_run_command(timed_out=True)
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=stub):
+            result = run_robot_diff(left=left, right=right, output_path=WORK_ROOT / "diff.txt")
+        self.assertEqual(result["status"], "incomplete")
+
+    def test_robot_diff_absent_tool_is_not_run(self) -> None:
+        left, right = self._left_right()
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=None):
+            result = run_robot_diff(left=left, right=right, output_path=WORK_ROOT / "diff.txt")
+        self.assertEqual(result["status"], "not_run")
+
+    # --- W7: reduce never reports what it removed ----------------------
+
+    def test_reduce_reports_completion_only_not_a_removed_count(self) -> None:
+        """reduce itself is silent about what it removed (confirmed against
+        the pinned jar, even at -vv); the caller must diff input vs output."""
+        source = WORK_ROOT / "merged.owl"
+        source.write_text("merged placeholder", encoding="utf-8")
+        stub = _stub_run_command()
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=stub):
+            result = run_robot_reduce(source=source, output_path=WORK_ROOT / "reduced.owl")
+        self.assertEqual(result["status"], "complete")
+        self.assertNotIn("removed_axioms", result)
+
+    def test_reduce_with_no_redundant_axioms_from_a_real_captured_fixture(self) -> None:
+        """A correctly generated module has 0 redundant axioms: reduce +
+        robot diff against the real s01-c001 baseline agree it is unchanged."""
+        merged = WORK_ROOT / "merged.owl"
+        merged.write_text("merged placeholder", encoding="utf-8")
+        reduce_stub = _stub_run_command()
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=reduce_stub):
+            reduce_result = run_robot_reduce(source=merged, output_path=WORK_ROOT / "reduced.owl")
+        self.assertEqual(reduce_result["status"], "complete")
+
+        diff_stub = _stub_run_command(report_fixture=self.fixtures / "diff_input_vs_reduced.txt")
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=diff_stub):
+            diff_result = run_robot_diff(
+                left=merged, right=WORK_ROOT / "reduced.owl", output_path=WORK_ROOT / "diff.txt"
+            )
+        self.assertEqual(diff_result["status"], "identical")
+        redundant_axioms = 0 if diff_result["status"] == "identical" else diff_result["left_only_axioms"]
+        self.assertEqual(redundant_axioms, 0)
+
+    def test_reduce_with_a_deliberately_redundant_axiom_is_detected(self) -> None:
+        """§11.4 W7: a module with a deliberately redundant axiom is detected.
+        Fixture is synthetic (labelled in its filename): the real captured
+        sample never had a redundant axiom to remove, so this hand-edits the
+        real diff report's format with two removed axioms instead."""
+        merged = WORK_ROOT / "merged.owl"
+        merged.write_text("merged placeholder", encoding="utf-8")
+        diff_stub = _stub_run_command(
+            report_fixture=self.fixtures / "diff_reduce_synthetic_redundant.txt"
+        )
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=diff_stub):
+            diff_result = run_robot_diff(
+                left=merged, right=WORK_ROOT / "reduced.owl", output_path=WORK_ROOT / "diff.txt"
+            )
+        self.assertEqual(diff_result["status"], "different")
+        redundant_axioms = (
+            0 if diff_result["status"] == "identical" else diff_result["left_only_axioms"]
+        )
+        self.assertEqual(redundant_axioms, 2)
+
+    # --- W7: the equivalent-classes guard ------------------------------
+
+    def test_equivalent_class_guard_violation_detected_from_real_error_text(self) -> None:
+        detail = (self.fixtures / "reason_equivalent_class_guard_stderr.txt").read_text(
+            encoding="utf-8"
+        )
+        self.assertTrue(is_equivalent_class_guard_violation(detail))
+
+    def test_unsatisfiable_class_rejection_is_not_an_equivalence_violation(self) -> None:
+        """A HermiT rejection for an unrelated reason (e.g. the registered
+        unsatisfiable_class mutation control) must not be misread as an
+        equivalent-classes-guard violation."""
+        detail = "ERROR org.obolibrary.robot.ReasonerHelper - There are 1 unsatisfiable classes in the ontology."
+        self.assertFalse(is_equivalent_class_guard_violation(detail))
+
+    def test_equivalent_class_guard_violation_tolerates_missing_detail(self) -> None:
+        self.assertFalse(is_equivalent_class_guard_violation(None))
+
+    # --- W5: ELK/HermiT differential reasoning -------------------------
+
+    def test_filter_to_el_profile_removes_allvaluesfrom_from_a_real_captured_fixture(self) -> None:
+        """The real pinned_merged.owl fixture (the actual PCA RDL/IDO merged
+        closure, before ArrowMapper's own axioms are even considered) is known
+        to carry owl:allValuesFrom restrictions from the reference ontologies;
+        filtering must remove every one and leave nothing behind."""
+        from rdflib.namespace import OWL
+
+        from validation.common.ro1_tools import filter_to_el_profile, parse_owl_or_turtle
+
+        source = self.fixtures / "pinned_merged.owl"
+        output = WORK_ROOT / "merged_el.owl"
+        result = filter_to_el_profile(source, output)
+        self.assertEqual(result["status"], "complete")
+        self.assertGreater(result["axioms_removed"], 0)
+        filtered_graph, errors = parse_owl_or_turtle(output)
+        self.assertEqual(errors, [])
+        self.assertEqual(list(filtered_graph.subjects(OWL.allValuesFrom, None)), [])
+
+    def test_filter_to_el_profile_preserves_somevaluesfrom_restrictions(self) -> None:
+        """A someValuesFrom restriction (ArrowMapper's own registered shape) is
+        untouched by EL-filtering, since it is already within OWL 2 EL."""
+        from rdflib import BNode, Graph, URIRef
+        from rdflib.namespace import OWL, RDF, RDFS
+
+        from validation.common.ro1_tools import filter_to_el_profile, parse_owl_or_turtle
+
+        equipment = URIRef(f"{PCA_RDL}Equip1")
+        someValuesRestriction = BNode()
+        allValuesRestriction = BNode()
+        graph = Graph()
+        graph.add((equipment, RDFS.subClassOf, someValuesRestriction))
+        graph.add((someValuesRestriction, RDF.type, OWL.Restriction))
+        graph.add((someValuesRestriction, OWL.onProperty, URIRef(HAS_QUALITY)))
+        graph.add((someValuesRestriction, OWL.someValuesFrom, URIRef(f"{PCA_RDL}Q1")))
+        other = URIRef(f"{PCA_RDL}Other")
+        graph.add((other, RDFS.subClassOf, allValuesRestriction))
+        graph.add((allValuesRestriction, RDF.type, OWL.Restriction))
+        graph.add((allValuesRestriction, OWL.onProperty, URIRef(HAS_QUALITY)))
+        graph.add((allValuesRestriction, OWL.allValuesFrom, URIRef(f"{PCA_RDL}Q2")))
+        source = WORK_ROOT / "mixed.owl"
+        graph.serialize(destination=source, format="xml")
+
+        output = WORK_ROOT / "mixed_el.owl"
+        result = filter_to_el_profile(source, output)
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["axioms_removed"], 1)
+        filtered_graph, errors = parse_owl_or_turtle(output)
+        self.assertEqual(errors, [])
+        self.assertEqual(list(filtered_graph.subjects(OWL.allValuesFrom, None)), [])
+        # Identified via the stable named equipment subject rather than the
+        # original blank-node object, since RDF/XML round-tripping is free to
+        # assign the restriction a different internal blank-node identifier.
+        restriction = filtered_graph.value(equipment, RDFS.subClassOf)
+        self.assertIsNotNone(restriction)
+        self.assertEqual(filtered_graph.value(restriction, OWL.someValuesFrom), URIRef(f"{PCA_RDL}Q1"))
+
+    def test_elk_reasoning_absent_tool_is_incomplete(self) -> None:
+        merged = WORK_ROOT / "merged.owl"
+        merged.write_text("merged placeholder", encoding="utf-8")
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=None):
+            result = run_elk_reasoning(merged=merged, output_dir=WORK_ROOT)
+        self.assertEqual(result["status"], "incomplete")
+
+    def test_elk_reasoning_completes_and_writes_its_own_output_file(self) -> None:
+        merged = WORK_ROOT / "merged.owl"
+        merged.write_text("merged placeholder", encoding="utf-8")
+        stub = _stub_run_command()
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=stub):
+            result = run_elk_reasoning(merged=merged, output_dir=WORK_ROOT)
+        self.assertEqual(result["status"], "complete")
+
+    def test_elk_reasoning_rejected_is_distinct_from_incomplete(self) -> None:
+        merged = WORK_ROOT / "merged.owl"
+        merged.write_text("merged placeholder", encoding="utf-8")
+        stub = _stub_run_command(exit_code=1)
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=stub):
+            result = run_elk_reasoning(merged=merged, output_dir=WORK_ROOT)
+        self.assertEqual(result["status"], "rejected")
+
+    def test_elk_reasoning_restricts_axiom_generation_to_subclassof(self) -> None:
+        """Both this run and run_hermit_reason_only must request the same
+        restricted axiom generator, or the two outputs would not be directly
+        comparable by a single robot diff."""
+        merged = WORK_ROOT / "merged.owl"
+        merged.write_text("merged placeholder", encoding="utf-8")
+        stub = _stub_run_command()
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=stub) as mocked:
+            run_elk_reasoning(merged=merged, output_dir=WORK_ROOT)
+        command = mocked.call_args[0][0]
+        self.assertIn("--axiom-generators", command)
+        self.assertEqual(command[command.index("--axiom-generators") + 1], "SubClass")
+
+    def test_run_hermit_reason_only_absent_tool_is_incomplete(self) -> None:
+        source = WORK_ROOT / "merged_el.owl"
+        source.write_text("merged placeholder", encoding="utf-8")
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=None):
+            result = run_hermit_reason_only(source=source, output_path=WORK_ROOT / "reasoned_hermit_el.owl")
+        self.assertEqual(result["status"], "incomplete")
+
+    def test_run_hermit_reason_only_completes_with_no_merge_step(self) -> None:
+        source = WORK_ROOT / "merged_el.owl"
+        source.write_text("merged placeholder", encoding="utf-8")
+        stub = _stub_run_command()
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=stub) as mocked:
+            result = run_hermit_reason_only(source=source, output_path=WORK_ROOT / "reasoned_hermit_el.owl")
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(mocked.call_count, 1, "no separate merge step: exactly one JVM launch")
+        command = mocked.call_args[0][0]
+        self.assertIn("reason", command)
+        self.assertIn("--axiom-generators", command)
+
+    def test_reasoner_agreement_is_decided_by_robot_diff_not_restriction_extraction(self) -> None:
+        """W5's registered decision (elk_profile_mismatch) compares the two
+        SubClassOf-only materialisations with a literal robot diff; an
+        identical diff means agreement, a different diff means disagreement,
+        independent of any restriction-shape extraction."""
+        left, right = self._left_right()
+        identical_stub = _stub_run_command(report_fixture=self.fixtures / "diff_identical.txt")
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=identical_stub):
+            identical_diff = run_robot_diff(left=left, right=right, output_path=WORK_ROOT / "diff_a.txt")
+        self.assertEqual(identical_diff["status"], "identical")
+
+        different_stub = _stub_run_command(report_fixture=self.fixtures / "diff_merged_vs_reasoned.txt")
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=different_stub):
+            different_diff = run_robot_diff(left=left, right=right, output_path=WORK_ROOT / "diff_b.txt")
+        self.assertEqual(different_diff["status"], "different")
+
+
+PCA_RDL = "http://rds.posccaesar.org/ontology/plm/rdl/"
+
+
+def _term(local_name: str, label: str) -> OntologyTerm:
+    return OntologyTerm(uri=f"{PCA_RDL}{local_name}", label=label)
+
+
+class Ro1TemplateOracleTests(unittest.TestCase):
+    """W4: the independent robot-template-oracle logic, with no JVM involved.
+
+    §11.4: a hand-built case where ArrowMapper and the template oracle agree,
+    and an injected divergence the comparison must catch.
+    """
+
+    def _case(self, case_id: str, *, qualities: int, activities: int) -> TemplateCase:
+        return TemplateCase(
+            case_id=case_id,
+            seed=1,
+            class_uri=f"{PCA_RDL}Equip{case_id}",
+            class_label=f"Equipment {case_id}",
+            qualities=tuple(_term(f"Q{i}", f"quality {i}") for i in range(qualities)),
+            activities=tuple(_term(f"A{i}", f"activity {i}") for i in range(activities)),
+        )
+
+    def test_build_seed_template_pads_narrower_cases_with_blank_cells(self) -> None:
+        cases = [
+            self._case("c1", qualities=1, activities=1),
+            self._case("c2", qualities=3, activities=2),
+        ]
+        text = build_seed_template(cases)
+        rows = [line.split("\t") for line in text.splitlines()]
+        self.assertEqual(rows[0][0], "ID")
+        # 3 qualities + 2 activities is the widest case, so every row has 6 columns.
+        self.assertEqual(len(rows[0]), 6)
+        self.assertEqual(rows[1], ["ID", "SC %", "SC %", "SC %", "SC %", "SC %"])
+        narrow_row = rows[2]
+        self.assertTrue(narrow_row[1].startswith("(hasQuality some"))
+        self.assertEqual(narrow_row[2], "")
+        self.assertEqual(narrow_row[3], "")
+        self.assertTrue(narrow_row[4].startswith("(participantIn some"))
+        self.assertEqual(narrow_row[5], "")
+        wide_row = rows[3]
+        self.assertTrue(all(cell for cell in wide_row))
+
+    def test_build_seed_template_uses_labels_for_properties_and_curies_for_fillers(self) -> None:
+        """Load-bearing per tools.yaml's confirmed finding: properties must be
+        referenced by rdfs:label inside a Manchester `some` expression, never
+        by CURIE, or the real jar rejects the cell with a parse error."""
+        cases = [self._case("c1", qualities=1, activities=1)]
+        text = build_seed_template(cases)
+        self.assertIn("(hasQuality some rdl:", text)
+        self.assertIn("(participantIn some rdl:", text)
+        self.assertNotIn("lis:hasQuality", text)
+        self.assertNotIn("lis:participantIn", text)
+
+    def test_build_seed_template_rejects_an_empty_case_list(self) -> None:
+        with self.assertRaises(ValueError):
+            build_seed_template([])
+
+    def test_compare_case_against_template_agrees_on_a_hand_built_match(self) -> None:
+        case = self._case("c1", qualities=1, activities=1)
+        graph = expected_graph(case)
+        result = compare_case_against_template(case, graph, graph)
+        self.assertTrue(result["isomorphic"])
+        self.assertEqual(result["missing_from_template"], [])
+        self.assertEqual(result["missing_from_actual"], [])
+
+    def test_compare_case_against_template_catches_an_injected_divergence(self) -> None:
+        """An ArrowMapper graph missing one of the two registered restrictions
+        must be caught against the (unmodified) template oracle's graph."""
+        from rdflib import BNode, Graph, URIRef
+        from rdflib.namespace import OWL, RDF, RDFS
+
+        case = self._case("c1", qualities=1, activities=1)
+        template_graph = expected_graph(case)
+
+        divergent_graph = Graph()
+        subject = URIRef(case.class_uri)
+        restriction = BNode()
+        divergent_graph.add((subject, RDFS.subClassOf, restriction))
+        divergent_graph.add((restriction, RDF.type, OWL.Restriction))
+        divergent_graph.add((restriction, OWL.onProperty, URIRef(HAS_QUALITY)))
+        divergent_graph.add((restriction, OWL.someValuesFrom, URIRef(case.qualities[0].uri)))
+        # The participantIn restriction is deliberately omitted.
+
+        result = compare_case_against_template(case, divergent_graph, template_graph)
+        self.assertFalse(result["isomorphic"])
+        self.assertEqual(result["actual_count"], 1)
+        self.assertEqual(result["templated_count"], 2)
+        self.assertEqual(
+            result["missing_from_actual"], [[PARTICIPANT_IN, case.activities[0].uri]]
+        )
+        self.assertEqual(result["missing_from_template"], [])

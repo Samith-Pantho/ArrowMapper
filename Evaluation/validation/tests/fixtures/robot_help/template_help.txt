@@ -1,0 +1,38 @@
+usage: robot template --input <file> --template <file> --output <file>
+ -a,--ancestors                       MIREOT ancestors into results
+ -A,--include-annotations <arg>       if true, include ontology
+                                      annotations from merge input
+    --add-prefix <arg>                add prefix 'foo: http://bar' to the
+                                      output
+    --add-prefixes <arg>              add JSON-LD prefixes to the output
+ -c,--collapse-import-closure <arg>   if true, collapse the import closure
+                                      when merging
+    --catalog <arg>                   use catalog from provided file
+ -e,--errors <arg>                    write errors to this path (TSV or
+                                      CSV)
+ -E,--external-template <arg>         external robot template data file
+ -f,--force <arg>                     if true, do not exit on error
+ -h,--help                            print usage information
+ -i,--input <arg>                     load ontology to merge from a file
+ -I,--input-iri <arg>                 load ontology to merge from an IRI
+    --input-format <arg>              format of the input ontology: obo,
+                                      owl, ttl, owx, omn, ofn, json
+ -m,--merge-before                    merge into input ontology before any
+                                      output
+ -M,--merge-after                     merge into input ontology after any
+                                      output
+    --noprefixes                      do not use default prefixes
+ -o,--output <arg>                    save ontology to a file
+ -O,--ontology-iri <arg>              set the output ontology IRI
+ -p,--prefix <arg>                    add a prefix 'foo: http://bar'
+ -P,--prefixes <arg>                  use prefixes from JSON-LD file
+    --strict                          use strict parsing when loading an
+                                      ontology
+ -t,--template <arg>                  read template from a file
+ -V,--version-iri <arg>               set the output version IRI
+ -v,--verbose                         increased logging
+ -vv,--very-verbose                   high logging
+ -vvv,--very-very-verbose             maximum logging, including stack
+                                      traces
+ -x,--xml-entities                    use entity substitution with
+                                      ontology XML output

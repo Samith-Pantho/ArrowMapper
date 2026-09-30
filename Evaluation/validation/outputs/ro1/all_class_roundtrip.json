@@ -12,7 +12,7 @@
     "api_precision_one_count": 3510,
     "api_reauthentication_count": 0,
     "api_recall_one_count": 3510,
-    "api_token_refresh_count": 1,
+    "api_token_refresh_count": 2,
     "api_unexpected_401_count": 0,
     "asserted_source_subset_failures": 0,
     "changed_core_graph_count": 0,
@@ -238942,11 +238942,11 @@
     }
   },
   "provenance": {
-    "created_at_utc": "2026-09-30T00:28:09.188836+00:00",
+    "created_at_utc": "2026-09-30T14:53:38.453360+00:00",
     "git": {
       "branch": "main",
-      "commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-      "dirty": false,
+      "commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+      "dirty": true,
       "dirty_excludes": [
         "Evaluation/validation/outputs"
       ]

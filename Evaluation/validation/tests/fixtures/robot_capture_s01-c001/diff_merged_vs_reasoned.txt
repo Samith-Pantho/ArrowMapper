@@ -1,0 +1,9 @@
+0 axioms in left ontology but not in right ontology:
+
+6 axioms in right ontology but not in left ontology:
++ SubClassOf(<http://rds.posccaesar.org/ontology/lis14/rdl/Actual> owl:Thing)
++ SubClassOf(<http://rds.posccaesar.org/ontology/lis14/rdl/Dependent> owl:Thing)
++ SubClassOf(<http://rds.posccaesar.org/ontology/lis14/rdl/Object> owl:Thing)
++ SubClassOf(<http://rds.posccaesar.org/ontology/lis14/rdl/QuantityDatum> owl:Thing)
++ SubClassOf(<http://rds.posccaesar.org/ontology/lis14/rdl/Specified> owl:Thing)
++ SubClassOf(<http://rds.posccaesar.org/ontology/lis14/rdl/Temporal> owl:Thing)

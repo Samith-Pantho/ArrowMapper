@@ -1,0 +1,360 @@
+{
+  "description": "Registered fault-injection operators for RO1 (W3): a full single-fault enumeration over the registered four-triple restriction shape (<class> rdfs:subClassOf [ a owl:Restriction ; owl:onProperty <property> ; owl:someValuesFrom <filler> ]). The grammar has exactly two restriction slots per generated class (the hasQuality restriction and the participantIn restriction), so 14 fault kinds are each applied once per slot (28 operators), plus 2 class-level operators that are not tied to either slot, for 30 operators total. This file is the runtime source of truth for MUTATION_MATRIX in ro1_external_tool_checks.py; the same 30 operators are mirrored in preregistration.yaml's E-RO1.registered_mutations for the thesis narrative, and the two must name the same detectors (checked by a unit test). Perturbations that are provably semantically identical to the unmutated module are excluded from this set rather than run and counted as coincidental non-survivors; see excluded_as_equivalent below.",
+  "operators": [
+    {
+      "id": "wrong_property_to_unregistered_quality",
+      "grammar_position": "owl:onProperty value (hasQuality restriction)",
+      "defect": "the hasQuality restriction is re-pointed at a predicate outside the registered pair (hasQuality, participantIn)",
+      "detector": "robot_verify",
+      "rule_or_violation": "ro1_invalid_property",
+      "catalogue_pitfall": "P23",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "wrong_property_to_unregistered_activity",
+      "grammar_position": "owl:onProperty value (participantIn restriction)",
+      "defect": "the participantIn restriction is re-pointed at a predicate outside the registered pair (hasQuality, participantIn)",
+      "detector": "robot_verify",
+      "rule_or_violation": "ro1_invalid_property",
+      "catalogue_pitfall": "P23",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "wrong_property_to_other_registered_quality",
+      "grammar_position": "owl:onProperty value (hasQuality restriction)",
+      "defect": "the hasQuality restriction's property is swapped for participantIn while its filler (a PhysicalQuantity) is left unchanged, so the restriction keeps a registered property but the filler no longer matches its category",
+      "detector": "signature_oracle",
+      "rule_or_violation": "predicate_filler_signature",
+      "catalogue_pitfall": "P23",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "wrong_property_to_other_registered_activity",
+      "grammar_position": "owl:onProperty value (participantIn restriction)",
+      "defect": "the participantIn restriction's property is swapped for hasQuality while its filler (an Activity) is left unchanged",
+      "detector": "signature_oracle",
+      "rule_or_violation": "predicate_filler_signature",
+      "catalogue_pitfall": "P23",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "malformed_property_iri_quality",
+      "grammar_position": "owl:onProperty value, serialised form (hasQuality restriction)",
+      "defect": "the hasQuality CURIE is replaced by a relative reference that a lenient parser resolves away from lis:hasQuality",
+      "detector": "robot_verify",
+      "rule_or_violation": "ro1_invalid_property",
+      "catalogue_pitfall": "P40",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "malformed_property_iri_activity",
+      "grammar_position": "owl:onProperty value, serialised form (participantIn restriction)",
+      "defect": "the participantIn CURIE is replaced by a relative reference that a lenient parser resolves away from lis:participantIn",
+      "detector": "robot_verify",
+      "rule_or_violation": "ro1_invalid_property",
+      "catalogue_pitfall": "P40",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "missing_filler_quality",
+      "grammar_position": "owl:someValuesFrom triple, removed entirely (hasQuality restriction)",
+      "defect": "the hasQuality restriction is left without an owl:someValuesFrom filler",
+      "detector": "signature_oracle",
+      "rule_or_violation": "filler_cardinality",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: OOPS!'s 40 pitfalls describe modelling decisions in complete axioms; an owl:Restriction blank node asserted with owl:onProperty but no owl:someValuesFrom/owl:allValuesFrom is a malformed/incomplete axiom rather than a named modelling pitfall.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "missing_filler_activity",
+      "grammar_position": "owl:someValuesFrom triple, removed entirely (participantIn restriction)",
+      "defect": "the participantIn restriction is left without an owl:someValuesFrom filler",
+      "detector": "signature_oracle",
+      "rule_or_violation": "filler_cardinality",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: same reasoning as missing_filler_quality.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "wrong_filler_category_quality",
+      "grammar_position": "owl:someValuesFrom object (hasQuality restriction)",
+      "defect": "an Activity URI is used as the filler of a hasQuality restriction",
+      "detector": "signature_oracle",
+      "rule_or_violation": "predicate_filler_signature",
+      "catalogue_pitfall": "P23",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "wrong_filler_category_activity",
+      "grammar_position": "owl:someValuesFrom object (participantIn restriction)",
+      "defect": "a PhysicalQuantity URI is used as the filler of a participantIn restriction",
+      "detector": "signature_oracle",
+      "rule_or_violation": "predicate_filler_signature",
+      "catalogue_pitfall": "P23",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "malformed_filler_iri_quality",
+      "grammar_position": "owl:someValuesFrom object, serialised form (hasQuality restriction)",
+      "defect": "the hasQuality filler is written as a relative reference that leaves the PCA RDL namespace",
+      "detector": "robot_verify",
+      "rule_or_violation": "ro1_filler_namespace",
+      "catalogue_pitfall": "P40",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "malformed_filler_iri_activity",
+      "grammar_position": "owl:someValuesFrom object, serialised form (participantIn restriction)",
+      "defect": "the participantIn filler is written as a relative reference that leaves the PCA RDL namespace",
+      "detector": "robot_verify",
+      "rule_or_violation": "ro1_filler_namespace",
+      "catalogue_pitfall": "P40",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "wrong_quantifier_quality",
+      "grammar_position": "owl:someValuesFrom predicate (hasQuality restriction)",
+      "defect": "the hasQuality restriction asserts owl:allValuesFrom in place of owl:someValuesFrom, with the filler unchanged",
+      "detector": "signature_oracle",
+      "rule_or_violation": "wrong_quantifier",
+      "catalogue_pitfall": "P14",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "wrong_quantifier_activity",
+      "grammar_position": "owl:someValuesFrom predicate (participantIn restriction)",
+      "defect": "the participantIn restriction asserts owl:allValuesFrom in place of owl:someValuesFrom, with the filler unchanged",
+      "detector": "signature_oracle",
+      "rule_or_violation": "wrong_quantifier",
+      "catalogue_pitfall": "P14",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "duplicate_filler_quality",
+      "grammar_position": "owl:someValuesFrom triple, second value added (hasQuality restriction)",
+      "defect": "a second, distinct PhysicalQuantity filler is added to the hasQuality restriction alongside the registered one",
+      "detector": "signature_oracle",
+      "rule_or_violation": "filler_cardinality",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: a restriction with two fillers on the same registered property is a cardinality defect in this module's own grammar (which requires exactly one), not a documented modelling pitfall. The added filler is always a different value than the registered one so the mutant is not a no-op duplicate triple; see excluded_as_equivalent.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "duplicate_filler_activity",
+      "grammar_position": "owl:someValuesFrom triple, second value added (participantIn restriction)",
+      "defect": "a second, distinct Activity filler is added to the participantIn restriction alongside the registered one",
+      "detector": "signature_oracle",
+      "rule_or_violation": "filler_cardinality",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: same reasoning as duplicate_filler_quality.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "duplicate_property_quality",
+      "grammar_position": "owl:onProperty triple, second value added (hasQuality restriction)",
+      "defect": "participantIn is added to the hasQuality restriction as a second owl:onProperty value; both values are individually registered so ro1_invalid_property does not fire, isolating the cardinality defect",
+      "detector": "signature_oracle",
+      "rule_or_violation": "on_property_cardinality",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: a restriction with two properties is a cardinality defect in this module's own grammar (which requires exactly one), not a documented modelling pitfall.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "duplicate_property_activity",
+      "grammar_position": "owl:onProperty triple, second value added (participantIn restriction)",
+      "defect": "hasQuality is added to the participantIn restriction as a second owl:onProperty value",
+      "detector": "signature_oracle",
+      "rule_or_violation": "on_property_cardinality",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: same reasoning as duplicate_property_quality.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "restriction_type_missing_quality",
+      "grammar_position": "rdf:type owl:Restriction triple, removed (hasQuality restriction)",
+      "defect": "the hasQuality restriction's blank node is no longer typed owl:Restriction, so none of the four SPARQL rules (which all require that type) can see it",
+      "detector": "signature_oracle",
+      "rule_or_violation": "missing_restriction_type",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: an untyped restriction blank node used positionally is a malformed axiom in this module's own grammar, not a documented modelling pitfall.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "restriction_type_missing_activity",
+      "grammar_position": "rdf:type owl:Restriction triple, removed (participantIn restriction)",
+      "defect": "the participantIn restriction's blank node is no longer typed owl:Restriction",
+      "detector": "signature_oracle",
+      "rule_or_violation": "missing_restriction_type",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: same reasoning as restriction_type_missing_quality.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "restriction_not_blank_quality",
+      "grammar_position": "restriction node identity (hasQuality restriction)",
+      "defect": "the hasQuality restriction is rewritten to use a named IRI instead of a blank node",
+      "detector": "signature_oracle",
+      "rule_or_violation": "restriction_not_blank_node",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: OOPS!'s naming/labelling pitfalls (e.g. P22) are about identifier choice for named entities the ontology mints; a restriction expressed with a named identifier instead of a blank node is a serialisation-shape defect this module's own grammar forbids, not a modelling anti-pattern OOPS! catalogues.",
+      "detector_note": "Not robot_verify/ro1_nonblank_restriction, despite that rule existing precisely for this shape: confirmed empirically against the pinned jar that the rule reports 0 violations against this exact mutant (see preregistration.yaml's restriction_not_blank_detector_correction decision) -- OWLAPI's structural loader appears to decline materialising a 'restriction' typing on a named IRI as a queryable axiom, since OWL 2 direct semantics require every restriction to be an anonymous class expression. The independent, non-OWLAPI signature oracle sees the raw triples directly and correctly flags it.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "restriction_not_blank_activity",
+      "grammar_position": "restriction node identity (participantIn restriction)",
+      "defect": "the participantIn restriction is rewritten to use a named IRI instead of a blank node",
+      "detector": "signature_oracle",
+      "rule_or_violation": "restriction_not_blank_node",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: same reasoning as restriction_not_blank_quality.",
+      "detector_note": "Same empirical finding as restriction_not_blank_quality.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "subclassof_edge_removed_quality",
+      "grammar_position": "rdfs:subClassOf triple, removed (hasQuality restriction)",
+      "defect": "the class no longer points at the hasQuality restriction blank node, which is left orphaned in the graph",
+      "detector": "signature_oracle",
+      "rule_or_violation": "orphan_restriction",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: an orphaned restriction blank node is a malformed/dead axiom in this module's own grammar, not a documented modelling pitfall.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "subclassof_edge_removed_activity",
+      "grammar_position": "rdfs:subClassOf triple, removed (participantIn restriction)",
+      "defect": "the class no longer points at the participantIn restriction blank node, which is left orphaned in the graph",
+      "detector": "signature_oracle",
+      "rule_or_violation": "orphan_restriction",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: same reasoning as subclassof_edge_removed_quality.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "subclassof_to_equivalentclass_quality",
+      "grammar_position": "rdfs:subClassOf predicate, replaced (hasQuality restriction)",
+      "defect": "the class is asserted owl:equivalentClass the hasQuality restriction instead of rdfs:subClassOf, turning a necessary condition into a full definition",
+      "detector": "signature_oracle",
+      "rule_or_violation": "unexpected_predicate",
+      "catalogue_pitfall": "P16",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "subclassof_to_equivalentclass_activity",
+      "grammar_position": "rdfs:subClassOf predicate, replaced (participantIn restriction)",
+      "defect": "the class is asserted owl:equivalentClass the participantIn restriction instead of rdfs:subClassOf",
+      "detector": "signature_oracle",
+      "rule_or_violation": "unexpected_predicate",
+      "catalogue_pitfall": "P16",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "subject_wrong_class_quality",
+      "grammar_position": "rdfs:subClassOf subject, replaced (hasQuality restriction)",
+      "defect": "the hasQuality restriction is re-anchored to a PhysicalQuantity individual's URI instead of the generated equipment class",
+      "detector": "signature_oracle",
+      "rule_or_violation": "subject_signature",
+      "catalogue_pitfall": "P23",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "subject_wrong_class_activity",
+      "grammar_position": "rdfs:subClassOf subject, replaced (participantIn restriction)",
+      "defect": "the participantIn restriction is re-anchored to a PhysicalQuantity individual's URI instead of the generated equipment class",
+      "detector": "signature_oracle",
+      "rule_or_violation": "subject_signature",
+      "catalogue_pitfall": "P23",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "unsatisfiable_class",
+      "grammar_position": "class-level axiom outside the restriction shape (owl:disjointWith self, added)",
+      "defect": "generated class made disjoint with itself",
+      "detector": "hermit",
+      "rule_or_violation": null,
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: the 40 pitfalls are modelling anti-patterns found by manual review of published ontologies; a class made disjoint with itself is a synthetic contradiction used here purely as a reasoner control, not a documented pitfall.",
+      "equivalence_status": "semantic_change"
+    },
+    {
+      "id": "unexpected_predicate_added",
+      "grammar_position": "class-level axiom outside the restriction shape (rdfs:comment on a restriction, added)",
+      "defect": "an annotation triple is added to a restriction blank node, which the registered grammar never carries",
+      "detector": "signature_oracle",
+      "rule_or_violation": "unexpected_predicate",
+      "catalogue_pitfall": null,
+      "catalogue_note": "no catalogue counterpart: P20 (misusing ontology annotations) is about choosing the wrong annotation property for a job the module performs; this operator tests whether any annotation appearing at all on the restriction shape is caught, which is a stricter, module-specific grammar check rather than a documented modelling pitfall.",
+      "equivalence_status": "semantic_change"
+    }
+  ],
+  "excluded_as_equivalent": [
+    {
+      "perturbation": "blank-node relabelling",
+      "reason": "Renaming the local identifier rdflib or ROBOT assigns to a restriction's blank node has no observable RDF/OWL semantic difference; blank node labels are not part of the graph's meaning (RDF compares graphs up to blank-node isomorphism) and already vary freely between two runs of the unmutated pipeline. This is the plan's paradigm equivalent-mutant case (Implementation Plan section 13, decision 3)."
+    },
+    {
+      "perturbation": "triple reordering",
+      "reason": "Writing a restriction's four triples in a different order, or serialising a class's two restrictions in swapped order, produces an identical parsed graph: RDF is a set of triples with no positional semantics."
+    },
+    {
+      "perturbation": "CURIE-versus-full-IRI serialisation",
+      "reason": "Whether owl:onProperty is written as the CURIE lis:hasQuality or the equivalent full IRI resolves to the identical URIRef after parsing; the choice is a serialiser preference, not a semantic difference."
+    },
+    {
+      "perturbation": "literal duplication of an already-asserted triple",
+      "reason": "Re-adding a (subject, predicate, object) triple that already holds is a no-op: RDF graphs are sets, so the duplicate collapses to zero net change. Every operator above that adds a second value (duplicate_filler_*, duplicate_property_*) always adds a value distinct from the one already present, specifically to avoid landing in this excluded case."
+    },
+    {
+      "perturbation": "comment-text or whitespace changes in the serialised Turtle",
+      "reason": "The trailing '# <label>' comments and formatting ArrowMapper's Turtle writer emits are not parsed into RDF triples at all, so changing them cannot be observed by any oracle operating on the parsed graph."
+    }
+  ],
+  "catalogue_coverage": {
+    "catalogue_size": 40,
+    "catalogue_citation": "Poveda-Villalon, Gomez-Perez, Suarez-Figueroa (2014), OOPS! (OntOlogy Pitfall Scanner!): An on-line tool for ontology evaluation, IJSWIS 10(2) 7-34; pitfall list and classification per Figure 2 (Pitfall classification) of that paper, automation status per its Figure 8 (Classification of pitfalls based on the techniques used for their diagnoses).",
+    "classification_rule": "injectable: the pitfall's defining construct is one of the positions a single-fault mutation of the registered restriction shape can perturb (owl:onProperty value, owl:someValuesFrom object or predicate, the rdfs:subClassOf predicate itself, or an added class-level axiom) -- P14, P16, P23 and P40 are the only catalogue pitfalls that fit; see preregistration.yaml's oops_pitfall_dispositions for each one's automated_by_oops status, since three of the four (P14, P16, P23) are not among the 32 pitfalls OOPS! automates and so are only ever confirmed by this study's own mutation-operator matrix, never by an OOPS! scan. observable_only: the pitfall's defining construct is an omission (missing domain/range, missing inverse, untyped class/property) on an entity the module legitimately references, whose real declaration lives in the imported IDO Core/PCA RDL/LIS14 files -- guaranteed to be reported by OOPS! on every scan of the isolated module by construction of the scan's scope (see scan_oops), not because of anything observed in a particular run -- P34, P38 and P39. not_expressible: neither injectable nor structurally guaranteed; the construct the pitfall describes (annotations beyond a bare presence check, property characteristics such as symmetric/transitive/inverse, owl:equivalentClass used as a defined-class idiom elsewhere in the ontology, class-hierarchy edges between named classes, ontology-level metadata, naming/labelling conventions, URI availability) does not exist anywhere in the registered four-triple grammar.",
+    "pitfalls": [
+      {"code": "P01", "status": "not_expressible"},
+      {"code": "P02", "status": "not_expressible"},
+      {"code": "P03", "status": "not_expressible"},
+      {"code": "P04", "status": "not_expressible"},
+      {"code": "P05", "status": "not_expressible"},
+      {"code": "P06", "status": "not_expressible"},
+      {"code": "P07", "status": "not_expressible"},
+      {"code": "P08", "status": "not_expressible"},
+      {"code": "P09", "status": "not_expressible"},
+      {"code": "P10", "status": "not_expressible"},
+      {"code": "P11", "status": "not_expressible"},
+      {"code": "P12", "status": "not_expressible"},
+      {"code": "P13", "status": "not_expressible"},
+      {"code": "P14", "status": "injectable"},
+      {"code": "P15", "status": "not_expressible"},
+      {"code": "P16", "status": "injectable"},
+      {"code": "P17", "status": "not_expressible"},
+      {"code": "P18", "status": "not_expressible"},
+      {"code": "P19", "status": "not_expressible"},
+      {"code": "P20", "status": "not_expressible"},
+      {"code": "P21", "status": "not_expressible"},
+      {"code": "P22", "status": "not_expressible"},
+      {"code": "P23", "status": "injectable"},
+      {"code": "P24", "status": "not_expressible"},
+      {"code": "P25", "status": "not_expressible"},
+      {"code": "P26", "status": "not_expressible"},
+      {"code": "P27", "status": "not_expressible"},
+      {"code": "P28", "status": "not_expressible"},
+      {"code": "P29", "status": "not_expressible"},
+      {"code": "P30", "status": "not_expressible"},
+      {"code": "P31", "status": "not_expressible"},
+      {"code": "P32", "status": "not_expressible"},
+      {"code": "P33", "status": "not_expressible"},
+      {"code": "P34", "status": "observable_only"},
+      {"code": "P35", "status": "not_expressible"},
+      {"code": "P36", "status": "not_expressible"},
+      {"code": "P37", "status": "not_expressible"},
+      {"code": "P38", "status": "observable_only"},
+      {"code": "P39", "status": "observable_only"},
+      {"code": "P40", "status": "injectable"}
+    ]
+  }
+}

@@ -14,42 +14,50 @@
       "evidence": [
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/builder_workflow.json",
-          "sha256": "23198bcae6adca2a619b7c103711a0168b7dfe7fa51c3d1bbb9b155ed56ed645",
+          "sha256": "946ccc63ef58a7487a432fb4846d5155a65f69516208b49d47bfda991f93568c",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/selection_fidelity.json",
-          "sha256": "c8497fafeafdd01d05abe9351475df88f1af1bb04bbfa3262ba0512ddc28b7d7",
+          "sha256": "537140221c9fe71c42e0891f315b77f309f65442776522129d29126d6557abb2",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/competency_questions.json",
-          "sha256": "e9c958faecfce79bf24999be3709f97a3a0c02ba881d6c237889fe54820a0f63",
+          "sha256": "9e24093d2fff0278d216692b1920f3f7897a6c42c8f79f157436ec923229cc93",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/conformance_reasoning.json",
-          "sha256": "05125513d9988a4df3dac2e4375fa1f3a38b62e93a3082f993ab030914133d62",
-          "verdict": "supported"
+          "sha256": "781abd77df6a03471361059d8481936d77c6a1cf72de4ea625d8d8080ca43874",
+          "verdict": "partially_supported"
         },
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/external_tools.json",
-          "sha256": "390125f0e84852c1f1987debb1b1395abae32461cb6abb4ef279d28dd87a059f",
+          "sha256": "cf0d0b94d09df0dcb692db44857ea889e7b4645696d24f7ab3f74cb29f3d3a1b",
+          "verdict": "not_supported"
+        },
+        {
+          "exists": true,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
+          "path": "ro1/template_oracle.json",
+          "sha256": "974574079a1d1c1c8612cacc59bf6bb4e42732e8fb891ffbf9d911b283b47417",
           "verdict": "supported"
         },
         {
@@ -62,15 +70,23 @@
         }
       ],
       "evidence_complete": true,
-      "evidence_from_dirty_tree": [],
+      "evidence_from_dirty_tree": [
+        "ro1/builder_workflow.json",
+        "ro1/competency_questions.json",
+        "ro1/conformance_reasoning.json",
+        "ro1/external_tools.json",
+        "ro1/selection_fidelity.json",
+        "ro1/template_oracle.json"
+      ],
       "evidence_verdicts": [
         "supported",
         "supported",
         "supported",
-        "supported",
+        "partially_supported",
+        "not_supported",
         "supported"
       ],
-      "independent_oracle": "Registered administrator selections, a pinned source-file graph, independently constructed RDF graphs, RDF isomorphism, and HermiT reasoning through ROBOT.",
+      "independent_oracle": "Registered administrator selections, a pinned source-file graph, independently constructed RDF graphs, RDF isomorphism, HermiT/ELK reasoning through ROBOT, and a second, independently implemented OWL-writing engine (ROBOT's template expander) applied to the same registered selection.",
       "requirements": [
         "FR9",
         "FR10",
@@ -85,9 +101,9 @@
         "RQ-A-DEFINE"
       ],
       "test_scale": "All 234 equipment classes across 15 registered seeds (3,510 generated class/seed cases), with all 144 qualities and 42 activities covered across the generated inputs.",
-      "verdict": "supported",
+      "verdict": "not_supported",
       "verdict_agrees_with_evidence": true,
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": "not_supported"
     },
     {
       "claim_id": "C-RO1-ROUNDTRIP",
@@ -101,44 +117,49 @@
       "evidence": [
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/builder_workflow.json",
-          "sha256": "23198bcae6adca2a619b7c103711a0168b7dfe7fa51c3d1bbb9b155ed56ed645",
+          "sha256": "946ccc63ef58a7487a432fb4846d5155a65f69516208b49d47bfda991f93568c",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/selection_fidelity.json",
-          "sha256": "c8497fafeafdd01d05abe9351475df88f1af1bb04bbfa3262ba0512ddc28b7d7",
+          "sha256": "537140221c9fe71c42e0891f315b77f309f65442776522129d29126d6557abb2",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/all_class_roundtrip.json",
-          "sha256": "146fc0a14f783d8a3c07eab82a2314003e6f3242af43487234d95381f0cde6b3",
+          "sha256": "8beea6b21ee838dad10a65178fd498c1421e4fadd9055c7281dea0aa83866fa0",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/external_tools.json",
-          "sha256": "390125f0e84852c1f1987debb1b1395abae32461cb6abb4ef279d28dd87a059f",
-          "verdict": "supported"
+          "sha256": "cf0d0b94d09df0dcb692db44857ea889e7b4645696d24f7ab3f74cb29f3d3a1b",
+          "verdict": "not_supported"
         }
       ],
       "evidence_complete": true,
-      "evidence_from_dirty_tree": [],
+      "evidence_from_dirty_tree": [
+        "ro1/all_class_roundtrip.json",
+        "ro1/builder_workflow.json",
+        "ro1/external_tools.json",
+        "ro1/selection_fidelity.json"
+      ],
       "evidence_verdicts": [
         "supported",
         "supported",
         "supported",
-        "supported"
+        "not_supported"
       ],
       "independent_oracle": "Canonical RDF graph comparison against a separately constructed expected graph.",
       "requirements": [
@@ -154,9 +175,9 @@
         "RQ-A-DEFINE"
       ],
       "test_scale": "All 234 equipment classes across 15 registered seeds: 3,510 file-to-GraphDB-to-API round trips.",
-      "verdict": "supported",
+      "verdict": "not_supported",
       "verdict_agrees_with_evidence": true,
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": "not_supported"
     },
     {
       "claim_id": "C-RO1-ISOLATION",
@@ -170,26 +191,29 @@
       "evidence": [
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/all_class_roundtrip.json",
-          "sha256": "146fc0a14f783d8a3c07eab82a2314003e6f3242af43487234d95381f0cde6b3",
+          "sha256": "8beea6b21ee838dad10a65178fd498c1421e4fadd9055c7281dea0aa83866fa0",
           "verdict": "supported"
         },
         {
           "exists": true,
-          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
-          "git_dirty": false,
+          "git_commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+          "git_dirty": true,
           "path": "ro1/external_tools.json",
-          "sha256": "390125f0e84852c1f1987debb1b1395abae32461cb6abb4ef279d28dd87a059f",
-          "verdict": "supported"
+          "sha256": "cf0d0b94d09df0dcb692db44857ea889e7b4645696d24f7ab3f74cb29f3d3a1b",
+          "verdict": "not_supported"
         }
       ],
       "evidence_complete": true,
-      "evidence_from_dirty_tree": [],
+      "evidence_from_dirty_tree": [
+        "ro1/all_class_roundtrip.json",
+        "ro1/external_tools.json"
+      ],
       "evidence_verdicts": [
         "supported",
-        "supported"
+        "not_supported"
       ],
       "independent_oracle": "Named-graph inventory, triple comparison, and core-graph hashes captured outside production code.",
       "requirements": [
@@ -204,9 +228,9 @@
         "RQ-A-DEFINE"
       ],
       "test_scale": "Named-graph and core-hash invariants checked for all 3,510 RO1 class/seed round trips.",
-      "verdict": "supported",
+      "verdict": "not_supported",
       "verdict_agrees_with_evidence": true,
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": "not_supported"
     },
     {
       "claim_id": "C-RQ-CREATE",
@@ -895,8 +919,8 @@
   ],
   "git": {
     "branch": "main",
-    "commit": "482df7f423e3c8daf5b678366693dfbb82b8b911",
-    "dirty": false,
+    "commit": "89d8a71661a5a84b29fd476d9d7d43d04ed4c24a",
+    "dirty": true,
     "dirty_excludes": [
       "Evaluation/validation/outputs"
     ]
@@ -904,7 +928,7 @@
   "metrics": {
     "claim_count": 17,
     "claims_overstating_their_evidence": 0,
-    "claims_resting_on_a_dirty_working_tree": 0,
+    "claims_resting_on_a_dirty_working_tree": 3,
     "claims_with_complete_evidence": 3,
     "claims_without_a_machine_readable_verdict": 14,
     "clauses_with_evaluation": 8,
@@ -918,19 +942,31 @@
   "schema_version": 1,
   "strict_scope": {
     "counts": {
-      "claims": 3,
-      "from_a_dirty_tree": 0,
-      "incomplete_evidence": 0,
-      "unresolved": 0,
-      "without_machine_readable_verdict": 0
+      "claims": 17,
+      "from_a_dirty_tree": 3,
+      "incomplete_evidence": 14,
+      "unresolved": 14,
+      "without_machine_readable_verdict": 14
     },
-    "objectives": [
-      "RO1"
-    ],
+    "objectives": null,
     "scoped_claim_ids": [
       "C-RQ-DEFINE",
       "C-RO1-ROUNDTRIP",
-      "C-RO1-ISOLATION"
+      "C-RO1-ISOLATION",
+      "C-RQ-CREATE",
+      "C-RO2-SELECTION",
+      "C-RO2-COST",
+      "C-RQ-VALIDATE",
+      "C-RQ-SEVERITY",
+      "C-RO3-LAYERS",
+      "C-RQ-SAVE-GATE",
+      "C-RQ-VERSION-AUDIT",
+      "C-RO4-RECOVERY",
+      "C-RQ-COMPARE",
+      "C-RO5-EXPORT",
+      "C-RO5-PRIVACY",
+      "C-TENANT-ISOLATION",
+      "C-SINGLE-COMMAND"
     ]
   },
   "verdict_mismatches": []

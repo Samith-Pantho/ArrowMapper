@@ -11,9 +11,9 @@
       "requirements": ["FR9", "FR10", "FR11", "FR12"],
       "components": ["backend/app/services/ontology_service.py", "backend/app/api/routes/ontology.py", "backend/app/infrastructure/graphdb.py", "frontend-react/src/pages/admin/OntologyBuilder.jsx"],
       "evaluations": ["E-RO1"],
-      "independent_oracle": "Registered administrator selections, a pinned source-file graph, independently constructed RDF graphs, RDF isomorphism, and HermiT reasoning through ROBOT.",
-      "evidence_files": ["ro1/builder_workflow.json", "ro1/selection_fidelity.json", "ro1/competency_questions.json", "ro1/conformance_reasoning.json", "ro1/external_tools.json", "ro1/semantics.csv"],
-      "verdict": "supported"
+      "independent_oracle": "Registered administrator selections, a pinned source-file graph, independently constructed RDF graphs, RDF isomorphism, HermiT/ELK reasoning through ROBOT, and a second, independently implemented OWL-writing engine (ROBOT's template expander) applied to the same registered selection.",
+      "evidence_files": ["ro1/builder_workflow.json", "ro1/selection_fidelity.json", "ro1/competency_questions.json", "ro1/conformance_reasoning.json", "ro1/external_tools.json", "ro1/template_oracle.json", "ro1/semantics.csv"],
+      "verdict": "not_supported"
     },
     {
       "id": "C-RO1-ROUNDTRIP",
@@ -26,7 +26,7 @@
       "evaluations": ["E-RO1"],
       "independent_oracle": "Canonical RDF graph comparison against a separately constructed expected graph.",
       "evidence_files": ["ro1/builder_workflow.json", "ro1/selection_fidelity.json", "ro1/all_class_roundtrip.json", "ro1/external_tools.json"],
-      "verdict": "supported"
+      "verdict": "not_supported"
     },
     {
       "id": "C-RO1-ISOLATION",
@@ -39,7 +39,7 @@
       "evaluations": ["E-RO1"],
       "independent_oracle": "Named-graph inventory, triple comparison, and core-graph hashes captured outside production code.",
       "evidence_files": ["ro1/all_class_roundtrip.json", "ro1/external_tools.json"],
-      "verdict": "supported"
+      "verdict": "not_supported"
     },
     {
       "id": "C-RQ-CREATE",

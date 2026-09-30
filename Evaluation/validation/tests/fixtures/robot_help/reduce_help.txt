@@ -1,0 +1,30 @@
+usage: robot reduce --input <file> --reasoner <name> [options] --output
+             <file>
+    --add-prefix <arg>                  add prefix 'foo: http://bar' to
+                                        the output
+    --add-prefixes <arg>                add JSON-LD prefixes to the output
+ -c,--named-classes-only <arg>          only reduce subclass axioms
+                                        between named classes
+    --catalog <arg>                     use catalog from provided file
+ -h,--help                              print usage information
+ -i,--input <arg>                       reduce ontology from a file
+ -I,--input-iri <arg>                   reduce ontology from an IRI
+    --input-format <arg>                format of the input ontology: obo,
+                                        owl, ttl, owx, omn, ofn, json
+    --noprefixes                        do not use default prefixes
+ -o,--output <arg>                      save reduceed ontology to a file
+ -p,--preserve-annotated-axioms <arg>   preserve annotated axioms when
+                                        removing redundant subclass axioms
+ -P,--prefixes <arg>                    use prefixes from JSON-LD file
+ -r,--reasoner <arg>                    reasoner to use: (ELK, HermiT)
+ -s,--include-subproperties <arg>       take subproperties into account to
+                                        evaluate redundancy
+    --strict                            use strict parsing when loading an
+                                        ontology
+ -V,--version                           print version information
+ -v,--verbose                           increased logging
+ -vv,--very-verbose                     high logging
+ -vvv,--very-very-verbose               maximum logging, including stack
+                                        traces
+ -x,--xml-entities                      use entity substitution with
+                                        ontology XML output

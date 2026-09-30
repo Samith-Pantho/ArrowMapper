@@ -251,10 +251,18 @@ def structural_violations(
             violations.append({"type": "missing_restriction_type", "resource": str(restriction)})
         properties = list(graph.objects(restriction, OWL.onProperty))
         fillers = list(graph.objects(restriction, OWL.someValuesFrom))
+        all_values = list(graph.objects(restriction, OWL.allValuesFrom))
         if len(properties) != 1:
             violations.append({"type": "on_property_cardinality", "resource": str(restriction)})
         if len(fillers) != 1:
-            violations.append({"type": "filler_cardinality", "resource": str(restriction)})
+            if not fillers and len(all_values) == 1:
+                # The registered grammar requires owl:someValuesFrom; a
+                # restriction asserting owl:allValuesFrom instead is the
+                # specific wrong-quantifier defect OOPS! catalogues as P14
+                # (Misusing owl:allValuesFrom), not a plain missing filler.
+                violations.append({"type": "wrong_quantifier", "resource": str(restriction)})
+            else:
+                violations.append({"type": "filler_cardinality", "resource": str(restriction)})
         if len(properties) == 1 and len(fillers) == 1:
             prop, filler = str(properties[0]), str(fillers[0])
             valid = (

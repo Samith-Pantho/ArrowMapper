@@ -135,6 +135,7 @@ RO1_ORDER=(
   ro1_competency_questions.py
   ro1_all_class_roundtrip.py
   ro1_external_tool_checks.py
+  ro1_template_oracle.py
   ro1_conformance_reasoning.py
   ro1_semantics.py
 )

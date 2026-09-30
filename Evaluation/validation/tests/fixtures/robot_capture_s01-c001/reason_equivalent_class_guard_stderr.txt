@@ -1,0 +1,2 @@
+2026-09-30 10:48:21,354 ERROR org.obolibrary.robot.ReasonOperation - No equivalent class axioms are allowed
+2026-09-30 10:48:21,357 ERROR org.obolibrary.robot.ReasonOperation - Equivalence: <http://example.org/ex#A> == <http://example.org/ex#B>

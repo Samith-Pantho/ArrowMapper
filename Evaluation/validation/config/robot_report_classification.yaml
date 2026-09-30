@@ -1,0 +1,209 @@
+{
+  "description": "W1: classification of every ROBOT `report` check name against the claim the generated restriction module makes. Derived directly from the 33 report_queries/*.rq files and the report_profile.txt bundled inside Evaluation/.tools/robot-1.9.10.jar (see Evaluation/validation/tests/fixtures/robot_report_queries/ and robot_default_report_profile.txt), not from documentation or memory. `default_level` is null for a check that has a query file but is not wired into the jar's default OBO profile, so it cannot fire under the invocation this study uses (recorded for completeness in case a future ROBOT version enables it).",
+  "categories": {
+    "in_scope": "the check tests a property the generated restriction module is claimed to have; a finding here is a candidate RO1 defect.",
+    "packaging": "the check tests ontology-level metadata (labels, definitions, synonyms, xrefs, ontology header) that a restriction module is not claimed to carry, regardless of which entity the finding names.",
+    "reference_data": "the check's SPARQL pattern requires a construct (owl:equivalentClass, named superclass, property characteristics, built-in-vocabulary misuse) the module's grammar never asserts, so an observed finding originates in the merged PCA RDL/IDO closure, not in ArrowMapper's output.",
+    "not_applicable": "the check encodes an OBO Foundry curation/release convention (PURL ID-space format, subset/synonym-type registries, the 'obsolete' label prefix, the replaced-by annotation, dbxref CURIE format) with no counterpart in this artefact, which is not an OBO Foundry ontology."
+  },
+  "checks": [
+    {
+      "check": "deprecated_class_reference",
+      "default_level": "ERROR",
+      "category": "in_scope",
+      "rationale": "Query problem statement: 'A deprecated class is used in a logical axiom.' Its explicit UNION branch matches owl:Restriction/owl:someValuesFrom directly, i.e. the module's own filler-reference shape: `?value a owl:Class ; owl:deprecated true . ?rest a owl:Restriction ; owl:someValuesFrom ?value`. A finding here means a generated restriction's filler is a class the reference ontology itself marks deprecated, which is part of RO1's correct-filler claim."
+    },
+    {
+      "check": "deprecated_property_reference",
+      "default_level": "ERROR",
+      "category": "in_scope",
+      "rationale": "Query problem statement: 'A deprecated property is used in a logical axiom.' Its UNION branch `?property owl:deprecated true . ?value1 a owl:Restriction ; owl:onProperty ?property` matches the module's own onProperty shape directly. A finding here means a generated restriction points at hasQuality/participantIn (or any onProperty value) that the reference ontology marks deprecated, part of RO1's correct-property claim."
+    },
+    {
+      "check": "annotation_whitespace",
+      "default_level": "WARN",
+      "category": "packaging",
+      "rationale": "Problem: 'An annotation has leading or trailing whitespace.' The module adds no annotation-property triples of any kind."
+    },
+    {
+      "check": "duplicate_definition",
+      "default_level": "ERROR",
+      "category": "packaging",
+      "rationale": "Problem: 'An entity shares an exact definition or elucidation with another entity.' The module never asserts a definition/elucidation annotation."
+    },
+    {
+      "check": "duplicate_exact_synonym",
+      "default_level": "WARN",
+      "category": "packaging",
+      "rationale": "Problem: 'Two entities share an exact synonym.' The module never asserts an oboInOwl synonym annotation."
+    },
+    {
+      "check": "duplicate_label",
+      "default_level": "ERROR",
+      "category": "packaging",
+      "rationale": "Problem: 'Two different subjects have been assigned the same label.' The module never asserts rdfs:label."
+    },
+    {
+      "check": "duplicate_label_synonym",
+      "default_level": "WARN",
+      "category": "packaging",
+      "rationale": "Problem: 'An entity shares a label with an exact synonym.' The module asserts neither labels nor synonyms."
+    },
+    {
+      "check": "duplicate_scoped_synonym",
+      "default_level": "WARN",
+      "category": "packaging",
+      "rationale": "Problem: 'An entity has duplicate synonyms with different properties.' The module never asserts a synonym annotation."
+    },
+    {
+      "check": "label_formatting",
+      "default_level": "ERROR",
+      "category": "packaging",
+      "rationale": "Problem: 'Formatting characters are used in a label.' The module never asserts rdfs:label."
+    },
+    {
+      "check": "label_whitespace",
+      "default_level": "ERROR",
+      "category": "packaging",
+      "rationale": "Problem: 'A label has leading or trailing whitespace.' The module never asserts rdfs:label."
+    },
+    {
+      "check": "lowercase_definition",
+      "default_level": "INFO",
+      "category": "packaging",
+      "rationale": "Problem: 'A definition or elucidation does not begin with an uppercase letter.' The module never asserts a definition."
+    },
+    {
+      "check": "missing_definition",
+      "default_level": "WARN",
+      "category": "packaging",
+      "rationale": "Problem: 'An entity does not have a definition or elucidation.' A restriction module is not claimed to carry definitions for the classes it references; this is the plan's own worked packaging example."
+    },
+    {
+      "check": "missing_label",
+      "default_level": "ERROR",
+      "category": "packaging",
+      "rationale": "Problem: 'An entity does not have a label or the label is empty.' A restriction module is not claimed to carry labels; this is the plan's own worked packaging example."
+    },
+    {
+      "check": "missing_ontology_description",
+      "default_level": "ERROR",
+      "category": "packaging",
+      "rationale": "Problem: 'The ontology header is missing required metadata: description.' The generated module declares no owl:Ontology of its own."
+    },
+    {
+      "check": "missing_ontology_license",
+      "default_level": "ERROR",
+      "category": "packaging",
+      "rationale": "Problem: 'The ontology header is missing required metadata: license.' The generated module declares no owl:Ontology of its own."
+    },
+    {
+      "check": "missing_ontology_title",
+      "default_level": "ERROR",
+      "category": "packaging",
+      "rationale": "Problem: 'The ontology header is missing required metadata: title.' The generated module declares no owl:Ontology of its own."
+    },
+    {
+      "check": "multiple_definitions",
+      "default_level": "ERROR",
+      "category": "packaging",
+      "rationale": "Problem: 'An entity has more than one definition or elucidation.' The module never asserts a definition."
+    },
+    {
+      "check": "multiple_labels",
+      "default_level": "ERROR",
+      "category": "packaging",
+      "rationale": "Problem: 'An entity has more than one label.' The module never asserts rdfs:label."
+    },
+    {
+      "check": "equivalent_class_axiom_no_genus",
+      "default_level": "WARN",
+      "category": "reference_data",
+      "rationale": "Query pattern requires `?entity owl:equivalentClass [ a owl:Restriction ; ... ]`; the module only ever asserts rdfs:subClassOf, never owl:equivalentClass, so it cannot produce this pattern. An observed finding is a genus-less defined-class axiom already present in the merged PCA RDL/IDO closure."
+    },
+    {
+      "check": "equivalent_pair",
+      "default_level": "WARN",
+      "category": "reference_data",
+      "rationale": "Query pattern requires `?entity owl:equivalentClass ?value`; the module never asserts owl:equivalentClass, so it cannot produce this pattern (report runs on the pre-reasoning merged graph, before any inferred equivalence could appear)."
+    },
+    {
+      "check": "illegal_use_of_built_in_vocabulary",
+      "default_level": "ERROR",
+      "category": "reference_data",
+      "rationale": "Query pattern requires a triple with rdf:type itself as the *subject*; the module only ever uses rdf:type/rdfs:subClassOf/owl:onProperty/owl:someValuesFrom on ordinary entities, never on built-in vocabulary terms as subjects."
+    },
+    {
+      "check": "missing_superclass",
+      "default_level": "INFO",
+      "category": "reference_data",
+      "rationale": "Query flags a class with no rdfs:subClassOf value at all (named or blank). Every equipment class the module targets already carries a real named superclass from the reference hierarchy and the module additionally adds a blank-node restriction, so this check reflects orphaned classes elsewhere in the merged closure, not the module's target classes."
+    },
+    {
+      "check": "multiple_equivalent_class_definitions",
+      "default_level": "ERROR",
+      "category": "reference_data",
+      "rationale": "Query pattern requires two owl:equivalentClass/owl:intersectionOf axioms on the same entity; the module never asserts owl:equivalentClass."
+    },
+    {
+      "check": "multiple_equivalent_classes",
+      "default_level": "WARN",
+      "category": "reference_data",
+      "rationale": "Query pattern requires two owl:equivalentClass values on the same entity; the module never asserts owl:equivalentClass."
+    },
+    {
+      "check": "multiple_asserted_superclasses",
+      "default_level": null,
+      "category": "reference_data",
+      "rationale": "Not wired into the default profile (no line in report_profile.txt), so it cannot fire under this study's invocation; classified for completeness. Its query explicitly excludes blank-node values (`FILTER (!isBlank(?value))`), so the module's blank-node restrictions could never satisfy it even if the check were enabled; a finding would describe two named superclasses in the reference hierarchy."
+    },
+    {
+      "check": "deprecated_boolean_datatype",
+      "default_level": "ERROR",
+      "category": "reference_data",
+      "rationale": "Query pattern requires `?entity owl:deprecated ?value`; the module never asserts owl:deprecated, so a finding describes a mistyped deprecation flag already present in the reference ontology."
+    },
+    {
+      "check": "invalid_entity_uri",
+      "default_level": "WARN",
+      "category": "not_applicable",
+      "rationale": "Query flags entities whose IRI is a near-miss of the http://purl.obolibrary.org/obo/ PURL pattern -- an OBO Foundry ID-space convention. Every IRI the module ever writes is under rds.posccaesar.org (PCA RDL) or geneontology.org (oboInOwl), which can never match this pattern, so the check is structurally unable to fire on this vocabulary regardless of correctness."
+    },
+    {
+      "check": "invalid_xref",
+      "default_level": "WARN",
+      "category": "not_applicable",
+      "rationale": "Problem: 'A database_cross_reference is not in CURIE format' -- an OBO Foundry oboInOwl:hasDbXref convention. The module never asserts oboInOwl:hasDbXref."
+    },
+    {
+      "check": "missing_obsolete_label",
+      "default_level": "WARN",
+      "category": "not_applicable",
+      "rationale": "Problem: an obsolete entity's label should be prefixed 'obsolete' -- an OBO Foundry curation convention for deprecated terms. The module never marks anything owl:deprecated."
+    },
+    {
+      "check": "missing_subset_declaration",
+      "default_level": "WARN",
+      "category": "not_applicable",
+      "rationale": "Problem: an oboInOwl:inSubset value must be declared a child of oboInOwl:SubsetProperty -- an OBO Foundry subset-registry convention. The module never asserts oboInOwl:inSubset."
+    },
+    {
+      "check": "missing_synonymtype_declaration",
+      "default_level": "WARN",
+      "category": "not_applicable",
+      "rationale": "Problem: an oboInOwl:hasSynonymType value must be declared a child of oboInOwl:SynonymTypeProperty -- an OBO Foundry synonym-type-registry convention. The module never asserts a synonym annotation."
+    },
+    {
+      "check": "misused_obsolete_label",
+      "default_level": "ERROR",
+      "category": "not_applicable",
+      "rationale": "Problem: a non-deprecated class carries the 'obsolete' label prefix -- the same OBO Foundry curation convention as missing_obsolete_label. The module never asserts rdfs:label."
+    },
+    {
+      "check": "misused_replaced_by",
+      "default_level": "ERROR",
+      "category": "not_applicable",
+      "rationale": "Problem: an IAO_0100001 (replaced-by) annotation used on a non-obsolete class -- an OBO Foundry deprecation-workflow convention. The module never asserts this annotation."
+    }
+  ]
+}

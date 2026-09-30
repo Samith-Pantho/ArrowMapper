@@ -1,0 +1,36 @@
+usage: robot report --input <file> --output <file>
+    --add-prefix <arg>          add prefix 'foo: http://bar' to the output
+    --add-prefixes <arg>        add JSON-LD prefixes to the output
+    --base-iri <arg>            specify a base namespace
+    --catalog <arg>             use catalog from provided file
+ -d,--tdb-directory <arg>       directory to put TDB mappings (default:
+                                .tdb)
+ -f,--format <arg>              save report in a given format (TSV or
+                                YAML)
+ -F,--fail-on <arg>             logging level to fail on
+ -h,--help                      print usage information
+ -i,--input <arg>               load ontology from a file
+ -I,--input-iri <arg>           load ontology from an IRI
+    --input-format <arg>        format of the input ontology: obo, owl,
+                                ttl, owx, omn, ofn, json
+ -k,--keep-tdb-mappings <arg>   if true, do not remove the TDB directory
+ -l,--labels <arg>              if true, use labels for output
+ -L,--limit <arg>               specify a number of results to limit
+                                queries to
+    --noprefixes                do not use default prefixes
+ -o,--output <arg>              save report to a file
+ -p,--profile <arg>             reporting rules and levels to use
+ -P,--print <arg>               specify a number of violations to print
+    --standalone <arg>          If true, and the output format is HTML,
+                                generate the HTML report as a standalone
+                                file (this option is ignored if the output
+                                format is not HTML)
+    --strict                    use strict parsing when loading an
+                                ontology
+ -t,--tdb <arg>                 if true, load RDF/XML or TTL onto disk
+ -V,--version                   print version information
+ -v,--verbose                   increased logging
+ -vv,--very-verbose             high logging
+ -vvv,--very-very-verbose       maximum logging, including stack traces
+ -x,--xml-entities              use entity substitution with ontology XML
+                                output
