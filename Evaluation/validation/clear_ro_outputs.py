@@ -32,7 +32,7 @@ def clear_ro_output(selector: str, *, outputs_root: Path = OUTPUTS_ROOT) -> tupl
 
         ``.gitkeep`` and ``.gitignore`` describe how the output tree is versioned,
         not what a run produced. Deleting them would make every run rewrite the
-        repository layout and lose the rule that keeps 3,510 generated modules
+        repository layout and lose the rule that keeps 2,340 generated modules
         out of version control.
         """
         count = 0

@@ -338,7 +338,7 @@ def _evaluate_w5_w6_w7(
     # sample tier (the conversion round trip). The plan's second pair ("pre-
     # versus post-replacement graphs") has no sample-tier rdflib counterpart in
     # this codebase -- the closest analogue, the sentinel digest check in
-    # ro1_all_class_roundtrip.py, runs at the full 3,510-case tier, where an
+    # ro1_all_class_roundtrip.py, runs at the full 2,340-case tier, where an
     # added JVM launch per case would violate the plan's own tiering
     # discipline. That discrepancy is registered in preregistration.yaml
     # rather than silently adding a mismatched or overly expensive pair.

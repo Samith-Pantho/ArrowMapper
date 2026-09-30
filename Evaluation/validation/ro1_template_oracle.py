@@ -3,9 +3,9 @@
 
 One JVM launch merges the five pinned reference ontologies once; one further
 launch per registered seed expands that seed's TSV through ROBOT's template
-engine. Every one of the 3,510 registered cases is then compared against its
-seed's expansion, so this is a full-tier check that costs 16 JVM launches
-total, not 3,510.
+engine. Every one of the 2,340 registered cases is then compared against its
+seed's expansion, so this is a full-tier check that costs 11 JVM launches
+total, not 2,340.
 """
 
 from __future__ import annotations

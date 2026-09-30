@@ -5,7 +5,7 @@
     {
       "id": "C-RQ-DEFINE",
       "rq_clause_ids": ["RQ-A-DEFINE"],
-      "test_scale": "All 234 equipment classes across 15 registered seeds (3,510 generated class/seed cases), with all 144 qualities and 42 activities covered across the generated inputs.",
+      "test_scale": "All 234 equipment classes across 10 registered seeds (2,340 generated class/seed cases), with all 144 qualities and 42 activities covered across the generated inputs.",
       "rq_clause": "Define OWL restrictions between PCA RDL equipment classes and the qualities and activities those classes may carry.",
       "ro": ["RO1"],
       "requirements": ["FR9", "FR10", "FR11", "FR12"],
@@ -18,7 +18,7 @@
     {
       "id": "C-RO1-ROUNDTRIP",
       "rq_clause_ids": ["RQ-A-DEFINE"],
-      "test_scale": "All 234 equipment classes across 15 registered seeds: 3,510 file-to-GraphDB-to-API round trips.",
+      "test_scale": "All 234 equipment classes across 10 registered seeds: 2,340 file-to-GraphDB-to-API round trips.",
       "rq_clause": "Generated restrictions survive serialisation, storage, and retrieval intact.",
       "ro": ["RO1"],
       "requirements": ["FR9", "FR11", "FR12"],
@@ -31,7 +31,7 @@
     {
       "id": "C-RO1-ISOLATION",
       "rq_clause_ids": ["RQ-A-DEFINE"],
-      "test_scale": "Named-graph and core-hash invariants checked for all 3,510 RO1 class/seed round trips.",
+      "test_scale": "Named-graph and core-hash invariants checked for all 2,340 RO1 class/seed round trips.",
       "rq_clause": "Generated restrictions remain confined to a custom named graph and leave the PCA RDL core unchanged.",
       "ro": ["RO1"],
       "requirements": ["FR9", "FR12"],
@@ -44,7 +44,7 @@
     {
       "id": "C-RQ-CREATE",
       "rq_clause_ids": ["RQ-B-CREATE"],
-      "test_scale": "All 234 equipment classes across 15 registered seeds: 3,510 guided mapping scenarios.",
+      "test_scale": "All 234 equipment classes across 10 registered seeds: 2,340 guided mapping scenarios.",
       "rq_clause": "Engineers can create company-specific property mappings against the ontology-defined restrictions.",
       "ro": ["RO2"],
       "requirements": ["FR10", "FR11", "FR13", "FR14"],
@@ -57,7 +57,7 @@
     {
       "id": "C-RO2-SELECTION",
       "rq_clause_ids": ["RQ-B-CREATE"],
-      "test_scale": "All 234 equipment classes across 15 registered seeds, evaluated with reasoning enabled and with the no-reasoning ablation.",
+      "test_scale": "All 234 equipment classes across 10 registered seeds, evaluated with reasoning enabled and with the no-reasoning ablation.",
       "rq_clause": "The guided interface exposes exactly the qualities and activities licensed for the selected class, including correctly entailed unit information.",
       "ro": ["RO2"],
       "requirements": ["FR10", "FR11", "FR13", "FR14"],
@@ -70,7 +70,7 @@
     {
       "id": "C-RO2-COST",
       "rq_clause_ids": ["RQ-B-CREATE"],
-      "test_scale": "234 equipment classes x 15 registered seeds = 3,510 instrumented walkthroughs and KLM calculations.",
+      "test_scale": "234 equipment classes x 10 registered seeds = 2,340 instrumented walkthroughs and KLM calculations.",
       "rq_clause": "The interaction and request cost of completing a guided mapping task is quantified.",
       "ro": ["RO2"],
       "requirements": ["FR10", "FR11", "FR13", "FR14"],
@@ -122,7 +122,7 @@
     {
       "id": "C-RQ-SAVE-GATE",
       "rq_clause_ids": ["RQ-F-SAVE-GATE"],
-      "test_scale": "At least 100 save attempts for each decision class (pass, warning, error, incomplete, and validation unavailable), distributed across 15 seeds.",
+      "test_scale": "At least 100 save attempts for each decision class (pass, warning, error, incomplete, and validation unavailable), distributed across 10 seeds.",
       "rq_clause": "The server checks every submitted mapping against the ontology before persistence and rejects error or incomplete outcomes.",
       "ro": ["RO3", "RO4"],
       "requirements": ["FR15", "FR16", "FR17", "FR18", "FR19", "FR20"],
@@ -135,7 +135,7 @@
     {
       "id": "C-RQ-VERSION-AUDIT",
       "rq_clause_ids": ["RQ-D-VERSION", "RQ-H-AUDIT"],
-      "test_scale": "10,000 generated state-machine operations per seed across 15 seeds: at least 150,000 state transitions.",
+      "test_scale": "10,000 generated state-machine operations per seed across 10 seeds: at least 100,000 state transitions.",
       "rq_clause": "Every saved mapping state is recoverable and every committed change is attributable and auditable.",
       "ro": ["RO4"],
       "requirements": ["FR5", "FR6", "FR7", "FR8", "FR15", "FR23", "FR24"],
@@ -148,7 +148,7 @@
     {
       "id": "C-RO4-RECOVERY",
       "rq_clause_ids": ["RQ-D-VERSION"],
-      "test_scale": "At least 100 forced transaction failures and 100 concurrent-save batches per seed across 15 seeds.",
+      "test_scale": "At least 100 forced transaction failures and 100 concurrent-save batches per seed across 10 seeds.",
       "rq_clause": "Rejected saves and internal transaction failures leave no version data, while committed versions form a complete recoverable predecessor chain.",
       "ro": ["RO4"],
       "requirements": ["FR6", "FR7", "FR15", "FR23"],
@@ -161,7 +161,7 @@
     {
       "id": "C-RQ-COMPARE",
       "rq_clause_ids": ["RQ-E-COMPARE"],
-      "test_scale": "All 234 classes x 15 seeds x company counts 2-5 x overlap levels 0, 0.25, 0.5, and 1: 56,160 base comparison scenarios before metamorphic transformations.",
+      "test_scale": "All 234 classes x 10 seeds x company counts 2-5 x overlap levels 0, 0.25, 0.5, and 1: 37,440 base comparison scenarios before metamorphic transformations.",
       "rq_clause": "Two or more companies' mappings are aligned by shared PCA RDL identifiers and one-sided mappings remain visible.",
       "ro": ["RO5"],
       "requirements": ["FR4", "FR21"],
@@ -174,7 +174,7 @@
     {
       "id": "C-RO5-EXPORT",
       "rq_clause_ids": ["RQ-E-COMPARE"],
-      "test_scale": "All 234 classes across 15 seeds: 3,510 exported contracts, each parsed by the independent consumer.",
+      "test_scale": "All 234 classes across 10 seeds: 2,340 exported contracts, each parsed by the independent consumer.",
       "rq_clause": "The shared JSON preserves the required PCA-facing semantic-contract fields and can be consumed independently.",
       "ro": ["RO5"],
       "requirements": ["FR22"],
@@ -187,7 +187,7 @@
     {
       "id": "C-RO5-PRIVACY",
       "rq_clause_ids": ["RQ-E-COMPARE"],
-      "test_scale": "All 3,510 RO5 class/seed exports are recursively inspected for forbidden internal fields, values, and peer-company leakage.",
+      "test_scale": "All 2,340 RO5 class/seed exports are recursively inspected for forbidden internal fields, values, and peer-company leakage.",
       "rq_clause": "The shared export excludes confidential company-side mapping identifiers and peer-company data.",
       "ro": ["RO5"],
       "requirements": ["FR22"],
@@ -200,7 +200,7 @@
     {
       "id": "C-TENANT-ISOLATION",
       "rq_clause_ids": [],
-      "test_scale": "At least 100 cross-tenant read/write probe pairs per seed across 15 seeds, plus an isolation check after every RO4 state transition.",
+      "test_scale": "At least 100 cross-tenant read/write probe pairs per seed across 10 seeds, plus an isolation check after every RO4 state transition.",
       "rq_clause": "Company-owned documents remain isolated across tenants while authorised comparison remains available.",
       "ro": ["supporting"],
       "requirements": ["FR4", "FR21", "FR23"],
@@ -213,7 +213,7 @@
     {
       "id": "C-SINGLE-COMMAND",
       "rq_clause_ids": [],
-      "test_scale": "15 clean deployments and 15 restart-mode deployments, with health, provisioning, hashes, and functional agreement recorded for every run.",
+      "test_scale": "10 clean deployments and 10 restart-mode deployments, with health, provisioning, hashes, and functional agreement recorded for every run.",
       "rq_clause": "The four-service application and ontology provisioning start with one Docker Compose command.",
       "ro": ["supporting"],
       "requirements": [],

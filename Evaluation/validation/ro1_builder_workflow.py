@@ -210,7 +210,7 @@ def run_disk_download_agreement(observations, *, sample_size: int = 30) -> dict[
         return {"status": "incomplete", "reason": "no downloaded artefact to compare", "comparisons": []}
 
     # A deterministic evenly spaced sample: the check is a cross-boundary
-    # agreement control, not a per-case metric, and hashing 3,510 files through
+    # agreement control, not a per-case metric, and hashing 2,340 files through
     # docker exec would dominate the run time.
     step = max(1, len(candidates) // sample_size)
     sample = candidates[::step][:sample_size]

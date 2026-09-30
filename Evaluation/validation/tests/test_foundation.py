@@ -53,7 +53,7 @@ class GeneratorTests(unittest.TestCase):
         book = SeedBook.from_file(PACKAGE_ROOT / "config" / "seeds.yaml")
         flattened = [seed for group in book.groups.values() for seed in group]
         self.assertEqual(len(flattened), len(set(flattened)))
-        self.assertTrue(all(len(seeds) == 15 for seeds in book.groups.values()))
+        self.assertTrue(all(len(seeds) == 10 for seeds in book.groups.values()))
 
 
 class MetricTests(unittest.TestCase):

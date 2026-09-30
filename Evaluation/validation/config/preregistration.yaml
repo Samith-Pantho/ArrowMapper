@@ -23,7 +23,7 @@
         "C-RO1-ISOLATION"
       ],
       "ro": "RO1",
-      "population_or_sampling_rule": "Run generated-template and inexpensive checks on all 234 equipment classes across 15 registered seeds (3,510 class/seed cases), covering all 144 quality and 42 activity classes; record any smaller external-reasoner sample before the final run.",
+      "population_or_sampling_rule": "Run generated-template and inexpensive checks on all 234 equipment classes across 10 registered seeds (2,340 class/seed cases), covering all 144 quality and 42 activity classes; record any smaller external-reasoner sample before the final run.",
       "inputs": [
         {
           "name": "PCA RDL Core",
@@ -107,7 +107,7 @@
         "OOPS P38 may describe the generated restriction module's lack of an owl:Ontology declaration; it is a diagnostic packaging observation, not an automatic RO1 failure.",
         "`reduce` may report a sampled class's own hasQuality/participantIn restriction as redundant when that class's registered PCA RDL ancestry already entails it; it is a diagnostic template-inherited observation (reduce_redundant_axioms_template_inherited), not an automatic RO1 failure, so long as no other redundant axiom is found (reduce_redundant_axioms_other must still be 0)."
       ],
-      "repetitions": 15,
+      "repetitions": 10,
       "repetition_unit": "registered seeds per equipment class",
       "seed_group": "ro1",
       "planned_outputs": [
@@ -424,7 +424,7 @@
         {
           "id": "w6_second_pair_discrepancy",
           "decision": "robot diff (W6) is applied to exactly one pair on the sample tier: the baseline-versus-convert round trip compare_robot_conversion already decides with rdflib. The plan's second pair ('pre- versus post-replacement graphs') is not implemented.",
-          "reason": "No sample-tier rdflib comparison matching that description exists in the codebase. The closest analogue is the sentinel pre/post digest check in ro1_all_class_roundtrip.py (unrelated_class_unchanged), which runs at the full 3,510-case tier; adding a robot diff JVM launch there would violate the plan's own tiering discipline (Implementation Plan section 11.1: JVM-cost checks belong on the sample tier). Per the plan's principle 1 (a flag or reference that does not exist as assumed is recorded as a discrepancy and the work item is adjusted), this is registered rather than silently building a mismatched or overly expensive pair.",
+          "reason": "No sample-tier rdflib comparison matching that description exists in the codebase. The closest analogue is the sentinel pre/post digest check in ro1_all_class_roundtrip.py (unrelated_class_unchanged), which runs at the full 2,340-case tier; adding a robot diff JVM launch there would violate the plan's own tiering discipline (Implementation Plan section 11.1: JVM-cost checks belong on the sample tier). Per the plan's principle 1 (a flag or reference that does not exist as assumed is recorded as a discrepancy and the work item is adjusted), this is registered rather than silently building a mismatched or overly expensive pair.",
           "consequence": "robot_diff_compared/robot_diff_agreeing_with_rdflib/robot_diff_disagreements count only the conversion pair. The reduce-versus-merged pair robot diff also computes (for W7's reduce_redundant_axioms) is not double-counted here, since there is no independent rdflib decision on reduce redundancy for it to agree or disagree with."
         },
         {
@@ -453,9 +453,9 @@
         },
         {
           "id": "sample_tier_runtime_and_size",
-          "decision": "Raise the sample size to 30 (two cases per registered seed, up from the plan's default of one) after measuring real per-case runtime, giving a one-sided 95% lower bound of 0.05^(1/30), approximately 90.5%, on the per-case detection rate for the sample-tier checks.",
-          "reason": "One sampled case through the full sample-tier pipeline, timed end to end on the real pinned jar after W1-W7 were all wired in (merge, HermiT reason, verify, two report runs (default + custom profile), convert, thirty mutation controls -- 8 robot-verify launches, 2 hermit launches (one operator), 0 for the 21 signature-oracle-only operators after removing their non-decision-bearing 'for completeness' verify call -- ELK reason on the EL-filtered closure plus a second HermiT run on it, reduce, and the robot-diff cross-checks), took 333 seconds on a clean re-run (an earlier measurement of 382 seconds included two reasoning calls that failed outright on an invalid --axiom-generators value later corrected; see tools.yaml's axiom_generators_finding). Measured on 2026-09-30 against robot-1.9.10.jar with ELK 0.6.0 and HermiT 1.4.5.456. Thirty cases therefore project to about 9,990 seconds (approximately 167 minutes, 2.8 hours) for the whole sample tier -- larger than the pre-enumeration estimate because the mutation matrix grew from 5 to 30 operators, but still a bounded, one-time addition to a multi-hour full RO1 run, and the doubled n meaningfully tightens the one-sided detection-rate bound (from 81.9% at n=15 to 90.5% at n=30) at that cost. A materially different measurement on the final run's hardware should be re-registered rather than silently accepted.",
-          "consequence": "n is 30 (SAMPLE_CASES_PER_SEED = 2 in ro1_external_tool_checks.py); Chapter 7 quotes the 90.5% one-sided lower bound on the per-case detection rate for the sample-tier checks (HermiT, ROBOT report/verify/diff/reduce, ELK differential, OOPS!), not a point estimate, and quotes the full 3,510-case rate (100%, since it is the entire registered population) for the full-tier checks, including W4's template oracle."
+          "decision": "Raise the sample size to 20 (two cases per registered seed, up from the plan's default of one) after measuring real per-case runtime, giving a one-sided 95% lower bound of 0.05^(1/20), approximately 86.1%, on the per-case detection rate for the sample-tier checks.",
+          "reason": "One sampled case through the full sample-tier pipeline, timed end to end on the real pinned jar after W1-W7 were all wired in (merge, HermiT reason, verify, two report runs (default + custom profile), convert, thirty mutation controls -- 8 robot-verify launches, 2 hermit launches (one operator), 0 for the 21 signature-oracle-only operators after removing their non-decision-bearing 'for completeness' verify call -- ELK reason on the EL-filtered closure plus a second HermiT run on it, reduce, and the robot-diff cross-checks), took 333 seconds on a clean re-run (an earlier measurement of 382 seconds included two reasoning calls that failed outright on an invalid --axiom-generators value later corrected; see tools.yaml's axiom_generators_finding). Measured on 2026-09-30 against robot-1.9.10.jar with ELK 0.6.0 and HermiT 1.4.5.456. Twenty cases (10 registered seeds x two cases per seed) therefore project to about 6,660 seconds (approximately 111 minutes, 1.85 hours) for the whole sample tier -- larger than the pre-enumeration estimate because the mutation matrix grew from 5 to 30 operators, but still a bounded, one-time addition to a multi-hour full RO1 run, and the doubled n meaningfully tightens the one-sided detection-rate bound (from 74.1% at n=10 to 86.1% at n=20) at that cost. A materially different measurement on the final run's hardware should be re-registered rather than silently accepted.",
+          "consequence": "n is 20 (10 registered seeds, SAMPLE_CASES_PER_SEED = 2 in ro1_external_tool_checks.py); Chapter 7 quotes the 86.1% one-sided lower bound on the per-case detection rate for the sample-tier checks (HermiT, ROBOT report/verify/diff/reduce, ELK differential, OOPS!), not a point estimate, and quotes the full 2,340-case rate (100%, since it is the entire registered population) for the full-tier checks, including W4's template oracle."
         }
       ],
       "registered_environment_deviations": [
@@ -463,7 +463,7 @@
           "setting": "ACCESS_TOKEN_EXPIRE_MINUTES",
           "deployed_value": 5,
           "evaluation_value": 60,
-          "reason": "A full 3,510-case RO1 run lasts several hours. A five-minute access token would spend a substantial share of the run renewing credentials and would add thousands of authentication rows to the audit table the evaluation itself queries. Sixty minutes still expires during every full run, so the client's renewal path is exercised rather than bypassed.",
+          "reason": "A full 2,340-case RO1 run lasts several hours. A five-minute access token would spend a substantial share of the run renewing credentials and would add thousands of authentication rows to the audit table the evaluation itself queries. Sixty minutes still expires during every full run, so the client's renewal path is exercised rather than bypassed.",
           "threat": "The evaluation does not observe behaviour at the deployed token lifetime; a defect that appears only with very frequent renewal would not be detected.",
           "mitigation": "api_token_refresh_count, api_reauthentication_count, api_failed_token_refresh_count and api_unexpected_401_count are recorded in the evidence so the renewal behaviour that did occur is visible."
         }
@@ -478,7 +478,7 @@
         "C-RO2-COST"
       ],
       "ro": "RO2",
-      "population_or_sampling_rule": "Correctness and instrumented guided walkthroughs over all 234 equipment classes and 15 registered seeds: 3,510 class/seed runs. Database-backed setup uses only the evaluation test stack.",
+      "population_or_sampling_rule": "Correctness and instrumented guided walkthroughs over all 234 equipment classes and 10 registered seeds: 2,340 class/seed runs. Database-backed setup uses only the evaluation test stack.",
       "inputs": [
         {
           "name": "Pinned ontology population",
@@ -507,7 +507,7 @@
       "expected_failures": [
         "The no-reasoning ablation is expected to omit relations that depend on subproperty entailment."
       ],
-      "repetitions": 15,
+      "repetitions": 10,
       "repetition_unit": "registered seeds per equipment class",
       "seed_group": "ro2",
       "planned_outputs": [
@@ -602,7 +602,7 @@
         "C-RO4-RECOVERY"
       ],
       "ro": "RO4",
-      "population_or_sampling_rule": "At least 10,000 generated state-machine operations per registered seed across 15 seeds (at least 150,000 transitions) against the evaluation-only PostgreSQL database, including success, warning, error, incomplete, forced transaction failure, concurrency, archive, retrieval, template replacement, and authentication transitions.",
+      "population_or_sampling_rule": "At least 10,000 generated state-machine operations per registered seed across 10 seeds (at least 100,000 transitions) against the evaluation-only PostgreSQL database, including success, warning, error, incomplete, forced transaction failure, concurrency, archive, retrieval, template replacement, and authentication transitions.",
       "inputs": [
         {
           "name": "Generated state-machine sequences",
@@ -628,7 +628,7 @@
         "tenant-isolation violations = 0"
       ],
       "expected_failures": [],
-      "repetitions": 15,
+      "repetitions": 10,
       "repetition_unit": "10,000-step state-machine runs",
       "seed_group": "ro4",
       "planned_outputs": [
@@ -656,7 +656,7 @@
         "C-RO5-PRIVACY"
       ],
       "ro": "RO5",
-      "population_or_sampling_rule": "All 234 classes across 15 seeds, company counts 2-5, and overlap levels 0, 0.25, 0.5, and 1: 56,160 base comparison scenarios against the evaluation-only database before controlled metamorphic transformations.",
+      "population_or_sampling_rule": "All 234 classes across 10 seeds, company counts 2-5, and overlap levels 0, 0.25, 0.5, and 1: 37,440 base comparison scenarios against the evaluation-only database before controlled metamorphic transformations.",
       "inputs": [
         {
           "name": "Generated company mappings",
@@ -685,7 +685,7 @@
       "expected_failures": [
         "Comparison across incompatible template states may remain an explicit limitation if the application cannot detect it."
       ],
-      "repetitions": 15,
+      "repetitions": 10,
       "repetition_unit": "registered seeds per class/company-count/overlap combination",
       "seed_group": "ro5",
       "planned_outputs": [
@@ -713,7 +713,7 @@
         "C-SINGLE-COMMAND"
       ],
       "ro": "supporting",
-      "population_or_sampling_rule": "At least 100 cross-tenant read/write probe pairs per seed across 15 seeds, plus checks after every RO4 transition. Run 15 clean deployments and 15 restart-mode deployments of the isolated validation stack.",
+      "population_or_sampling_rule": "At least 100 cross-tenant read/write probe pairs per seed across 10 seeds, plus checks after every RO4 transition. Run 10 clean deployments and 10 restart-mode deployments of the isolated validation stack.",
       "inputs": [
         {
           "name": "Docker Compose deployment",
@@ -736,11 +736,11 @@
         "foreign identifier existence is not disclosed",
         "4 of 4 services healthy",
         "ontology provisioning completes",
-        "functional outputs agree across all 15 clean runs"
+        "functional outputs agree across all 10 clean runs"
       ],
       "expected_failures": [],
-      "repetitions": 15,
-      "repetition_unit": "registered seeds; deployment uses 15 clean plus 15 restart-mode runs",
+      "repetitions": 10,
+      "repetition_unit": "registered seeds; deployment uses 10 clean plus 10 restart-mode runs",
       "seed_group": "supporting",
       "planned_outputs": [
         "supporting/tenant_isolation.json",

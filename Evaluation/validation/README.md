@@ -35,7 +35,7 @@ The RO1 implementation is evaluation-only. It calls the existing administrator U
 
 The runner executes RO1 in dependency order:
 
-1. `ro1_builder_workflow.py` creates the 3,510 registered class/seed outputs, downloads them, measures selection-to-axiom fidelity, and records the empty-selection, no-filler, duplicate-filler, quality-only, activity-only, and Unicode-label controls separately.
+1. `ro1_builder_workflow.py` creates the 2,340 registered class/seed outputs, downloads them, measures selection-to-axiom fidelity, and records the empty-selection, no-filler, duplicate-filler, quality-only, activity-only, and Unicode-label controls separately.
 2. `ro1_competency_questions.py` applies the five encoding competency questions.
 3. `ro1_all_class_roundtrip.py` checks GraphDB/API round trips, direct-SPARQL/API agreement over the OWL 2 RL closure, registered-selection recall, graph containment, replacement, unrelated-class stability, and core fingerprints. It refuses a validation repository that already contains custom graphs.
 4. `ro1_external_tool_checks.py` runs the sampled ROBOT/HermiT workflow and copied mutations, with optional OOPS! scanning.

@@ -62,7 +62,7 @@ services:
       SECRET_KEY: ${ARROWMAPPER_VALIDATION_SECRET_KEY:-validation-only-secret}
       JWT_ALGORITHM: HS256
       # Registered deviation from the deployed stack, which uses 5 minutes.
-      # A 3,510-case RO1 run lasts several hours, so a five-minute access token
+      # A 2,340-case RO1 run lasts several hours, so a five-minute access token
       # would spend a large share of the run renewing credentials and would add
       # thousands of auth rows to the audit table that the evaluation then has
       # to reason about. Sixty minutes still expires during every full run, so

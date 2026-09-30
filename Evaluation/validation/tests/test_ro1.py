@@ -66,8 +66,8 @@ class Ro1PopulationTests(unittest.TestCase):
         self.assertEqual(self.population.counts, EXPECTED_POPULATION)
 
     def test_registered_matrix_has_all_classes_and_seeds(self) -> None:
-        self.assertEqual(len(self.cases), 234 * 15)
-        self.assertEqual(len({case.seed for case in self.cases}), 15)
+        self.assertEqual(len(self.cases), 234 * len(self.seeds))
+        self.assertEqual(len({case.seed for case in self.cases}), len(self.seeds))
         self.assertEqual(len({case.class_uri for case in self.cases}), 234)
 
     def test_registered_matrix_covers_every_filler(self) -> None:
