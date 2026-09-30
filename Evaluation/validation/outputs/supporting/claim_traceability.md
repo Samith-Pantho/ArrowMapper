@@ -1,6 +1,6 @@
 # ArrowMapper claim traceability
 
-Git commit: `9464b6549ba2e63c9945478e13de2af91907d65b`
+Git commit: `482df7f423e3c8daf5b678366693dfbb82b8b911`
 
 - RQ clauses registered: 8
 - Detailed claims registered: 17
