@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,8 @@ sys.path.insert(0, str(EVALUATION_ROOT))
 from validation.common.evidence import write_evidence
 from validation.common.rdl_oracle import DEFAULT_SOURCE_PATHS
 from validation.common.ro1 import (
+    HAS_QUALITY,
+    PARTICIPANT_IN,
     Ro1Error,
     expected_restrictions,
     load_case_manifest,
@@ -69,6 +72,25 @@ REQUIRED_RULES = (
     "ro1_nonblank_restriction",
     "ro1_filler_namespace",
 )
+
+# W7 disposition (see preregistration.yaml's w7_reduce_redundancy_disposition):
+# a reduce-removed axiom is diagnostic, not a defect, only when it is exactly
+# one of the module's own two fixed-grammar restriction triples (hasQuality or
+# participantIn) asserted on the case's own class -- the shape that is
+# structurally redundant whenever that class's registered PCA RDL ancestry
+# already carries the identical restriction. Any other axiom shape or subject
+# stays in scope.
+_REDUCE_TEMPLATE_RESTRICTION_AXIOM = re.compile(
+    r"^SubClassOf\(<([^>]+)> ObjectSomeValuesFrom\(<([^>]+)> <[^>]+>\)\)$"
+)
+
+
+def _is_template_inherited_redundancy(axiom_line: str, *, class_uri: str) -> bool:
+    match = _REDUCE_TEMPLATE_RESTRICTION_AXIOM.match(axiom_line.strip())
+    if not match:
+        return False
+    subject, prop = match.groups()
+    return subject == class_uri and prop in (HAS_QUALITY, PARTICIPANT_IN)
 
 
 def load_mutation_matrix() -> tuple[dict[str, Any], ...]:
@@ -353,6 +375,8 @@ def _evaluate_w5_w6_w7(
     reduce_result: dict[str, Any] = {"status": "not_run"}
     reduce_diff: dict[str, Any] = {"status": "not_run"}
     redundant_axioms = None
+    redundant_axioms_template_inherited = None
+    redundant_axioms_other = None
     if merged.is_file():
         reduce_result = run_robot_reduce(source=merged, output_path=baseline_dir / "reduced.owl")
         if reduce_result["status"] == "complete":
@@ -363,11 +387,29 @@ def _evaluate_w5_w6_w7(
             )
             if reduce_diff["status"] == "identical":
                 redundant_axioms = 0
+                redundant_axioms_template_inherited = 0
+                redundant_axioms_other = 0
             elif reduce_diff["status"] == "different":
                 redundant_axioms = reduce_diff["left_only_axioms"]
+                axiom_lines = reduce_diff.get("left_only_axiom_lines") or []
+                if len(axiom_lines) == redundant_axioms:
+                    redundant_axioms_template_inherited = sum(
+                        1
+                        for line in axiom_lines
+                        if _is_template_inherited_redundancy(line, class_uri=class_uri)
+                    )
+                else:
+                    # Parsed axiom lines don't account for the whole reported
+                    # count (an unexpected diff format) -- fail safe by
+                    # treating everything as in-scope rather than risk
+                    # silently waving through a real defect.
+                    redundant_axioms_template_inherited = 0
+                redundant_axioms_other = redundant_axioms - redundant_axioms_template_inherited
     result["reduce"] = reduce_result
     result["reduce_diff"] = reduce_diff
     result["redundant_axioms"] = redundant_axioms
+    result["redundant_axioms_template_inherited"] = redundant_axioms_template_inherited
+    result["redundant_axioms_other"] = redundant_axioms_other
 
     # W7: distinguish an equivalence-guard rejection from any other reasoning
     # rejection using ROBOT's own, empirically-confirmed error text.
@@ -729,6 +771,16 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
         for item in complete_observations
         if w567(item).get("redundant_axioms") is not None
     )
+    reduce_redundant_template_inherited_total = sum(
+        w567(item).get("redundant_axioms_template_inherited") or 0
+        for item in complete_observations
+        if w567(item).get("redundant_axioms_template_inherited") is not None
+    )
+    reduce_redundant_other_total = sum(
+        w567(item).get("redundant_axioms_other") or 0
+        for item in complete_observations
+        if w567(item).get("redundant_axioms_other") is not None
+    )
     inferred_equivalence_violations = sum(
         1 for item in complete_observations if w567(item).get("inferred_equivalence_violation") is True
     )
@@ -749,7 +801,7 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
     )
     w567_defect_observed = (
         robot_diff_disagreements > 0
-        or reduce_redundant_total > 0
+        or reduce_redundant_other_total > 0
         or inferred_equivalence_violations > 0
         or reasoner_divergences_unexpected > 0
     )
@@ -838,6 +890,8 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
         "robot_diff_disagreements": robot_diff_disagreements,
         "reduce_ran": reduce_ran,
         "reduce_redundant_axioms": reduce_redundant_total,
+        "reduce_redundant_axioms_template_inherited": reduce_redundant_template_inherited_total,
+        "reduce_redundant_axioms_other": reduce_redundant_other_total,
         "inferred_equivalence_violations": inferred_equivalence_violations,
         "elk_ran": elk_ran,
         "reasoner_agreement_rate": (reasoner_agreeing / reasoner_compared) if reasoner_compared else None,
@@ -866,7 +920,7 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
             "Mutation controls are a full single-fault enumeration over the registered four-triple restriction shape (14 fault kinds, each applied once to the hasQuality restriction and once to the participantIn restriction) plus 2 class-level operators, 30 operators in total; this establishes sensitivity to that registered set and its catalogue mapping, not an estimate of the defect rate in unseen implementations. The mapping only reaches 4 of the 40 published pitfalls (P14, P16, P23, P40) as expressible in this generator's single-restriction grammar (see mutation_coverage.csv); perturbations that are provably semantically identical to the unmutated module (blank-node relabelling, triple reordering, CURIE-vs-full-IRI choice, or duplicating an already-asserted restriction) are excluded from the operator set rather than run and treated as coincidental non-survivors (see mutation_operators.yaml's excluded_as_equivalent table).",
             "ROBOT `report` findings are classified against a registered per-check table (in_scope / packaging / reference_data / not_applicable) derived from the pinned jar's own report_queries and default profile; only in_scope findings are candidate RO1 defects, and an unclassified check name fails the study.",
             "`robot diff` cross-checks only the conversion round trip rdflib already compares on the sample tier; a second, registered pair was not available at this tier (see preregistration.yaml's W6 note), so `robot_diff_compared` counts that one pair per case.",
-            "`reduce` never reports what it removed, so `reduce_redundant_axioms` is read from a second `robot diff` between the pre- and post-reduce merged ontology.",
+            "`reduce` never reports what it removed, so `reduce_redundant_axioms` is read from a second `robot diff` between the pre- and post-reduce merged ontology. A redundant axiom is split into `reduce_redundant_axioms_template_inherited` (diagnostic: exactly one of the module's own hasQuality/participantIn restriction triples on its own class, redundant only because the class's registered PCA RDL ancestry already carries the identical restriction -- expected whenever the module explicitly restates something its superclass chain already entails, since the module is designed to remain self-contained even when scanned in isolation) and `reduce_redundant_axioms_other` (in_scope: anything else reduce removes, which the fixed four-triple grammar cannot explain and which still fails the study; see preregistration.yaml's w7_reduce_redundancy_disposition).",
             "The ELK/HermiT comparison pre-filters the merged closure to the OWL 2 EL fragment (removing owl:allValuesFrom restrictions, the only non-EL construct found in the pinned reference ontologies) before either reasoner runs, because ELK silently carries non-EL axioms through without a skipped-axiom warning; both reasoners then materialise only entailed subclass axioms over the identical filtered input, and a single robot diff decides agreement.",
         ],
     )

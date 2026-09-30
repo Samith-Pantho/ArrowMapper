@@ -1030,6 +1030,92 @@ class Ro1W5W6W7Tests(unittest.TestCase):
         )
         self.assertEqual(redundant_axioms, 2)
 
+    def test_robot_diff_parses_the_literal_removed_axiom_lines(self) -> None:
+        """W7's redundant-axiom disposition needs the actual axiom text, not
+        just the count, to tell a template-inherited restriction apart from a
+        genuine defect."""
+        merged = WORK_ROOT / "merged.owl"
+        merged.write_text("merged placeholder", encoding="utf-8")
+        diff_stub = _stub_run_command(
+            report_fixture=self.fixtures / "diff_reduce_synthetic_redundant.txt"
+        )
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=diff_stub):
+            diff_result = run_robot_diff(
+                left=merged, right=WORK_ROOT / "reduced.owl", output_path=WORK_ROOT / "diff.txt"
+            )
+        self.assertEqual(len(diff_result["left_only_axiom_lines"]), 2)
+        self.assertEqual(diff_result["right_only_axiom_lines"], [])
+        self.assertTrue(
+            diff_result["left_only_axiom_lines"][0].startswith(
+                "SubClassOf(<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001>"
+            )
+        )
+
+    def test_is_template_inherited_redundancy_matches_the_modules_own_restriction(self) -> None:
+        """§w7_reduce_redundancy_disposition: an axiom counts as diagnostic
+        template-inherited redundancy only when it is exactly one of the
+        module's own hasQuality/participantIn restriction triples asserted on
+        the case's own class -- nothing else."""
+        from validation.ro1_external_tool_checks import _is_template_inherited_redundancy
+
+        class_uri = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001"
+        participant_in_line = (
+            "SubClassOf(<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001> "
+            "ObjectSomeValuesFrom(<http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> "
+            "<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000001>))"
+        )
+        has_quality_line = (
+            "SubClassOf(<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001> "
+            "ObjectSomeValuesFrom(<http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> "
+            "<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000002>))"
+        )
+        self.assertTrue(_is_template_inherited_redundancy(participant_in_line, class_uri=class_uri))
+        self.assertTrue(_is_template_inherited_redundancy(has_quality_line, class_uri=class_uri))
+
+        # Wrong subject class -- not this case's own restriction.
+        self.assertFalse(
+            _is_template_inherited_redundancy(
+                participant_in_line,
+                class_uri="http://rds.posccaesar.org/ontology/plm/rdl/PCA_999999",
+            )
+        )
+        # Wrong property -- not one of the module's two fixed-grammar triples.
+        other_property_line = participant_in_line.replace(
+            "lis14/rdl/participantIn", "lis14/rdl/someOtherProperty"
+        )
+        self.assertFalse(_is_template_inherited_redundancy(other_property_line, class_uri=class_uri))
+        # Plain SubClassOf(class, class) -- not an ObjectSomeValuesFrom restriction at all.
+        plain_subclass_line = (
+            "SubClassOf(<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001> "
+            "<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000900>)"
+        )
+        self.assertFalse(_is_template_inherited_redundancy(plain_subclass_line, class_uri=class_uri))
+
+    def test_reduce_redundant_axiom_matching_the_template_shape_is_classified_diagnostic(
+        self,
+    ) -> None:
+        """A redundant axiom that is exactly the module's own participantIn
+        restriction, entailed via the class's registered PCA RDL ancestry,
+        parses and classifies as template-inherited via the real diff text."""
+        from validation.ro1_external_tool_checks import _is_template_inherited_redundancy
+
+        merged = WORK_ROOT / "merged.owl"
+        merged.write_text("merged placeholder", encoding="utf-8")
+        diff_stub = _stub_run_command(
+            report_fixture=self.fixtures / "diff_reduce_synthetic_template_inherited.txt"
+        )
+        with mock.patch("validation.common.ro1_tools.robot_command", return_value=["robot"]), \
+             mock.patch("validation.common.ro1_tools.run_command", side_effect=diff_stub):
+            diff_result = run_robot_diff(
+                left=merged, right=WORK_ROOT / "reduced.owl", output_path=WORK_ROOT / "diff.txt"
+            )
+        self.assertEqual(diff_result["left_only_axioms"], 1)
+        axiom_lines = diff_result["left_only_axiom_lines"]
+        self.assertEqual(len(axiom_lines), 1)
+        class_uri = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001"
+        self.assertTrue(_is_template_inherited_redundancy(axiom_lines[0], class_uri=class_uri))
+
     # --- W7: the equivalent-classes guard ------------------------------
 
     def test_equivalent_class_guard_violation_detected_from_real_error_text(self) -> None:

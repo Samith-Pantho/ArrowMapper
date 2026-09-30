@@ -1,0 +1,4 @@
+1 axioms in left ontology but not in right ontology:
+- SubClassOf(<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001> ObjectSomeValuesFrom(<http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000001>))
+
+0 axioms in right ontology but not in left ontology:

@@ -733,6 +733,28 @@ def run_robot_report(
 _DIFF_AXIOM_COUNT = re.compile(
     r"(\d+) axioms? in (left|right) ontology but not in (?:the )?(?:left|right) ontology"
 )
+_DIFF_SECTION_HEADER = re.compile(
+    r"^\d+ axioms? in (left|right) ontology but not in (?:the )?(?:left|right) ontology:$"
+)
+
+
+def _parse_diff_axiom_lines(report_text: str) -> dict[str, list[str]]:
+    """Extract the literal ``- <axiom>`` lines robot diff lists under each
+    ``N axioms in <side> ontology but not in <other> ontology:`` header, keyed
+    by side. Used by W7 to tell which specific axioms reduce removed (the
+    counts alone cannot say whether a redundant axiom matches the module's own
+    fixed grammar or something else)."""
+    lines_by_side: dict[str, list[str]] = {"left": [], "right": []}
+    current_side: str | None = None
+    for raw_line in report_text.splitlines():
+        stripped = raw_line.strip()
+        header = _DIFF_SECTION_HEADER.match(stripped)
+        if header:
+            current_side = header.group(1)
+            continue
+        if current_side and stripped.startswith("- "):
+            lines_by_side[current_side].append(stripped[2:].strip())
+    return lines_by_side
 
 
 def run_robot_diff(
@@ -779,11 +801,14 @@ def run_robot_diff(
     counts = {"left_only": 0, "right_only": 0}
     for count, side in _DIFF_AXIOM_COUNT.findall(report_text):
         counts["left_only" if side == "left" else "right_only"] += int(count)
+    axiom_lines = _parse_diff_axiom_lines(report_text)
     return {
         "status": "identical" if identical else "different",
         "identical": identical,
         "left_only_axioms": counts["left_only"],
         "right_only_axioms": counts["right_only"],
+        "left_only_axiom_lines": axiom_lines["left"],
+        "right_only_axiom_lines": axiom_lines["right"],
         "output": file_record(output_path),
     }
 
