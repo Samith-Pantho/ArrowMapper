@@ -6,15 +6,24 @@ PACKAGE_DIR="$SCRIPT_DIR/validation"
 FOUNDATION_ONLY=false
 SELECTED_RO=""
 STRICT=false
+RERUN=false
 
 usage() {
   cat <<EOF
-Usage: $0 [RO1|RO2|RO3|RO4|RO5] [--strict]
+Usage: $0 [RO1|RO2|RO3|RO4|RO5] [--strict] [--rerun]
        $0 --foundation-only [--strict]
 
-Without an RO argument, all implemented evaluations run. With an RO argument,
-only that objective's previous evidence is cleared before its evaluation
-scripts run inside the isolated, freshly seeded validation stack.
+Without an RO argument, all implemented evaluations run when --rerun is
+given. With an RO argument, only that objective's previous evidence is
+cleared before its evaluation scripts run inside the isolated, freshly seeded
+validation stack.
+
+--rerun is required to clear evidence and re-execute anything. Without it,
+the script does not touch the validation stack or any existing evidence at
+all — it only regenerates the traceability matrix from whatever evidence is
+already on disk and (with --strict) checks it. This is the safe default: a
+plain re-invocation, e.g. to check strict status, never clears or overwrites
+already-passed, valid evidence by mistake.
 
 --strict refuses to run against a dirty working tree and fails the run when a
 claim is left pending, is missing evidence, or has no machine-readable
@@ -31,6 +40,8 @@ ARGS=()
 for argument in "$@"; do
   if [[ "$argument" == "--strict" ]]; then
     STRICT=true
+  elif [[ "$argument" == "--rerun" ]]; then
+    RERUN=true
   else
     ARGS+=("$argument")
   fi
@@ -107,6 +118,12 @@ if [[ "$FOUNDATION_ONLY" == true ]]; then
   echo "Generating claim traceability..."
   "$PYTHON" "$PACKAGE_DIR/claim_traceability.py" "${TRACEABILITY_ARGS[@]+"${TRACEABILITY_ARGS[@]}"}"
   echo "Phase 2 foundation checks completed."
+  exit 0
+fi
+
+if [[ "$RERUN" != true ]]; then
+  echo "No --rerun given: checking existing evidence only, nothing is cleared or re-executed."
+  "$PYTHON" "$PACKAGE_DIR/claim_traceability.py" "${TRACEABILITY_ARGS[@]+"${TRACEABILITY_ARGS[@]}"}"
   exit 0
 fi
 

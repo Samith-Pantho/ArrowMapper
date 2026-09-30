@@ -5,14 +5,22 @@
   "metrics": {
     "activity_coverage": 42,
     "activity_population": 42,
-    "api_authentication_refresh_count": 0,
+    "api_failed_token_refresh_count": 0,
     "api_login_count": 1,
+    "api_reauthentication_count": 0,
+    "api_token_refresh_count": 0,
+    "api_unexpected_401_count": 0,
+    "boundary_control_status": "complete",
     "browser_status": "complete",
     "case_pass_rate": 1.0,
+    "disk_download_agreeing": 30,
+    "disk_download_agreement_status": "complete",
+    "disk_download_sampled": 30,
     "empty_selection_rejected_without_row": true,
     "equipment_classes_observed": 234,
     "equipment_classes_registered": 234,
     "executed_case_count": 3510,
+    "metadata_listing_status": "complete",
     "metadata_rows_missing": 0,
     "passed_case_count": 3510,
     "quality_coverage": 144,
@@ -98498,11 +98506,14 @@
     }
   },
   "provenance": {
-    "created_at_utc": "2026-09-29T17:27:03.281938+00:00",
+    "created_at_utc": "2026-09-29T22:30:13.075982+00:00",
     "git": {
       "branch": "main",
-      "commit": "49430c29b41854a0353f29ed4c993051de216199",
-      "dirty": true
+      "commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+      "dirty": false,
+      "dirty_excludes": [
+        "Evaluation/validation/outputs"
+      ]
     },
     "runtime": {
       "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",

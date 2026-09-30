@@ -13,7 +13,7 @@
       "evaluations": ["E-RO1"],
       "independent_oracle": "Registered administrator selections, a pinned source-file graph, independently constructed RDF graphs, RDF isomorphism, and HermiT reasoning through ROBOT.",
       "evidence_files": ["ro1/builder_workflow.json", "ro1/selection_fidelity.json", "ro1/competency_questions.json", "ro1/conformance_reasoning.json", "ro1/external_tools.json", "ro1/semantics.csv"],
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-RO1-ROUNDTRIP",
@@ -26,7 +26,7 @@
       "evaluations": ["E-RO1"],
       "independent_oracle": "Canonical RDF graph comparison against a separately constructed expected graph.",
       "evidence_files": ["ro1/builder_workflow.json", "ro1/selection_fidelity.json", "ro1/all_class_roundtrip.json", "ro1/external_tools.json"],
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-RO1-ISOLATION",
@@ -39,7 +39,7 @@
       "evaluations": ["E-RO1"],
       "independent_oracle": "Named-graph inventory, triple comparison, and core-graph hashes captured outside production code.",
       "evidence_files": ["ro1/all_class_roundtrip.json", "ro1/external_tools.json"],
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-RQ-CREATE",

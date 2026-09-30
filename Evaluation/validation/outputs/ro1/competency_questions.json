@@ -49188,11 +49188,14 @@
     "missing_artifacts": []
   },
   "provenance": {
-    "created_at_utc": "2026-09-29T17:31:01.258203+00:00",
+    "created_at_utc": "2026-09-29T22:32:52.259030+00:00",
     "git": {
       "branch": "main",
-      "commit": "49430c29b41854a0353f29ed4c993051de216199",
-      "dirty": true
+      "commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+      "dirty": false,
+      "dirty_excludes": [
+        "Evaluation/validation/outputs"
+      ]
     },
     "runtime": {
       "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",

@@ -13,43 +13,63 @@
       ],
       "evidence": [
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/builder_workflow.json",
-          "sha256": null
+          "sha256": "23198bcae6adca2a619b7c103711a0168b7dfe7fa51c3d1bbb9b155ed56ed645",
+          "verdict": "supported"
         },
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/selection_fidelity.json",
-          "sha256": null
+          "sha256": "c8497fafeafdd01d05abe9351475df88f1af1bb04bbfa3262ba0512ddc28b7d7",
+          "verdict": "supported"
         },
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/competency_questions.json",
-          "sha256": null
+          "sha256": "e9c958faecfce79bf24999be3709f97a3a0c02ba881d6c237889fe54820a0f63",
+          "verdict": "supported"
         },
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/conformance_reasoning.json",
-          "sha256": null
+          "sha256": "05125513d9988a4df3dac2e4375fa1f3a38b62e93a3082f993ab030914133d62",
+          "verdict": "supported"
         },
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/external_tools.json",
-          "sha256": null
+          "sha256": "390125f0e84852c1f1987debb1b1395abae32461cb6abb4ef279d28dd87a059f",
+          "verdict": "supported"
         },
         {
-          "exists": false,
+          "exists": true,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro1/semantics.csv",
-          "sha256": null
+          "sha256": "35e685269ef75b39186dd6f8fc814c244b4a94a1f31444cb20604c98b9561f83",
+          "verdict": null
         }
       ],
-      "evidence_complete": false,
+      "evidence_complete": true,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ],
       "independent_oracle": "Registered administrator selections, a pinned source-file graph, independently constructed RDF graphs, RDF isomorphism, and HermiT reasoning through ROBOT.",
       "requirements": [
         "FR9",
@@ -65,7 +85,9 @@
         "RQ-A-DEFINE"
       ],
       "test_scale": "All 234 equipment classes across 15 registered seeds (3,510 generated class/seed cases), with all 144 qualities and 42 activities covered across the generated inputs.",
-      "verdict": "pending"
+      "verdict": "supported",
+      "verdict_agrees_with_evidence": true,
+      "weakest_evidence_verdict": "supported"
     },
     {
       "claim_id": "C-RO1-ROUNDTRIP",
@@ -78,31 +100,46 @@
       ],
       "evidence": [
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/builder_workflow.json",
-          "sha256": null
+          "sha256": "23198bcae6adca2a619b7c103711a0168b7dfe7fa51c3d1bbb9b155ed56ed645",
+          "verdict": "supported"
         },
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/selection_fidelity.json",
-          "sha256": null
+          "sha256": "c8497fafeafdd01d05abe9351475df88f1af1bb04bbfa3262ba0512ddc28b7d7",
+          "verdict": "supported"
         },
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/all_class_roundtrip.json",
-          "sha256": null
+          "sha256": "146fc0a14f783d8a3c07eab82a2314003e6f3242af43487234d95381f0cde6b3",
+          "verdict": "supported"
         },
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/external_tools.json",
-          "sha256": null
+          "sha256": "390125f0e84852c1f1987debb1b1395abae32461cb6abb4ef279d28dd87a059f",
+          "verdict": "supported"
         }
       ],
-      "evidence_complete": false,
+      "evidence_complete": true,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ],
       "independent_oracle": "Canonical RDF graph comparison against a separately constructed expected graph.",
       "requirements": [
         "FR9",
@@ -117,7 +154,9 @@
         "RQ-A-DEFINE"
       ],
       "test_scale": "All 234 equipment classes across 15 registered seeds: 3,510 file-to-GraphDB-to-API round trips.",
-      "verdict": "pending"
+      "verdict": "supported",
+      "verdict_agrees_with_evidence": true,
+      "weakest_evidence_verdict": "supported"
     },
     {
       "claim_id": "C-RO1-ISOLATION",
@@ -130,19 +169,28 @@
       ],
       "evidence": [
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/all_class_roundtrip.json",
-          "sha256": null
+          "sha256": "146fc0a14f783d8a3c07eab82a2314003e6f3242af43487234d95381f0cde6b3",
+          "verdict": "supported"
         },
         {
-          "exists": false,
-          "git_commit": null,
+          "exists": true,
+          "git_commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+          "git_dirty": false,
           "path": "ro1/external_tools.json",
-          "sha256": null
+          "sha256": "390125f0e84852c1f1987debb1b1395abae32461cb6abb4ef279d28dd87a059f",
+          "verdict": "supported"
         }
       ],
-      "evidence_complete": false,
+      "evidence_complete": true,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [
+        "supported",
+        "supported"
+      ],
       "independent_oracle": "Named-graph inventory, triple comparison, and core-graph hashes captured outside production code.",
       "requirements": [
         "FR9",
@@ -156,7 +204,9 @@
         "RQ-A-DEFINE"
       ],
       "test_scale": "Named-graph and core-hash invariants checked for all 3,510 RO1 class/seed round trips.",
-      "verdict": "pending"
+      "verdict": "supported",
+      "verdict_agrees_with_evidence": true,
+      "weakest_evidence_verdict": "supported"
     },
     {
       "claim_id": "C-RQ-CREATE",
@@ -173,17 +223,23 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro2/selection_correctness.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro2/unit_entailment.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Entailment-aware source-file oracle for licensed qualities, activities, labels, and units.",
       "requirements": [
         "FR10",
@@ -199,7 +255,9 @@
         "RQ-B-CREATE"
       ],
       "test_scale": "All 234 equipment classes across 15 registered seeds: 3,510 guided mapping scenarios.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO2-SELECTION",
@@ -214,17 +272,23 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro2/selection_correctness.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro2/unit_entailment.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Direct PCA unit properties and their RDFS/OWL 2 RL entailments computed from pinned source files.",
       "requirements": [
         "FR10",
@@ -240,7 +304,9 @@
         "RQ-B-CREATE"
       ],
       "test_scale": "All 234 equipment classes across 15 registered seeds, evaluated with reasoning enabled and with the no-reasoning ablation.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO2-COST",
@@ -256,17 +322,23 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro2/walkthrough_runs.csv",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro2/klm_model.csv",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Instrumented browser traces and a KLM model using published operator times.",
       "requirements": [
         "FR10",
@@ -282,7 +354,9 @@
         "RQ-B-CREATE"
       ],
       "test_scale": "234 equipment classes x 15 registered seeds = 3,510 instrumented walkthroughs and KLM calculations.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-VALIDATE",
@@ -298,17 +372,23 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro3/metrics.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro3/shacl_agreement.csv",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Independent RFC 3987/source-file oracle and SHACL differential implementation.",
       "requirements": [
         "FR16",
@@ -325,7 +405,9 @@
         "RQ-C-VALIDATE"
       ],
       "test_scale": "At least 100 cases for every registered defect-operator x stratum x company-ontology condition cell, repeated under C0-C4.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-SEVERITY",
@@ -340,23 +422,31 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro3/fault_catalogue.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro3/observations.csv",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro3/metrics.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Pre-registered fault catalogue assigns expected severity and location before calling ArrowMapper.",
       "requirements": [
         "FR16",
@@ -373,7 +463,9 @@
         "RQ-G-SEVERITY"
       ],
       "test_scale": "At least 100 cases for every relevant operator x stratum x C0-C4 cell, each with pre-registered expected severity, row, and field.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO3-LAYERS",
@@ -388,17 +480,23 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro3/ablation.csv",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro3/metrics.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Controlled ablation against the same pre-registered generated cases.",
       "requirements": [
         "FR16",
@@ -415,7 +513,9 @@
         "RQ-C-VALIDATE"
       ],
       "test_scale": "The complete RO3 case set is run once with all four layers and four more times with one layer removed, under every C0-C4 condition.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-SAVE-GATE",
@@ -432,17 +532,23 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro4/validation_gate.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro4/invariants.csv",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "API outcome plus direct inspection of version-scoped PostgreSQL rows after accepted and rejected requests.",
       "requirements": [
         "FR15",
@@ -461,7 +567,9 @@
         "RQ-F-SAVE-GATE"
       ],
       "test_scale": "At least 100 save attempts for each decision class (pass, warning, error, incomplete, and validation unavailable), distributed across 15 seeds.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-VERSION-AUDIT",
@@ -479,17 +587,23 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro4/state_machine_runs.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro4/invariants.csv",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "State-machine model and relational invariants checked directly against PostgreSQL.",
       "requirements": [
         "FR5",
@@ -509,7 +623,9 @@
         "RQ-H-AUDIT"
       ],
       "test_scale": "10,000 generated state-machine operations per seed across 15 seeds: at least 150,000 state transitions.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO4-RECOVERY",
@@ -524,23 +640,31 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro4/invariants.csv",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro4/transaction_failures.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro4/concurrent_saves.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Model-derived expected version chain and direct row counts after forced failures and concurrent requests.",
       "requirements": [
         "FR6",
@@ -556,7 +680,9 @@
         "RQ-D-VERSION"
       ],
       "test_scale": "At least 100 forced transaction failures and 100 concurrent-save batches per seed across 15 seeds.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-COMPARE",
@@ -572,11 +698,15 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro5/comparison_metamorphic.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Set-algebra and metamorphic relations over generated company mapping sets.",
       "requirements": [
         "FR4",
@@ -590,7 +720,9 @@
         "RQ-E-COMPARE"
       ],
       "test_scale": "All 234 classes x 15 seeds x company counts 2-5 x overlap levels 0, 0.25, 0.5, and 1: 56,160 base comparison scenarios before metamorphic transformations.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO5-EXPORT",
@@ -605,17 +737,23 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro5/export_contract.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro5/independent_consumer.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Documented export-field schema and an independently implemented consumer.",
       "requirements": [
         "FR22"
@@ -628,7 +766,9 @@
         "RQ-E-COMPARE"
       ],
       "test_scale": "All 234 classes across 15 seeds: 3,510 exported contracts, each parsed by the independent consumer.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO5-PRIVACY",
@@ -643,11 +783,15 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro5/export_privacy.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Deny-list inspection of recursively enumerated export fields and values, using database fixtures as the confidential ground truth.",
       "requirements": [
         "FR22"
@@ -660,7 +804,9 @@
         "RQ-E-COMPARE"
       ],
       "test_scale": "All 3,510 RO5 class/seed exports are recursively inspected for forbidden internal fields, values, and peer-company leakage.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-TENANT-ISOLATION",
@@ -677,17 +823,23 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "supporting/tenant_isolation.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "ro4/invariants.csv",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Cross-tenant HTTP probes and direct ownership fixtures.",
       "requirements": [
         "FR4",
@@ -700,7 +852,9 @@
       "rq_clause": "Company-owned documents remain isolated across tenants while authorised comparison remains available.",
       "rq_clause_ids": [],
       "test_scale": "At least 100 cross-tenant read/write probe pairs per seed across 15 seeds, plus an isolation check after every RO4 state transition.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-SINGLE-COMMAND",
@@ -717,11 +871,15 @@
         {
           "exists": false,
           "git_commit": null,
+          "git_dirty": null,
           "path": "supporting/single_command_deployment.json",
-          "sha256": null
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
+      "evidence_from_dirty_tree": [],
+      "evidence_verdicts": [],
       "independent_oracle": "Docker service health and functional endpoint inspection after clean startup.",
       "requirements": [],
       "ro": [
@@ -730,24 +888,50 @@
       "rq_clause": "The four-service application and ontology provisioning start with one Docker Compose command.",
       "rq_clause_ids": [],
       "test_scale": "15 clean deployments and 15 restart-mode deployments, with health, provisioning, hashes, and functional agreement recorded for every run.",
-      "verdict": "pending"
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
+      "weakest_evidence_verdict": null
     }
   ],
   "git": {
     "branch": "main",
-    "commit": "49430c29b41854a0353f29ed4c993051de216199",
-    "dirty": true
+    "commit": "a817313cf8ae25a552a8fcc6776cde83f57bff38",
+    "dirty": true,
+    "dirty_excludes": [
+      "Evaluation/validation/outputs"
+    ]
   },
   "metrics": {
     "claim_count": 17,
-    "claims_with_complete_evidence": 0,
+    "claims_overstating_their_evidence": 0,
+    "claims_resting_on_a_dirty_working_tree": 0,
+    "claims_with_complete_evidence": 3,
+    "claims_without_a_machine_readable_verdict": 14,
     "clauses_with_evaluation": 8,
     "clauses_with_independent_oracle": 8,
     "evaluation_coverage": 1.0,
     "independent_oracle_coverage": 1.0,
     "rq_clause_count": 8,
-    "unresolved_claims": 17
+    "unresolved_claims": 14
   },
   "research_question": "How can a web-based application let an organisation define OWL restrictions between PCA RDL equipment classes and the qualities and activities those classes may carry, and let its engineers create, validate, version and compare company-specific property mappings against those restrictions, so that the server checks every submitted mapping against the ontology before persistence, violations are reported with their severity, and every change is auditable?",
-  "schema_version": 1
+  "schema_version": 1,
+  "strict_scope": {
+    "counts": {
+      "claims": 3,
+      "from_a_dirty_tree": 0,
+      "incomplete_evidence": 0,
+      "unresolved": 0,
+      "without_machine_readable_verdict": 0
+    },
+    "objectives": [
+      "RO1"
+    ],
+    "scoped_claim_ids": [
+      "C-RQ-DEFINE",
+      "C-RO1-ROUNDTRIP",
+      "C-RO1-ISOLATION"
+    ]
+  },
+  "verdict_mismatches": []
 }

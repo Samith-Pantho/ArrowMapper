@@ -6,7 +6,10 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
+import re
 import sys
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -171,6 +174,68 @@ def evidence_details(relative_paths: list[str], evidence_root: Path) -> list[dic
                 entry["read_error"] = "JSON evidence is not a valid evidence object"
         details.append(entry)
     return details
+
+
+def compute_verdicts(claim_config: dict[str, Any], evidence_root: Path) -> dict[str, str]:
+    """Recompute every non-"out_of_scope" claim's verdict from its own evidence.
+
+    A claim's verdict is never hand-maintained: it is the weakest verdict
+    among its evidence files when every one of them exists and reports a
+    machine-readable verdict, or "pending" otherwise — not yet run, cleared
+    before a fresh run (see ``clear_ro_outputs.py``), or resting only on
+    evidence with no verdict field (e.g. ``semantics.csv``). "out_of_scope" is
+    a pre-registered scope decision, not an evidence outcome, and is left
+    untouched. Mutates ``claim_config`` in place and returns the claims whose
+    verdict changed, as ``{claim_id: new_verdict}``.
+    """
+    updates: dict[str, str] = {}
+    for claim in claim_config["claims"]:
+        if claim.get("verdict") == "out_of_scope":
+            continue
+        evidence = evidence_details(claim["evidence_files"], evidence_root)
+        complete = bool(evidence) and all(item["exists"] for item in evidence)
+        recorded = [item["verdict"] for item in evidence if item["verdict"] in VERDICT_STRENGTH]
+        computed = (
+            min(recorded, key=lambda value: VERDICT_STRENGTH[value])
+            if complete and recorded
+            else "pending"
+        )
+        if computed != claim.get("verdict"):
+            updates[claim["id"]] = computed
+            claim["verdict"] = computed
+    return updates
+
+
+def persist_verdicts(path: Path, updates: dict[str, str]) -> None:
+    """Patch only the changed ``"verdict"`` fields of ``path`` in place.
+
+    ``claims.yaml`` is a pre-registered document that may be cited by its
+    exact formatting (e.g. compact single-line arrays), so this edits the raw
+    text surgically instead of round-tripping it through a generic JSON dump,
+    which would reformat the whole file.
+    """
+    text = path.read_text(encoding="utf-8")
+    for claim_id, verdict in updates.items():
+        pattern = re.compile(
+            r'("id":\s*"' + re.escape(claim_id) + r'".*?"verdict":\s*")[a-z_]+(")',
+            re.DOTALL,
+        )
+        text, count = pattern.subn(rf"\g<1>{verdict}\2", text, count=1)
+        if count != 1:
+            raise ValueError(f"could not locate verdict field for claim {claim_id!r}")
+    temporary_path = path.parent / f".{path.name}.{uuid.uuid4().hex}.tmp"
+    try:
+        with temporary_path.open("x", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_path, path)
+    except BaseException:
+        try:
+            temporary_path.unlink()
+        except FileNotFoundError:
+            pass
+        raise
 
 
 def scope_rows(rows: list[dict[str, Any]], scope: list[str] | None) -> list[dict[str, Any]]:
@@ -411,6 +476,11 @@ def main() -> int:
             for error in errors:
                 print(f"CONFIG ERROR: {error}", file=sys.stderr)
             return 2
+        updates = compute_verdicts(claims, args.evidence_root)
+        if updates:
+            persist_verdicts(args.config_dir / "claims.yaml", updates)
+            for claim_id, verdict in sorted(updates.items()):
+                print(f"Verdict updated: {claim_id} -> {verdict}")
         report = build_report(claims, args.evidence_root, args.strict_scope)
         if args.strict_scope and not report["strict_scope"]["scoped_claim_ids"]:
             print(
