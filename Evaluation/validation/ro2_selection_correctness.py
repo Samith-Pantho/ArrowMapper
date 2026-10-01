@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""Compare every live guided-selection response with the pinned-file oracle."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import statistics
+import sys
+from pathlib import Path
+
+EVALUATION_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = EVALUATION_ROOT.parent
+PACKAGE_ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(EVALUATION_ROOT))
+
+from validation.common.evidence import write_evidence
+from validation.common.ro1 import build_registered_cases, load_population, registered_seed_book
+from validation.common.ro1_api import Ro1ApiClient, write_download
+from validation.common.ro2 import compare_selection, licensed_properties, licensed_properties_with_template
+
+
+OUTPUT = PACKAGE_ROOT / "outputs" / "ro2" / "selection_correctness.json"
+STUDY_ID = "E-RO2"
+
+
+def batches(values: list, size: int) -> list[list]:
+    if size <= 0:
+        raise ValueError("RO2 template batch size must be greater than zero")
+    return [values[index : index + size] for index in range(0, len(values), size)]
+
+
+def should_report_progress(completed: int, total: int, interval: int = 100) -> bool:
+    return completed == total or completed % interval == 0
+
+
+def execute(
+    *, class_limit: int | None = None, seed_limit: int | None = None
+) -> tuple[dict, str]:
+    population, oracle = load_population(REPO_ROOT)
+    population.assert_registered_counts()
+    all_seeds = registered_seed_book(PACKAGE_ROOT).for_group("ro2")
+    seeds = all_seeds[:seed_limit] if seed_limit is not None else all_seeds
+    classes = (
+        population.equipment_classes[:class_limit]
+        if class_limit is not None
+        else population.equipment_classes
+    )
+    if not seeds or not classes:
+        raise ValueError("RO2 selection requires at least one seed and one equipment class")
+    client = Ro1ApiClient.from_environment()
+    client.login_fixture_admin()
+    all_cases = build_registered_cases(population, all_seeds)
+    cases_by_seed = {
+        seed: [case for case in all_cases if case.seed == seed] for seed in all_seeds
+    }
+    template_batch_size = int(os.environ.get("ARROWMAPPER_RO2_TEMPLATE_BATCH_SIZE", "20"))
+    if template_batch_size <= 0:
+        raise ValueError("ARROWMAPPER_RO2_TEMPLATE_BATCH_SIZE must be greater than zero")
+    template_load_count = 0
+    total_scenarios = len(classes) * len(seeds)
+    completed_scenarios = 0
+    observations = []
+    quality_totals = {"true_positive": 0, "false_positive": 0, "false_negative": 0}
+    activity_totals = {"true_positive": 0, "false_positive": 0, "false_negative": 0}
+    unguided_quality_count = len(population.qualities)
+    unguided_activity_count = len(population.activities)
+    decision_sets_by_class = {
+        term.uri: {
+            "class_uri": term.uri,
+            "class_label": term.label,
+            "without_guidance": {
+                "quality_count": unguided_quality_count,
+                "activity_count": unguided_activity_count,
+                "total": unguided_quality_count + unguided_activity_count,
+            },
+            "with_guidance_by_seed": [],
+        }
+        for term in classes
+    }
+    failures = 0
+    source_sets = {
+        term.uri: licensed_properties(oracle, population, term.uri) for term in classes
+    }
+    no_activity_candidates = [
+        term for term in classes if not source_sets[term.uri][1]
+    ]
+    largest_term = max(
+        classes, key=lambda term: sum(len(values) for values in source_sets[term.uri])
+    )
+
+    def source_control(name, term):
+        qualities, activities = source_sets[term.uri]
+        comparison = compare_selection(qualities, activities, client.class_mappings(term.uri))
+        return {
+            "name": name,
+            "class_uri": term.uri,
+            "class_label": term.label,
+            "quality_count": len(qualities),
+            "activity_count": len(activities),
+            "decision_set_size": len(qualities) + len(activities),
+            "pass": comparison["pass"],
+            "comparison": comparison,
+        }
+
+    boundary_controls = {
+        "no_licensed_activities": (
+            source_control("no_licensed_activities", no_activity_candidates[0])
+            if no_activity_candidates
+            else {"name": "no_licensed_activities", "pass": False, "reason": "no eligible class"}
+        ),
+        "largest_decision_set": source_control("largest_decision_set", largest_term),
+    }
+    for seed_index, seed in enumerate(seeds, 1):
+        seed_cases = cases_by_seed[seed]
+        seed_batches = batches(seed_cases, template_batch_size)
+        for batch_index, batch in enumerate(seed_batches, 1):
+            print(
+                f"RO2 template load: seed {seed_index}/{len(seeds)}, "
+                f"batch {batch_index}/{len(seed_batches)}",
+                flush=True,
+            )
+            generated = client.generate(
+                name=f"validation-ro2-template-{seed}-batch-{batch_index:03d}",
+                mapped_classes=[case.as_api_mapping() for case in batch],
+            )
+            content, _ = client.download(str(generated["file_id"]))
+            artifact = write_download(
+                PACKAGE_ROOT
+                / "outputs"
+                / "ro2"
+                / "artifacts"
+                / f"template-{seed}-batch-{batch_index:03d}.ttl",
+                content,
+            )
+            client.load_file(
+                artifact,
+                named_graph=(
+                    f"urn:arrowmapper:validation:ro2:template:{seed}:batch:{batch_index:03d}"
+                ),
+                source="RO2 guided-selection registered template batch",
+            )
+            template_load_count += 1
+        template_by_class = {case.class_uri: case for case in seed_cases}
+        expected_by_class = {
+            term.uri: licensed_properties_with_template(
+                oracle, population, term.uri, template_by_class
+            )
+            for term in classes
+        }
+        for term in classes:
+            response = client.class_mappings(term.uri)
+            expected_qualities, expected_activities = expected_by_class[term.uri]
+            decision_sets_by_class[term.uri]["with_guidance_by_seed"].append(
+                {
+                    "seed": seed,
+                    "quality_count": len(expected_qualities),
+                    "activity_count": len(expected_activities),
+                    "total": len(expected_qualities) + len(expected_activities),
+                }
+            )
+            comparison = compare_selection(expected_qualities, expected_activities, response)
+            for name, totals in (("quality", quality_totals), ("activity", activity_totals)):
+                for metric in totals:
+                    totals[metric] += int(comparison[name][metric])
+            if not comparison["pass"]:
+                failures += 1
+            observations.append(
+                {
+                    "seed": seed,
+                    "class_uri": term.uri,
+                    "class_label": term.label,
+                    "expected_quality_count": len(expected_qualities),
+                    "expected_activity_count": len(expected_activities),
+                    **comparison,
+                }
+            )
+            completed_scenarios += 1
+            if should_report_progress(completed_scenarios, total_scenarios):
+                print(
+                    f"RO2 selection correctness: "
+                    f"{completed_scenarios}/{total_scenarios}",
+                    flush=True,
+                )
+
+    # The mismatch control compares one class response to another class's
+    # oracle. Choose a pair whose licensed sets really differ, otherwise the
+    # control would not be capable of failing.
+    # The last installed seed remains active for the deliberate wrong-class
+    # oracle control.
+    mismatch_control = {
+        "seed": seeds[-1] if seeds else None,
+        "detected": False,
+        "reason": "no distinct decision sets found",
+    }
+    for left in classes:
+        for right in classes:
+            if left.uri == right.uri or expected_by_class[left.uri] == expected_by_class[right.uri]:
+                continue
+            wrong_q, wrong_a = expected_by_class[right.uri]
+            result = compare_selection(wrong_q, wrong_a, client.class_mappings(left.uri))
+            mismatch_control = {
+                "seed": seeds[-1],
+                "requested_class": left.uri,
+                "oracle_class": right.uri,
+                "detected": not result["pass"],
+            }
+            break
+        if mismatch_control["detected"]:
+            break
+
+    def aggregate(totals: dict[str, int]) -> dict[str, float | int]:
+        actual = totals["true_positive"] + totals["false_positive"]
+        expected = totals["true_positive"] + totals["false_negative"]
+        return {
+            **totals,
+            "precision": totals["true_positive"] / actual if actual else 1.0,
+            "recall": totals["true_positive"] / expected if expected else 1.0,
+        }
+
+    complete = len(classes) == len(population.equipment_classes) and len(seeds) == len(all_seeds)
+    decision_set_sizes = []
+    for item in decision_sets_by_class.values():
+        guided = item["with_guidance_by_seed"]
+        totals = [entry["total"] for entry in guided]
+        activity_counts = [entry["activity_count"] for entry in guided]
+        decision_set_sizes.append(
+            {
+                **item,
+                "with_guidance_summary": {
+                    "minimum": min(totals) if totals else None,
+                    "median": statistics.median(totals) if totals else None,
+                    "maximum": max(totals) if totals else None,
+                },
+                "reduction_summary": {
+                    "minimum": item["without_guidance"]["total"] - max(totals) if totals else None,
+                    "median": (
+                        item["without_guidance"]["total"] - statistics.median(totals)
+                        if totals
+                        else None
+                    ),
+                    "maximum": item["without_guidance"]["total"] - min(totals) if totals else None,
+                },
+                "seeds_with_no_licensed_activities": sum(
+                    count == 0 for count in activity_counts
+                ),
+            }
+        )
+    all_guided_sizes = [
+        entry["total"]
+        for item in decision_set_sizes
+        for entry in item["with_guidance_by_seed"]
+    ]
+    controls_pass = all(item["pass"] for item in boundary_controls.values())
+    correctness_pass = failures == 0 and bool(observations) and controls_pass
+    verdict = (
+        "not_supported"
+        if failures or not controls_pass
+        else "supported"
+        if complete and mismatch_control["detected"]
+        else "pending"
+    )
+    metrics = {
+        "registered_classes": len(population.equipment_classes),
+        "evaluated_classes": len(classes),
+        "registered_seeds": len(all_seeds),
+        "evaluated_seeds": len(seeds),
+        "registered_scenarios": len(population.equipment_classes) * len(all_seeds),
+        "evaluated_scenarios": len(observations),
+        "template_batch_size": template_batch_size,
+        "template_load_count": template_load_count,
+        "failing_scenarios": failures,
+        "quality": aggregate(quality_totals),
+        "activity": aggregate(activity_totals),
+        "class_seed_scenarios_with_no_licensed_activities": sum(
+            item["seeds_with_no_licensed_activities"] for item in decision_set_sizes
+        ),
+        "classes_with_no_licensed_activities_in_any_seed": sum(
+            item["seeds_with_no_licensed_activities"] > 0 for item in decision_set_sizes
+        ),
+        "guided_decision_set_size_summary": {
+            "minimum": min(all_guided_sizes) if all_guided_sizes else None,
+            "median": statistics.median(all_guided_sizes) if all_guided_sizes else None,
+            "maximum": max(all_guided_sizes) if all_guided_sizes else None,
+        },
+        "unguided_decision_set_size": {
+            "quality_count": unguided_quality_count,
+            "activity_count": unguided_activity_count,
+            "total": unguided_quality_count + unguided_activity_count,
+        },
+        "decision_set_sizes_by_class": decision_set_sizes,
+        "mismatch_control": mismatch_control,
+        "boundary_controls": boundary_controls,
+        "complete": complete,
+        "pass": correctness_pass and mismatch_control["detected"],
+        "api_token_refresh_count": client.token_refresh_count,
+        "api_reauthentication_count": client.reauthentication_count,
+        "api_unexpected_401_count": client.unexpected_401_count,
+    }
+    write_evidence(
+        OUTPUT,
+        study_id=STUDY_ID,
+        observations=observations,
+        metrics=metrics,
+        verdict_value=verdict,
+        seeds=seeds,
+        limitations=(
+            "Synthetic registered repetitions do not measure engineer behaviour or usability.",
+            "The oracle and result are bounded to the pinned PCA RDL/IDO files.",
+        ),
+    )
+    return metrics, verdict
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--class-limit", type=int)
+    parser.add_argument("--seed-limit", type=int)
+    args = parser.parse_args()
+    metrics, verdict = execute(class_limit=args.class_limit, seed_limit=args.seed_limit)
+    print(
+        f"RO2 selection: {metrics['evaluated_scenarios']} scenarios, "
+        f"{metrics['failing_scenarios']} failures, verdict={verdict}"
+    )
+    return 1 if verdict == "not_supported" else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

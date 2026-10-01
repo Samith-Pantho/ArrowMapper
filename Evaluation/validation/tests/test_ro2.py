@@ -1,0 +1,210 @@
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+from rdflib import BNode, Graph, Literal, URIRef
+from rdflib.namespace import OWL, RDF, RDFS
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+EVALUATION_ROOT = PACKAGE_ROOT.parent
+REPO_ROOT = EVALUATION_ROOT.parent
+sys.path.insert(0, str(EVALUATION_ROOT))
+
+from validation.common.rdl_oracle import RdlOracle
+from validation.common.ro1 import (
+    HAS_QUALITY,
+    PARTICIPANT_IN,
+    OntologyPopulation,
+    OntologyTerm,
+)
+from validation.common.ro1_api import Ro1ApiClient
+from validation.common.ro2 import (
+    OM2_SYMBOL,
+    PCA_DEFAULT_UNIT,
+    api_units,
+    compare_selection,
+    direct_pca_units,
+    entailed_units,
+    explicit_seealso_units,
+    licensed_properties,
+    licensed_properties_with_template,
+    unit_comparison,
+)
+from validation.common.ro2_cost import (
+    apply_mental_heuristics,
+    calculate_klm,
+    registered_sequence,
+)
+from validation.ro2_klm_model import determine_verdict
+from validation.ro2_selection_correctness import batches, should_report_progress
+from validation.ro2_walkthrough_repeated import _class_latency
+
+
+class Ro2OracleTests(unittest.TestCase):
+    def test_template_batches_are_bounded_and_complete(self) -> None:
+        result = batches(list(range(47)), 20)
+        self.assertEqual([len(batch) for batch in result], [20, 20, 7])
+        self.assertEqual([value for batch in result for value in batch], list(range(47)))
+        with self.assertRaises(ValueError):
+            batches([1], 0)
+
+    def test_selection_progress_reports_intervals_and_completion(self) -> None:
+        self.assertFalse(should_report_progress(99, 2340))
+        self.assertTrue(should_report_progress(100, 2340))
+        self.assertTrue(should_report_progress(2340, 2340))
+
+    def setUp(self) -> None:
+        self.class_uri = "http://example.test/Class"
+        self.parent_uri = "http://example.test/Parent"
+        self.quality_uri = "http://example.test/Quality"
+        self.activity_uri = "http://example.test/Activity"
+        self.unit_uri = "http://example.test/Unit"
+        graph = Graph()
+        graph.add((URIRef(self.class_uri), RDFS.subClassOf, URIRef(self.parent_uri)))
+        for predicate, filler in (
+            (HAS_QUALITY, self.quality_uri),
+            (PARTICIPANT_IN, self.activity_uri),
+        ):
+            restriction = BNode()
+            graph.add((URIRef(self.parent_uri), RDFS.subClassOf, restriction))
+            graph.add((restriction, RDF.type, OWL.Restriction))
+            graph.add((restriction, OWL.onProperty, URIRef(predicate)))
+            graph.add((restriction, OWL.someValuesFrom, URIRef(filler)))
+        graph.add((URIRef(PCA_DEFAULT_UNIT), RDFS.subPropertyOf, RDFS.seeAlso))
+        graph.add((URIRef(self.quality_uri), URIRef(PCA_DEFAULT_UNIT), URIRef(self.unit_uri)))
+        graph.add((URIRef(self.unit_uri), RDFS.label, Literal("kelvin")))
+        graph.add((URIRef(self.unit_uri), URIRef(OM2_SYMBOL), Literal("K")))
+        self.oracle = RdlOracle(graph, ())
+        self.population = OntologyPopulation(
+            equipment_classes=(OntologyTerm(self.class_uri, "Class"),),
+            qualities=(OntologyTerm(self.quality_uri, "Quality"),),
+            activities=(OntologyTerm(self.activity_uri, "Activity"),),
+            source_paths=(),
+        )
+
+    def test_licensed_properties_include_inherited_restrictions(self) -> None:
+        qualities, activities = licensed_properties(
+            self.oracle, self.population, self.class_uri
+        )
+        self.assertEqual(qualities, {self.quality_uri})
+        self.assertEqual(activities, {self.activity_uri})
+
+    def test_selection_comparison_detects_wrong_class_or_omission(self) -> None:
+        result = compare_selection(
+            {self.quality_uri},
+            {self.activity_uri},
+            {"qualities": [], "activities": [{"activity": self.activity_uri}]},
+        )
+        self.assertFalse(result["pass"])
+        self.assertEqual(result["quality"]["recall"], 0.0)
+
+    def test_template_selection_expands_filler_superclasses(self) -> None:
+        quality_parent = "http://example.test/QualityParent"
+        self.oracle.graph.add(
+            (URIRef(self.quality_uri), RDFS.subClassOf, URIRef(quality_parent))
+        )
+        population = OntologyPopulation(
+            equipment_classes=self.population.equipment_classes,
+            qualities=(
+                *self.population.qualities,
+                OntologyTerm(quality_parent, "Quality parent"),
+            ),
+            activities=self.population.activities,
+            source_paths=(),
+        )
+        from validation.common.ro1 import TemplateCase
+
+        case = TemplateCase(
+            case_id="case",
+            seed=1,
+            class_uri=self.class_uri,
+            class_label="Class",
+            qualities=(OntologyTerm(self.quality_uri, "Quality"),),
+            activities=(),
+        )
+        qualities, _ = licensed_properties_with_template(
+            self.oracle, population, self.class_uri, {self.class_uri: case}
+        )
+        self.assertIn(quality_parent, qualities)
+
+    def test_subproperty_entailment_is_distinct_from_explicit_seealso(self) -> None:
+        direct = direct_pca_units(self.oracle, self.quality_uri)
+        entailed = entailed_units(self.oracle, self.quality_uri)
+        explicit = explicit_seealso_units(self.oracle, self.quality_uri)
+        self.assertEqual(direct, entailed)
+        self.assertEqual(explicit, set())
+
+    def test_unit_comparison_checks_uri_label_and_symbol(self) -> None:
+        expected = entailed_units(self.oracle, self.quality_uri)
+        actual = api_units(
+            ({"uom": self.unit_uri, "uomLabel": "kelvin", "uomSymbol": "wrong"},)
+        )
+        result = unit_comparison(expected, actual)
+        self.assertEqual(result["precision"], 1.0)
+        self.assertEqual(result["recall"], 1.0)
+        self.assertEqual(result["label_accuracy"], 1.0)
+        self.assertEqual(result["symbol_accuracy"], 0.0)
+        self.assertFalse(result["pass"])
+
+
+class Ro2PinnedPopulationTests(unittest.TestCase):
+    def test_api_client_exposes_complete_quality_catalogue(self) -> None:
+        self.assertTrue(callable(getattr(Ro1ApiClient, "all_qualities", None)))
+
+    def test_registered_unit_properties_are_subproperties_of_seealso(self) -> None:
+        oracle = RdlOracle.from_repository(REPO_ROOT)
+        properties = oracle.subproperties(str(RDFS.seeAlso))
+        self.assertIn(PCA_DEFAULT_UNIT, properties)
+        self.assertIn(
+            "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003769", properties
+        )
+
+
+class Ro2CostTests(unittest.TestCase):
+    def test_mental_heuristic_preserves_raw_sequence_and_removes_field_mental_ops(self) -> None:
+        original = registered_sequence(
+            class_keystrokes=4, field_keystrokes=[3, 5, 2], response_seconds=0.8
+        )
+        after = apply_mental_heuristics(original)
+        self.assertEqual(sum(item.kind == "M" for item in original), 5)
+        self.assertEqual(sum(item.kind == "M" for item in after), 2)
+        self.assertEqual(sum(item.kind == "K" for item in after), 16)
+
+    def test_klm_overlaps_response_with_following_mental_operator(self) -> None:
+        times = {"K": 0.2, "P": 1.1, "H": 0.4, "M": 1.35}
+        short = apply_mental_heuristics(
+            registered_sequence(class_keystrokes=1, field_keystrokes=[], response_seconds=1.0)
+        )
+        long = apply_mental_heuristics(
+            registered_sequence(class_keystrokes=1, field_keystrokes=[], response_seconds=2.0)
+        )
+        self.assertEqual(calculate_klm(short, times, uncertainty=0.21)["contributions_seconds"]["R"], 0.0)
+        self.assertAlmostEqual(calculate_klm(long, times, uncertainty=0.21)["contributions_seconds"]["R"], 0.65)
+
+    def test_uncertainty_band_is_plus_or_minus_twenty_one_percent(self) -> None:
+        result = calculate_klm(
+            registered_sequence(class_keystrokes=0, field_keystrokes=[], response_seconds=0),
+            {"K": 0.2, "P": 1.1, "H": 0.4, "M": 1.35},
+            uncertainty=0.21,
+        )
+        self.assertAlmostEqual(result["lower_seconds"], result["predicted_seconds"] * 0.79)
+        self.assertAlmostEqual(result["upper_seconds"], result["predicted_seconds"] * 1.21)
+
+    def test_request_capture_selects_the_matching_class_latency(self) -> None:
+        uri = "http://example.test/Class"
+        trace = [
+            {"url": "http://localhost/api/v1/other", "latency_ms": 9},
+            {"url": f"http://localhost/api/v1/ontology/class-mappings?class_uri={uri}", "latency_ms": 1400},
+        ]
+        self.assertEqual(_class_latency(trace, uri), 1400)
+
+    def test_cost_verdict_requires_complete_successful_latency_data(self) -> None:
+        self.assertEqual(determine_verdict(observed=2, expected=3, failures=0, missing_latency=0, modelled=2), "pending")
+        self.assertEqual(determine_verdict(observed=3, expected=3, failures=1, missing_latency=0, modelled=3), "partially_supported")
+        self.assertEqual(determine_verdict(observed=3, expected=3, failures=0, missing_latency=0, modelled=3), "supported")
+
+
+if __name__ == "__main__":
+    unittest.main()

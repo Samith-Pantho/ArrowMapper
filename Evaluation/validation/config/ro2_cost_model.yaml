@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "registered_before_execution": true,
+  "task_boundary": "Starting on an editable document section, select one registered PCA RDL equipment class, wait for its licensed mappings, select the first licensed quality (or activity if no quality is licensed), and enter the synthetic internal name, URI, and unit/return-type fields.",
+  "operator_seconds": {
+    "K": 0.20,
+    "P": 1.10,
+    "H": 0.40,
+    "M": 1.35
+  },
+  "response_operator": "R(t) is the measured blocking class-mappings response latency. When immediately followed by M, it contributes max(0, t - 1.35 seconds), because the mental preparation overlaps the wait.",
+  "uncertainty_fraction": 0.21,
+  "latency_threshold_seconds": 1.35,
+  "mental_operator_heuristics": [
+    "Retain M before choosing the equipment class and before choosing a licensed property.",
+    "Delete M before fully anticipated field-entry commands within the same mapping chunk.",
+    "Delete consecutive duplicate M operators.",
+    "When R(t) precedes M, count only response time above the M duration."
+  ],
+  "comparator": {
+    "modelled": false,
+    "report_text": "No comparator modelled.",
+    "reason": "No manual spreadsheet task boundary, operator sequence, or evidence-backed assumptions were registered before execution; inventing them after observing ArrowMapper traces would not be a defensible comparison."
+  }
+}
