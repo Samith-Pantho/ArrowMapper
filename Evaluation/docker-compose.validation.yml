@@ -2,7 +2,7 @@ services:
   test-db:
     profiles: ["validation"]
     image: postgres:15-alpine
-    container_name: arrow_mapper_validation_test_db
+    container_name: arrow_mapper_validation_test_db${ARROWMAPPER_VALIDATION_NAME_SUFFIX:-}
     environment:
       POSTGRES_USER: ${ARROWMAPPER_VALIDATION_POSTGRES_USER:-arrow_mapper_test}
       POSTGRES_PASSWORD: ${ARROWMAPPER_VALIDATION_POSTGRES_PASSWORD:-arrow_mapper_test_pass}
@@ -23,7 +23,7 @@ services:
   test-graphdb:
     profiles: ["validation"]
     image: ontotext/graphdb:10.5.0
-    container_name: arrow_mapper_validation_test_graphdb
+    container_name: arrow_mapper_validation_test_graphdb${ARROWMAPPER_VALIDATION_NAME_SUFFIX:-}
     environment:
       GDB_JAVA_OPTS: "-Xms1g -Xmx${ARROWMAPPER_VALIDATION_GRAPHDB_MAX_HEAP:-4g}"
     volumes:
@@ -44,7 +44,7 @@ services:
     build:
       context: ../backend
       dockerfile: Dockerfile
-    container_name: arrow_mapper_validation_test_backend
+    container_name: arrow_mapper_validation_test_backend${ARROWMAPPER_VALIDATION_NAME_SUFFIX:-}
     depends_on:
       test-db:
         condition: service_healthy
@@ -101,7 +101,7 @@ services:
     build:
       context: ../frontend-react
       dockerfile: Dockerfile
-    container_name: arrow_mapper_validation_test_frontend
+    container_name: arrow_mapper_validation_test_frontend${ARROWMAPPER_VALIDATION_NAME_SUFFIX:-}
     depends_on:
       backend:
         condition: service_healthy
@@ -116,11 +116,20 @@ services:
       - validation_network
 
 volumes:
+  # Each volume and the network carry the objective's suffix in their real
+  # Docker name, so a parallel run's storage is identifiable at a glance rather
+  # than only separated by Compose's project prefix. An unsuffixed run keeps the
+  # plain names.
   validation_test_postgres_data:
+    name: arrow_mapper_validation_test_postgres_data${ARROWMAPPER_VALIDATION_NAME_SUFFIX:-}
   validation_test_graphdb_data:
+    name: arrow_mapper_validation_test_graphdb_data${ARROWMAPPER_VALIDATION_NAME_SUFFIX:-}
   validation_test_backend_logs:
+    name: arrow_mapper_validation_test_backend_logs${ARROWMAPPER_VALIDATION_NAME_SUFFIX:-}
   validation_test_backend_storage:
+    name: arrow_mapper_validation_test_backend_storage${ARROWMAPPER_VALIDATION_NAME_SUFFIX:-}
 
 networks:
   validation_network:
+    name: arrow_mapper_validation_test_network${ARROWMAPPER_VALIDATION_NAME_SUFFIX:-}
     driver: bridge

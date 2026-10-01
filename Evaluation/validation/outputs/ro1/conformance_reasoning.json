@@ -16,7 +16,7 @@
     "structurally_conformant_cases": 2340
   },
   "observations": {
-    "external_evidence": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/external_tools.json",
+    "external_evidence": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\external_tools.json",
     "structural_cases": [
       {
         "asserted_restriction_recall": 1.0,
@@ -21081,10 +21081,10 @@
     ]
   },
   "provenance": {
-    "created_at_utc": "2026-10-01T11:12:14.183171+00:00",
+    "created_at_utc": "2026-10-01T21:32:39.123963+00:00",
     "runtime": {
-      "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
-      "python": "3.12.3"
+      "platform": "Windows-10-10.0.22631-SP0",
+      "python": "3.11.15"
     },
     "seeds": [
       2026092901,

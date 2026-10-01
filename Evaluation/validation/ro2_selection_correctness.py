@@ -23,6 +23,7 @@ from validation.common.ro2 import (
     licensed_properties,
     licensed_properties_with_template,
     offered_classes,
+    restriction_fillers,
 )
 
 
@@ -54,8 +55,34 @@ def execute(
     )
     if not seeds or not classes:
         raise ValueError("RO2 selection requires at least one seed and one equipment class")
+    # Two sessions, because the application divides these endpoints by role and
+    # RO2's subject is the engineer, not the administrator. The administrator
+    # defines and installs the template (`generate`, `download`, `load`, and the
+    # named-graph inventory are all administrator-only); the engineer reads what
+    # the editor then offers. `mapped-classes-with-labels` refuses an
+    # administrator outright, and `class-mappings` accepts either role but is
+    # asked as the engineer so the measurement describes the role the claim is
+    # about.
     client = Ro1ApiClient.from_environment()
     client.login_fixture_admin()
+    engineer = Ro1ApiClient.from_environment()
+    engineer.login_fixture_user()
+    # The offered class list is read from the whole store, so a graph left behind
+    # by another objective would be indistinguishable from this study's own
+    # uploads: its classes would be offered without this template licensing them,
+    # and classes this template licenses would appear even if the install failed.
+    # run_validations.sh drops the evaluation's graphs after each objective so a
+    # combined run still satisfies this.
+    residual_graphs = sorted(
+        item["named_graph"]
+        for item in client.named_graphs()
+        if item.get("type") == "custom"
+    )
+    if residual_graphs:
+        raise ValueError(
+            "RO2 selection correctness requires a validation GraphDB without custom "
+            f"graphs; found {residual_graphs}. Run clear_validation_graphs.py first."
+        )
     all_cases = build_registered_cases(population, all_seeds)
     cases_by_seed = {
         seed: [case for case in all_cases if case.seed == seed] for seed in all_seeds
@@ -99,7 +126,7 @@ def execute(
 
     def source_control(name, term):
         qualities, activities = source_sets[term.uri]
-        comparison = compare_selection(qualities, activities, client.class_mappings(term.uri))
+        comparison = compare_selection(qualities, activities, engineer.class_mappings(term.uri))
         return {
             "name": name,
             "class_uri": term.uri,
@@ -154,19 +181,22 @@ def execute(
         # quality or activity is visible, so it is measured per seed once the
         # whole template is installed: one request, not one per class.
         offered_comparison = compare_offered_classes(
-            offered_classes(template_by_class), client.mapped_classes_with_labels()
+            offered_classes(template_by_class), engineer.mapped_classes_with_labels()
         )
         offered_class_results.append({"seed": seed, **offered_comparison})
         if not offered_comparison["pass"]:
             offered_class_failures += 1
+        # Derived once per seed: the restriction nodes the whole installed
+        # template contributes are the same for every class measured against it.
+        fillers_present = restriction_fillers(oracle, template_by_class)
         expected_by_class = {
             term.uri: licensed_properties_with_template(
-                oracle, population, term.uri, template_by_class
+                oracle, population, term.uri, template_by_class, fillers_present
             )
             for term in classes
         }
         for term in classes:
-            response = client.class_mappings(term.uri)
+            response = engineer.class_mappings(term.uri)
             expected_qualities, expected_activities = expected_by_class[term.uri]
             decision_sets_by_class[term.uri]["with_guidance_by_seed"].append(
                 {
@@ -215,7 +245,7 @@ def execute(
             if left.uri == right.uri or expected_by_class[left.uri] == expected_by_class[right.uri]:
                 continue
             wrong_q, wrong_a = expected_by_class[right.uri]
-            result = compare_selection(wrong_q, wrong_a, client.class_mappings(left.uri))
+            result = compare_selection(wrong_q, wrong_a, engineer.class_mappings(left.uri))
             mismatch_control = {
                 "seed": seeds[-1],
                 "requested_class": left.uri,
@@ -325,9 +355,30 @@ def execute(
         "boundary_controls": boundary_controls,
         "complete": complete,
         "pass": correctness_pass and mismatch_control["detected"],
-        "api_token_refresh_count": client.token_refresh_count,
-        "api_reauthentication_count": client.reauthentication_count,
-        "api_unexpected_401_count": client.unexpected_401_count,
+        # Reported per session, since the two roles renew independently and a
+        # run that degraded into repeated password logins on either one has to
+        # be visible rather than averaged away.
+        "api_token_refresh_count": client.token_refresh_count + engineer.token_refresh_count,
+        "api_reauthentication_count": (
+            client.reauthentication_count + engineer.reauthentication_count
+        ),
+        "api_unexpected_401_count": client.unexpected_401_count + engineer.unexpected_401_count,
+        "api_sessions": {
+            "administrator": {
+                "role": "admin",
+                "login_count": client.login_count,
+                "token_refresh_count": client.token_refresh_count,
+                "reauthentication_count": client.reauthentication_count,
+                "unexpected_401_count": client.unexpected_401_count,
+            },
+            "engineer": {
+                "role": "user",
+                "login_count": engineer.login_count,
+                "token_refresh_count": engineer.token_refresh_count,
+                "reauthentication_count": engineer.reauthentication_count,
+                "unexpected_401_count": engineer.unexpected_401_count,
+            },
+        },
     }
     write_evidence(
         OUTPUT,
@@ -352,7 +403,9 @@ def main() -> int:
     metrics, verdict = execute(class_limit=args.class_limit, seed_limit=args.seed_limit)
     print(
         f"RO2 selection: {metrics['evaluated_scenarios']} scenarios, "
-        f"{metrics['failing_scenarios']} failures, verdict={verdict}"
+        f"{metrics['failing_scenarios']} failures, "
+        f"offered class list {metrics['offered_class_list']['failing_seeds']} failing seed(s), "
+        f"verdict={verdict}"
     )
     return 1 if verdict == "not_supported" else 0
 

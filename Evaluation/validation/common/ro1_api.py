@@ -73,6 +73,11 @@ class Ro1ApiClient:
         self._token_expires_at: float | None = None
         self._refresh_expires_at: float | None = None
         self._fixture_account: dict[str, str] | None = None
+        # A client keeps the role it logged in with. Token renewal re-logs in,
+        # and the application separates administrator endpoints from
+        # engineer-facing ones, so silently renewing as a different role would
+        # change the subject of a measurement part way through a run.
+        self._fixture_role = "admin"
         self.login_count = 0
         self.token_refresh_count = 0
         self.failed_token_refresh_count = 0
@@ -161,7 +166,7 @@ class Ro1ApiClient:
             return
         if self.token is not None and self._try_token_refresh():
             return
-        self.login_fixture_admin()
+        self._login_fixture(self._fixture_role)
 
     def _api_request(self, method: str, path: str, **kwargs: Any) -> "requests.Response":
         """Send one authenticated API request and recover once from an expired JWT."""
@@ -178,7 +183,7 @@ class Ro1ApiClient:
         if response.status_code == 401:
             self.unexpected_401_count += 1
             if not self._try_token_refresh():
-                self.login_fixture_admin()
+                self._login_fixture(self._fixture_role)
             response = self.session.request(
                 method,
                 f"{self.api_url}{path}",
@@ -189,14 +194,28 @@ class Ro1ApiClient:
         return response
 
     def login_fixture_admin(self) -> dict[str, str]:
-        if self._fixture_account is None:
+        """Log in as the Company A administrator, who defines templates."""
+        return self._login_fixture("admin")
+
+    def login_fixture_user(self) -> dict[str, str]:
+        """Log in as the Company A standard user, the engineer the editor serves.
+
+        The application reserves some endpoints for non-administrators --
+        `mapped-classes-with-labels` answers 403 for an administrator -- so a
+        study that observes what an engineer is offered has to ask as one.
+        """
+        return self._login_fixture("user")
+
+    def _login_fixture(self, role: str) -> dict[str, str]:
+        if self._fixture_account is None or self._fixture_role != role:
             config = load_fixture_config()
             self._fixture_account = next(
                 account
                 for company in config["companies"]
                 for account in company["accounts"]
-                if company["company_name"] == "Company A" and account["role"] == "admin"
+                if company["company_name"] == "Company A" and account["role"] == role
             )
+            self._fixture_role = role
         account = self._fixture_account
         response = self.session.post(
             f"{self.api_url}/api/v1/auth/login",
@@ -304,7 +323,7 @@ class Ro1ApiClient:
             if response.status_code == 401 and attempt + 1 < attempts:
                 self.unexpected_401_count += 1
                 if not self._try_token_refresh():
-                    self.login_fixture_admin()
+                    self._login_fixture(self._fixture_role)
                 continue
             if response.status_code >= 500 and attempt + 1 < attempts:
                 time.sleep(min(1.0 * (2**attempt), 8.0))
@@ -343,6 +362,31 @@ class Ro1ApiClient:
     def sparql_select(self, query: str) -> list[dict[str, Any]]:
         response = self._graphdb_request(query, accept="application/sparql-results+json")
         return list(response.json().get("results", {}).get("bindings", []))
+
+    def drop_graph(self, named_graph: str) -> None:
+        """Remove one named graph from the validation repository.
+
+        This is the only write this client makes directly to GraphDB rather than
+        through the application, and it exists for teardown between objectives:
+        a study that must observe a store containing only its own uploads cannot
+        do so if a previous objective's graphs are still present. It is refused
+        unless the target looks like one of the evaluation's own graphs, so a
+        mistyped argument cannot drop a pinned reference graph.
+        """
+        if not named_graph.startswith("urn:arrowmapper:validation:"):
+            raise Ro1Error(f"refusing to drop a non-validation named graph: {named_graph}")
+        if ">" in named_graph or "<" in named_graph:
+            raise Ro1Error(f"refusing an unsafe named graph IRI: {named_graph}")
+        response = self.session.post(
+            f"{self.sparql_endpoint}/statements",
+            data={"update": f"DROP GRAPH <{named_graph}>"},
+            timeout=max(self.timeout, 180.0),
+        )
+        if response.status_code >= 400:
+            raise Ro1Error(
+                f"dropping {named_graph} failed with HTTP {response.status_code}: "
+                f"{response.text[:300]}"
+            )
 
     def _graphdb_request(self, query: str, *, accept: str) -> "requests.Response":
         attempts = int(os.environ.get("ARROWMAPPER_VALIDATION_GRAPHDB_RETRIES", "7"))

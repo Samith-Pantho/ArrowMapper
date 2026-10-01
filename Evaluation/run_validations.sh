@@ -35,6 +35,19 @@ other objectives are pending merely because they were not executed. The
 generated matrix still covers every claim either way. Without an RO argument,
 --strict judges all of them, which is the check for the final full run.
 
+A run with an RO argument gets its own isolated stack, so objectives can run
+in parallel: its own Compose project (arrowmapper-validation-roN), its own
+container, volume and network names (..._backend_ro1, ..._graphdb_data_ro1,
+..._network_ro1), and its own host ports, offset by ten times the objective
+number, so RO1 uses 8110/7310/55442/5110 and RO2 uses 8120/7320/55452/5120.
+Only the published host port changes; each container keeps its ordinary
+internal port on its own network. Nothing is shared between them, including evidence,
+since each clears only outputs/roN/. A run without an RO argument keeps the
+base ports and unsuffixed names and can run beside a selected one. Export
+ARROWMAPPER_VALIDATION_BACKEND_PORT, ..._GRAPHDB_PORT, ..._POSTGRES_PORT or
+..._FRONTEND_PORT to override a computed port. Every parallel stack runs its
+own 4 GB-heap GraphDB, so check the host has memory for all of them.
+
 --from STEP resumes a partial run of a single RO (RO1 or RO2 today, the only
 objectives with a declared script order) starting at STEP instead of from the
 beginning, reusing the earlier steps' already-written evidence as-is rather
@@ -286,15 +299,44 @@ if ! docker compose version >/dev/null 2>&1; then
 fi
 
 COMPOSE_FILE="$SCRIPT_DIR/docker-compose.validation.yml"
-COMPOSE_PROJECT="arrowmapper-validation"
+
+# A selected objective gets its own stack, so two objectives can run at the same
+# time without sharing anything: its own Compose project (which namespaces the
+# volumes and network), its own container names, and its own host ports. The
+# objectives do not share evidence either -- each clears only outputs/roN/ --
+# so RO1 and RO2 are independent runs rather than one run split in two.
+#
+# The port block is base + 10 x N, so ro1 lands on 8110/7310/55442/5110, ro2 on
+# 8120/7320/55452/5120, and so on. A run with no selector keeps the base ports
+# and the unsuffixed names, which is why its behaviour is unchanged and why it
+# can also run beside a selected one. An explicitly exported port or URL still
+# wins, for a host that needs a different range.
+RO_PORT_OFFSET=0
+NAME_SUFFIX=""
+if [[ -n "$SELECTED_RO" ]]; then
+  RO_PORT_OFFSET=$(( ${SELECTED_RO#ro} * 10 ))
+  NAME_SUFFIX="_${SELECTED_RO}"
+fi
+COMPOSE_PROJECT="arrowmapper-validation${SELECTED_RO:+-$SELECTED_RO}"
 COMPOSE_ARGS=(-p "$COMPOSE_PROJECT" -f "$COMPOSE_FILE" --profile validation)
 
+export ARROWMAPPER_VALIDATION_NAME_SUFFIX="$NAME_SUFFIX"
+export ARROWMAPPER_VALIDATION_POSTGRES_PORT="${ARROWMAPPER_VALIDATION_POSTGRES_PORT:-$((55432 + RO_PORT_OFFSET))}"
+export ARROWMAPPER_VALIDATION_GRAPHDB_PORT="${ARROWMAPPER_VALIDATION_GRAPHDB_PORT:-$((7300 + RO_PORT_OFFSET))}"
+export ARROWMAPPER_VALIDATION_BACKEND_PORT="${ARROWMAPPER_VALIDATION_BACKEND_PORT:-$((8100 + RO_PORT_OFFSET))}"
+export ARROWMAPPER_VALIDATION_FRONTEND_PORT="${ARROWMAPPER_VALIDATION_FRONTEND_PORT:-$((5100 + RO_PORT_OFFSET))}"
+export ARROWMAPPER_VALIDATION_BACKEND_CONTAINER="${ARROWMAPPER_VALIDATION_BACKEND_CONTAINER:-arrow_mapper_validation_test_backend${NAME_SUFFIX}}"
+
 export ARROWMAPPER_VALIDATION_MODE=1
-export ARROWMAPPER_VALIDATION_DATABASE_URL="${ARROWMAPPER_VALIDATION_DATABASE_URL:-postgresql://arrow_mapper_test:arrow_mapper_test_pass@localhost:55432/arrow_mapper_validation_test}"
-export ARROWMAPPER_VALIDATION_API_URL="${ARROWMAPPER_VALIDATION_API_URL:-http://localhost:8100}"
-export ARROWMAPPER_VALIDATION_FRONTEND_URL="${ARROWMAPPER_VALIDATION_FRONTEND_URL:-http://localhost:5100}"
-export ARROWMAPPER_VALIDATION_GRAPHDB_URL="${ARROWMAPPER_VALIDATION_GRAPHDB_URL:-http://localhost:7300}"
+export ARROWMAPPER_VALIDATION_DATABASE_URL="${ARROWMAPPER_VALIDATION_DATABASE_URL:-postgresql://arrow_mapper_test:arrow_mapper_test_pass@localhost:${ARROWMAPPER_VALIDATION_POSTGRES_PORT}/arrow_mapper_validation_test}"
+export ARROWMAPPER_VALIDATION_API_URL="${ARROWMAPPER_VALIDATION_API_URL:-http://localhost:${ARROWMAPPER_VALIDATION_BACKEND_PORT}}"
+export ARROWMAPPER_VALIDATION_FRONTEND_URL="${ARROWMAPPER_VALIDATION_FRONTEND_URL:-http://localhost:${ARROWMAPPER_VALIDATION_FRONTEND_PORT}}"
+export ARROWMAPPER_VALIDATION_GRAPHDB_URL="${ARROWMAPPER_VALIDATION_GRAPHDB_URL:-http://localhost:${ARROWMAPPER_VALIDATION_GRAPHDB_PORT}}"
 export ARROWMAPPER_VALIDATION_PCA_RDL_REPOSITORY="${ARROWMAPPER_VALIDATION_PCA_RDL_REPOSITORY:-pca_rdl_validation_test}"
+
+if [[ -n "$SELECTED_RO" ]]; then
+  echo "Stack for ${SELECTED_RO^^}: project ${COMPOSE_PROJECT}, API ${ARROWMAPPER_VALIDATION_API_URL}, GraphDB ${ARROWMAPPER_VALIDATION_GRAPHDB_URL}."
+fi
 
 # Bootstrapped unconditionally for every actual run (full or any single RO):
 # every implemented study's dependencies are pinned in config/tools.yaml
@@ -329,9 +371,22 @@ docker compose "${COMPOSE_ARGS[@]}" up -d --build --wait --wait-timeout 300
 echo "Creating validation companies and users..."
 PYTHONPATH="$SCRIPT_DIR" "$PYTHON" "$PACKAGE_DIR/seed_test_data.py"
 
+# A study that measures what the store offers must see only its own uploads, so
+# the evaluation's own graphs are dropped when the run moves from one objective
+# to the next. The stack itself is wiped only once, before the loop, and the
+# pinned reference graphs are never touched.
 failed=0
+current_ro=""
 for study in "${STUDIES[@]}"; do
-  echo "Running $(basename "$study")..."
+  name="$(basename "$study")"
+  study_ro=""
+  [[ "$name" =~ ^(ro[1-5])_ ]] && study_ro="${BASH_REMATCH[1]}"
+  if [[ -n "$current_ro" && "$study_ro" != "$current_ro" ]]; then
+    echo "Clearing ${current_ro^^} uploads from the validation GraphDB..."
+    "$PYTHON" "$PACKAGE_DIR/clear_validation_graphs.py" || failed=1
+  fi
+  current_ro="$study_ro"
+  echo "Running $name..."
   "$PYTHON" "$study" || failed=1
 done
 

@@ -19,14 +19,14 @@
       {
         "prepared": {
           "exists": true,
-          "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/pinned_inputs/01-IDO Core.ttl",
+          "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\pinned_inputs\\01-IDO Core.ttl",
           "sha256": "4ea6543da0ea7f92ba2a3f7b295fc96eb91c5deea2f72539d38ed654d0731fba",
           "size": 142305
         },
         "removed_imports": [],
         "source": {
           "exists": true,
-          "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/IDO-PCA RDL/IDO Core.ttl",
+          "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\IDO-PCA RDL\\IDO Core.ttl",
           "sha256": "669ddbe19807f918095b5e78c18bfebf5c00b2ad74c0bd8eef51b31c6b82cca6",
           "size": 192529
         }
@@ -34,7 +34,7 @@
       {
         "prepared": {
           "exists": true,
-          "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/pinned_inputs/02-PLM Core.ttl",
+          "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\pinned_inputs\\02-PLM Core.ttl",
           "sha256": "665fed4e564d23ecbfb0245618e34936a76cce753f97f9973a99394937658a47",
           "size": 27572
         },
@@ -43,7 +43,7 @@
         ],
         "source": {
           "exists": true,
-          "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/IDO-PCA RDL/PLM Core.ttl",
+          "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\IDO-PCA RDL\\PLM Core.ttl",
           "sha256": "0782bf5e4a143d010fa8f6473093075c26c3d0fadd4b0b9b88eb133fae49c5b5",
           "size": 44123
         }
@@ -51,7 +51,7 @@
       {
         "prepared": {
           "exists": true,
-          "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/pinned_inputs/03-PLM Equipment.ttl",
+          "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\pinned_inputs\\03-PLM Equipment.ttl",
           "sha256": "235dd418f88abf846f06f6d82f7de563417fc3ecaede518e74716bba6cf81c22",
           "size": 359467
         },
@@ -61,7 +61,7 @@
         ],
         "source": {
           "exists": true,
-          "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/IDO-PCA RDL/PLM Equipment.ttl",
+          "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\IDO-PCA RDL\\PLM Equipment.ttl",
           "sha256": "2b193bfee683de6068a62247da828800af0e14155c638c69fdf651048cfc9000",
           "size": 515128
         }
@@ -69,7 +69,7 @@
       {
         "prepared": {
           "exists": true,
-          "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/pinned_inputs/04-PLM Process.ttl",
+          "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\pinned_inputs\\04-PLM Process.ttl",
           "sha256": "f9b1d379200f9189c2bddd6e06eb38a43e9c34f41de60e39addc402bc9199f22",
           "size": 34648
         },
@@ -78,7 +78,7 @@
         ],
         "source": {
           "exists": true,
-          "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/IDO-PCA RDL/PLM Process.ttl",
+          "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\IDO-PCA RDL\\PLM Process.ttl",
           "sha256": "0503b696adffd8fb5e2c2b771d0b9c5a703662a00c7d39a1d15e9956658835bf",
           "size": 52377
         }
@@ -86,7 +86,7 @@
       {
         "prepared": {
           "exists": true,
-          "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/pinned_inputs/05-PLM Uom.ttl",
+          "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\pinned_inputs\\05-PLM Uom.ttl",
           "sha256": "5f0b91dfbf8239e9a5e540695dd859dbbb9da0a371c958b80fa0501d0fff7af1",
           "size": 591280
         },
@@ -95,7 +95,7 @@
         ],
         "source": {
           "exists": true,
-          "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/IDO-PCA RDL/PLM Uom.ttl",
+          "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\IDO-PCA RDL\\PLM Uom.ttl",
           "sha256": "4a55ce23ec8891f5e475ed9eff48935aacc3fede383a1d32a0840fd834e760de",
           "size": 970743
         }
@@ -105,7 +105,7 @@
       "detail": null,
       "output": {
         "exists": true,
-        "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/pinned_merged.owl",
+        "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\pinned_merged.owl",
         "sha256": "b2ed9412a12c6d8d886f9dada318b8ec05d4b32564951b7020dd82e0316353d8",
         "size": 2564910
       },
@@ -2696,14 +2696,14 @@
           "detail": null,
           "output": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092901/seed-2026092901-expanded.ttl",
-            "sha256": "93f9cb2396547d3b531dbfe53326cffb26fa5f3d0040623b1a476fb2c9ebd89e",
-            "size": 456962
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092901\\seed-2026092901-expanded.ttl",
+            "sha256": "96f50514a725e299989535f4dbec0a6d7151ac7bb2c8337ff9b29051e813227d",
+            "size": 456966
           },
           "status": "complete",
           "template": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092901/seed-2026092901-template.tsv",
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092901\\seed-2026092901-template.tsv",
             "sha256": "3dcc9b0425cbb73637443514c07364ed08c78e31d376a1585c22da7b637cb146",
             "size": 35243
           }
@@ -5293,14 +5293,14 @@
           "detail": null,
           "output": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092902/seed-2026092902-expanded.ttl",
-            "sha256": "9e79db1122b2f9bbbd07e315e0e4b718620d201065d27b48b812e2ba78d53ec7",
-            "size": 456962
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092902\\seed-2026092902-expanded.ttl",
+            "sha256": "2dfff7a30bed46ee8b9ccf2800c8ab63340256ffe171185adf5b326889a046fa",
+            "size": 456966
           },
           "status": "complete",
           "template": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092902/seed-2026092902-template.tsv",
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092902\\seed-2026092902-template.tsv",
             "sha256": "a776b8a5ed82e2dcee06b6dce00c356aeed0a8a4dbe52fb88f1e61c120094190",
             "size": 35243
           }
@@ -7890,14 +7890,14 @@
           "detail": null,
           "output": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092903/seed-2026092903-expanded.ttl",
-            "sha256": "97b93f3aaffbead2ce8fa3a18b3d039af9f40cbd302e48d27d7c35ba816b79f2",
-            "size": 456962
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092903\\seed-2026092903-expanded.ttl",
+            "sha256": "2bcc436dc0e3165e054de353226c4983bb54671e8be659f827fa6718b666314f",
+            "size": 456966
           },
           "status": "complete",
           "template": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092903/seed-2026092903-template.tsv",
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092903\\seed-2026092903-template.tsv",
             "sha256": "f00e28916950f1d4b12a41f54b82789cdf26965c32f522765c146d120c98c7d8",
             "size": 35243
           }
@@ -10487,14 +10487,14 @@
           "detail": null,
           "output": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092904/seed-2026092904-expanded.ttl",
-            "sha256": "135caa29e79387ce4420882b3d3543139ceea206e3321bd1895116410b1cb999",
-            "size": 456962
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092904\\seed-2026092904-expanded.ttl",
+            "sha256": "30140ab9dba607e3657d106c16393927b0b1614890b3972363c690af2b5d5e0c",
+            "size": 456966
           },
           "status": "complete",
           "template": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092904/seed-2026092904-template.tsv",
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092904\\seed-2026092904-template.tsv",
             "sha256": "0fa038cdd75e9ed09d51408cc21a182ad2783ad3ff45c23ea2dca4cb7aa05297",
             "size": 35243
           }
@@ -13084,14 +13084,14 @@
           "detail": null,
           "output": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092905/seed-2026092905-expanded.ttl",
-            "sha256": "f17606a3ac26bfd758250a26afc7fe6a6382b6634e569b3a8ef2e3eff708acbc",
-            "size": 456962
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092905\\seed-2026092905-expanded.ttl",
+            "sha256": "4ab0b8a417ec49a38b9f5f6c5df09471fbb9f6b9dc440b4d5cccd9ada2ab23d6",
+            "size": 456966
           },
           "status": "complete",
           "template": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092905/seed-2026092905-template.tsv",
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092905\\seed-2026092905-template.tsv",
             "sha256": "6ede30b0410d984b819a79d7fb9f15f54e7a6c51c2a83836a9aeabc51c99298e",
             "size": 35243
           }
@@ -15681,14 +15681,14 @@
           "detail": null,
           "output": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092906/seed-2026092906-expanded.ttl",
-            "sha256": "3d845e99393266538a058124806389356ed0402e7682f35b9d6efd673e393846",
-            "size": 456962
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092906\\seed-2026092906-expanded.ttl",
+            "sha256": "deb5a7e077959db2e3fa181ed32e27d0f98d493087af733b33f4c786676a9ccd",
+            "size": 456966
           },
           "status": "complete",
           "template": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092906/seed-2026092906-template.tsv",
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092906\\seed-2026092906-template.tsv",
             "sha256": "a84fb589af7d40df9576ec3373b0035584365b975b3fdea06413895b68ba7187",
             "size": 35243
           }
@@ -18278,14 +18278,14 @@
           "detail": null,
           "output": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092907/seed-2026092907-expanded.ttl",
-            "sha256": "2c75f760e8e28f8f8b1ca8e5ae73bad9508e87e462741ee0752198bf18d020da",
-            "size": 456962
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092907\\seed-2026092907-expanded.ttl",
+            "sha256": "74fe7f6e1db5ca5463468eabc769a047b0918e5cb231e74b657b7bf0a4925cc7",
+            "size": 456966
           },
           "status": "complete",
           "template": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092907/seed-2026092907-template.tsv",
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092907\\seed-2026092907-template.tsv",
             "sha256": "3ba08fec4949926ac236c60314cd2a871727a1fba9b5e305ebe4f30b723f8745",
             "size": 35243
           }
@@ -20875,14 +20875,14 @@
           "detail": null,
           "output": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092908/seed-2026092908-expanded.ttl",
-            "sha256": "18c6d87290fd021b4b7dcf73deb6fc75d73db0df9f4d4d664242ad75c53f7501",
-            "size": 456962
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092908\\seed-2026092908-expanded.ttl",
+            "sha256": "216b9edc623e91d5d752a875210a3f2fe3372f395b089fafa362f820dfe9aa94",
+            "size": 456966
           },
           "status": "complete",
           "template": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092908/seed-2026092908-template.tsv",
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092908\\seed-2026092908-template.tsv",
             "sha256": "3b8878654410ae2c9d7ceb8719e821ad6b3b05d453482b401e4d20657dce2f7b",
             "size": 35243
           }
@@ -23472,14 +23472,14 @@
           "detail": null,
           "output": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092909/seed-2026092909-expanded.ttl",
-            "sha256": "46d8ab4795c762e639bc36d534af58431753b5eee6a6c6b5aeecda520b5d3091",
-            "size": 456962
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092909\\seed-2026092909-expanded.ttl",
+            "sha256": "8dcc6b58e6d14c872133e277bb6a74cc7e38178e4d80be80bf6b7670b7432587",
+            "size": 456966
           },
           "status": "complete",
           "template": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092909/seed-2026092909-template.tsv",
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092909\\seed-2026092909-template.tsv",
             "sha256": "edda48c19bf6eb7a078829a9b937afe1c442bb5fcd77104979f32d38e1177f29",
             "size": 35243
           }
@@ -26069,14 +26069,14 @@
           "detail": null,
           "output": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092910/seed-2026092910-expanded.ttl",
-            "sha256": "21d66bd5e114d1fa882614fe5f65102c30182767a7eda167a480c4ef48270ec0",
-            "size": 456962
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092910\\seed-2026092910-expanded.ttl",
+            "sha256": "d9833d5e8b69297b11891ccbb6b5b1a4c360db000e7a5ead8ace714d8a9bd495",
+            "size": 456966
           },
           "status": "complete",
           "template": {
             "exists": true,
-            "path": "/mnt/c/Users/xsh897/Samith/Development/ArrowMapper/Evaluation/validation/outputs/ro1/artifacts/template_oracle/seed-2026092910/seed-2026092910-template.tsv",
+            "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092910\\seed-2026092910-template.tsv",
             "sha256": "c4a10dea2b490b86125e8a844049b7969fdba447588c2a40467d19029867972f",
             "size": 35243
           }
@@ -26085,10 +26085,10 @@
     ]
   },
   "provenance": {
-    "created_at_utc": "2026-10-01T11:11:21.536077+00:00",
+    "created_at_utc": "2026-10-01T21:32:20.724311+00:00",
     "runtime": {
-      "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
-      "python": "3.12.3"
+      "platform": "Windows-10-10.0.22631-SP0",
+      "python": "3.11.15"
     },
     "seeds": [
       2026092901,

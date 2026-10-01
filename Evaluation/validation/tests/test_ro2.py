@@ -24,12 +24,15 @@ from validation.common.ro2 import (
     OM2_SYMBOL,
     PCA_DEFAULT_UNIT,
     api_units,
+    compare_offered_classes,
     compare_selection,
     direct_pca_units,
     entailed_units,
     explicit_seealso_units,
     licensed_properties,
     licensed_properties_with_template,
+    offered_classes,
+    restriction_fillers,
     unit_comparison,
 )
 from validation.common.ro2_cost import (
@@ -100,12 +103,8 @@ class Ro2OracleTests(unittest.TestCase):
         self.assertFalse(result["pass"])
         self.assertEqual(result["quality"]["recall"], 0.0)
 
-    def test_template_selection_does_not_expand_filler_superclasses(self) -> None:
-        # The live /class-mappings API returns exactly the selected filler, never
-        # its own ancestor quality terms (confirmed against a real run: selecting
-        # "standard volume gas" for Absorber did not surface "standard volume" or
-        # "volume"). The independent oracle must match that, not over-expand it.
-        quality_parent = "http://example.test/QualityParent"
+    def _parented_quality_fixture(self, quality_parent: str):
+        """A selected quality that has one broader quality term above it."""
         self.oracle.graph.add(
             (URIRef(self.quality_uri), RDFS.subClassOf, URIRef(quality_parent))
         )
@@ -128,11 +127,140 @@ class Ro2OracleTests(unittest.TestCase):
             qualities=(OntologyTerm(self.quality_uri, "Quality"),),
             activities=(),
         )
+        return population, case
+
+    def test_a_broader_term_no_template_selects_stays_out_of_the_decision_set(self) -> None:
+        # OWL 2 RL can only order two restriction classes that both exist. When
+        # nothing in the repository selects the broader quality, it has no
+        # restriction node, so the live API cannot reach it and the independent
+        # oracle must not expect it either.
+        quality_parent = "http://example.test/QualityParent"
+        population, case = self._parented_quality_fixture(quality_parent)
         qualities, _ = licensed_properties_with_template(
             self.oracle, population, self.class_uri, {self.class_uri: case}
         )
         self.assertIn(self.quality_uri, qualities)
         self.assertNotIn(quality_parent, qualities)
+
+    def test_a_broader_term_another_class_selects_enters_the_decision_set(self) -> None:
+        # Once any class in the installed template selects the broader quality,
+        # its restriction class exists, OWL 2 RL entails that the narrower
+        # restriction is a subclass of it, and `rdfs:subClassOf` carries the
+        # selected class to both terms -- so the API returns both.
+        quality_parent = "http://example.test/QualityParent"
+        population, case = self._parented_quality_fixture(quality_parent)
+        from validation.common.ro1 import TemplateCase
+
+        other = TemplateCase(
+            case_id="other",
+            seed=1,
+            class_uri="http://example.test/Other",
+            class_label="Other",
+            qualities=(OntologyTerm(quality_parent, "Quality parent"),),
+            activities=(),
+        )
+        qualities, _ = licensed_properties_with_template(
+            self.oracle,
+            population,
+            self.class_uri,
+            {self.class_uri: case, other.class_uri: other},
+        )
+        self.assertEqual(qualities, {self.quality_uri, quality_parent})
+
+    def test_restriction_fillers_combine_the_source_and_the_template(self) -> None:
+        from validation.common.ro1 import TemplateCase
+
+        extra = "http://example.test/ExtraActivity"
+        case = TemplateCase(
+            case_id="case",
+            seed=1,
+            class_uri=self.class_uri,
+            class_label="Class",
+            qualities=(),
+            activities=(OntologyTerm(extra, "Extra"),),
+        )
+        fillers = restriction_fillers(self.oracle, {self.class_uri: case})
+        self.assertEqual(fillers[HAS_QUALITY], {self.quality_uri})
+        self.assertEqual(fillers[PARTICIPANT_IN], {self.activity_uri, extra})
+
+    def _offered_case(self, **overrides):
+        from validation.common.ro1 import TemplateCase
+
+        defaults = dict(
+            case_id="case",
+            seed=1,
+            class_uri=self.class_uri,
+            class_label="Class",
+            qualities=(OntologyTerm(self.quality_uri, "Quality"),),
+            activities=(),
+        )
+        defaults.update(overrides)
+        return TemplateCase(**defaults)
+
+    def test_offered_classes_lists_every_class_the_template_licenses(self) -> None:
+        case = self._offered_case()
+        self.assertEqual(
+            offered_classes({self.class_uri: case}), {self.class_uri: "Class"}
+        )
+
+    def test_offered_classes_omits_a_class_with_no_fillers(self) -> None:
+        # A class the template maps with nothing selected carries no restriction,
+        # so the production query cannot return it and it must not be expected.
+        case = self._offered_case(qualities=(), activities=())
+        self.assertEqual(offered_classes({self.class_uri: case}), {})
+
+    def test_offered_class_comparison_accepts_the_exact_list(self) -> None:
+        result = compare_offered_classes(
+            {self.class_uri: "Class"},
+            [{"classUri": self.class_uri, "classLabel": "Class"}],
+        )
+        self.assertTrue(result["pass"])
+        self.assertEqual(result["recall"], 1.0)
+        self.assertEqual(result["label_accuracy"], 1.0)
+
+    def test_offered_class_comparison_detects_a_class_the_engineer_cannot_select(self) -> None:
+        result = compare_offered_classes({self.class_uri: "Class"}, [])
+        self.assertFalse(result["pass"])
+        self.assertEqual(result["missing_classes"], [self.class_uri])
+        self.assertEqual(result["recall"], 0.0)
+
+    def test_offered_class_comparison_detects_an_unmapped_class_being_offered(self) -> None:
+        result = compare_offered_classes(
+            {self.class_uri: "Class"},
+            [
+                {"classUri": self.class_uri, "classLabel": "Class"},
+                {"classUri": "http://example.test/Unmapped", "classLabel": "Unmapped"},
+            ],
+        )
+        self.assertFalse(result["pass"])
+        self.assertEqual(result["unexpected_classes"], ["http://example.test/Unmapped"])
+        self.assertEqual(result["precision"], 0.5)
+
+    def test_offered_class_comparison_detects_a_wrong_label_on_a_present_class(self) -> None:
+        # The URI set matches, so only the label check can catch this.
+        result = compare_offered_classes(
+            {self.class_uri: "Class"},
+            [{"classUri": self.class_uri, "classLabel": "Wrong name"}],
+        )
+        self.assertFalse(result["pass"])
+        self.assertEqual(result["recall"], 1.0)
+        self.assertEqual(result["label_accuracy"], 0.0)
+        self.assertEqual(result["label_mismatches"][0]["actual_label"], "Wrong name")
+
+    def test_the_engineer_session_selects_the_non_administrator_fixture(self) -> None:
+        # mapped-classes-with-labels answers 403 for an administrator, so the
+        # engineer-facing reads must authenticate as the standard user.
+        from validation.seed_test_data import load_fixture_config
+
+        config = load_fixture_config()
+        company_a = next(
+            company
+            for company in config["companies"]
+            if company["company_name"] == "Company A"
+        )
+        roles = {account["role"] for account in company_a["accounts"]}
+        self.assertIn("user", roles)
+        self.assertIn("admin", roles)
 
     def test_subproperty_entailment_is_distinct_from_explicit_seealso(self) -> None:
         direct = direct_pca_units(self.oracle, self.quality_uri)

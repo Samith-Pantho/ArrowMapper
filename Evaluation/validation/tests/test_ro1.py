@@ -469,6 +469,7 @@ class Ro1GuardTests(unittest.TestCase):
         client._token_expires_at = None
         client._refresh_expires_at = None
         client._fixture_account = None
+        client._fixture_role = "admin"
         client.login_count = 1
         client.token_refresh_count = 0
         client.failed_token_refresh_count = 0
@@ -488,13 +489,17 @@ class Ro1GuardTests(unittest.TestCase):
 
         client = self._bare_client(Session())
 
-        def relogin():
+        roles = []
+
+        def relogin(role):
+            roles.append(role)
             client.token = "new"
             client.login_count += 1
-            return {"email": "admin@example.test", "role": "admin"}
+            return {"email": "admin@example.test", "role": role}
 
-        client.login_fixture_admin = relogin
+        client._login_fixture = relogin
         response = client._api_request("GET", "/protected")
+        self.assertEqual(roles, ["admin"])
         self.assertEqual(response.status_code, 200)
         self.assertEqual(client.reauthentication_count, 1)
         self.assertEqual(client.unexpected_401_count, 1)
@@ -530,6 +535,30 @@ class Ro1GuardTests(unittest.TestCase):
         self.assertEqual(session.posts[0][0], "http://localhost:8100/api/v1/auth/refresh")
         self.assertEqual(session.posts[0][1], {"current_token": "r1"})
 
+    def test_a_renewed_session_keeps_the_role_it_logged_in_with(self) -> None:
+        # An engineer session must not silently become an administrator one when
+        # its token is renewed: the application reserves some endpoints for
+        # non-administrators, so a role change part way through a multi-hour run
+        # would start failing, or quietly measure the wrong subject.
+        class Session:
+            def post(self, _url, *, json, **_kwargs):  # noqa: ARG002
+                return SimpleNamespace(status_code=401, json=lambda: {})
+
+        client = self._bare_client(Session(), refresh_token="stale")
+        client._fixture_role = "user"
+        client._token_expires_at = time.time() - 1
+        roles = []
+
+        def relogin(role):
+            roles.append(role)
+            client.token = "fresh"
+            return {"email": "a@a.com", "role": role}
+
+        client._login_fixture = relogin
+        client._ensure_authenticated()
+
+        self.assertEqual(roles, ["user"])
+
     def test_rejected_refresh_falls_back_to_a_full_login(self) -> None:
         class Session:
             def post(self, _url, *, json, **_kwargs):  # noqa: ARG002
@@ -539,16 +568,16 @@ class Ro1GuardTests(unittest.TestCase):
         client._token_expires_at = time.time() - 1
         logins = []
 
-        def relogin():
-            logins.append(True)
+        def relogin(role):
+            logins.append(role)
             client.token = "fresh"
             client.login_count += 1
-            return {"email": "admin@example.test", "role": "admin"}
+            return {"email": "admin@example.test", "role": role}
 
-        client.login_fixture_admin = relogin
+        client._login_fixture = relogin
         client._ensure_authenticated()
 
-        self.assertEqual(logins, [True])
+        self.assertEqual(logins, ["admin"])
         self.assertEqual(client.token, "fresh")
         self.assertEqual(client.token_refresh_count, 0)
         self.assertEqual(client.failed_token_refresh_count, 1)

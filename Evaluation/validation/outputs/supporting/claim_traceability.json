@@ -15,37 +15,37 @@
         {
           "exists": true,
           "path": "ro1/builder_workflow.json",
-          "sha256": "8344fbacf04af7fbc35fb3b18e54a1db79ec606fc7f6ed1cc414a463332e228b",
+          "sha256": "2cbda67e778ed50dd067993f625afd1243972cd8a66ffa662a3625de392ece21",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/selection_fidelity.json",
-          "sha256": "7705fc59c9cb09e50bbdd15dd3dac99d28fe97bcc1a2c262fb6cfc5aaf950224",
+          "sha256": "0c61b22a2b0727929a6fb80b0c3089b37b199db15ea0fa6f545f567a73f55bd8",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/competency_questions.json",
-          "sha256": "82e29fc1c1211a06639ec6f3c910db821918ee42e3677fd9407c85f86571d5af",
+          "sha256": "2ee2154c90bb6bf3d0c33171601401beab8ea20ef57094501c72d85f5fd39cd1",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/conformance_reasoning.json",
-          "sha256": "71dcd3c5dde672b16531d2ff868c6c3f12f0278c716405140354f7dd7a638fbc",
+          "sha256": "4df9b7261463fc12ca1fc16523912d251257092f49ce55cee581d6b1b5c37bae",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/external_tools.json",
-          "sha256": "49103ccb3545f784969cdabfcb28706f7b3eeccb4093b85530e78782ab7eeb0e",
+          "sha256": "921e7f5b1ca3dcb61d6fae376e9a1f9ca83e1e42a92f553ef7c4f5c12df8f28b",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/template_oracle.json",
-          "sha256": "bef8da3db572a44428d994165e8437b5f320f41b3234fc2c047e950164d96b08",
+          "sha256": "8f406e01e59c765a993074023283154962bd874ac57dac1aa160d65eb229eba3",
           "verdict": "supported"
         },
         {
@@ -96,25 +96,25 @@
         {
           "exists": true,
           "path": "ro1/builder_workflow.json",
-          "sha256": "8344fbacf04af7fbc35fb3b18e54a1db79ec606fc7f6ed1cc414a463332e228b",
+          "sha256": "2cbda67e778ed50dd067993f625afd1243972cd8a66ffa662a3625de392ece21",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/selection_fidelity.json",
-          "sha256": "7705fc59c9cb09e50bbdd15dd3dac99d28fe97bcc1a2c262fb6cfc5aaf950224",
+          "sha256": "0c61b22a2b0727929a6fb80b0c3089b37b199db15ea0fa6f545f567a73f55bd8",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/all_class_roundtrip.json",
-          "sha256": "c0a695bf0da815d238cec3ca4807cff35033e118aff553d38fccd873662e092c",
+          "sha256": "3538148602f07429e8cef3d06e5cbddd61576caa63052c3f76573f0e01be9354",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/external_tools.json",
-          "sha256": "49103ccb3545f784969cdabfcb28706f7b3eeccb4093b85530e78782ab7eeb0e",
+          "sha256": "921e7f5b1ca3dcb61d6fae376e9a1f9ca83e1e42a92f553ef7c4f5c12df8f28b",
           "verdict": "supported"
         }
       ],
@@ -156,13 +156,13 @@
         {
           "exists": true,
           "path": "ro1/all_class_roundtrip.json",
-          "sha256": "c0a695bf0da815d238cec3ca4807cff35033e118aff553d38fccd873662e092c",
+          "sha256": "3538148602f07429e8cef3d06e5cbddd61576caa63052c3f76573f0e01be9354",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/external_tools.json",
-          "sha256": "49103ccb3545f784969cdabfcb28706f7b3eeccb4093b85530e78782ab7eeb0e",
+          "sha256": "921e7f5b1ca3dcb61d6fae376e9a1f9ca83e1e42a92f553ef7c4f5c12df8f28b",
           "verdict": "supported"
         }
       ],
@@ -201,20 +201,23 @@
       ],
       "evidence": [
         {
-          "exists": false,
+          "exists": true,
           "path": "ro2/selection_correctness.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "5e4affa55465eddbc8b65634d00100260f375a65260190cce8864439aa969e95",
+          "verdict": "supported"
         },
         {
-          "exists": false,
+          "exists": true,
           "path": "ro2/unit_entailment.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "062f7af18496aebb78535de1fdd6ec4a77b3b17125e398d3f91f0e4b70797628",
+          "verdict": "supported"
         }
       ],
-      "evidence_complete": false,
-      "evidence_verdicts": [],
+      "evidence_complete": true,
+      "evidence_verdicts": [
+        "supported",
+        "supported"
+      ],
       "independent_oracle": "Entailment-aware source-file oracle for licensed qualities, activities, labels, and units.",
       "requirements": [
         "FR10",
@@ -230,9 +233,9 @@
         "RQ-B-CREATE"
       ],
       "test_scale": "All 234 equipment classes across 10 registered seeds: 2,340 guided mapping scenarios.",
-      "verdict": "pending",
-      "verdict_agrees_with_evidence": null,
-      "weakest_evidence_verdict": null
+      "verdict": "supported",
+      "verdict_agrees_with_evidence": true,
+      "weakest_evidence_verdict": "supported"
     },
     {
       "claim_id": "C-RO2-SELECTION",
@@ -245,20 +248,23 @@
       ],
       "evidence": [
         {
-          "exists": false,
+          "exists": true,
           "path": "ro2/selection_correctness.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "5e4affa55465eddbc8b65634d00100260f375a65260190cce8864439aa969e95",
+          "verdict": "supported"
         },
         {
-          "exists": false,
+          "exists": true,
           "path": "ro2/unit_entailment.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "062f7af18496aebb78535de1fdd6ec4a77b3b17125e398d3f91f0e4b70797628",
+          "verdict": "supported"
         }
       ],
-      "evidence_complete": false,
-      "evidence_verdicts": [],
+      "evidence_complete": true,
+      "evidence_verdicts": [
+        "supported",
+        "supported"
+      ],
       "independent_oracle": "Direct PCA unit properties and their RDFS/OWL 2 RL entailments computed from pinned source files.",
       "requirements": [
         "FR10",
@@ -274,9 +280,9 @@
         "RQ-B-CREATE"
       ],
       "test_scale": "All 234 equipment classes across 10 registered seeds, evaluated with reasoning enabled and with the no-reasoning ablation.",
-      "verdict": "pending",
-      "verdict_agrees_with_evidence": null,
-      "weakest_evidence_verdict": null
+      "verdict": "supported",
+      "verdict_agrees_with_evidence": true,
+      "weakest_evidence_verdict": "supported"
     },
     {
       "claim_id": "C-RO2-COST",
@@ -290,14 +296,16 @@
       ],
       "evidence": [
         {
-          "exists": false,
+          "exists": true,
           "path": "ro2/cost_summary.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "b62996ab118ada0f0f999b88e3083d097f89760deb61788d100086a6354c856f",
+          "verdict": "supported"
         }
       ],
-      "evidence_complete": false,
-      "evidence_verdicts": [],
+      "evidence_complete": true,
+      "evidence_verdicts": [
+        "supported"
+      ],
       "independent_oracle": "Instrumented browser traces and a KLM model using published operator times.",
       "requirements": [
         "FR10",
@@ -313,9 +321,9 @@
         "RQ-B-CREATE"
       ],
       "test_scale": "234 equipment classes x 10 registered seeds = 2,340 instrumented walkthroughs and KLM calculations.",
-      "verdict": "pending",
-      "verdict_agrees_with_evidence": null,
-      "weakest_evidence_verdict": null
+      "verdict": "supported",
+      "verdict_agrees_with_evidence": true,
+      "weakest_evidence_verdict": "supported"
     },
     {
       "claim_id": "C-RQ-VALIDATE",
@@ -802,43 +810,31 @@
   "metrics": {
     "claim_count": 17,
     "claims_overstating_their_evidence": 0,
-    "claims_with_complete_evidence": 3,
-    "claims_without_a_machine_readable_verdict": 14,
+    "claims_with_complete_evidence": 6,
+    "claims_without_a_machine_readable_verdict": 11,
     "clauses_with_evaluation": 8,
     "clauses_with_independent_oracle": 8,
     "evaluation_coverage": 1.0,
     "independent_oracle_coverage": 1.0,
     "rq_clause_count": 8,
-    "unresolved_claims": 14
+    "unresolved_claims": 11
   },
   "research_question": "How can a web-based application let an organisation define OWL restrictions between PCA RDL equipment classes and the qualities and activities those classes may carry, and let its engineers create, validate, version and compare company-specific property mappings against those restrictions, so that the server checks every submitted mapping against the ontology before persistence, violations are reported with their severity, and every change is auditable?",
   "schema_version": 1,
   "strict_scope": {
     "counts": {
-      "claims": 17,
-      "incomplete_evidence": 14,
-      "unresolved": 14,
-      "without_machine_readable_verdict": 14
+      "claims": 3,
+      "incomplete_evidence": 0,
+      "unresolved": 0,
+      "without_machine_readable_verdict": 0
     },
-    "objectives": null,
+    "objectives": [
+      "RO2"
+    ],
     "scoped_claim_ids": [
-      "C-RQ-DEFINE",
-      "C-RO1-ROUNDTRIP",
-      "C-RO1-ISOLATION",
       "C-RQ-CREATE",
       "C-RO2-SELECTION",
-      "C-RO2-COST",
-      "C-RQ-VALIDATE",
-      "C-RQ-SEVERITY",
-      "C-RO3-LAYERS",
-      "C-RQ-SAVE-GATE",
-      "C-RQ-VERSION-AUDIT",
-      "C-RO4-RECOVERY",
-      "C-RQ-COMPARE",
-      "C-RO5-EXPORT",
-      "C-RO5-PRIVACY",
-      "C-TENANT-ISOLATION",
-      "C-SINGLE-COMMAND"
+      "C-RO2-COST"
     ]
   },
   "verdict_mismatches": []

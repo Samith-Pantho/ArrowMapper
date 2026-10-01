@@ -493,6 +493,8 @@
       ],
       "independent_oracle": "Entailment-aware rdflib source-file oracle for licensed properties, labels, and unit relations; published KLM operator times for predicted interaction cost.",
       "metrics": [
+        "offered class-list precision and recall",
+        "offered class-label accuracy",
         "selection precision and recall",
         "unit precision and recall",
         "unit label and symbol accuracy",
@@ -503,6 +505,7 @@
         "decision-set size"
       ],
       "acceptance_criteria": [
+        "offered class-list precision = 1.0 and recall = 1.0 per seed, against the classes the stored template licenses; offered class-label accuracy = 1.0",
         "selection precision = 1.0",
         "selection recall = 1.0",
         "unit precision = 1.0",

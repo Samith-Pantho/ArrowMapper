@@ -21,6 +21,7 @@ from validation.claim_traceability import (
     validate_evidence_study_ids,
 )
 from validation.clear_ro_outputs import SCRIPT_OUTPUTS, clear_ro_output, missing_prerequisites
+from validation.clear_validation_graphs import clear_custom_graphs, custom_graphs
 from validation.common.evidence import (
     sha256_file,
     verify_manifest,
@@ -301,6 +302,57 @@ class MissingPrerequisitesTests(unittest.TestCase):
                 outputs_root=root / "outputs",
             )
             self.assertEqual(missing, [])
+
+
+class ValidationGraphCleanupTests(unittest.TestCase):
+    class _FakeClient:
+        def __init__(self, graphs):
+            self._graphs = list(graphs)
+            self.dropped: list[str] = []
+
+        def named_graphs(self):
+            return list(self._graphs)
+
+        def drop_graph(self, named_graph):
+            self.dropped.append(named_graph)
+            self._graphs = [
+                item for item in self._graphs if item["named_graph"] != named_graph
+            ]
+
+    def test_only_evaluation_created_graphs_are_listed(self) -> None:
+        client = self._FakeClient(
+            [
+                {"named_graph": "urn:arrowmapper:validation:ro1:seed:1", "type": "custom"},
+                {"named_graph": "http://rds.posccaesar.org/PLM_Core", "type": "core"},
+                {"named_graph": "urn:arrowmapper:validation:ro2:template:1:batch:001", "type": "custom"},
+            ]
+        )
+        self.assertEqual(
+            custom_graphs(client),
+            [
+                "urn:arrowmapper:validation:ro1:seed:1",
+                "urn:arrowmapper:validation:ro2:template:1:batch:001",
+            ],
+        )
+
+    def test_clearing_drops_every_custom_graph_and_leaves_core_alone(self) -> None:
+        client = self._FakeClient(
+            [
+                {"named_graph": "urn:arrowmapper:validation:ro1:seed:1", "type": "custom"},
+                {"named_graph": "http://rds.posccaesar.org/PLM_Core", "type": "core"},
+            ]
+        )
+        dropped = clear_custom_graphs(client)
+        self.assertEqual(dropped, ["urn:arrowmapper:validation:ro1:seed:1"])
+        self.assertEqual(custom_graphs(client), [])
+        self.assertNotIn("http://rds.posccaesar.org/PLM_Core", client.dropped)
+
+    def test_clearing_an_already_clean_store_is_a_no_op(self) -> None:
+        client = self._FakeClient(
+            [{"named_graph": "http://rds.posccaesar.org/PLM_Core", "type": "core"}]
+        )
+        self.assertEqual(clear_custom_graphs(client), [])
+        self.assertEqual(client.dropped, [])
 
 
 class TestDatabaseGuardTests(unittest.TestCase):
