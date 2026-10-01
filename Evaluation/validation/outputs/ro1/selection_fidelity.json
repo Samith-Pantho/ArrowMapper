@@ -65746,15 +65746,7 @@
     }
   },
   "provenance": {
-    "created_at_utc": "2026-09-30T18:36:38.144381+00:00",
-    "git": {
-      "branch": "main",
-      "commit": "a943df4eb2d36e56be18dd7de99ab8a77568a4e0",
-      "dirty": true,
-      "dirty_excludes": [
-        "Evaluation/validation/outputs"
-      ]
-    },
+    "created_at_utc": "2026-09-30T23:27:55.376427+00:00",
     "runtime": {
       "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
       "python": "3.12.3"

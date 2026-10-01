@@ -484,6 +484,11 @@
           "name": "Pinned ontology population",
           "version": "manifest",
           "path": "Evaluation/validation/inputs/manifest.sha256"
+        },
+        {
+          "name": "RO2 registered cost model",
+          "version": "1",
+          "path": "Evaluation/validation/config/ro2_cost_model.yaml"
         }
       ],
       "independent_oracle": "Entailment-aware rdflib source-file oracle for licensed properties, labels, and unit relations; published KLM operator times for predicted interaction cost.",
@@ -514,7 +519,8 @@
         "ro2/selection_correctness.json",
         "ro2/unit_entailment.json",
         "ro2/walkthrough_runs.csv",
-        "ro2/klm_model.csv"
+        "ro2/klm_model.csv",
+        "ro2/cost_summary.json"
       ],
       "planned_figures_and_tables": [
         "Selection and unit correctness table",
@@ -524,7 +530,8 @@
       ],
       "known_exclusions": [
         "Observed human completion time",
-        "Usability, learnability, satisfaction, or engineer productivity"
+        "Usability, learnability, satisfaction, or engineer productivity",
+        "Manual spreadsheet comparator: no comparator modelled because no defensible spreadsheet task boundary, operator sequence, or assumptions were registered before execution."
       ]
     },
     {

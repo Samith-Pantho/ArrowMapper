@@ -18,7 +18,7 @@ EVALUATION_ROOT = PACKAGE_ROOT.parent
 REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
-from validation.common.evidence import sha256_file, write_json_atomic  # noqa: E402
+from validation.common.evidence import sha256_file, write_json_atomic, write_text_atomic  # noqa: E402
 
 REQUIRED_STUDY_FIELDS = {
     "id",
@@ -143,6 +143,73 @@ def validate_configs(
     unregistered_claims = claim_ids - registered_claim_ids
     if unregistered_claims:
         errors.append(f"claims not assigned to a preregistered study: {sorted(unregistered_claims)}")
+    return errors
+
+
+def validate_evidence_study_ids(
+    claim_config: dict[str, Any],
+    preregistration: dict[str, Any],
+    evidence_root: Path,
+) -> list[str]:
+    """Tie each existing JSON evidence file to its registered study.
+
+    Missing files remain a normal ``pending`` condition. An existing file with
+    no study identifier, an unknown identifier, or an identifier that does not
+    own that claim/output is a configuration error and must fail every run.
+    """
+    studies = preregistration.get("studies", [])
+    registered = {str(study["id"]) for study in studies if isinstance(study, dict) and "id" in study}
+    planned = {
+        str(study["id"]): {str(path) for path in study.get("planned_outputs", [])}
+        for study in studies
+        if isinstance(study, dict) and "id" in study
+    }
+    allowed_by_path: dict[str, set[str]] = {}
+    for claim in claim_config.get("claims", []):
+        claim_studies = {str(value) for value in claim.get("evaluations", [])}
+        for relative_path in claim.get("evidence_files", []):
+            relative_path = str(relative_path)
+            if Path(relative_path).suffix.lower() != ".json":
+                continue
+            if relative_path in allowed_by_path:
+                allowed_by_path[relative_path].intersection_update(claim_studies)
+            else:
+                allowed_by_path[relative_path] = set(claim_studies)
+
+    errors: list[str] = []
+    resolved_root = evidence_root.resolve()
+    for relative_path, allowed in sorted(allowed_by_path.items()):
+        path = (evidence_root / relative_path).resolve()
+        try:
+            path.relative_to(resolved_root)
+        except ValueError:
+            errors.append(f"evidence path escapes output root: {relative_path}")
+            continue
+        if not path.is_file():
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"{relative_path} cannot be checked for study ownership: {exc}")
+            continue
+        if not isinstance(payload, dict):
+            errors.append(f"{relative_path} is not a JSON evidence object")
+            continue
+        study_id = payload.get("study_id")
+        if not isinstance(study_id, str) or not study_id:
+            errors.append(f"{relative_path} has no study_id")
+            continue
+        if study_id not in registered:
+            errors.append(f"{relative_path} references unknown study_id {study_id!r}")
+            continue
+        if study_id not in allowed:
+            errors.append(
+                f"{relative_path} reports study_id {study_id!r}, expected one of {sorted(allowed)}"
+            )
+        if relative_path not in planned.get(study_id, set()):
+            errors.append(
+                f"{relative_path} is not a planned output of study_id {study_id!r}"
+            )
     return errors
 
 
@@ -422,7 +489,7 @@ def write_markdown(path: Path, report: dict[str, Any]) -> None:
                 verdict=row["verdict"],
             )
         )
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_text_atomic(path, "\n".join(lines) + "\n")
 
 
 def parse_args() -> argparse.Namespace:
@@ -456,6 +523,10 @@ def main() -> int:
         seeds = load_config(args.config_dir / "seeds.yaml")
         environment = load_config(args.config_dir / "environment.yaml")
         errors = validate_configs(claims, preregistration, seeds, environment)
+        if not errors:
+            errors.extend(
+                validate_evidence_study_ids(claims, preregistration, args.evidence_root)
+            )
         if errors:
             for error in errors:
                 print(f"CONFIG ERROR: {error}", file=sys.stderr)

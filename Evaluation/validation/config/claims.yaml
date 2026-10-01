@@ -52,7 +52,7 @@
       "evaluations": ["E-RO2"],
       "independent_oracle": "Entailment-aware source-file oracle for licensed qualities, activities, labels, and units.",
       "evidence_files": ["ro2/selection_correctness.json", "ro2/unit_entailment.json"],
-      "verdict": "pending"
+      "verdict": "not_supported"
     },
     {
       "id": "C-RO2-SELECTION",
@@ -65,7 +65,7 @@
       "evaluations": ["E-RO2"],
       "independent_oracle": "Direct PCA unit properties and their RDFS/OWL 2 RL entailments computed from pinned source files.",
       "evidence_files": ["ro2/selection_correctness.json", "ro2/unit_entailment.json"],
-      "verdict": "pending"
+      "verdict": "not_supported"
     },
     {
       "id": "C-RO2-COST",
@@ -77,7 +77,7 @@
       "components": ["frontend-react/src/pages/DocumentWorkspace.jsx", "frontend-react/src/components/editor/CascadingDropdowns.jsx", "frontend-react/src/components/editor/MappingTable.jsx"],
       "evaluations": ["E-RO2"],
       "independent_oracle": "Instrumented browser traces and a KLM model using published operator times.",
-      "evidence_files": ["ro2/walkthrough_runs.csv", "ro2/klm_model.csv"],
+      "evidence_files": ["ro2/cost_summary.json"],
       "verdict": "pending"
     },
     {

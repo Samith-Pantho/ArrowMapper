@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import csv
 import json
 import os
 import platform
@@ -72,9 +73,18 @@ def runtime_metadata(seeds: Iterable[int] = ()) -> dict[str, Any]:
 
 
 def write_json_atomic(path: Path | str, payload: Any) -> Path:
+    content = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    return write_text_atomic(path, content)
+
+
+def write_text_atomic(path: Path | str, content: str) -> Path:
+    """Write UTF-8 text through a same-directory temporary file.
+
+    Besides avoiding partial reports, this is more reliable than truncating an
+    existing file directly on Windows-mounted WSL workspaces.
+    """
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     temporary_path = destination.parent / f".{destination.name}.{uuid.uuid4().hex}.tmp"
     try:
         with temporary_path.open("x", encoding="utf-8", newline="\n") as handle:
@@ -88,6 +98,32 @@ def write_json_atomic(path: Path | str, payload: Any) -> Path:
         except FileNotFoundError:
             pass
         raise
+    return destination
+
+
+def write_csv_evidence(
+    path: Path | str, fieldnames: Iterable[str], rows: Iterable[dict[str, Any]]
+) -> Path:
+    """Atomically write CSV evidence and its SHA-256 sidecar."""
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = destination.parent / f".{destination.name}.{uuid.uuid4().hex}.tmp"
+    try:
+        with temporary_path.open("x", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(fieldnames), extrasaction="raise")
+            writer.writeheader()
+            writer.writerows(rows)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_path, destination)
+    except BaseException:
+        try:
+            temporary_path.unlink()
+        except FileNotFoundError:
+            pass
+        raise
+    checksum_path = destination.with_suffix(destination.suffix + ".sha256")
+    write_text_atomic(checksum_path, f"{sha256_file(destination)}  {destination.name}\n")
     return destination
 
 

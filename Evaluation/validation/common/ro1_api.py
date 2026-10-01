@@ -319,6 +319,9 @@ class Ro1ApiClient:
             "GET", "/api/v1/ontology/class-mappings", params={"class_uri": class_uri}
         )
 
+    def all_qualities(self) -> dict[str, Any]:
+        return self.json_request("GET", "/api/v1/ontology/pca-rdl/all-qualities")
+
     def named_graphs(self) -> list[dict[str, str]]:
         result = self.json_request("GET", "/api/v1/ontology/named-graphs")
         return list(result.get("named_graphs", []))

@@ -7,10 +7,11 @@ FOUNDATION_ONLY=false
 SELECTED_RO=""
 STRICT=false
 RERUN=false
+FROM_STEP=""
 
 usage() {
   cat <<EOF
-Usage: $0 [RO1|RO2|RO3|RO4|RO5] [--strict] [--rerun]
+Usage: $0 [RO1|RO2|RO3|RO4|RO5] [--strict] [--rerun] [--from STEP]
        $0 --foundation-only [--strict]
 
 Without an RO argument, all implemented evaluations run when --rerun is
@@ -33,18 +34,47 @@ With an RO argument, --strict judges only that objective's claims, since the
 other objectives are pending merely because they were not executed. The
 generated matrix still covers every claim either way. Without an RO argument,
 --strict judges all of them, which is the check for the final full run.
+
+--from STEP resumes a partial run of a single RO (RO1 or RO2 today, the only
+objectives with a declared script order) starting at STEP instead of from the
+beginning, reusing the earlier steps' already-written evidence as-is rather
+than regenerating it. STEP is either a script's basename (e.g.
+ro1_external_tool_checks.py, .py optional) or its 1-based position in that
+RO's order (e.g. 4). Requires --rerun and a single RO argument. Only the
+output owned by the resumed steps is cleared; earlier steps' evidence,
+artifacts, and checksums are left untouched. Caveat: nothing checks that
+registered config (seeds.yaml, mutation_operators.yaml, preregistration.yaml,
+...) is unchanged since the step being resumed from last ran — editing config
+and then resuming mixes two registered configurations into one run's
+evidence; re-run from the start after a config change instead.
 EOF
 }
 
 ARGS=()
-for argument in "$@"; do
-  if [[ "$argument" == "--strict" ]]; then
-    STRICT=true
-  elif [[ "$argument" == "--rerun" ]]; then
-    RERUN=true
-  else
-    ARGS+=("$argument")
-  fi
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --strict)
+      STRICT=true
+      shift
+      ;;
+    --rerun)
+      RERUN=true
+      shift
+      ;;
+    --from)
+      if [[ $# -lt 2 ]]; then
+        echo "--from requires a value (a script name or step number)." >&2
+        usage >&2
+        exit 2
+      fi
+      FROM_STEP="$2"
+      shift 2
+      ;;
+    *)
+      ARGS+=("$1")
+      shift
+      ;;
+  esac
 done
 set -- "${ARGS[@]+"${ARGS[@]}"}"
 
@@ -67,6 +97,17 @@ case "${1:-}" in
     exit 2
     ;;
 esac
+
+if [[ -n "$FROM_STEP" ]]; then
+  if [[ "$SELECTED_RO" != "ro1" && "$SELECTED_RO" != "ro2" ]]; then
+    echo "--from requires a single RO1 or RO2 argument (the only objectives with a declared step order)." >&2
+    exit 2
+  fi
+  if [[ "$RERUN" != true ]]; then
+    echo "--from requires --rerun." >&2
+    exit 2
+  fi
+fi
 
 if [[ -x "$SCRIPT_DIR/.venv/bin/python3" ]]; then
   PYTHON="$SCRIPT_DIR/.venv/bin/python3"
@@ -104,7 +145,26 @@ fi
 
 export PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}"
 
+# Resolves --from's value (a script basename, .py optional, or a 1-based
+# position) against the named order array and echoes the 1-based index on
+# success. Called once $SELECTED_RO's own order array exists.
+resolve_from_index() {
+  local -n order_ref="$1"
+  local want="$2"
+  local want_name="${want%.py}.py"
+  local index=0
+  for name in "${order_ref[@]}"; do
+    index=$((index + 1))
+    if [[ "$name" == "$want_name" || "$index" == "$want" ]]; then
+      echo "$index"
+      return 0
+    fi
+  done
+  return 1
+}
+
 STUDIES=()
+RESUME_SCRIPTS=()
 RO1_ORDER=(
   ro1_builder_workflow.py
   ro1_competency_questions.py
@@ -114,17 +174,59 @@ RO1_ORDER=(
   ro1_conformance_reasoning.py
   ro1_semantics.py
 )
+RO2_ORDER=(
+  ro2_selection_correctness.py
+  ro2_unit_entailment.py
+  ro2_walkthrough_repeated.py
+  ro2_klm_model.py
+)
+
+FROM_INDEX=1
+if [[ -n "$FROM_STEP" ]]; then
+  order_name="RO1_ORDER"
+  [[ "$SELECTED_RO" == "ro2" ]] && order_name="RO2_ORDER"
+  if ! FROM_INDEX="$(resolve_from_index "$order_name" "$FROM_STEP")"; then
+    echo "Unknown --from step '$FROM_STEP' for ${SELECTED_RO^^}. Valid steps:" >&2
+    declare -n order_ref="$order_name"
+    index=0
+    for name in "${order_ref[@]}"; do
+      index=$((index + 1))
+      echo "  $index: $name" >&2
+    done
+    exit 2
+  fi
+fi
+
 if [[ -z "$SELECTED_RO" || "$SELECTED_RO" == "ro1" ]]; then
+  start=1
+  [[ "$SELECTED_RO" == "ro1" ]] && start="$FROM_INDEX"
+  index=0
   for name in "${RO1_ORDER[@]}"; do
-    [[ -f "$PACKAGE_DIR/$name" ]] && STUDIES+=("$PACKAGE_DIR/$name")
+    index=$((index + 1))
+    if (( index >= start )) && [[ -f "$PACKAGE_DIR/$name" ]]; then
+      STUDIES+=("$PACKAGE_DIR/$name")
+      [[ "$SELECTED_RO" == "ro1" && -n "$FROM_STEP" ]] && RESUME_SCRIPTS+=("$name")
+    fi
+  done
+fi
+if [[ -z "$SELECTED_RO" || "$SELECTED_RO" == "ro2" ]]; then
+  start=1
+  [[ "$SELECTED_RO" == "ro2" ]] && start="$FROM_INDEX"
+  index=0
+  for name in "${RO2_ORDER[@]}"; do
+    index=$((index + 1))
+    if (( index >= start )) && [[ -f "$PACKAGE_DIR/$name" ]]; then
+      STUDIES+=("$PACKAGE_DIR/$name")
+      [[ "$SELECTED_RO" == "ro2" && -n "$FROM_STEP" ]] && RESUME_SCRIPTS+=("$name")
+    fi
   done
 fi
 if [[ -z "$SELECTED_RO" ]]; then
   mapfile -t OTHER_STUDIES < <(
-    find "$PACKAGE_DIR" -maxdepth 1 -type f -name 'ro[2-5]_*.py' -print | sort
+    find "$PACKAGE_DIR" -maxdepth 1 -type f -name 'ro[3-5]_*.py' -print | sort
   )
   STUDIES+=("${OTHER_STUDIES[@]}")
-elif [[ "$SELECTED_RO" != "ro1" ]]; then
+elif [[ "$SELECTED_RO" != "ro1" && "$SELECTED_RO" != "ro2" ]]; then
   mapfile -t SELECTED_STUDIES < <(
     find "$PACKAGE_DIR" -maxdepth 1 -type f -name "${SELECTED_RO}_*.py" -print | sort
   )
@@ -141,8 +243,18 @@ fi
 
 if [[ -n "$SELECTED_RO" ]]; then
   echo "Selected evaluation: ${SELECTED_RO^^} (${#STUDIES[@]} script(s))."
-  echo "Clearing stale ${SELECTED_RO^^} evidence..."
-  "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$SELECTED_RO"
+  if [[ -n "$FROM_STEP" ]]; then
+    order_name="RO1_ORDER"
+    [[ "$SELECTED_RO" == "ro2" ]] && order_name="RO2_ORDER"
+    declare -n order_ref="$order_name"
+    reused=("${order_ref[@]:0:$((FROM_INDEX - 1))}")
+    echo "Resuming ${SELECTED_RO^^} from ${RESUME_SCRIPTS[0]} (step ${FROM_INDEX}/${#order_ref[@]}); reusing existing output from: ${reused[*]:-(none)}."
+    echo "Clearing stale ${SELECTED_RO^^} evidence for: ${RESUME_SCRIPTS[*]}..."
+    "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$SELECTED_RO" --only "${RESUME_SCRIPTS[@]}"
+  else
+    echo "Clearing stale ${SELECTED_RO^^} evidence..."
+    "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$SELECTED_RO"
+  fi
 else
   echo "Selected evaluation: all implemented ROs (${#STUDIES[@]} script(s))."
   # Clear the evidence of every objective that is about to run, and only those.
@@ -188,8 +300,10 @@ if [[ -z "$SELECTED_RO" || "$SELECTED_RO" == "ro1" ]]; then
   else
     export ARROWMAPPER_ROBOT_JAR="${ARROWMAPPER_ROBOT_JAR:-$SCRIPT_DIR/.tools/robot-1.9.10.jar}"
   fi
-  export ARROWMAPPER_RO1_BROWSER="${ARROWMAPPER_RO1_BROWSER:-1}"
-  export ARROWMAPPER_RO1_OOPS="${ARROWMAPPER_RO1_OOPS:-1}"
+  if [[ -z "$SELECTED_RO" || "$SELECTED_RO" == "ro1" ]]; then
+    export ARROWMAPPER_RO1_BROWSER="${ARROWMAPPER_RO1_BROWSER:-1}"
+    export ARROWMAPPER_RO1_OOPS="${ARROWMAPPER_RO1_OOPS:-1}"
+  fi
 fi
 
 "$PYTHON" -c \

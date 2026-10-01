@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import copy
 import shutil
 import sys
 import unittest
@@ -13,8 +14,13 @@ REPO_ROOT = EVALUATION_ROOT.parent
 TEST_WORK_ROOT = PACKAGE_ROOT / "tests" / "_work"
 sys.path.insert(0, str(EVALUATION_ROOT))
 
-from validation.claim_traceability import build_report, load_config, validate_configs
-from validation.clear_ro_outputs import clear_ro_output
+from validation.claim_traceability import (
+    build_report,
+    load_config,
+    validate_configs,
+    validate_evidence_study_ids,
+)
+from validation.clear_ro_outputs import SCRIPT_OUTPUTS, clear_ro_output, missing_prerequisites
 from validation.common.evidence import (
     sha256_file,
     verify_manifest,
@@ -173,6 +179,129 @@ class SelectedRoCleanupTests(unittest.TestCase):
 
             self.assertEqual(marker.read_text(encoding="utf-8"), "keep")
 
+    def test_selective_clear_only_touches_the_given_scripts_outputs(self) -> None:
+        """Resuming at ro1_external_tool_checks.py must not disturb the
+        earlier steps' already-good output, including their .sha256 sidecars."""
+        with workspace("selected_ro_cleanup_only") as root:
+            outputs = root / "outputs"
+            ro1 = outputs / "ro1"
+            (ro1 / "artifacts" / "generated").mkdir(parents=True)
+            (ro1 / "artifacts" / "external_tools" / "case").mkdir(parents=True)
+            (ro1 / "case_manifest.json").write_text("keep", encoding="utf-8")
+            (ro1 / "builder_workflow.json").write_text("keep", encoding="utf-8")
+            (ro1 / "builder_workflow.json.sha256").write_text("keep", encoding="utf-8")
+            (ro1 / "selection_fidelity.json").write_text("keep", encoding="utf-8")
+            (ro1 / "artifacts" / "generated" / "s01-c001.ttl").write_text("keep", encoding="utf-8")
+            (ro1 / "external_tools.json").write_text("stale", encoding="utf-8")
+            (ro1 / "external_tools.json.sha256").write_text("stale", encoding="utf-8")
+            (ro1 / "mutation_coverage.csv").write_text("stale", encoding="utf-8")
+            (ro1 / "artifacts" / "external_tools" / "case" / "merged.owl").write_text(
+                "stale", encoding="utf-8"
+            )
+
+            only_paths = set(SCRIPT_OUTPUTS["ro1_external_tool_checks.py"])
+            target, removed = clear_ro_output("ro1", outputs_root=outputs, only=only_paths)
+
+            self.assertEqual(target, ro1.resolve())
+            self.assertEqual(removed, 4)
+            self.assertTrue((ro1 / "case_manifest.json").is_file())
+            self.assertTrue((ro1 / "builder_workflow.json").is_file())
+            self.assertTrue((ro1 / "builder_workflow.json.sha256").is_file())
+            self.assertTrue((ro1 / "selection_fidelity.json").is_file())
+            self.assertTrue((ro1 / "artifacts" / "generated" / "s01-c001.ttl").is_file())
+            self.assertFalse((ro1 / "external_tools.json").exists())
+            self.assertFalse((ro1 / "external_tools.json.sha256").exists())
+            self.assertFalse((ro1 / "mutation_coverage.csv").exists())
+            self.assertFalse((ro1 / "artifacts" / "external_tools").exists())
+
+    def test_script_outputs_union_matches_a_full_wipe(self) -> None:
+        """Drift guard: if a script starts writing somewhere SCRIPT_OUTPUTS
+        doesn't know about, a selective clear of every RO1 script together
+        must still remove exactly what a full wipe would."""
+        ro1_names = [name for name in SCRIPT_OUTPUTS if name.startswith("ro1_")]
+
+        def build(outputs: Path) -> None:
+            ro1 = outputs / "ro1"
+            (ro1 / ".gitkeep").parent.mkdir(parents=True, exist_ok=True)
+            (ro1 / ".gitkeep").write_text("", encoding="utf-8")
+            for name in ro1_names:
+                for relative in SCRIPT_OUTPUTS[name]:
+                    path = ro1 / relative
+                    if relative.startswith("artifacts/"):
+                        path.mkdir(parents=True, exist_ok=True)
+                        (path / "stub.txt").write_text("x", encoding="utf-8")
+                    else:
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_text("x", encoding="utf-8")
+                        if path.suffix in {".json", ".csv"}:
+                            path.with_name(f"{path.name}.sha256").write_text(
+                                "x", encoding="utf-8"
+                            )
+
+        with workspace("selected_ro_cleanup_full") as full_root, \
+             workspace("selected_ro_cleanup_selective") as selective_root:
+            build(full_root / "outputs")
+            build(selective_root / "outputs")
+
+            _, removed_full = clear_ro_output("ro1", outputs_root=full_root / "outputs")
+            only_paths = {path for name in ro1_names for path in SCRIPT_OUTPUTS[name]}
+            _, removed_selective = clear_ro_output(
+                "ro1", outputs_root=selective_root / "outputs", only=only_paths
+            )
+
+            self.assertEqual(removed_full, removed_selective)
+            full_survivors = sorted(
+                p.relative_to(full_root / "outputs" / "ro1")
+                for p in (full_root / "outputs" / "ro1").rglob("*")
+            )
+            selective_survivors = sorted(
+                p.relative_to(selective_root / "outputs" / "ro1")
+                for p in (selective_root / "outputs" / "ro1").rglob("*")
+            )
+            self.assertEqual(full_survivors, selective_survivors)
+            self.assertEqual(full_survivors, [Path(".gitkeep")])
+
+
+class MissingPrerequisitesTests(unittest.TestCase):
+    def test_detects_an_absent_upstream_file(self) -> None:
+        with workspace("missing_prereq_absent") as root:
+            missing = missing_prerequisites(
+                ["ro1_conformance_reasoning.py"], ro="ro1", outputs_root=root / "outputs"
+            )
+            self.assertEqual(
+                missing, ["artifacts/generated", "case_manifest.json", "external_tools.json"]
+            )
+
+    def test_satisfied_once_the_upstream_files_exist(self) -> None:
+        with workspace("missing_prereq_present") as root:
+            ro1 = root / "outputs" / "ro1"
+            ro1.mkdir(parents=True)
+            (ro1 / "case_manifest.json").write_text("x", encoding="utf-8")
+            (ro1 / "artifacts" / "generated").mkdir(parents=True)
+            (ro1 / "external_tools.json").write_text("x", encoding="utf-8")
+
+            missing = missing_prerequisites(
+                ["ro1_conformance_reasoning.py"], ro="ro1", outputs_root=root / "outputs"
+            )
+            self.assertEqual(missing, [])
+
+    def test_satisfied_by_a_co_resumed_producer_not_yet_on_disk(self) -> None:
+        """Resuming at external_tool_checks *and* conformance_reasoning together
+        is fine even though external_tools.json does not exist yet -- the first
+        of the two will produce it before the second needs it."""
+        with workspace("missing_prereq_co_resumed") as root:
+            ro1 = root / "outputs" / "ro1"
+            ro1.mkdir(parents=True)
+            (ro1 / "case_manifest.json").write_text("x", encoding="utf-8")
+            (ro1 / "artifacts" / "generated").mkdir(parents=True)
+
+            missing = missing_prerequisites(
+                ["ro1_external_tool_checks.py", "ro1_conformance_reasoning.py"],
+                ro="ro1",
+                outputs_root=root / "outputs",
+            )
+            self.assertEqual(missing, [])
+
 
 class TestDatabaseGuardTests(unittest.TestCase):
     def test_accepts_explicit_evaluation_database(self) -> None:
@@ -250,9 +379,46 @@ class TraceabilityTests(unittest.TestCase):
             validate_configs(self.claims, self.preregistration, self.seeds, self.environment), []
         )
 
+    def test_evidence_study_id_must_match_registered_owner(self) -> None:
+        with workspace("evidence-study-id") as root:
+            path = root / "ro2" / "selection_correctness.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(
+                json.dumps({"study_id": "E-RO2-UNIT-ENTAILMENT", "verdict": "supported"}),
+                encoding="utf-8",
+            )
+            errors = validate_evidence_study_ids(self.claims, self.preregistration, root)
+        self.assertTrue(any("unknown study_id" in error for error in errors), errors)
+
+    def test_registered_evidence_study_id_is_accepted(self) -> None:
+        with workspace("evidence-study-id-valid") as root:
+            path = root / "ro2" / "selection_correctness.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(
+                json.dumps({"study_id": "E-RO2", "verdict": "supported"}),
+                encoding="utf-8",
+            )
+            errors = validate_evidence_study_ids(self.claims, self.preregistration, root)
+        self.assertEqual(errors, [])
+
+    def test_evidence_cannot_claim_a_different_registered_study(self) -> None:
+        with workspace("evidence-study-id-wrong-owner") as root:
+            path = root / "ro2" / "selection_correctness.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(
+                json.dumps({"study_id": "E-RO1", "verdict": "supported"}),
+                encoding="utf-8",
+            )
+            errors = validate_evidence_study_ids(self.claims, self.preregistration, root)
+        self.assertTrue(any("expected one of ['E-RO2']" in error for error in errors), errors)
+
     def test_baseline_report_is_mapped_but_unresolved(self) -> None:
+        claims = copy.deepcopy(self.claims)
+        for claim in claims["claims"]:
+            if claim["verdict"] != "out_of_scope":
+                claim["verdict"] = "pending"
         with workspace("traceability") as root:
-            report = build_report(self.claims, root)
+            report = build_report(claims, root)
         metrics = report["metrics"]
         self.assertEqual(metrics["rq_clause_count"], 8)
         self.assertEqual(metrics["claim_count"], 17)
