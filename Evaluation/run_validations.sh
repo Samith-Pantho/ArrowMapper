@@ -111,6 +111,10 @@ fi
 
 if [[ -x "$SCRIPT_DIR/.venv/bin/python3" ]]; then
   PYTHON="$SCRIPT_DIR/.venv/bin/python3"
+elif [[ -x "$SCRIPT_DIR/.venv/Scripts/python.exe" ]]; then
+  # Native Windows virtual environments use Scripts/ rather than bin/.
+  # Prefer this interpreter when the runner is launched from Git Bash.
+  PYTHON="$SCRIPT_DIR/.venv/Scripts/python.exe"
 elif command -v python3 >/dev/null 2>&1; then
   PYTHON="$(command -v python3)"
 else
@@ -292,18 +296,20 @@ export ARROWMAPPER_VALIDATION_FRONTEND_URL="${ARROWMAPPER_VALIDATION_FRONTEND_UR
 export ARROWMAPPER_VALIDATION_GRAPHDB_URL="${ARROWMAPPER_VALIDATION_GRAPHDB_URL:-http://localhost:7300}"
 export ARROWMAPPER_VALIDATION_PCA_RDL_REPOSITORY="${ARROWMAPPER_VALIDATION_PCA_RDL_REPOSITORY:-pca_rdl_validation_test}"
 
+# Bootstrapped unconditionally for every actual run (full or any single RO):
+# every implemented study's dependencies are pinned in config/tools.yaml
+# (Playwright + browser, psycopg2-binary, rdflib, requests, plus the ROBOT/
+# HermiT jar) and installed together, regardless of which RO is selected.
+if [[ "${ARROWMAPPER_VALIDATION_SKIP_TOOL_BOOTSTRAP:-0}" != "1" ]]; then
+  echo "Installing and verifying pinned validation tools..."
+  ROBOT_JAR="$($PYTHON "$PACKAGE_DIR/bootstrap_tools.py")"
+  export ARROWMAPPER_ROBOT_JAR="$ROBOT_JAR"
+else
+  export ARROWMAPPER_ROBOT_JAR="${ARROWMAPPER_ROBOT_JAR:-$SCRIPT_DIR/.tools/robot-1.9.10.jar}"
+fi
 if [[ -z "$SELECTED_RO" || "$SELECTED_RO" == "ro1" ]]; then
-  if [[ "${ARROWMAPPER_VALIDATION_SKIP_TOOL_BOOTSTRAP:-0}" != "1" ]]; then
-    echo "Installing and verifying pinned validation tools..."
-    ROBOT_JAR="$($PYTHON "$PACKAGE_DIR/bootstrap_tools.py")"
-    export ARROWMAPPER_ROBOT_JAR="$ROBOT_JAR"
-  else
-    export ARROWMAPPER_ROBOT_JAR="${ARROWMAPPER_ROBOT_JAR:-$SCRIPT_DIR/.tools/robot-1.9.10.jar}"
-  fi
-  if [[ -z "$SELECTED_RO" || "$SELECTED_RO" == "ro1" ]]; then
-    export ARROWMAPPER_RO1_BROWSER="${ARROWMAPPER_RO1_BROWSER:-1}"
-    export ARROWMAPPER_RO1_OOPS="${ARROWMAPPER_RO1_OOPS:-1}"
-  fi
+  export ARROWMAPPER_RO1_BROWSER="${ARROWMAPPER_RO1_BROWSER:-1}"
+  export ARROWMAPPER_RO1_OOPS="${ARROWMAPPER_RO1_OOPS:-1}"
 fi
 
 "$PYTHON" -c \

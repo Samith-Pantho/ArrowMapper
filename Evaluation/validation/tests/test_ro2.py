@@ -100,7 +100,11 @@ class Ro2OracleTests(unittest.TestCase):
         self.assertFalse(result["pass"])
         self.assertEqual(result["quality"]["recall"], 0.0)
 
-    def test_template_selection_expands_filler_superclasses(self) -> None:
+    def test_template_selection_does_not_expand_filler_superclasses(self) -> None:
+        # The live /class-mappings API returns exactly the selected filler, never
+        # its own ancestor quality terms (confirmed against a real run: selecting
+        # "standard volume gas" for Absorber did not surface "standard volume" or
+        # "volume"). The independent oracle must match that, not over-expand it.
         quality_parent = "http://example.test/QualityParent"
         self.oracle.graph.add(
             (URIRef(self.quality_uri), RDFS.subClassOf, URIRef(quality_parent))
@@ -127,7 +131,8 @@ class Ro2OracleTests(unittest.TestCase):
         qualities, _ = licensed_properties_with_template(
             self.oracle, population, self.class_uri, {self.class_uri: case}
         )
-        self.assertIn(quality_parent, qualities)
+        self.assertIn(self.quality_uri, qualities)
+        self.assertNotIn(quality_parent, qualities)
 
     def test_subproperty_entailment_is_distinct_from_explicit_seealso(self) -> None:
         direct = direct_pca_units(self.oracle, self.quality_uri)

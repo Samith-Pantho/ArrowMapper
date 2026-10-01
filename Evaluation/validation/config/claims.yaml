@@ -52,7 +52,7 @@
       "evaluations": ["E-RO2"],
       "independent_oracle": "Entailment-aware source-file oracle for licensed qualities, activities, labels, and units.",
       "evidence_files": ["ro2/selection_correctness.json", "ro2/unit_entailment.json"],
-      "verdict": "not_supported"
+      "verdict": "pending"
     },
     {
       "id": "C-RO2-SELECTION",
@@ -65,7 +65,7 @@
       "evaluations": ["E-RO2"],
       "independent_oracle": "Direct PCA unit properties and their RDFS/OWL 2 RL entailments computed from pinned source files.",
       "evidence_files": ["ro2/selection_correctness.json", "ro2/unit_entailment.json"],
-      "verdict": "not_supported"
+      "verdict": "pending"
     },
     {
       "id": "C-RO2-COST",

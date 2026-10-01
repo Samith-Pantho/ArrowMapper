@@ -319,6 +319,11 @@ class Ro1ApiClient:
             "GET", "/api/v1/ontology/class-mappings", params={"class_uri": class_uri}
         )
 
+    def mapped_classes_with_labels(self) -> list[dict[str, str]]:
+        """The class list the guided editor offers, as `CascadingDropdowns.jsx` reads it."""
+        result = self.json_request("GET", "/api/v1/ontology/mapped-classes-with-labels")
+        return list(result.get("mapped_classes", []))
+
     def all_qualities(self) -> dict[str, Any]:
         return self.json_request("GET", "/api/v1/ontology/pca-rdl/all-qualities")
 

@@ -4,19 +4,19 @@
 - Detailed claims registered: 17
 - Evaluation coverage: 8/8
 - Independent-oracle coverage: 8/8
-- Claims with complete evidence: 6/17
-- Unresolved claims: 12
+- Claims with complete evidence: 3/17
+- Unresolved claims: 14
 - Claims asserting more than their evidence: 0
-- Claims with no machine-readable evidence verdict: 11
+- Claims with no machine-readable evidence verdict: 14
 
 | Claim | RO | Test scale | Requirements | Evaluation | Evidence | Verdict |
 |---|---|---|---|---|---|---|
 | C-RQ-DEFINE | RO1 | All 234 equipment classes across 10 registered seeds (2,340 generated class/seed cases), with all 144 qualities and 42 activities covered across the generated inputs. | FR9, FR10, FR11, FR12 | E-RO1 | `ro1/builder_workflow.json` (present), `ro1/selection_fidelity.json` (present), `ro1/competency_questions.json` (present), `ro1/conformance_reasoning.json` (present), `ro1/external_tools.json` (present), `ro1/template_oracle.json` (present), `ro1/semantics.csv` (present) | supported |
 | C-RO1-ROUNDTRIP | RO1 | All 234 equipment classes across 10 registered seeds: 2,340 file-to-GraphDB-to-API round trips. | FR9, FR11, FR12 | E-RO1 | `ro1/builder_workflow.json` (present), `ro1/selection_fidelity.json` (present), `ro1/all_class_roundtrip.json` (present), `ro1/external_tools.json` (present) | supported |
 | C-RO1-ISOLATION | RO1 | Named-graph and core-hash invariants checked for all 2,340 RO1 class/seed round trips. | FR9, FR12 | E-RO1 | `ro1/all_class_roundtrip.json` (present), `ro1/external_tools.json` (present) | supported |
-| C-RQ-CREATE | RO2 | All 234 equipment classes across 10 registered seeds: 2,340 guided mapping scenarios. | FR10, FR11, FR13, FR14 | E-RO2 | `ro2/selection_correctness.json` (present), `ro2/unit_entailment.json` (present) | not_supported |
-| C-RO2-SELECTION | RO2 | All 234 equipment classes across 10 registered seeds, evaluated with reasoning enabled and with the no-reasoning ablation. | FR10, FR11, FR13, FR14 | E-RO2 | `ro2/selection_correctness.json` (present), `ro2/unit_entailment.json` (present) | not_supported |
-| C-RO2-COST | RO2 | 234 equipment classes x 10 registered seeds = 2,340 instrumented walkthroughs and KLM calculations. | FR10, FR11, FR13, FR14 | E-RO2 | `ro2/cost_summary.json` (present) | pending |
+| C-RQ-CREATE | RO2 | All 234 equipment classes across 10 registered seeds: 2,340 guided mapping scenarios. | FR10, FR11, FR13, FR14 | E-RO2 | `ro2/selection_correctness.json` (missing), `ro2/unit_entailment.json` (missing) | pending |
+| C-RO2-SELECTION | RO2 | All 234 equipment classes across 10 registered seeds, evaluated with reasoning enabled and with the no-reasoning ablation. | FR10, FR11, FR13, FR14 | E-RO2 | `ro2/selection_correctness.json` (missing), `ro2/unit_entailment.json` (missing) | pending |
+| C-RO2-COST | RO2 | 234 equipment classes x 10 registered seeds = 2,340 instrumented walkthroughs and KLM calculations. | FR10, FR11, FR13, FR14 | E-RO2 | `ro2/cost_summary.json` (missing) | pending |
 | C-RQ-VALIDATE | RO3 | At least 100 cases for every registered defect-operator x stratum x company-ontology condition cell, repeated under C0-C4. | FR16, FR17, FR18, FR19, FR20 | E-RO3 | `ro3/metrics.json` (missing), `ro3/shacl_agreement.csv` (missing) | pending |
 | C-RQ-SEVERITY | RO3 | At least 100 cases for every relevant operator x stratum x C0-C4 cell, each with pre-registered expected severity, row, and field. | FR16, FR17, FR18, FR19, FR20 | E-RO3 | `ro3/fault_catalogue.json` (missing), `ro3/observations.csv` (missing), `ro3/metrics.json` (missing) | pending |
 | C-RO3-LAYERS | RO3 | The complete RO3 case set is run once with all four layers and four more times with one layer removed, under every C0-C4 condition. | FR16, FR17, FR18, FR19, FR20 | E-RO3 | `ro3/ablation.csv` (missing), `ro3/metrics.json` (missing) | pending |

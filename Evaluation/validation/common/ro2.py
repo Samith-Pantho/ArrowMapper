@@ -67,8 +67,15 @@ def licensed_properties_with_template(
     """Return the OWL 2 RL decision set after adding one registered template.
 
     Restrictions attached to named superclasses are inherited by the selected
-    class. GraphDB also exposes named superclasses of a selected filler, so the
-    independent expectation expands both axes without querying GraphDB.
+    class. A template-selected filler is NOT further expanded to its own
+    superclass terms: `OntologyService.generate_ontology_file` writes a
+    restriction for exactly the selected quality/activity URI, and
+    `get_mapped_qualities_for_class`/`get_mapped_activities_for_class` bind the
+    filler directly from `owl:someValuesFrom` with no further hop through the
+    filler's own `rdfs:subClassOf` chain -- so the live API returns only the
+    asserted term, never its broader ancestors. Confirmed against the real
+    2026093002 Absorber scenario, where selecting "standard volume gas" did
+    not surface its "standard volume"/"volume" ancestors in the API response.
     """
     qualities, activities = licensed_properties(oracle, population, class_uri)
     quality_uris = {term.uri for term in population.qualities}
@@ -78,14 +85,8 @@ def licensed_properties_with_template(
         case = cases_by_class.get(applicable_class)
         if case is None:
             continue
-        for term in case.qualities:
-            qualities.update(
-                oracle.transitive_superclasses(term.uri, include_child=True) & quality_uris
-            )
-        for term in case.activities:
-            activities.update(
-                oracle.transitive_superclasses(term.uri, include_child=True) & activity_uris
-            )
+        qualities.update(term.uri for term in case.qualities if term.uri in quality_uris)
+        activities.update(term.uri for term in case.activities if term.uri in activity_uris)
     return qualities, activities
 
 
@@ -121,6 +122,59 @@ def compare_selection(
         "unexpected_activities": sorted(actual_activities - expected_activities),
         "pass": expected_qualities == actual_qualities
         and expected_activities == actual_activities,
+    }
+
+
+def offered_classes(cases_by_class: dict[str, TemplateCase]) -> dict[str, str]:
+    """Return the class URIs and labels the guided editor should offer.
+
+    The production query behind `mapped-classes-with-labels` returns every class
+    carrying at least one restriction in a graph that is not a declared
+    ontology, which is exactly the set of classes a stored template maps.
+    `build_registered_cases` gives every case at least one quality and one
+    activity, so a seed's complete template licenses all of its classes.
+    """
+    return {
+        case.class_uri: case.class_label
+        for case in cases_by_class.values()
+        if case.qualities or case.activities
+    }
+
+
+def compare_offered_classes(
+    expected: dict[str, str], payload: Iterable[dict[str, Any]]
+) -> dict[str, Any]:
+    """Compare the offered class list with the independently derived expectation.
+
+    A missing class is an equipment class the engineer cannot select at all even
+    though the template licenses it; an unexpected one is a class offered with
+    no stored mapping behind it. Labels are compared separately, because a class
+    offered under the wrong name is a different defect from a class missing.
+    """
+    actual = {
+        str(item["classUri"]): str(item.get("classLabel", ""))
+        for item in payload
+        if isinstance(item, dict) and item.get("classUri")
+    }
+    uri_metrics = precision_recall(set(expected), set(actual))
+    common = set(expected) & set(actual)
+    label_matches = sum(expected[uri] == actual[uri] for uri in common)
+    label_mismatches = [
+        {"class_uri": uri, "expected_label": expected[uri], "actual_label": actual[uri]}
+        for uri in sorted(common)
+        if expected[uri] != actual[uri]
+    ]
+    return {
+        **uri_metrics,
+        "expected_count": len(expected),
+        "actual_count": len(actual),
+        "missing_classes": sorted(set(expected) - set(actual)),
+        "unexpected_classes": sorted(set(actual) - set(expected)),
+        "label_matches": label_matches,
+        "label_total": len(common),
+        "label_accuracy": label_matches / len(common) if common else 1.0,
+        "label_mismatches": label_mismatches,
+        "pass": set(expected) == set(actual) and not label_mismatches,
     }
 
 

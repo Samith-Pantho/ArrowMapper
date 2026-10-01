@@ -17,7 +17,13 @@ sys.path.insert(0, str(EVALUATION_ROOT))
 from validation.common.evidence import write_evidence
 from validation.common.ro1 import build_registered_cases, load_population, registered_seed_book
 from validation.common.ro1_api import Ro1ApiClient, write_download
-from validation.common.ro2 import compare_selection, licensed_properties, licensed_properties_with_template
+from validation.common.ro2 import (
+    compare_offered_classes,
+    compare_selection,
+    licensed_properties,
+    licensed_properties_with_template,
+    offered_classes,
+)
 
 
 OUTPUT = PACKAGE_ROOT / "outputs" / "ro2" / "selection_correctness.json"
@@ -79,6 +85,8 @@ def execute(
         for term in classes
     }
     failures = 0
+    offered_class_results: list[dict] = []
+    offered_class_failures = 0
     source_sets = {
         term.uri: licensed_properties(oracle, population, term.uri) for term in classes
     }
@@ -142,6 +150,15 @@ def execute(
             )
             template_load_count += 1
         template_by_class = {case.class_uri: case for case in seed_cases}
+        # The class list is the first thing the guided editor offers, before any
+        # quality or activity is visible, so it is measured per seed once the
+        # whole template is installed: one request, not one per class.
+        offered_comparison = compare_offered_classes(
+            offered_classes(template_by_class), client.mapped_classes_with_labels()
+        )
+        offered_class_results.append({"seed": seed, **offered_comparison})
+        if not offered_comparison["pass"]:
+            offered_class_failures += 1
         expected_by_class = {
             term.uri: licensed_properties_with_template(
                 oracle, population, term.uri, template_by_class
@@ -252,10 +269,13 @@ def execute(
         for entry in item["with_guidance_by_seed"]
     ]
     controls_pass = all(item["pass"] for item in boundary_controls.values())
-    correctness_pass = failures == 0 and bool(observations) and controls_pass
+    offered_classes_pass = bool(offered_class_results) and offered_class_failures == 0
+    correctness_pass = (
+        failures == 0 and bool(observations) and controls_pass and offered_classes_pass
+    )
     verdict = (
         "not_supported"
-        if failures or not controls_pass
+        if failures or not controls_pass or offered_class_failures
         else "supported"
         if complete and mismatch_control["detected"]
         else "pending"
@@ -289,6 +309,18 @@ def execute(
             "total": unguided_quality_count + unguided_activity_count,
         },
         "decision_set_sizes_by_class": decision_set_sizes,
+        "offered_class_list": {
+            "seeds_measured": len(offered_class_results),
+            "failing_seeds": offered_class_failures,
+            "precision": min(
+                (item["precision"] for item in offered_class_results), default=1.0
+            ),
+            "recall": min((item["recall"] for item in offered_class_results), default=1.0),
+            "label_accuracy": min(
+                (item["label_accuracy"] for item in offered_class_results), default=1.0
+            ),
+            "by_seed": offered_class_results,
+        },
         "mismatch_control": mismatch_control,
         "boundary_controls": boundary_controls,
         "complete": complete,

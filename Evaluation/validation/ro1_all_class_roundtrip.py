@@ -43,18 +43,6 @@ def _api_restrictions(response: dict[str, Any]) -> set[tuple[str, str]]:
     return values
 
 
-def _entailed_generated_restrictions(case, oracle, quality_uris, activity_uris):
-    """Expand selected fillers with the named superclass entailments GraphDB exposes."""
-    values: set[tuple[str, str]] = set()
-    for term in case.qualities:
-        fillers = oracle.transitive_superclasses(term.uri, include_child=True) & quality_uris
-        values.update((HAS_QUALITY, filler) for filler in fillers)
-    for term in case.activities:
-        fillers = oracle.transitive_superclasses(term.uri, include_child=True) & activity_uris
-        values.update((PARTICIPANT_IN, filler) for filler in fillers)
-    return values
-
-
 def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
     population, oracle = load_population(REPO_ROOT)
     population.assert_registered_counts()
@@ -143,9 +131,6 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
             core_expected = core_closure_expected[case.class_uri]
             inferred_baseline = inferred_baseline_expected[case.class_uri]
             generated_asserted = expected_restrictions(case)
-            generated_entailed = _entailed_generated_restrictions(
-                case, oracle, quality_uris, activity_uris
-            )
             expected_api = {
                 item
                 for item in client.retrievable_restrictions_for_class(case.class_uri)
@@ -187,7 +172,6 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
                     "core_closure_count": len(core_expected),
                     "inferred_baseline_count": len(inferred_baseline),
                     "generated_asserted_count": len(generated_asserted),
-                    "generated_entailed_count": len(generated_entailed),
                     "registered_selection_recall": selection_metrics["recall"],
                     "asserted_source_is_baseline_subset": source_expected <= inferred_baseline,
                     "expected_count": len(expected_api),

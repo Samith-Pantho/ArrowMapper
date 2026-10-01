@@ -45,6 +45,14 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def ensure_pip() -> None:
+    """Provision pip in minimal virtual environments (for example, uv venvs)."""
+    try:
+        importlib.metadata.version("pip")
+    except importlib.metadata.PackageNotFoundError:
+        run([sys.executable, "-m", "ensurepip", "--upgrade"], timeout=300)
+
+
 def ensure_packages(packages: dict[str, str]) -> dict[str, str]:
     missing = []
     for name, expected in packages.items():
@@ -55,6 +63,7 @@ def ensure_packages(packages: dict[str, str]) -> dict[str, str]:
         if actual != expected:
             missing.append(f"{name}=={expected}")
     if missing:
+        ensure_pip()
         run([sys.executable, "-m", "pip", "install", *missing], timeout=900)
     return {name: importlib.metadata.version(name) for name in packages}
 
