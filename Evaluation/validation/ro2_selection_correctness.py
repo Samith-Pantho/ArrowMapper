@@ -23,7 +23,6 @@ from validation.common.ro2 import (
     compare_selection,
     licensed_properties_with_template,
     offered_classes,
-    restriction_fillers,
 )
 
 
@@ -187,12 +186,9 @@ def execute(
         offered_class_results.append({"seed": seed, **offered_comparison})
         if not offered_comparison["pass"]:
             offered_class_failures += 1
-        # Derived once per seed: the restriction nodes the whole installed
-        # template contributes are the same for every class measured against it.
-        fillers_present = restriction_fillers(oracle, template_by_class)
         expected_by_class = {
             term.uri: licensed_properties_with_template(
-                oracle, population, term.uri, template_by_class, fillers_present
+                oracle, population, term.uri, template_by_class
             )
             for term in classes
         }

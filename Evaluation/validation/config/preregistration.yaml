@@ -478,7 +478,7 @@
         "C-RO2-COST"
       ],
       "ro": "RO2",
-      "population_or_sampling_rule": "Correctness and instrumented guided walkthroughs over all 234 equipment classes and 10 registered seeds: 2,340 class/seed runs. Database-backed setup uses only the evaluation test stack.",
+      "population_or_sampling_rule": "Correctness and instrumented guided walkthroughs over all 234 equipment classes and 10 registered seeds: 2,340 class/seed runs. Every seed selects all 144 quality and all 42 activity classes, because the filler start position advances by a stride coprime with each catalogue size. Database-backed setup uses only the evaluation test stack.",
       "inputs": [
         {
           "name": "Pinned ontology population",
@@ -491,7 +491,7 @@
           "path": "Evaluation/validation/config/ro2_cost_model.yaml"
         }
       ],
-      "independent_oracle": "Entailment-aware rdflib source-file oracle for licensed properties, labels, and unit relations; published KLM operator times for predicted interaction cost.",
+      "independent_oracle": "rdflib source-file oracle computing the decision set as the fillers a stored template selects for a class and for its named superclasses, with no expansion over the quality or activity hierarchy in either direction; entailment-aware for labels and unit relations, where rdfs:seeAlso is derived from the PCA unit subproperties; published KLM operator times for predicted interaction cost.",
       "metrics": [
         "offered class-list precision and recall",
         "offered class-label accuracy",

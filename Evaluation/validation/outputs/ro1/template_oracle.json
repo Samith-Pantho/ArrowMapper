@@ -2697,14 +2697,14 @@
           "output": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092901\\seed-2026092901-expanded.ttl",
-            "sha256": "96f50514a725e299989535f4dbec0a6d7151ac7bb2c8337ff9b29051e813227d",
-            "size": 456966
+            "sha256": "5899c5dc083445a58ef0b04a0161e2982b2aca721d3a541a2821c75d0497de4b",
+            "size": 463878
           },
           "status": "complete",
           "template": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092901\\seed-2026092901-template.tsv",
-            "sha256": "3dcc9b0425cbb73637443514c07364ed08c78e31d376a1585c22da7b637cb146",
+            "sha256": "844a260cc25b72cba4860c8238ab6c71aaef8d0629e2594501d7f2aef42ab7a2",
             "size": 35243
           }
         }
@@ -5294,14 +5294,14 @@
           "output": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092902\\seed-2026092902-expanded.ttl",
-            "sha256": "2dfff7a30bed46ee8b9ccf2800c8ab63340256ffe171185adf5b326889a046fa",
-            "size": 456966
+            "sha256": "443624cd90389d0de7a3f13d88d13a830e8d23b8bd61b9b227485332b61ab473",
+            "size": 463878
           },
           "status": "complete",
           "template": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092902\\seed-2026092902-template.tsv",
-            "sha256": "a776b8a5ed82e2dcee06b6dce00c356aeed0a8a4dbe52fb88f1e61c120094190",
+            "sha256": "40cc64e87959db82e8c0d06a72cb4df6459f3988a642abeca6d96de2a27194cb",
             "size": 35243
           }
         }
@@ -7891,14 +7891,14 @@
           "output": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092903\\seed-2026092903-expanded.ttl",
-            "sha256": "2bcc436dc0e3165e054de353226c4983bb54671e8be659f827fa6718b666314f",
-            "size": 456966
+            "sha256": "8bb83edef9aec9b541626d37fa923834e83f5f31c43b07fecf4066cd039b934b",
+            "size": 463878
           },
           "status": "complete",
           "template": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092903\\seed-2026092903-template.tsv",
-            "sha256": "f00e28916950f1d4b12a41f54b82789cdf26965c32f522765c146d120c98c7d8",
+            "sha256": "95706cc551b440c0321fb6169ebf8d1ace1f53f3afadb9a250ee36c29dfde415",
             "size": 35243
           }
         }
@@ -10488,14 +10488,14 @@
           "output": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092904\\seed-2026092904-expanded.ttl",
-            "sha256": "30140ab9dba607e3657d106c16393927b0b1614890b3972363c690af2b5d5e0c",
-            "size": 456966
+            "sha256": "f84454dad472d41f42193dcfc181cdebf4b0a25c6c15cb6a4b5ff78e2fc9673f",
+            "size": 463878
           },
           "status": "complete",
           "template": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092904\\seed-2026092904-template.tsv",
-            "sha256": "0fa038cdd75e9ed09d51408cc21a182ad2783ad3ff45c23ea2dca4cb7aa05297",
+            "sha256": "5227b0a269a3bbf7a191754fd7f0a2142d53076e5e111606f0f62ba16d3d12e0",
             "size": 35243
           }
         }
@@ -13085,14 +13085,14 @@
           "output": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092905\\seed-2026092905-expanded.ttl",
-            "sha256": "4ab0b8a417ec49a38b9f5f6c5df09471fbb9f6b9dc440b4d5cccd9ada2ab23d6",
-            "size": 456966
+            "sha256": "2689e69375e305628dc11b0b8846f94fba9f46b04788b2f513f4c3873aa42b08",
+            "size": 463878
           },
           "status": "complete",
           "template": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092905\\seed-2026092905-template.tsv",
-            "sha256": "6ede30b0410d984b819a79d7fb9f15f54e7a6c51c2a83836a9aeabc51c99298e",
+            "sha256": "4c45332263e418851eefabb990b77979807692d395eae1da34f6e7941c1a40fa",
             "size": 35243
           }
         }
@@ -15682,14 +15682,14 @@
           "output": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092906\\seed-2026092906-expanded.ttl",
-            "sha256": "deb5a7e077959db2e3fa181ed32e27d0f98d493087af733b33f4c786676a9ccd",
-            "size": 456966
+            "sha256": "3383e76b51ddcee0329c1d52100b2ac8b257789f1f0037dec8f06a586c29eaa3",
+            "size": 463878
           },
           "status": "complete",
           "template": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092906\\seed-2026092906-template.tsv",
-            "sha256": "a84fb589af7d40df9576ec3373b0035584365b975b3fdea06413895b68ba7187",
+            "sha256": "ac70a2d088a2392568bd818b13db5814f3dd6aae36d9d87cb8ce8edb7b6e0c97",
             "size": 35243
           }
         }
@@ -18279,14 +18279,14 @@
           "output": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092907\\seed-2026092907-expanded.ttl",
-            "sha256": "74fe7f6e1db5ca5463468eabc769a047b0918e5cb231e74b657b7bf0a4925cc7",
-            "size": 456966
+            "sha256": "56d069ccc1d1498299b10feac26a39bbefa20f11a09bfc2b7e0f58f89332c8f7",
+            "size": 463878
           },
           "status": "complete",
           "template": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092907\\seed-2026092907-template.tsv",
-            "sha256": "3ba08fec4949926ac236c60314cd2a871727a1fba9b5e305ebe4f30b723f8745",
+            "sha256": "4fddc452d8be64f18e3ea0f4333a3f5d9580fa6fbc58b548b55fc97efbfc22c9",
             "size": 35243
           }
         }
@@ -20876,14 +20876,14 @@
           "output": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092908\\seed-2026092908-expanded.ttl",
-            "sha256": "216b9edc623e91d5d752a875210a3f2fe3372f395b089fafa362f820dfe9aa94",
-            "size": 456966
+            "sha256": "c03d4b00b6f1cd04f706ec8ba1dffb448a2deb1630c30617a9ed45e8b8b8bfd6",
+            "size": 463878
           },
           "status": "complete",
           "template": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092908\\seed-2026092908-template.tsv",
-            "sha256": "3b8878654410ae2c9d7ceb8719e821ad6b3b05d453482b401e4d20657dce2f7b",
+            "sha256": "88fd0ad4c5f7ca46add73b1ade1b452f7b324f33f6decbc362a4b165b3477f9f",
             "size": 35243
           }
         }
@@ -23473,14 +23473,14 @@
           "output": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092909\\seed-2026092909-expanded.ttl",
-            "sha256": "8dcc6b58e6d14c872133e277bb6a74cc7e38178e4d80be80bf6b7670b7432587",
-            "size": 456966
+            "sha256": "33b3b86ff6d650bba7931e40000f7794166b9319d2e7f12731cf3cdb17862d62",
+            "size": 463878
           },
           "status": "complete",
           "template": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092909\\seed-2026092909-template.tsv",
-            "sha256": "edda48c19bf6eb7a078829a9b937afe1c442bb5fcd77104979f32d38e1177f29",
+            "sha256": "cb8f2b89b95b349cd4df67d6b74b78e03d03863adf253f672f0df53850fd89fd",
             "size": 35243
           }
         }
@@ -26070,14 +26070,14 @@
           "output": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092910\\seed-2026092910-expanded.ttl",
-            "sha256": "d9833d5e8b69297b11891ccbb6b5b1a4c360db000e7a5ead8ace714d8a9bd495",
-            "size": 456966
+            "sha256": "f2d9cc38bcc68646b479e361b31666a01122b80fb0ffe84903464c1076ff82f9",
+            "size": 463878
           },
           "status": "complete",
           "template": {
             "exists": true,
             "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\validation\\outputs\\ro1\\artifacts\\template_oracle\\seed-2026092910\\seed-2026092910-template.tsv",
-            "sha256": "c4a10dea2b490b86125e8a844049b7969fdba447588c2a40467d19029867972f",
+            "sha256": "3f4671629e48ce66ef22d251b75959a4b7e8189d16a74f3795fa817733af4875",
             "size": 35243
           }
         }
@@ -26085,7 +26085,7 @@
     ]
   },
   "provenance": {
-    "created_at_utc": "2026-10-01T21:32:20.724311+00:00",
+    "created_at_utc": "2026-10-02T05:33:39.118920+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.22631-SP0",
       "python": "3.11.15"

@@ -129,8 +129,20 @@ def load_population(repo_root: Path | str) -> tuple[OntologyPopulation, RdlOracl
     return population, oracle
 
 
+FILLER_STRIDE = 5
+"""Step between consecutive classes' filler start positions.
+
+Coprime with both catalogue sizes (144 qualities, 42 activities), so the start
+position cycles through every slot rather than every nth one. With more equipment
+classes than catalogue entries, every filler is therefore the start of some
+class's selection, which makes per-seed coverage of both catalogues complete by
+construction -- independent of the per-class filler count and of the shuffle.
+``test_registered_case_coverage`` asserts the coprimality rather than trusting it.
+"""
+
+
 def build_registered_cases(population: OntologyPopulation, seeds: Sequence[int]) -> list[TemplateCase]:
-    """Create all class/seed cases while guaranteeing complete filler coverage."""
+    """Create all class/seed cases, covering both filler catalogues in every seed."""
     if not seeds:
         raise Ro1Error("at least one RO1 seed is required")
     if not population.equipment_classes or not population.qualities or not population.activities:
@@ -143,8 +155,8 @@ def build_registered_cases(population: OntologyPopulation, seeds: Sequence[int])
         for class_index, equipment in enumerate(population.equipment_classes):
             quality_count = 1 + ((class_index + seed_index) % 3)
             activity_count = 1 + ((class_index + seed_index) % 2)
-            quality_start = (class_index * 3 + seed_index) % len(qualities)
-            activity_start = (class_index * 2 + seed_index) % len(activities)
+            quality_start = (class_index * FILLER_STRIDE + seed_index) % len(qualities)
+            activity_start = (class_index * FILLER_STRIDE + seed_index) % len(activities)
             selected_qualities = tuple(
                 qualities[(quality_start + offset) % len(qualities)]
                 for offset in range(quality_count)

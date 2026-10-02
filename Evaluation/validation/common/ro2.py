@@ -10,15 +10,12 @@ from dataclasses import dataclass
 from typing import Any, Iterable
 
 from rdflib import URIRef
-from rdflib.namespace import OWL, RDF, RDFS
+from rdflib.namespace import RDFS
 
 from validation.common.ro1 import (
-    HAS_QUALITY,
-    PARTICIPANT_IN,
     OntologyPopulation,
     TemplateCase,
     RdlOracle,
-    inherited_source_restrictions,
     precision_recall,
 )
 
@@ -38,127 +35,41 @@ class UnitValue:
         return {"uri": self.uri, "label": self.label, "symbol": self.symbol}
 
 
-def licensed_properties(
-    oracle: RdlOracle, population: OntologyPopulation, class_uri: str
-) -> tuple[set[str], set[str]]:
-    """Return the source-entailed quality and activity decision sets."""
-    quality_uris = {term.uri for term in population.qualities}
-    activity_uris = {term.uri for term in population.activities}
-    restrictions = inherited_source_restrictions(oracle, class_uri)
-    qualities = {
-        filler
-        for predicate, filler in restrictions
-        if predicate == HAS_QUALITY and filler in quality_uris
-    }
-    activities = {
-        filler
-        for predicate, filler in restrictions
-        if predicate == PARTICIPANT_IN and filler in activity_uris
-    }
-    return qualities, activities
-
-
-def restriction_fillers(
-    oracle: RdlOracle, cases_by_class: dict[str, TemplateCase]
-) -> dict[str, set[str]]:
-    """Return the fillers that carry a someValuesFrom restriction node.
-
-    A filler only has a restriction node in the repository if something asserts
-    one for it: either the pinned source ontology, or the registered template
-    that the study installs.  This is what decides whether GraphDB can derive a
-    broader decision for another class (see
-    `licensed_properties_with_template`), so it is derived here from the pinned
-    files and the registered selections alone.
-    """
-    fillers: dict[str, set[str]] = {HAS_QUALITY: set(), PARTICIPANT_IN: set()}
-    for restriction in oracle.graph.subjects(RDF.type, OWL.Restriction):
-        properties = {str(value) for value in oracle.graph.objects(restriction, OWL.onProperty)}
-        targets = {str(value) for value in oracle.graph.objects(restriction, OWL.someValuesFrom)}
-        for predicate in properties & set(fillers):
-            fillers[predicate].update(targets)
-    for case in cases_by_class.values():
-        fillers[HAS_QUALITY].update(term.uri for term in case.qualities)
-        fillers[PARTICIPANT_IN].update(term.uri for term in case.activities)
-    return fillers
-
-
-def _materialised_decisions(
-    oracle: RdlOracle,
-    selected: set[str],
-    *,
-    fillers_present: set[str],
-    catalogue: set[str],
-) -> set[str]:
-    """Add the broader terms OWL 2 RL derives for an already-licensed filler."""
-    decisions = set(selected)
-    for filler in selected:
-        decisions.update(
-            ancestor
-            for ancestor in oracle.transitive_superclasses(filler, include_child=False)
-            if ancestor in fillers_present and ancestor in catalogue
-        )
-    return decisions
-
-
 def licensed_properties_with_template(
     oracle: RdlOracle,
     population: OntologyPopulation,
     class_uri: str,
     cases_by_class: dict[str, TemplateCase],
-    fillers_present: dict[str, set[str]] | None = None,
 ) -> tuple[set[str], set[str]]:
-    """Return the OWL 2 RL decision set after adding one registered template.
+    """Return the decision set a stored template licenses for one class.
 
-    Three things widen the decision set for a selected class, and the live API
-    returns the union of all three.
+    The set is the fillers the template selected for this class, plus those it
+    selected for any of the class's named superclasses. A restriction stored
+    against a parent class is an administrator selection recorded one level up,
+    and `get_mapped_qualities_for_class` reaches it by walking named superclasses
+    before matching the asserted restriction, so the engineer sees it.
 
-    First, restrictions attached to a named superclass are inherited by the
-    class, because `get_mapped_qualities_for_class` matches `rdfs:subClassOf`
-    over the reasoned repository.
+    A selected filler is never expanded along its own hierarchy, in either
+    direction. The broader term is not added, because the application matches
+    only restrictions asserted inside a template graph and so cannot reach a
+    broader restriction class the store derived. The narrower term is not added
+    either, because licensing a class for a broad quality says nothing about
+    which narrower kind applies.
 
-    Second, the template's own selections for the class and for any of its named
-    superclasses apply, because that is what the stored template asserts.
-
-    Third -- and this is why a selected filler does widen the set -- OWL 2 RL
-    orders the restriction classes themselves: where the repository holds both
-    `participantIn some ProcessStep` and `participantIn some PlantProcess`, and
-    `ProcessStep` is a subclass of `PlantProcess`, the first restriction class is
-    entailed to be a subclass of the second.  A class licensed for the narrower
-    filler therefore also reaches the broader restriction node through
-    `rdfs:subClassOf`, and the API reports both terms.  The entailment needs the
-    broader restriction node to exist, so only an ancestor that something else
-    already asserts as a filler appears; an ancestor nothing selects anywhere has
-    no restriction class to be ordered against and stays absent.  `restriction_fillers`
-    supplies that condition from the pinned source and the registered template.
-
-    Pass `fillers_present` to reuse one seed's filler sets across its classes;
-    it is derived from `cases_by_class` when omitted.
+    Restrictions asserted in the pinned reference ontology are outside the set:
+    the application excludes declared-ontology graphs, so only stored templates
+    license anything.
     """
-    qualities, activities = licensed_properties(oracle, population, class_uri)
     quality_uris = {term.uri for term in population.qualities}
     activity_uris = {term.uri for term in population.activities}
-    applicable_classes = oracle.transitive_superclasses(class_uri, include_child=True)
-    for applicable_class in applicable_classes:
+    qualities: set[str] = set()
+    activities: set[str] = set()
+    for applicable_class in oracle.transitive_superclasses(class_uri, include_child=True):
         case = cases_by_class.get(applicable_class)
         if case is None:
             continue
         qualities.update(term.uri for term in case.qualities if term.uri in quality_uris)
         activities.update(term.uri for term in case.activities if term.uri in activity_uris)
-    present = fillers_present if fillers_present is not None else restriction_fillers(
-        oracle, cases_by_class
-    )
-    qualities = _materialised_decisions(
-        oracle,
-        qualities,
-        fillers_present=present.get(HAS_QUALITY, set()),
-        catalogue=quality_uris,
-    )
-    activities = _materialised_decisions(
-        oracle,
-        activities,
-        fillers_present=present.get(PARTICIPANT_IN, set()),
-        catalogue=activity_uris,
-    )
     return qualities, activities
 
 

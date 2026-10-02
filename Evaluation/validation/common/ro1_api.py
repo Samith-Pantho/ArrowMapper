@@ -499,14 +499,31 @@ class Ro1ApiClient:
         return {(str(row["p"]["value"]), str(row["f"]["value"])) for row in rows}
 
     def retrievable_restrictions_for_class(self, class_uri: str) -> set[tuple[str, str]]:
-        """Independent SPARQL oracle for the labelled restrictions exposed by the API."""
+        """Independent SPARQL oracle for the labelled restrictions exposed by the API.
+
+        Matches the retrieval the application performs: restrictions asserted in a
+        template graph for this class or for one of its named superclasses. The
+        upward walk stays outside ``GRAPH`` so inherited mappings are included,
+        and ``isIRI`` holds it to named classes, excluding the anonymous
+        restriction nodes through which the store would otherwise offer a broader
+        filler term. ``?f rdfs:label ?label`` is read outside the graph scope
+        because labels live in the reference ontology, which the ontology-graph
+        filter excludes.
+        """
         rows = self.sparql_select(
             f"""
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
             PREFIX owl: <http://www.w3.org/2002/07/owl#>
             SELECT DISTINCT ?p ?f WHERE {{
-              <{class_uri}> rdfs:subClassOf ?r .
-              ?r a owl:Restriction ; owl:onProperty ?p ; owl:someValuesFrom ?f .
+              <{class_uri}> rdfs:subClassOf* ?mappedClass .
+              FILTER(isIRI(?mappedClass))
+              GRAPH ?g {{
+                ?mappedClass rdfs:subClassOf ?r .
+                ?r a owl:Restriction ; owl:onProperty ?p ; owl:someValuesFrom ?f .
+              }}
+              FILTER NOT EXISTS {{
+                GRAPH ?g {{ ?ontology a owl:Ontology }}
+              }}
               ?f rdfs:label ?label .
             }}
             """

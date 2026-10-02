@@ -29,10 +29,8 @@ from validation.common.ro2 import (
     direct_pca_units,
     entailed_units,
     explicit_seealso_units,
-    licensed_properties,
     licensed_properties_with_template,
     offered_classes,
-    restriction_fillers,
     unit_comparison,
 )
 from validation.common.ro2_cost import (
@@ -128,12 +126,37 @@ class Ro2OracleTests(unittest.TestCase):
             source_paths=(),
         )
 
-    def test_licensed_properties_include_inherited_restrictions(self) -> None:
-        qualities, activities = licensed_properties(
-            self.oracle, self.population, self.class_uri
+    def test_a_superclass_template_row_is_licensed_for_the_subclass(self) -> None:
+        # The distinguishing behaviour: a restriction stored against a named
+        # superclass is an administrator selection recorded one level up, and the
+        # retrieval walks named superclasses before matching the asserted
+        # restriction. Removing that walk would silently narrow the application
+        # to this class's own rows, so this must fail if it is ever dropped.
+        from validation.common.ro1 import TemplateCase
+
+        parent_case = TemplateCase(
+            case_id="parent",
+            seed=1,
+            class_uri=self.parent_uri,
+            class_label="Parent",
+            qualities=(OntologyTerm(self.quality_uri, "Quality"),),
+            activities=(OntologyTerm(self.activity_uri, "Activity"),),
+        )
+        qualities, activities = licensed_properties_with_template(
+            self.oracle, self.population, self.class_uri, {self.parent_uri: parent_case}
         )
         self.assertEqual(qualities, {self.quality_uri})
         self.assertEqual(activities, {self.activity_uri})
+
+    def test_a_reference_ontology_restriction_alone_licenses_nothing(self) -> None:
+        # setUp puts both restrictions in the pinned source graph and no template
+        # row anywhere. The application reads only template graphs, so the
+        # decision set is empty.
+        qualities, activities = licensed_properties_with_template(
+            self.oracle, self.population, self.class_uri, {}
+        )
+        self.assertEqual(qualities, set())
+        self.assertEqual(activities, set())
 
     def test_selection_comparison_detects_wrong_class_or_omission(self) -> None:
         result = compare_selection(
@@ -170,24 +193,11 @@ class Ro2OracleTests(unittest.TestCase):
         )
         return population, case
 
-    def test_a_broader_term_no_template_selects_stays_out_of_the_decision_set(self) -> None:
-        # OWL 2 RL can only order two restriction classes that both exist. When
-        # nothing in the repository selects the broader quality, it has no
-        # restriction node, so the live API cannot reach it and the independent
-        # oracle must not expect it either.
-        quality_parent = "http://example.test/QualityParent"
-        population, case = self._parented_quality_fixture(quality_parent)
-        qualities, _ = licensed_properties_with_template(
-            self.oracle, population, self.class_uri, {self.class_uri: case}
-        )
-        self.assertIn(self.quality_uri, qualities)
-        self.assertNotIn(quality_parent, qualities)
-
-    def test_a_broader_term_another_class_selects_enters_the_decision_set(self) -> None:
-        # Once any class in the installed template selects the broader quality,
-        # its restriction class exists, OWL 2 RL entails that the narrower
-        # restriction is a subclass of it, and `rdfs:subClassOf` carries the
-        # selected class to both terms -- so the API returns both.
+    def test_a_broader_filler_term_is_never_licensed(self) -> None:
+        # Selecting a narrow quality does not license the broader quality above
+        # it, whether or not another class selects that broader term: the
+        # application matches only restrictions asserted in a template graph, so
+        # it cannot reach a broader restriction class the store derived.
         quality_parent = "http://example.test/QualityParent"
         population, case = self._parented_quality_fixture(quality_parent)
         from validation.common.ro1 import TemplateCase
@@ -200,29 +210,53 @@ class Ro2OracleTests(unittest.TestCase):
             qualities=(OntologyTerm(quality_parent, "Quality parent"),),
             activities=(),
         )
+        for label, cases in (
+            ("nobody else selects it", {self.class_uri: case}),
+            ("another class selects it", {self.class_uri: case, other.class_uri: other}),
+        ):
+            with self.subTest(label):
+                qualities, _ = licensed_properties_with_template(
+                    self.oracle, population, self.class_uri, cases
+                )
+                self.assertEqual(qualities, {self.quality_uri})
+
+    def test_a_narrower_filler_term_is_never_licensed(self) -> None:
+        # The other direction: licensing a class for a broad quality says nothing
+        # about which narrower kind applies, so no subtype may be expected -- not
+        # even one another class selects.
+        narrow = "http://example.test/QualityChild"
+        self.oracle.graph.add((URIRef(narrow), RDFS.subClassOf, URIRef(self.quality_uri)))
+        population = OntologyPopulation(
+            equipment_classes=self.population.equipment_classes,
+            qualities=(*self.population.qualities, OntologyTerm(narrow, "Quality child")),
+            activities=self.population.activities,
+            source_paths=(),
+        )
+        from validation.common.ro1 import TemplateCase
+
+        broad_case = TemplateCase(
+            case_id="broad",
+            seed=1,
+            class_uri=self.class_uri,
+            class_label="Class",
+            qualities=(OntologyTerm(self.quality_uri, "Quality"),),
+            activities=(),
+        )
+        narrow_case = TemplateCase(
+            case_id="narrow",
+            seed=1,
+            class_uri="http://example.test/Other",
+            class_label="Other",
+            qualities=(OntologyTerm(narrow, "Quality child"),),
+            activities=(),
+        )
         qualities, _ = licensed_properties_with_template(
             self.oracle,
             population,
             self.class_uri,
-            {self.class_uri: case, other.class_uri: other},
+            {self.class_uri: broad_case, narrow_case.class_uri: narrow_case},
         )
-        self.assertEqual(qualities, {self.quality_uri, quality_parent})
-
-    def test_restriction_fillers_combine_the_source_and_the_template(self) -> None:
-        from validation.common.ro1 import TemplateCase
-
-        extra = "http://example.test/ExtraActivity"
-        case = TemplateCase(
-            case_id="case",
-            seed=1,
-            class_uri=self.class_uri,
-            class_label="Class",
-            qualities=(),
-            activities=(OntologyTerm(extra, "Extra"),),
-        )
-        fillers = restriction_fillers(self.oracle, {self.class_uri: case})
-        self.assertEqual(fillers[HAS_QUALITY], {self.quality_uri})
-        self.assertEqual(fillers[PARTICIPANT_IN], {self.activity_uri, extra})
+        self.assertEqual(qualities, {self.quality_uri})
 
     def _offered_case(self, **overrides):
         from validation.common.ro1 import TemplateCase

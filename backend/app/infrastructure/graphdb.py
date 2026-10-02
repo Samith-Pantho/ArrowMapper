@@ -267,7 +267,21 @@ class GraphDBClient:
             return []
 
     async def get_mapped_qualities_for_class(self, class_uri: str) -> List[Dict[str, str]]:
-        """Fetch qualities already mapped for a class via OWL restrictions in any named graph."""
+        """Fetch the qualities a stored template maps for a class.
+
+        Returns the qualities explicitly selected for this class or for one of its
+        named superclasses, and nothing broader or narrower. The upward walk over
+        named classes stays outside ``GRAPH`` so a restriction stored against a
+        parent class still applies; ``isIRI`` keeps it to named classes, because
+        the anonymous restriction nodes are what carry quality-hierarchy
+        entailments. The restriction itself must be asserted inside a template
+        graph, which is what stops a broader quality from being reported merely
+        because another class selected it.
+
+        Labels, symbols and units are read outside the graph scope on purpose:
+        they live in the reference ontology, and ``rdfs:seeAlso`` is entailed from
+        the PCA unit subproperties rather than asserted anywhere.
+        """
         query = f"""
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX owl: <http://www.w3.org/2002/07/owl#>
@@ -275,10 +289,19 @@ class GraphDBClient:
         PREFIX om2: <http://www.ontology-of-units-of-measure.org/resource/om-2/>
 
         SELECT DISTINCT ?quality ?label ?symbol ?uom ?uomLabel ?uomSymbol WHERE {{
-            <{class_uri}> rdfs:subClassOf ?r .
-            ?r a owl:Restriction .
-            ?r owl:onProperty lis:hasQuality .
-            ?r owl:someValuesFrom ?quality .
+            <{class_uri}> rdfs:subClassOf* ?mappedClass .
+            FILTER(isIRI(?mappedClass))
+
+            GRAPH ?g {{
+                ?mappedClass rdfs:subClassOf ?r .
+                ?r a owl:Restriction .
+                ?r owl:onProperty lis:hasQuality .
+                ?r owl:someValuesFrom ?quality .
+            }}
+            FILTER NOT EXISTS {{
+                GRAPH ?g {{ ?ontology a owl:Ontology }}
+            }}
+
             ?quality rdfs:label ?label .
             OPTIONAL {{ ?quality om2:symbol ?symbol . }}
             OPTIONAL {{
@@ -296,17 +319,32 @@ class GraphDBClient:
             return []
 
     async def get_mapped_activities_for_class(self, class_uri: str) -> List[Dict[str, str]]:
-        """Fetch activities already mapped for a class via OWL restrictions in any named graph."""
+        """Fetch the activities a stored template maps for a class.
+
+        Mirrors :meth:`get_mapped_qualities_for_class`: the activities explicitly
+        selected for this class or for one of its named superclasses, with nothing
+        broader or narrower added by reasoning. The label is read outside the
+        graph scope because it lives in the reference ontology.
+        """
         query = f"""
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX owl: <http://www.w3.org/2002/07/owl#>
         PREFIX lis: <http://rds.posccaesar.org/ontology/lis14/rdl/>
 
         SELECT DISTINCT ?activity ?label WHERE {{
-            <{class_uri}> rdfs:subClassOf ?r .
-            ?r a owl:Restriction .
-            ?r owl:onProperty lis:participantIn .
-            ?r owl:someValuesFrom ?activity .
+            <{class_uri}> rdfs:subClassOf* ?mappedClass .
+            FILTER(isIRI(?mappedClass))
+
+            GRAPH ?g {{
+                ?mappedClass rdfs:subClassOf ?r .
+                ?r a owl:Restriction .
+                ?r owl:onProperty lis:participantIn .
+                ?r owl:someValuesFrom ?activity .
+            }}
+            FILTER NOT EXISTS {{
+                GRAPH ?g {{ ?ontology a owl:Ontology }}
+            }}
+
             ?activity rdfs:label ?label .
         }} ORDER BY ?label
         """

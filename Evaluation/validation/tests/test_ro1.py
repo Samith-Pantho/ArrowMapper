@@ -627,6 +627,51 @@ class Ro1EvaluationDesignTests(unittest.TestCase):
         available = {path.stem for path in (PACKAGE_ROOT / "rules").glob("ro1_*.rq")}
         self.assertEqual(set(REQUIRED_RULES) - available, set())
 
+    def test_the_filler_stride_covers_both_catalogues_in_every_seed(self) -> None:
+        """Coverage is a property of the stride, not of a run that happened to go well.
+
+        The start position steps by FILLER_STRIDE through each catalogue. When the
+        stride is coprime with the catalogue size and there are at least as many
+        equipment classes as entries, every entry is some class's start position,
+        so a single seed selects the whole catalogue. Without coprimality the
+        starts land on a fraction of the slots and the per-class filler count can
+        lock to the start position, capping coverage silently.
+        """
+        import math
+
+        from validation.common.ro1 import FILLER_STRIDE
+
+        population, _ = load_population(REPO_ROOT)
+        seeds = registered_seed_book(PACKAGE_ROOT).for_group("ro1")
+        for catalogue in (population.qualities, population.activities):
+            self.assertEqual(math.gcd(FILLER_STRIDE, len(catalogue)), 1)
+            self.assertGreaterEqual(len(population.equipment_classes), len(catalogue))
+
+        cases = build_registered_cases(population, seeds)
+        for seed in seeds:
+            for_seed = [case for case in cases if case.seed == seed]
+            self.assertEqual(
+                {term.uri for case in for_seed for term in case.qualities},
+                {term.uri for term in population.qualities},
+            )
+            self.assertEqual(
+                {term.uri for case in for_seed for term in case.activities},
+                {term.uri for term in population.activities},
+            )
+            for case in for_seed:
+                self.assertTrue(case.qualities)
+                self.assertTrue(case.activities)
+
+    def test_registered_cases_are_reproducible(self) -> None:
+        population, _ = load_population(REPO_ROOT)
+        seeds = registered_seed_book(PACKAGE_ROOT).for_group("ro1")
+        first = build_registered_cases(population, seeds)
+        second = build_registered_cases(population, seeds)
+        self.assertEqual(
+            [(case.case_id, case.qualities, case.activities) for case in first],
+            [(case.case_id, case.qualities, case.activities) for case in second],
+        )
+
     def test_seed_sample_spreads_across_equipment_classes(self) -> None:
         """Two cases per seed (registered n=30), and not the same class thirty times."""
         from validation.ro1_external_tool_checks import SAMPLE_CASES_PER_SEED, _sample_by_seed

@@ -385,7 +385,9 @@ On first startup, a default admin user is automatically seeded:
 already exists and already has data; if not, it provisions it automatically:
 
 1. **Creates the repository** — `pca_rdl` (or whatever `PCA_RDL_REPOSITORY` is set to),
-   ruleset **OWL2-RL** (needed for `owl:someValuesFrom` domain/range reasoning), from the
+   ruleset **OWL2-RL** (needed so unit relations declared as PCA subproperties are derived as
+   `rdfs:seeAlso`; the mapped quality and activity lists are read from asserted restrictions and
+   do not depend on it), from the
    Turtle SAIL config template at `app/infrastructure/resources/pca_rdl_repository_config.ttl`.
 2. **Loads the core ontology** — uploads `PLM Core.ttl`, `PLM Equipment.ttl`,
    `PLM Process.ttl`, and `PLM Uom.ttl` (bind-mounted read-only from the repo-root

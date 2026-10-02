@@ -411,6 +411,35 @@ class TestGetMappedQualitiesForClass:
 
         assert result == []
 
+    @pytest.mark.asyncio
+    async def test_query_reads_only_stored_template_restrictions(self):
+        """Three parts of this query each carry meaning; none may be dropped.
+
+        The GRAPH scope and the ontology-graph filter confine the match to
+        asserted template restrictions, which is what keeps a broader quality out
+        of the result. The subClassOf* walk with isIRI keeps a restriction stored
+        against a named superclass applicable to its subclasses; dropping it would
+        narrow the endpoint to a class's own rows without any test failing.
+        """
+        captured = {}
+
+        async def capture(query, repository=None):
+            captured["query"] = query
+            return {"results": {"bindings": []}}
+
+        with patch.object(graphdb_client, "query_sparql", new=capture):
+            await graphdb_client.get_mapped_qualities_for_class("http://c/1")
+
+        query = captured["query"]
+        assert "GRAPH ?g" in query
+        assert "?ontology a owl:Ontology" in query
+        assert "rdfs:subClassOf* ?mappedClass" in query
+        assert "FILTER(isIRI(?mappedClass))" in query
+        # the label and unit lookups must stay outside the graph scope, or the
+        # reference-data labels and the entailed units disappear
+        assert query.index("?quality rdfs:label ?label") > query.index("?ontology a owl:Ontology")
+        assert query.index("rdfs:seeAlso ?uom") > query.index("?ontology a owl:Ontology")
+
 
 class TestGetMappedActivitiesForClass:
     """GraphDBClient.get_mapped_activities_for_class"""
@@ -430,6 +459,25 @@ class TestGetMappedActivitiesForClass:
             result = await graphdb_client.get_mapped_activities_for_class("http://c/1")
 
         assert result == []
+
+    @pytest.mark.asyncio
+    async def test_query_reads_only_stored_template_restrictions(self):
+        """Same three parts as the quality query; see that test for why each matters."""
+        captured = {}
+
+        async def capture(query, repository=None):
+            captured["query"] = query
+            return {"results": {"bindings": []}}
+
+        with patch.object(graphdb_client, "query_sparql", new=capture):
+            await graphdb_client.get_mapped_activities_for_class("http://c/1")
+
+        query = captured["query"]
+        assert "GRAPH ?g" in query
+        assert "?ontology a owl:Ontology" in query
+        assert "rdfs:subClassOf* ?mappedClass" in query
+        assert "FILTER(isIRI(?mappedClass))" in query
+        assert query.index("?activity rdfs:label ?label") > query.index("?ontology a owl:Ontology")
 
 
 class TestGetNamedGraphs:
