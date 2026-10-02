@@ -19,7 +19,7 @@ sys.path.insert(0, str(EVALUATION_ROOT))
 from validation.common.evidence import write_csv_evidence
 from validation.common.ro1 import build_registered_cases, load_population, registered_seed_book
 from validation.common.ro1_api import Ro1ApiClient
-from validation.common.ro2 import licensed_properties_with_template
+from validation.common.ro2 import licensed_properties_with_template, restriction_fillers
 from validation.ro2_selection_correctness import batches, should_report_progress
 from validation.seed_test_data import load_fixture_config
 
@@ -265,9 +265,14 @@ def execute(*, class_limit: int | None = None, seed_limit: int | None = None) ->
             if seed_index:
                 _install_seed(client, seed, max_batches=limited_batches)
             template = {case.class_uri: case for case in by_seed[seed]}
+            # Derived once per seed: the installed template contributes the same
+            # restriction nodes to every class measured against it.
+            fillers_present = restriction_fillers(oracle, template)
             planned = []
             for term in classes:
-                qualities, activities = licensed_properties_with_template(oracle, population, term.uri, template)
+                qualities, activities = licensed_properties_with_template(
+                    oracle, population, term.uri, template, fillers_present
+                )
                 case = template[term.uri]
                 if qualities:
                     chosen = sorted(qualities)[0]

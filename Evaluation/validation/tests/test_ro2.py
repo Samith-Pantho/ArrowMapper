@@ -41,7 +41,11 @@ from validation.common.ro2_cost import (
     registered_sequence,
 )
 from validation.ro2_klm_model import determine_verdict
-from validation.ro2_selection_correctness import batches, should_report_progress
+from validation.ro2_selection_correctness import (
+    batches,
+    boundary_control,
+    should_report_progress,
+)
 from validation.ro2_walkthrough_repeated import _class_latency
 
 
@@ -52,6 +56,43 @@ class Ro2OracleTests(unittest.TestCase):
         self.assertEqual([value for batch in result for value in batch], list(range(47)))
         with self.assertRaises(ValueError):
             batches([1], 0)
+
+    def _boundary(self, qualities, activities, payload):
+        term = OntologyTerm("http://example.test/Class", "Class")
+        return boundary_control("largest_decision_set", 1, term,
+                                (set(qualities), set(activities)), payload)
+
+    def test_a_boundary_control_over_an_empty_decision_set_cannot_pass(self) -> None:
+        # The defect this guards against: ranking classes on the pinned source
+        # alone scores every equipment class zero, so both ends of the range
+        # designate an empty set, and an empty expectation against an empty
+        # response passes without the comparison being exercised at all.
+        result = self._boundary(set(), set(), {"qualities": [], "activities": []})
+        self.assertFalse(result["non_empty"])
+        self.assertFalse(result["pass"])
+        self.assertTrue(result["comparison"]["pass"])
+        self.assertEqual(result["decision_set_size"], 0)
+
+    def test_a_boundary_control_passes_on_a_matching_non_empty_set(self) -> None:
+        result = self._boundary(
+            {"http://example.test/Q"},
+            {"http://example.test/A"},
+            {"qualities": [{"quality": "http://example.test/Q"}],
+             "activities": [{"activity": "http://example.test/A"}]},
+        )
+        self.assertTrue(result["non_empty"])
+        self.assertTrue(result["pass"])
+        self.assertEqual(result["decision_set_size"], 2)
+        self.assertEqual(result["name"], "largest_decision_set")
+        self.assertEqual(result["seed"], 1)
+
+    def test_a_boundary_control_fails_when_the_response_disagrees(self) -> None:
+        result = self._boundary(
+            {"http://example.test/Q"}, set(),
+            {"qualities": [{"quality": "http://example.test/Other"}], "activities": []},
+        )
+        self.assertTrue(result["non_empty"])
+        self.assertFalse(result["pass"])
 
     def test_selection_progress_reports_intervals_and_completion(self) -> None:
         self.assertFalse(should_report_progress(99, 2340))

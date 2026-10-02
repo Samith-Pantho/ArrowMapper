@@ -8,6 +8,7 @@ import os
 import statistics
 import sys
 from pathlib import Path
+from typing import Any
 
 EVALUATION_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = EVALUATION_ROOT.parent
@@ -20,7 +21,6 @@ from validation.common.ro1_api import Ro1ApiClient, write_download
 from validation.common.ro2 import (
     compare_offered_classes,
     compare_selection,
-    licensed_properties,
     licensed_properties_with_template,
     offered_classes,
     restriction_fillers,
@@ -29,6 +29,38 @@ from validation.common.ro2 import (
 
 OUTPUT = PACKAGE_ROOT / "outputs" / "ro2" / "selection_correctness.json"
 STUDY_ID = "E-RO2"
+
+
+def boundary_control(
+    name: str,
+    seed: int,
+    term: Any,
+    expected: tuple[set[str], set[str]],
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Record one end of the decision-set range, by name, from an already-fetched response.
+
+    A control over an empty decision set is worth nothing: an empty expectation
+    compared with an empty response passes without the comparison having been
+    exercised at all, which is how a degenerate control reports success. `pass`
+    therefore requires a non-empty decision set as well as agreement, so a
+    ranking that collapses to zero fails loudly instead of passing vacuously.
+    """
+    qualities, activities = expected
+    comparison = compare_selection(qualities, activities, payload)
+    non_empty = bool(qualities or activities)
+    return {
+        "name": name,
+        "seed": seed,
+        "class_uri": term.uri,
+        "class_label": term.label,
+        "quality_count": len(qualities),
+        "activity_count": len(activities),
+        "decision_set_size": len(qualities) + len(activities),
+        "non_empty": non_empty,
+        "pass": comparison["pass"] and non_empty,
+        "comparison": comparison,
+    }
 
 
 def batches(values: list, size: int) -> list[list]:
@@ -114,38 +146,7 @@ def execute(
     failures = 0
     offered_class_results: list[dict] = []
     offered_class_failures = 0
-    source_sets = {
-        term.uri: licensed_properties(oracle, population, term.uri) for term in classes
-    }
-    no_activity_candidates = [
-        term for term in classes if not source_sets[term.uri][1]
-    ]
-    largest_term = max(
-        classes, key=lambda term: sum(len(values) for values in source_sets[term.uri])
-    )
-
-    def source_control(name, term):
-        qualities, activities = source_sets[term.uri]
-        comparison = compare_selection(qualities, activities, engineer.class_mappings(term.uri))
-        return {
-            "name": name,
-            "class_uri": term.uri,
-            "class_label": term.label,
-            "quality_count": len(qualities),
-            "activity_count": len(activities),
-            "decision_set_size": len(qualities) + len(activities),
-            "pass": comparison["pass"],
-            "comparison": comparison,
-        }
-
-    boundary_controls = {
-        "no_licensed_activities": (
-            source_control("no_licensed_activities", no_activity_candidates[0])
-            if no_activity_candidates
-            else {"name": "no_licensed_activities", "pass": False, "reason": "no eligible class"}
-        ),
-        "largest_decision_set": source_control("largest_decision_set", largest_term),
-    }
+    boundary_control_results: list[dict] = []
     for seed_index, seed in enumerate(seeds, 1):
         seed_cases = cases_by_seed[seed]
         seed_batches = batches(seed_cases, template_batch_size)
@@ -195,6 +196,34 @@ def execute(
             )
             for term in classes
         }
+        # Both ends of the decision-set range, named in the evidence so a reader
+        # can check the extremes without scanning every scenario. The ranking
+        # uses the template-aware set the engineer actually sees: the pinned
+        # source asserts no `hasQuality` or `participantIn` restriction on any
+        # equipment class, so ranking on the source alone is uniformly zero and
+        # designates nothing. Ranking per seed is required rather than
+        # convenient, because which class sits at each end depends on that
+        # seed's selections.
+        ranked_by_size = sorted(
+            classes,
+            key=lambda term: (
+                len(expected_by_class[term.uri][0]) + len(expected_by_class[term.uri][1]),
+                term.uri,
+            ),
+        )
+        for control_name, control_term in (
+            ("smallest_decision_set", ranked_by_size[0]),
+            ("largest_decision_set", ranked_by_size[-1]),
+        ):
+            boundary_control_results.append(
+                boundary_control(
+                    control_name,
+                    seed,
+                    control_term,
+                    expected_by_class[control_term.uri],
+                    engineer.class_mappings(control_term.uri),
+                )
+            )
         for term in classes:
             response = engineer.class_mappings(term.uri)
             expected_qualities, expected_activities = expected_by_class[term.uri]
@@ -298,7 +327,9 @@ def execute(
         for item in decision_set_sizes
         for entry in item["with_guidance_by_seed"]
     ]
-    controls_pass = all(item["pass"] for item in boundary_controls.values())
+    controls_pass = bool(boundary_control_results) and all(
+        item["pass"] for item in boundary_control_results
+    )
     offered_classes_pass = bool(offered_class_results) and offered_class_failures == 0
     correctness_pass = (
         failures == 0 and bool(observations) and controls_pass and offered_classes_pass
@@ -352,7 +383,7 @@ def execute(
             "by_seed": offered_class_results,
         },
         "mismatch_control": mismatch_control,
-        "boundary_controls": boundary_controls,
+        "boundary_controls": boundary_control_results,
         "complete": complete,
         "pass": correctness_pass and mismatch_control["detected"],
         # Reported per session, since the two roles renew independently and a

@@ -17,22 +17,22 @@
         "login_count": 1,
         "reauthentication_count": 0,
         "role": "admin",
-        "token_refresh_count": 1,
+        "token_refresh_count": 0,
         "unexpected_401_count": 0
       },
       "engineer": {
         "login_count": 1,
         "reauthentication_count": 0,
         "role": "user",
-        "token_refresh_count": 1,
+        "token_refresh_count": 0,
         "unexpected_401_count": 0
       }
     },
-    "api_token_refresh_count": 2,
+    "api_token_refresh_count": 0,
     "api_unexpected_401_count": 0,
-    "boundary_controls": {
-      "largest_decision_set": {
-        "activity_count": 0,
+    "boundary_controls": [
+      {
+        "activity_count": 2,
         "class_label": "Artefact",
         "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
         "comparison": {
@@ -41,7 +41,7 @@
             "false_positive": 0,
             "precision": 1.0,
             "recall": 1.0,
-            "true_positive": 0
+            "true_positive": 2
           },
           "missing_activities": [],
           "missing_qualities": [],
@@ -51,27 +51,29 @@
             "false_positive": 0,
             "precision": 1.0,
             "recall": 1.0,
-            "true_positive": 0
+            "true_positive": 1
           },
           "unexpected_activities": [],
           "unexpected_qualities": []
         },
-        "decision_set_size": 0,
-        "name": "largest_decision_set",
+        "decision_set_size": 3,
+        "name": "smallest_decision_set",
+        "non_empty": true,
         "pass": true,
-        "quality_count": 0
+        "quality_count": 1,
+        "seed": 2026093001
       },
-      "no_licensed_activities": {
-        "activity_count": 0,
-        "class_label": "Artefact",
-        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
+      {
+        "activity_count": 11,
+        "class_label": "Overhead Crane",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005962",
         "comparison": {
           "activity": {
             "false_negative": 0,
             "false_positive": 0,
             "precision": 1.0,
             "recall": 1.0,
-            "true_positive": 0
+            "true_positive": 11
           },
           "missing_activities": [],
           "missing_qualities": [],
@@ -81,17 +83,595 @@
             "false_positive": 0,
             "precision": 1.0,
             "recall": 1.0,
-            "true_positive": 0
+            "true_positive": 10
           },
           "unexpected_activities": [],
           "unexpected_qualities": []
         },
-        "decision_set_size": 0,
-        "name": "no_licensed_activities",
+        "decision_set_size": 21,
+        "name": "largest_decision_set",
+        "non_empty": true,
         "pass": true,
-        "quality_count": 0
+        "quality_count": 10,
+        "seed": 2026093001
+      },
+      {
+        "activity_count": 3,
+        "class_label": "Artefact",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 3
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 2
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 5,
+        "name": "smallest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 2,
+        "seed": 2026093002
+      },
+      {
+        "activity_count": 9,
+        "class_label": "Electric Motor - Low Voltage - Lv",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005906",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 9
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 11
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 20,
+        "name": "largest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 11,
+        "seed": 2026093002
+      },
+      {
+        "activity_count": 2,
+        "class_label": "Artefact",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 2
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 3
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 5,
+        "name": "smallest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 3,
+        "seed": 2026093003
+      },
+      {
+        "activity_count": 10,
+        "class_label": "Diaphragm Pump",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005896",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 10
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 8
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 18,
+        "name": "largest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 8,
+        "seed": 2026093003
+      },
+      {
+        "activity_count": 3,
+        "class_label": "Artefact",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 3
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 1
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 4,
+        "name": "smallest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 1,
+        "seed": 2026093004
+      },
+      {
+        "activity_count": 10,
+        "class_label": "Coriolis Mass Flow Meter",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005893",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 10
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 11
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 21,
+        "name": "largest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 11,
+        "seed": 2026093004
+      },
+      {
+        "activity_count": 2,
+        "class_label": "Artefact",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 2
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 2
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 4,
+        "name": "smallest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 2,
+        "seed": 2026093005
+      },
+      {
+        "activity_count": 9,
+        "class_label": "Piston Check Valve",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005970",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 9
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 11
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 20,
+        "name": "largest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 11,
+        "seed": 2026093005
+      },
+      {
+        "activity_count": 3,
+        "class_label": "Artefact",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 3
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 5
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 8,
+        "name": "smallest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 5,
+        "seed": 2026093006
+      },
+      {
+        "activity_count": 10,
+        "class_label": "Swing Check Valve",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005995",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 10
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 12
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 22,
+        "name": "largest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 12,
+        "seed": 2026093006
+      },
+      {
+        "activity_count": 3,
+        "class_label": "Artefact",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 3
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 1
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 4,
+        "name": "smallest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 1,
+        "seed": 2026093007
+      },
+      {
+        "activity_count": 10,
+        "class_label": "Diaphragm Pump",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005896",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 10
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 10
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 20,
+        "name": "largest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 10,
+        "seed": 2026093007
+      },
+      {
+        "activity_count": 3,
+        "class_label": "Artefact",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 3
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 2
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 5,
+        "name": "smallest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 2,
+        "seed": 2026093008
+      },
+      {
+        "activity_count": 9,
+        "class_label": "Electric Motor - Low Voltage - Lv",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005906",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 9
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 10
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 19,
+        "name": "largest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 10,
+        "seed": 2026093008
+      },
+      {
+        "activity_count": 2,
+        "class_label": "Artefact",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 2
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 3
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 5,
+        "name": "smallest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 3,
+        "seed": 2026093009
+      },
+      {
+        "activity_count": 10,
+        "class_label": "Overhead Crane",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005962",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 10
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 9
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 19,
+        "name": "largest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 9,
+        "seed": 2026093009
+      },
+      {
+        "activity_count": 4,
+        "class_label": "Artefact",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 4
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 2
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 6,
+        "name": "smallest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 2,
+        "seed": 2026093010
+      },
+      {
+        "activity_count": 12,
+        "class_label": "Electric Motor - High Voltage - Hv",
+        "class_uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005905",
+        "comparison": {
+          "activity": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 12
+          },
+          "missing_activities": [],
+          "missing_qualities": [],
+          "pass": true,
+          "quality": {
+            "false_negative": 0,
+            "false_positive": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "true_positive": 9
+          },
+          "unexpected_activities": [],
+          "unexpected_qualities": []
+        },
+        "decision_set_size": 21,
+        "name": "largest_decision_set",
+        "non_empty": true,
+        "pass": true,
+        "quality_count": 9,
+        "seed": 2026093010
       }
-    },
+    ],
     "class_seed_scenarios_with_no_licensed_activities": 0,
     "classes_with_no_licensed_activities_in_any_seed": 0,
     "complete": true,
@@ -80341,7 +80921,7 @@
     }
   ],
   "provenance": {
-    "created_at_utc": "2026-10-01T21:23:28.596300+00:00",
+    "created_at_utc": "2026-10-02T00:36:08.979031+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.22631-SP0",
       "python": "3.11.15"
