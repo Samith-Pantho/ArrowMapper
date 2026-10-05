@@ -48,12 +48,16 @@ ARROWMAPPER_VALIDATION_BACKEND_PORT, ..._GRAPHDB_PORT, ..._POSTGRES_PORT or
 ..._FRONTEND_PORT to override a computed port. Every parallel stack runs its
 own 4 GB-heap GraphDB, so check the host has memory for all of them.
 
---from STEP resumes a partial run of a single RO (RO1 or RO2 today, the only
-objectives with a declared script order) starting at STEP instead of from the
-beginning, reusing the earlier steps' already-written evidence as-is rather
-than regenerating it. STEP is either a script's basename (e.g.
+--from STEP resumes a partial run of a single RO starting at STEP instead of
+from the beginning, reusing the earlier steps' already-written evidence as-is
+rather than regenerating it. STEP is either a script's basename (e.g.
 ro1_external_tool_checks.py, .py optional) or its 1-based position in that
-RO's order (e.g. 4). Requires --rerun and a single RO argument. Only the
+RO's order (e.g. 4). Requires --rerun and a single RO argument. It works for
+any objective: RO1 and RO2 resume within their declared step order, and an
+objective without one resumes within its filename order, which is the order an
+all-RO run uses anyway. Each resumed script's outputs must be registered in
+clear_ro_outputs.py so the run knows what to clear; an unregistered script is
+refused by name rather than resumed with stale evidence left behind. Only the
 output owned by the resumed steps is cleared; earlier steps' evidence,
 artifacts, and checksums are left untouched. Caveat: nothing checks that
 registered config (seeds.yaml, mutation_operators.yaml, preregistration.yaml,
@@ -112,8 +116,8 @@ case "${1:-}" in
 esac
 
 if [[ -n "$FROM_STEP" ]]; then
-  if [[ "$SELECTED_RO" != "ro1" && "$SELECTED_RO" != "ro2" ]]; then
-    echo "--from requires a single RO1 or RO2 argument (the only objectives with a declared step order)." >&2
+  if [[ -z "$SELECTED_RO" ]]; then
+    echo "--from requires a single RO argument, so there is one step order to resume within." >&2
     exit 2
   fi
   if [[ "$RERUN" != true ]]; then
@@ -166,7 +170,7 @@ export PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}"
 # position) against the named order array and echoes the 1-based index on
 # success. Called once $SELECTED_RO's own order array exists.
 resolve_from_index() {
-  local -n order_ref="$1"
+  local -n order_ref="$1"  # name of an array variable, not its contents
   local want="$2"
   local want_name="${want%.py}.py"
   local index=0
@@ -182,6 +186,11 @@ resolve_from_index() {
 
 STUDIES=()
 RESUME_SCRIPTS=()
+# RO1 and RO2 declare their order because their steps feed each other: RO1's
+# later steps read the first step's manifest and modules, and RO2's cost model
+# reads the walkthrough's CSV. An objective with no such dependency needs no
+# declared array -- `ro_order` falls back to filename order for it, which is
+# what an all-RO run already used, so --from works there on the same terms.
 RO1_ORDER=(
   ro1_builder_workflow.py
   ro1_competency_questions.py
@@ -198,15 +207,45 @@ RO2_ORDER=(
   ro2_klm_model.py
 )
 
+# Echoes one objective's script basenames, in run order, one per line.
+ro_order() {
+  local ro="$1"
+  local declared="${ro^^}_ORDER"
+  if declare -p "$declared" >/dev/null 2>&1; then
+    declare -n declared_ref="$declared"
+    printf '%s\n' "${declared_ref[@]}"
+  else
+    find "$PACKAGE_DIR" -maxdepth 1 -type f -name "${ro}_*.py" -print | sort | sed 's#.*/##'
+  fi
+}
+
+# Appends one objective's scripts from `start` onward, skipping any that are not
+# implemented yet. RESUME_SCRIPTS collects the basenames whose evidence this run
+# owns and must therefore clear; it stays empty unless --from was given, which
+# requires a single selected objective.
+add_studies() {
+  local ro="$1" start="$2"
+  local index=0 name
+  while read -r name; do
+    index=$((index + 1))
+    if (( index >= start )) && [[ -f "$PACKAGE_DIR/$name" ]]; then
+      STUDIES+=("$PACKAGE_DIR/$name")
+      [[ -n "$FROM_STEP" ]] && RESUME_SCRIPTS+=("$name")
+    fi
+  done < <(ro_order "$ro")
+}
+
 FROM_INDEX=1
 if [[ -n "$FROM_STEP" ]]; then
-  order_name="RO1_ORDER"
-  [[ "$SELECTED_RO" == "ro2" ]] && order_name="RO2_ORDER"
-  if ! FROM_INDEX="$(resolve_from_index "$order_name" "$FROM_STEP")"; then
+  mapfile -t SELECTED_ORDER < <(ro_order "$SELECTED_RO")
+  if [[ ${#SELECTED_ORDER[@]} -eq 0 ]]; then
+    echo "No evaluation scripts are implemented for ${SELECTED_RO^^}, so there is nothing to resume." >&2
+    exit 2
+  fi
+  if ! FROM_INDEX="$(resolve_from_index SELECTED_ORDER "$FROM_STEP")"; then
     echo "Unknown --from step '$FROM_STEP' for ${SELECTED_RO^^}. Valid steps:" >&2
-    declare -n order_ref="$order_name"
     index=0
-    for name in "${order_ref[@]}"; do
+    for name in "${SELECTED_ORDER[@]}"; do
       index=$((index + 1))
       echo "  $index: $name" >&2
     done
@@ -214,40 +253,12 @@ if [[ -n "$FROM_STEP" ]]; then
   fi
 fi
 
-if [[ -z "$SELECTED_RO" || "$SELECTED_RO" == "ro1" ]]; then
-  start=1
-  [[ "$SELECTED_RO" == "ro1" ]] && start="$FROM_INDEX"
-  index=0
-  for name in "${RO1_ORDER[@]}"; do
-    index=$((index + 1))
-    if (( index >= start )) && [[ -f "$PACKAGE_DIR/$name" ]]; then
-      STUDIES+=("$PACKAGE_DIR/$name")
-      [[ "$SELECTED_RO" == "ro1" && -n "$FROM_STEP" ]] && RESUME_SCRIPTS+=("$name")
-    fi
+if [[ -n "$SELECTED_RO" ]]; then
+  add_studies "$SELECTED_RO" "$FROM_INDEX"
+else
+  for ro in ro1 ro2 ro3 ro4 ro5; do
+    add_studies "$ro" 1
   done
-fi
-if [[ -z "$SELECTED_RO" || "$SELECTED_RO" == "ro2" ]]; then
-  start=1
-  [[ "$SELECTED_RO" == "ro2" ]] && start="$FROM_INDEX"
-  index=0
-  for name in "${RO2_ORDER[@]}"; do
-    index=$((index + 1))
-    if (( index >= start )) && [[ -f "$PACKAGE_DIR/$name" ]]; then
-      STUDIES+=("$PACKAGE_DIR/$name")
-      [[ "$SELECTED_RO" == "ro2" && -n "$FROM_STEP" ]] && RESUME_SCRIPTS+=("$name")
-    fi
-  done
-fi
-if [[ -z "$SELECTED_RO" ]]; then
-  mapfile -t OTHER_STUDIES < <(
-    find "$PACKAGE_DIR" -maxdepth 1 -type f -name 'ro[3-5]_*.py' -print | sort
-  )
-  STUDIES+=("${OTHER_STUDIES[@]}")
-elif [[ "$SELECTED_RO" != "ro1" && "$SELECTED_RO" != "ro2" ]]; then
-  mapfile -t SELECTED_STUDIES < <(
-    find "$PACKAGE_DIR" -maxdepth 1 -type f -name "${SELECTED_RO}_*.py" -print | sort
-  )
-  STUDIES+=("${SELECTED_STUDIES[@]}")
 fi
 if [[ ${#STUDIES[@]} -eq 0 ]]; then
   if [[ -n "$SELECTED_RO" ]]; then
@@ -261,11 +272,8 @@ fi
 if [[ -n "$SELECTED_RO" ]]; then
   echo "Selected evaluation: ${SELECTED_RO^^} (${#STUDIES[@]} script(s))."
   if [[ -n "$FROM_STEP" ]]; then
-    order_name="RO1_ORDER"
-    [[ "$SELECTED_RO" == "ro2" ]] && order_name="RO2_ORDER"
-    declare -n order_ref="$order_name"
-    reused=("${order_ref[@]:0:$((FROM_INDEX - 1))}")
-    echo "Resuming ${SELECTED_RO^^} from ${RESUME_SCRIPTS[0]} (step ${FROM_INDEX}/${#order_ref[@]}); reusing existing output from: ${reused[*]:-(none)}."
+    reused=("${SELECTED_ORDER[@]:0:$((FROM_INDEX - 1))}")
+    echo "Resuming ${SELECTED_RO^^} from ${RESUME_SCRIPTS[0]} (step ${FROM_INDEX}/${#SELECTED_ORDER[@]}); reusing existing output from: ${reused[*]:-(none)}."
     echo "Clearing stale ${SELECTED_RO^^} evidence for: ${RESUME_SCRIPTS[*]}..."
     "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$SELECTED_RO" --only "${RESUME_SCRIPTS[@]}"
   else

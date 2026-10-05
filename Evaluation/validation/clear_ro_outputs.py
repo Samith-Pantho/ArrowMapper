@@ -175,7 +175,14 @@ def main() -> int:
         if args.only:
             unknown = sorted(name for name in args.only if name not in SCRIPT_OUTPUTS)
             if unknown:
-                raise ValueError(f"unknown script name(s) for --only: {unknown}")
+                raise ValueError(
+                    f"no registered outputs for {unknown}; add an entry to "
+                    f"SCRIPT_OUTPUTS in {Path(__file__).name} naming the evidence "
+                    f"files, tables and artefact directories each script owns. "
+                    f"Resuming without that would leave the step's previous "
+                    f"output on disk, where traceability would read its stale "
+                    f"verdict as current."
+                )
             missing = missing_prerequisites(args.only, ro=args.ro)
             if missing:
                 raise RuntimeError(
