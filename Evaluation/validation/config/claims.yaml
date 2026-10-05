@@ -90,7 +90,7 @@
       "components": ["backend/app/services/validation_service.py", "backend/app/api/routes/validation.py", "frontend-react/src/components/editor/ValidationPanel.jsx"],
       "evaluations": ["E-RO3"],
       "independent_oracle": "Independent RFC 3987/source-file oracle and SHACL differential implementation.",
-      "evidence_files": ["ro3/metrics.json", "ro3/shacl_agreement.csv"],
+      "evidence_files": ["ro3/metrics.json", "ro3/shacl_agreement.csv", "ro3/iri_differential.json", "ro3/coverage_matrix.csv"],
       "verdict": "pending"
     },
     {
@@ -125,11 +125,12 @@
       "test_scale": "At least 100 save attempts for each decision class (pass, warning, error, incomplete, and validation unavailable), distributed across 10 seeds.",
       "rq_clause": "The server checks every submitted mapping against the ontology before persistence and rejects error or incomplete outcomes.",
       "ro": ["RO3", "RO4"],
+      "verdict_owner": ["RO4"],
       "requirements": ["FR15", "FR16", "FR17", "FR18", "FR19", "FR20"],
       "components": ["backend/app/api/routes/documents.py", "backend/app/services/document_service.py", "backend/app/services/validation_service.py"],
       "evaluations": ["E-RO3", "E-RO4"],
       "independent_oracle": "API outcome plus direct inspection of version-scoped PostgreSQL rows after accepted and rejected requests.",
-      "evidence_files": ["ro4/validation_gate.json", "ro4/invariants.csv"],
+      "evidence_files": ["ro3/metrics.json", "ro4/validation_gate.json", "ro4/invariants.csv"],
       "verdict": "pending"
     },
     {

@@ -43,6 +43,18 @@ SCRIPT_OUTPUTS: dict[str, tuple[str, ...]] = {
     "ro2_unit_entailment.py": ("unit_entailment.json",),
     "ro2_walkthrough_repeated.py": ("walkthrough_runs.csv",),
     "ro2_klm_model.py": ("klm_model.csv", "cost_summary.json"),
+    "ro3_validation_effectiveness.py": (
+        "fault_catalogue.json",
+        "observations.csv",
+        "coverage_matrix.csv",
+        "metrics.json",
+        "artifacts/manifests",
+        "artifacts/conditions",
+    ),
+    "ro3_layer_ablation.py": ("ablation.csv",),
+    "ro3_shacl_differential.py": ("shacl_agreement.csv", "artifacts/shapes.ttl"),
+    "ro3_iri_differential.py": ("iri_differential.json",),
+    "ro3_metamorphic_relations.py": ("metamorphic.json",),
 }
 
 # Cross-script read dependencies. A resume that skips a producer script without
@@ -63,6 +75,16 @@ SCRIPT_REQUIRES: dict[str, tuple[str, ...]] = {
     ),
     "ro2_walkthrough_repeated.py": ("artifacts",),
     "ro2_klm_model.py": ("walkthrough_runs.csv",),
+    "ro3_layer_ablation.py": ("observations.csv", "metrics.json"),
+    "ro3_shacl_differential.py": ("observations.csv", "fault_catalogue.json"),
+    "ro3_metamorphic_relations.py": (
+        "observations.csv",
+        "metrics.json",
+        "ablation.csv",
+        "shacl_agreement.csv",
+        "iri_differential.json",
+        "artifacts/conditions",
+    ),
 }
 
 

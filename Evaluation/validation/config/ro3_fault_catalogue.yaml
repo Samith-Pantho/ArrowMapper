@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "decision_table": {
+    "error_layers": ["iri_syntax", "term_existence"],
+    "warning_layers": ["completeness", "applicability"],
+    "precedence": ["error", "incomplete", "warning", "pass"]
+  },
+  "conditions": {
+    "C0": "template only; internal terms absent and unlicensed",
+    "C1": "all internal terms declared and licensed for the matching class/property",
+    "C2": "all internal terms declared but unlicensed",
+    "C3": "a seeded half of internal terms declared and licensed",
+    "C4": "all internal terms declared but licensed for the wrong class/property"
+  },
+  "operators": [
+    {"id":"CMP-NAME","layer":"completeness","rows":["quality","activity"],"fields":["internalName"],"severity":"warning","mutation":"empty"},
+    {"id":"CMP-URI","layer":"completeness","rows":["quality","activity"],"fields":["internalUri"],"severity":"warning","mutation":"empty"},
+    {"id":"CMP-UNIT","layer":"completeness","rows":["quality"],"fields":["internalUnit"],"severity":"warning","mutation":"empty"},
+    {"id":"CMP-DTYPE","layer":"completeness","rows":["quality"],"fields":["dataType"],"severity":"warning","mutation":"empty"},
+    {"id":"CMP-RTYPE","layer":"completeness","rows":["activity"],"fields":["returnType"],"severity":"warning","mutation":"empty"},
+    {"id":"CMP-ROW","layer":"completeness","rows":["quality","activity"],"fields":["row"],"severity":"warning","mutation":"clear_internal_fields"},
+    {"id":"IRI-NOSCHEME","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"relative_reference"},
+    {"id":"IRI-CHAR","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"forbidden_character"},
+    {"id":"IRI-PCT","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"malformed_percent"},
+    {"id":"IRI-SCHEME","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"invalid_scheme"},
+    {"id":"IRI-IPRIVATE-FRAG","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"private_fragment"},
+    {"id":"IRI-PORT","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"nonnumeric_port"},
+    {"id":"IRI-IPV6","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"malformed_ipv6"},
+    {"id":"EXI-INTERNAL","layer":"term_existence","rows":["quality","activity"],"fields":["internalUri"],"severity":"error","mutation":"absent_internal"},
+    {"id":"EXI-PCA","layer":"term_existence","rows":["quality","activity"],"fields":["pcaUri"],"severity":"error","mutation":"absent_pca"},
+    {"id":"EXI-UNIT","layer":"term_existence","rows":["quality"],"fields":["uom"],"severity":"error","mutation":"absent_unit"},
+    {"id":"EXI-NEARMISS","layer":"term_existence","rows":["quality","activity"],"fields":["pcaUri"],"severity":"error","mutation":"iri_near_miss"},
+    {"id":"EXI-CLASS","layer":"term_existence","rows":["section"],"fields":["pcaUri"],"severity":"error","mutation":"absent_class"},
+    {"id":"APP-PCA","layer":"applicability","rows":["quality","activity"],"fields":["pcaUri"],"severity":"warning","mutation":"other_class_term"},
+    {"id":"APP-KIND","layer":"applicability","rows":["quality","activity"],"fields":["pcaUri"],"severity":"warning","mutation":"opposite_kind_term"},
+    {"id":"APP-INTERNAL","layer":"applicability","rows":["quality","activity"],"fields":["internalUri"],"severity":"warning","mutation":"other_class_internal"}
+  ],
+  "positive_controls": [
+    {"id":"PC-NONASCII","silent_layers":["iri_syntax"]},
+    {"id":"PC-IPRIVATE-QUERY","silent_layers":["iri_syntax"]},
+    {"id":"PC-EMPTY-AUTH","silent_layers":["iri_syntax"]},
+    {"id":"PC-URN","silent_layers":["iri_syntax"]},
+    {"id":"PC-IPV6","silent_layers":["iri_syntax"]},
+    {"id":"PC-PCT","silent_layers":["iri_syntax"]},
+    {"id":"PC-UPPER-SCHEME","silent_layers":["iri_syntax"]},
+    {"id":"PC-SENTINEL","silent_layers":["iri_syntax","term_existence"]},
+    {"id":"PC-HTTPS","silent_layers":["term_existence"]},
+    {"id":"PC-SLASH","silent_layers":["term_existence"]},
+    {"id":"PC-INHERITED","silent_layers":["applicability"]},
+    {"id":"PC-DUPLICATE","silent_layers":["completeness","iri_syntax","term_existence","applicability"]}
+  ],
+  "blind_spots": ["SEM-SWAP", "SEM-UNIT", "SEM-DTYPE", "SEM-NAME"],
+  "boundary_controls": ["MALFORMED-CLASS", "NO-CLASS", "EMPTY-SECTIONS", "EMPTY-REQUEST"],
+  "sampling": {
+    "cases_per_cell": 100,
+    "cases_per_seed_per_cell": 10,
+    "document_shapes": [1, 10],
+    "class_stride": 5,
+    "iri_differential_per_level": 10000,
+    "determinism_resends": 100,
+    "shacl_cases_per_cell_condition": 10
+  },
+  "interaction_model": {
+    "tier_b_raw_combinations_excluding_all_none": 1343,
+    "tier_b_valid_combinations": 492,
+    "tier_b_constraint_exclusions": 851,
+    "tier_c_pairwise_rows": 13,
+    "tier_c_required_pairs": 67
+  },
+  "acceptance": {
+    "minimum_detection_rate_per_cell": 0.95,
+    "maximum_clean_false_positive_rate": 0.05,
+    "severity_accuracy": 1.0,
+    "row_localisation_accuracy": 1.0,
+    "field_localisation_accuracy": 1.0
+  }
+}

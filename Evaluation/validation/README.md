@@ -48,6 +48,8 @@ For a development smoke run, start the isolated stack, seed it, and pass a small
 
 The full runner bootstraps the pinned ROBOT/HermiT jar, Python packages, and Playwright Chromium declared in `config/tools.yaml`; it verifies the ROBOT checksum and launches the browser once before starting the study. It enables both the browser smoke and the approved synthetic-module OOPS! submission. Set `ARROWMAPPER_RO1_OOPS=0` to suppress that third-party submission for an offline development run. Set `ARROWMAPPER_VALIDATION_SKIP_TOOL_BOOTSTRAP=1` only when the same tools have already been provisioned and `ARROWMAPPER_ROBOT_JAR` or `ARROWMAPPER_ROBOT_COMMAND` identifies ROBOT. Missing or timed-out external tools are recorded as `incomplete`, never as successful checks.
 
+RO3 runs in the declared order `ro3_validation_effectiveness.py`, `ro3_layer_ablation.py`, `ro3_shacl_differential.py`, `ro3_iri_differential.py`, and `ro3_metamorphic_relations.py`. The first step installs one template-plus-company graph at a time for C0-C4, freezes expected manifests before requests, and writes tuple-level observations. The last step finalises `ro3/metrics.json` only after the ablation and both differentials exist. A final run uses the registered 100 cases per single-fault cell and 10,000 IRI strings per level. For harness development only, `ARROWMAPPER_RO3_CASES_PER_CELL` and `ARROWMAPPER_RO3_IRI_CASES_PER_LEVEL` may shorten the run; shortened evidence remains `pending` and is not citable as the registered study.
+
 ## Phase 5: RO2 guided-selection validation
 
 The implemented RO2 correctness tier is evaluation-only. `ro2_selection_correctness.py` generates and loads one complete 234-class registered template for each of the ten RO2 seeds, then compares every live `class-mappings` response with an independent source-file/OWL 2 RL expectation. Each complete seed template is installed in bounded 20-class transactions so GraphDB can materialise OWL 2 RL entailments within the backend's normal request timeout; all batches are present before any class is measured. The batch size is recorded in the evidence and can be overridden with `ARROWMAPPER_RO2_TEMPLATE_BATCH_SIZE` for diagnosis. This is the production endpoint `OntologySection.jsx` calls when a class is selected, so the study observes the exact quality and activity rows exposed by the guided editor after the administrator-defined template has been stored. It reports the guided decision-set size per class and seed beside the unguided 144-quality/42-activity catalogue. `ro2_unit_entailment.py` compares direct PCA unit assertions, independently entailed `rdfs:seeAlso` values, and the live API for every quality covered by the registered templates. It also creates a separate `empty`-ruleset validation repository and records the expected disappearance of subproperty-dependent unit relations. Both files use the registered umbrella study identifier `E-RO2`; the evidence filename distinguishes the sub-study.
@@ -57,3 +59,79 @@ For a smoke run after starting and seeding the isolated stack, use `--class-limi
 GraphDB receives a 4 GB maximum Java heap by default because the exhaustive round trip repeatedly evaluates distinct bindings over the reasoned repository. Override it with `ARROWMAPPER_VALIDATION_GRAPHDB_MAX_HEAP` if the Docker host requires a different allocation. The API client renews the validation administrator token shortly before expiry and retries one unexpected HTTP 401 response after logging in again.
 
 The principal evidence files are written under `outputs/ro1/`. Generated modules and tool outputs are retained below `outputs/ro1/artifacts/` and are never substituted for application output.
+
+
+# Validation external-tool code map
+
+This map identifies the evaluation-owned code used to run and interpret ROBOT, HermiT, OOPS!, pySHACL, and the browser check. None of these paths changes the production backend or frontend.
+
+## Entry points and configuration
+
+| File | Function or section | Responsibility |
+|---|---|---|
+| `Evaluation/run_validations.sh` | `usage`; runner body; `stop_validation_stack` | Accepts an optional `RO1`--`RO5` selector, verifies inputs, selects studies before startup, bootstraps RO1 tools when applicable, starts the isolated stack, seeds users, runs only the selected RO (or all ROs), and stops the stack. |
+| `Evaluation/validation/clear_ro_outputs.py` | `clear_ro_output`, `main` | For a selected RO only, validates the exact `outputs/ro1`--`outputs/ro5` boundary and removes its stale generated evidence while preserving `.gitkeep`. |
+| `Evaluation/validation/config/tools.yaml` | `robot`, `python_packages`, `python_package_artifacts`, `browser` | Pins the ROBOT version/download/checksum, Python package versions, the pySHACL wheel checksum, and Playwright browser. |
+| `Evaluation/validation/bootstrap_tools.py` | `ensure_packages` | Installs or verifies the exact evaluation Python package versions and verifies registered distribution hashes before installation. |
+| same | `ensure_robot` | Downloads the pinned ROBOT jar when absent, verifies SHA-256, requires Java, and checks the ROBOT version. |
+| same | `ensure_browser` | Installs Chromium and proves it launches headlessly. |
+| same | `main` | Writes `outputs/supporting/toolchain.json` and returns the verified ROBOT jar path to the runner. |
+| `Evaluation/validation/ro1_external_tool_checks.py` | `_sample_by_seed` | Selects one registered generated output per seed for expensive external checks. |
+| same | `execute` | Coordinates the ROBOT baseline, HermiT result inspection, mutation controls, OOPS scan, metrics, and evidence. |
+| same | `main` | Implements the `--sample-limit` smoke-run interface. |
+
+## ROBOT
+
+| File | Function | Responsibility |
+|---|---|---|
+| `Evaluation/validation/common/ro1_tools.py` | `robot_command` | Resolves the pinned jar or configured ROBOT executable. |
+| same | `run_command` | Runs a tool with captured command, exit code, output, elapsed time, and timeout status. |
+| same | `tool_version`, `tool_provenance` | Records ROBOT, Java, jar hash, and command-file provenance. |
+| same | `materialize_offline_inputs` | Produces recorded import-free copies of the pinned PCA/IDO files, preventing mutable network imports. |
+| same | `run_robot_pipeline` | Runs `merge`, HermiT-backed `reason`, SPARQL `verify`, `report`, and `convert` in sequence and retains every output. |
+| same | `compare_robot_conversion` | Reparses ROBOT's RDF/XML output and compares the logical RDF graph after excluding OWLAPI-added declarations and ontology headers. |
+| same | `run_robot_verify` | Runs the registered SPARQL rules against copied mutation files. A non-zero ROBOT result means the expected violation was detected. |
+| same | `mutate_turtle` | Creates wrong-property, missing-filler-category, and unsatisfiable-class positive controls without changing production output. |
+
+The SPARQL rules are `rules/ro1_invalid_property.rq`, `rules/ro1_missing_filler.rq`, and `rules/ro1_nonblank_restriction.rq`.
+
+## HermiT
+
+HermiT is supplied by and invoked through the pinned ROBOT jar.
+
+| File | Function | Responsibility |
+|---|---|---|
+| `Evaluation/validation/common/ro1_tools.py` | `run_robot_pipeline` | Runs the baseline `robot reason --reasoner hermit` step after the offline merge. |
+| same | `run_hermit_reasoning` | Merges a copied contradiction mutation with the offline pinned inputs and runs HermiT as a positive control. |
+| same | `inspect_reasoned_graph` | Checks expected restriction entailment and enumerates named classes equivalent or subordinate to `owl:Nothing`. |
+| `Evaluation/validation/ro1_conformance_reasoning.py` | `execute` | Combines exhaustive structural evidence with the sampled HermiT evidence for the bounded conformance verdict. |
+
+## OOPS!
+
+| File | Function | Responsibility |
+|---|---|---|
+| `Evaluation/validation/common/ro1_tools.py` | `scan_oops` | Parses the preserved Turtle, serialises the same RDF graph as RDF/XML for the OOPS XML protocol, submits it over HTTPS, rejects HTTP/invalid-XML/service-error responses, extracts pitfall codes, and hashes the raw response. |
+| `Evaluation/validation/ro1_external_tool_checks.py` | `execute` | Calls `scan_oops` once per sampled seed and reports `oops_complete` separately as diagnostic evidence. |
+
+OOPS findings are diagnostic. The full runner enables the approved synthetic-module submission; set `ARROWMAPPER_RO1_OOPS=0` for an offline run.
+
+## Browser
+
+| File | Function | Responsibility |
+|---|---|---|
+| `Evaluation/validation/ro1_builder_workflow.py` | `run_browser_smoke` | Logs in as the fixture administrator, selects a class/quality/activity, saves the mapping, runs the Generate Ontology dialog through its `Process` action, and retains a screenshot. |
+| `Evaluation/validation/bootstrap_tools.py` | `ensure_browser` | Proves the pinned Playwright Chromium executable launches before the evaluation begins. |
+
+## SHACL
+
+| File | Function | Responsibility |
+|---|---|---|
+| `Evaluation/validation/common/ro3_shacl.py` | `generated_shapes`, `write_shapes` | Generates the RO3 shapes from the registered catalogue and records their SHA-256. |
+| same | `render_document`, `validate_document_shacl` | Renders a validation request as RDF and executes the pinned pySHACL engine, preserving result tuples and engine failures. |
+| `Evaluation/validation/ro3_shacl_differential.py` | `execute` | Runs all clean documents and the registered per-cell sample through SHACL and classifies every disagreement. |
+
+## Tests and evidence
+
+Focused tests are in `Evaluation/validation/tests/test_ro1.py`, especially `Ro1MutationTests`, `Ro1GuardTests.test_authenticated_request_relogs_once_after_401`, and `Ro1GuardTests.test_graphdb_retries_a_transient_server_error`.
+
+The combined external result is `Evaluation/validation/outputs/ro1/external_tools.json`. Tool artifacts are retained under `Evaluation/validation/outputs/ro1/artifacts/external_tools/`, and the installed-tool record is `Evaluation/validation/outputs/supporting/toolchain.json`.

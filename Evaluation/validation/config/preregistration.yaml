@@ -542,7 +542,8 @@
       "claim_ids": [
         "C-RQ-VALIDATE",
         "C-RQ-SEVERITY",
-        "C-RO3-LAYERS"
+        "C-RO3-LAYERS",
+        "C-RQ-SAVE-GATE"
       ],
       "ro": "RO3",
       "population_or_sampling_rule": "At least 100 generated cases per registered operator, stratum, and company-ontology condition cell. Run every cell under C0-C4, using the isolated evaluation database and GraphDB. Prefer all 234 equipment classes where runtime permits.",
@@ -553,11 +554,22 @@
         "C3": "Partial company ontology: a seeded subset of referenced internal terms and restrictions is present and the remainder is absent.",
         "C4": "Conflicting company ontology: referenced internal terms exist but are restricted to the wrong equipment class or property category."
       },
+      "frozen_decisions": {
+        "D1": "Detection is judged per operator x row-type x document-shape x condition cell at 0.95, with Wilson intervals reported.",
+        "D2": "A malformed section class IRI is a boundary diagnostic; a well-formed absent class remains in scope as EXI-CLASS.",
+        "D3": "Mention as RDF subject or object, with http/https and trailing-slash variants, decides term existence; declaration is reported separately.",
+        "D4": "SHACL is independent for layers 1-2 and checks constraint logic over oracle-materialised facts for layers 3-4.",
+        "D5": "A fault adding no condition-specific expected tuple is neutral and excluded from the detection denominator.",
+        "D6": "Layer interactions are exhaustive over the constrained four-factor model; shape parameters use a checked pairwise covering array.",
+        "D7": "RO3 has a declared runner order and --from support; pySHACL 0.25.0 is pinned with its wheel checksum while rdflib remains 6.3.2.",
+        "D8": "The oracle enforces the absolute RFC 3987 IRI production, not IRI-reference."
+      },
       "inputs": [
         {
           "name": "Seeded fault catalogue",
-          "version": "to be frozen before final run",
-          "path": "Evaluation/validation/config/preregistration.yaml"
+          "version": "1",
+          "path": "Evaluation/validation/config/ro3_fault_catalogue.yaml",
+          "sha256": "c6e54c6c9ca906f9e8eeac461c4b507cfcb48cfbe54baa33e455145c3a7291c1"
         }
       ],
       "independent_oracle": "Independent source-file/RFC 3987 oracle and a SHACL implementation over an RDF rendering of each generated document.",
@@ -573,7 +585,7 @@
         "coverage matrix"
       ],
       "acceptance_criteria": [
-        "in-scope detection rate >= 0.95",
+        "in-scope detection rate >= 0.95 in every operator x row-type x document-shape x condition cell",
         "condition-specific false-positive rate <= 0.05 against the independent expected result for C0-C4",
         "severity accuracy = 1.0 for registered operators",
         "row/field localisation accuracy = 1.0 for localisable defects",
@@ -590,7 +602,10 @@
         "ro3/observations.csv",
         "ro3/metrics.json",
         "ro3/ablation.csv",
-        "ro3/shacl_agreement.csv"
+        "ro3/shacl_agreement.csv",
+        "ro3/coverage_matrix.csv",
+        "ro3/iri_differential.json",
+        "ro3/metamorphic.json"
       ],
       "planned_figures_and_tables": [
         "Fault-operator and stratum coverage matrix",
@@ -601,7 +616,8 @@
       ],
       "known_exclusions": [
         "Field defect prevalence",
-        "Semantic equivalence between an internal company property and a PCA term"
+        "Semantic equivalence between an internal company property and a PCA term",
+        "The registered fault model is not an estimate of the distribution of errors made by engineers in the field"
       ]
     },
     {

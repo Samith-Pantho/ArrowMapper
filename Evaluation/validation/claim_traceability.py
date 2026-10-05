@@ -129,6 +129,12 @@ def validate_configs(
             errors.append(f"{claim_id} references unknown studies: {sorted(unknown_studies)}")
         if claim["verdict"] not in ALLOWED_VERDICTS:
             errors.append(f"{claim_id} has unsupported verdict {claim['verdict']!r}")
+        verdict_owner = claim.get("verdict_owner")
+        if verdict_owner is not None:
+            if not isinstance(verdict_owner, list) or not verdict_owner:
+                errors.append(f"{claim_id} verdict_owner must be a non-empty list")
+            elif not set(verdict_owner).issubset(set(claim["ro"])):
+                errors.append(f"{claim_id} verdict_owner must be a subset of ro")
         if not isinstance(claim["rq_clause_ids"], list):
             errors.append(f"{claim_id} rq_clause_ids must be a list")
         if not claim["independent_oracle"].strip():
@@ -311,7 +317,13 @@ def scope_rows(rows: list[dict[str, Any]], scope: list[str] | None) -> list[dict
     if not scope:
         return rows
     wanted = {value.upper() for value in scope}
-    return [row for row in rows if wanted & {str(value).upper() for value in row["ro"]}]
+    return [
+        row for row in rows
+        if wanted & {
+            str(value).upper()
+            for value in row.get("verdict_owner", row["ro"])
+        }
+    ]
 
 
 def strict_failures(rows: list[dict[str, Any]]) -> dict[str, int]:
@@ -353,6 +365,7 @@ def build_report(
                 "test_scale": claim["test_scale"],
                 "rq_clause": claim["rq_clause"],
                 "ro": claim["ro"],
+                "verdict_owner": claim.get("verdict_owner", claim["ro"]),
                 "requirements": claim["requirements"],
                 "components": claim["components"],
                 "evaluations": claim["evaluations"],

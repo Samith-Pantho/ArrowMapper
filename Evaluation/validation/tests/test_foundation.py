@@ -479,6 +479,13 @@ class TraceabilityTests(unittest.TestCase):
         self.assertEqual(metrics["unresolved_claims"], metrics["claim_count"])
         self.assertEqual(metrics["claims_with_complete_evidence"], 0)
 
+    def test_strict_scope_respects_shared_claim_verdict_ownership(self) -> None:
+        with workspace("traceability-shared-owner") as root:
+            ro3 = build_report(self.claims, root, ["RO3"])
+            ro4 = build_report(self.claims, root, ["RO4"])
+        self.assertNotIn("C-RQ-SAVE-GATE", ro3["strict_scope"]["scoped_claim_ids"])
+        self.assertIn("C-RQ-SAVE-GATE", ro4["strict_scope"]["scoped_claim_ids"])
+
 
 if __name__ == "__main__":
     unittest.main()

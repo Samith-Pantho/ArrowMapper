@@ -53,7 +53,7 @@ from the beginning, reusing the earlier steps' already-written evidence as-is
 rather than regenerating it. STEP is either a script's basename (e.g.
 ro1_external_tool_checks.py, .py optional) or its 1-based position in that
 RO's order (e.g. 4). Requires --rerun and a single RO argument. It works for
-any objective: RO1 and RO2 resume within their declared step order, and an
+any objective: RO1, RO2, and RO3 resume within their declared step order, and an
 objective without one resumes within its filename order, which is the order an
 all-RO run uses anyway. Each resumed script's outputs must be registered in
 clear_ro_outputs.py so the run knows what to clear; an unregistered script is
@@ -186,9 +186,10 @@ resolve_from_index() {
 
 STUDIES=()
 RESUME_SCRIPTS=()
-# RO1 and RO2 declare their order because their steps feed each other: RO1's
+# RO1, RO2, and RO3 declare their order because their steps feed each other: RO1's
 # later steps read the first step's manifest and modules, and RO2's cost model
-# reads the walkthrough's CSV. An objective with no such dependency needs no
+# reads the walkthrough's CSV, and RO3's differentials and ablation read the
+# primary tuple-level observations. An objective with no such dependency needs no
 # declared array -- `ro_order` falls back to filename order for it, which is
 # what an all-RO run already used, so --from works there on the same terms.
 RO1_ORDER=(
@@ -206,6 +207,26 @@ RO2_ORDER=(
   ro2_walkthrough_repeated.py
   ro2_klm_model.py
 )
+RO3_ORDER=(
+  ro3_validation_effectiveness.py
+  ro3_layer_ablation.py
+  ro3_shacl_differential.py
+  ro3_iri_differential.py
+  ro3_metamorphic_relations.py
+)
+
+# Declared orders are dependency contracts. A misspelled or missing step must
+# fail before evidence is cleared; silently skipping it could leave a plausible
+# but incomplete objective result.
+for declared_ro in RO1 RO2 RO3; do
+  declare -n declared_order="${declared_ro}_ORDER"
+  for declared_script in "${declared_order[@]}"; do
+    if [[ ! -f "$PACKAGE_DIR/$declared_script" ]]; then
+      echo "$declared_ro declares missing study script: $declared_script" >&2
+      exit 2
+    fi
+  done
+done
 
 # Echoes one objective's script basenames, in run order, one per line.
 ro_order() {

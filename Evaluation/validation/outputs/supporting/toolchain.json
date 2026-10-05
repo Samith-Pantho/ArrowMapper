@@ -1,15 +1,23 @@
 {
   "schema_version": 1,
-  "recorded_at_utc": "2026-10-02T09:24:41.228026+00:00",
+  "recorded_at_utc": "2026-10-05T17:04:48.164802+00:00",
   "python": {
     "executable": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\.venv\\Scripts\\python.exe",
     "version": "3.11.15 (main, Mar  3 2026, 14:55:34) [MSC v.1944 64 bit (AMD64)]"
   },
   "packages": {
     "playwright": "1.61.0",
+    "pyshacl": "0.25.0",
     "psycopg2-binary": "2.9.9",
     "rdflib": "6.3.2",
     "requests": "2.34.2"
+  },
+  "package_artifacts": {
+    "pyshacl": {
+      "filename": "pyshacl-0.25.0-py3-none-any.whl",
+      "sha256": "716b65397486b1a306efefd018d772d3c112a3828ea4e1be27aae16aee524243",
+      "source": "PyPI wheel"
+    }
   },
   "robot": {
     "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\.tools\\robot-1.9.10.jar",
@@ -45,6 +53,7 @@
   "environment": {
     "ARROWMAPPER_ROBOT_JAR": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\.tools\\robot-1.9.10.jar",
     "ARROWMAPPER_RO1_BROWSER": "1",
-    "ARROWMAPPER_RO1_OOPS": "1"
+    "ARROWMAPPER_RO1_OOPS": "1",
+    "ARROWMAPPER_RO3_SHACL_ENGINE": "pyshacl==0.25.0"
   }
 }

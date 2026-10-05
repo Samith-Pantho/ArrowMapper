@@ -11,9 +11,17 @@
   },
   "python_packages": {
     "playwright": "1.61.0",
+    "pyshacl": "0.25.0",
     "psycopg2-binary": "2.9.9",
     "rdflib": "6.3.2",
     "requests": "2.34.2"
+  },
+  "python_package_artifacts": {
+    "pyshacl": {
+      "filename": "pyshacl-0.25.0-py3-none-any.whl",
+      "sha256": "716b65397486b1a306efefd018d772d3c112a3828ea4e1be27aae16aee524243",
+      "source": "PyPI wheel"
+    }
   },
   "browser": "chromium",
   "robot_commands": {

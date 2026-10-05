@@ -53,7 +53,10 @@ def ensure_pip() -> None:
         run([sys.executable, "-m", "ensurepip", "--upgrade"], timeout=300)
 
 
-def ensure_packages(packages: dict[str, str]) -> dict[str, str]:
+def ensure_packages(
+    packages: dict[str, str], artifacts: dict[str, dict[str, str]] | None = None
+) -> dict[str, str]:
+    artifacts = artifacts or {}
     missing = []
     for name, expected in packages.items():
         try:
@@ -64,6 +67,33 @@ def ensure_packages(packages: dict[str, str]) -> dict[str, str]:
             missing.append(f"{name}=={expected}")
     if missing:
         ensure_pip()
+        for requirement in tuple(missing):
+            name = requirement.split("==", 1)[0]
+            artifact = artifacts.get(name)
+            if not artifact:
+                continue
+            with tempfile.TemporaryDirectory() as directory:
+                run(
+                    [sys.executable, "-m", "pip", "download", "--no-deps", "--only-binary=:all:",
+                     "--dest", directory, requirement],
+                    timeout=900,
+                )
+                downloaded = Path(directory) / artifact["filename"]
+                if not downloaded.is_file():
+                    raise RuntimeError(
+                        f"pinned artifact for {name} was not downloaded as {artifact['filename']}"
+                    )
+                actual_hash = file_sha256(downloaded)
+                if actual_hash != artifact["sha256"].lower():
+                    raise RuntimeError(
+                        f"{name} artifact checksum mismatch: expected {artifact['sha256']}, "
+                        f"received {actual_hash}"
+                    )
+                run([sys.executable, "-m", "pip", "install", str(downloaded)], timeout=900)
+            missing.remove(requirement)
+        # Packages without a registered distribution artifact retain the
+        # project's existing exact-version installation behaviour.
+    if missing:
         run([sys.executable, "-m", "pip", "install", *missing], timeout=900)
     return {name: importlib.metadata.version(name) for name in packages}
 
@@ -110,7 +140,9 @@ def ensure_browser(browser: str) -> dict[str, object]:
 
 def main() -> int:
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    packages = ensure_packages(config["python_packages"])
+    packages = ensure_packages(
+        config["python_packages"], config.get("python_package_artifacts")
+    )
     robot_path, robot = ensure_robot(config["robot"])
     browser = ensure_browser(config["browser"])
     evidence = {
@@ -118,12 +150,14 @@ def main() -> int:
         "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
         "python": {"executable": sys.executable, "version": sys.version},
         "packages": packages,
+        "package_artifacts": config.get("python_package_artifacts", {}),
         "robot": robot,
         "browser": browser,
         "environment": {
             "ARROWMAPPER_ROBOT_JAR": str(robot_path),
             "ARROWMAPPER_RO1_BROWSER": "1",
             "ARROWMAPPER_RO1_OOPS": "1",
+            "ARROWMAPPER_RO3_SHACL_ENGINE": f"pyshacl=={packages['pyshacl']}",
         },
     }
     EVIDENCE_PATH.parent.mkdir(parents=True, exist_ok=True)
