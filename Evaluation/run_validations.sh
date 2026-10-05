@@ -254,6 +254,7 @@ add_studies() {
       [[ -n "$FROM_STEP" ]] && RESUME_SCRIPTS+=("$name")
     fi
   done < <(ro_order "$ro")
+  return 0
 }
 
 FROM_INDEX=1
