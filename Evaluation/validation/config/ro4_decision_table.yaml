@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {"class": "pass", "payload": "pass", "outage": false, "overall_status": "pass", "http": 200, "persists": true, "validation_status": "pass", "audit": "DOCUMENT_UPDATE|success"},
+    {"class": "warning", "payload": "warning", "outage": false, "overall_status": "warning", "http": 200, "persists": true, "validation_status": "warning", "audit": "DOCUMENT_UPDATE|success"},
+    {"class": "error", "payload": "error", "outage": false, "overall_status": "error", "http": 422, "persists": false, "validation_status": null, "audit": "DOCUMENT_SAVE_REJECTED|error"},
+    {"class": "incomplete", "payload": "pass", "outage": true, "overall_status": "incomplete", "http": 503, "persists": false, "validation_status": null, "audit": "DOCUMENT_SAVE_REJECTED|error"},
+    {"class": "unavailable_mid_sequence", "payload": "pass", "outage": true, "overall_status": "incomplete", "http": 503, "persists": false, "validation_status": null, "audit": "DOCUMENT_SAVE_REJECTED|error", "next_save_after_restart": 200}
+  ],
+  "controls": [
+    {"id": "forged_verdict", "http": 422, "persists": false, "audit": "DOCUMENT_SAVE_REJECTED|error", "note": "Failing content is sent beside an overall_status key, a validation block and per-row status 'valid' fields; the gate must still refuse."},
+    {"id": "malformed_payload", "http": 400, "persists": false, "audit": null, "note": "A payload that fails request coercion returns 400 and writes no audit row at all."},
+    {"id": "empty_sections", "http": 200, "persists": true, "ontology_rows": 0, "note": "Registered consequence of fact 10: an empty section list validates as pass and commits a version with no ontology rows."},
+    {"id": "legacy_shape", "http": 200, "persists": true, "ontology_rows": 0, "note": "Registered consequence of fact 10: a section that carries only pcaUri validates as pass and commits a version with no ontology rows."}
+  ]
+}

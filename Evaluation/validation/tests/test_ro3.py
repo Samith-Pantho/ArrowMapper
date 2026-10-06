@@ -14,6 +14,7 @@ EVALUATION_ROOT = PACKAGE_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
 from validation.common.ro1 import OntologyPopulation, OntologyTerm, TemplateCase
+from validation.common.ro1_tools import RO1_MALFORMED_IRI
 from validation.common.ro3 import (
     CONDITIONS,
     Ro3Error,
@@ -32,9 +33,16 @@ from validation.common.ro3 import (
 )
 from validation.common.ro3_oracle import OracleContext, evaluate_document, is_rfc3987_iri
 from validation.common.ro3_shacl import generated_shapes, validate_document_shacl
+from validation.ro3_validation_effectiveness import (
+    RO3_GRAPHDB_OPERATION_TIMEOUT,
+    _clear_condition_graph,
+    _load_condition_graph,
+    condition_graph_batches,
+)
 
 
 CATALOGUE_PATH = PACKAGE_ROOT / "config" / "ro3_fault_catalogue.yaml"
+IRI_CORPUS_PATH = PACKAGE_ROOT / "tests" / "fixtures" / "ro3_iri_oracle_corpus.json"
 
 
 class _Oracle:
@@ -87,25 +95,19 @@ class Ro3CatalogueTests(unittest.TestCase):
 
 
 class Ro3IriOracleTests(unittest.TestCase):
-    def test_registered_valid_controls(self) -> None:
-        for value in (
-            "https://example.test/mått",
-            "https://example.test/path?q=\ue000",
-            "file:///tmp/value",
-            "urn:example:value",
-            "https://[2001:db8::1]/value",
-            "https://example.test/a%20b",
-            "HTTP://example.test/value",
-        ):
-            self.assertTrue(is_rfc3987_iri(value), value)
-
-    def test_registered_invalid_operators(self) -> None:
-        for value in (
-            "relative/path", "https://example.test/a b", "https://example.test/%G1",
-            "1http://example.test/x", "https://example.test/x#\ue000",
-            "https://example.test:nope/x", "https://[2001:db8:::1]/x",
-        ):
-            self.assertFalse(is_rfc3987_iri(value), value)
+    def test_rfc_production_and_ro1_mutation_corpus(self) -> None:
+        corpus = json.loads(IRI_CORPUS_PATH.read_text(encoding="utf-8"))
+        cases = corpus["cases"]
+        self.assertEqual(corpus["schema_version"], 1)
+        self.assertGreaterEqual(len(cases), 30)
+        self.assertEqual(len({case["id"] for case in cases}), len(cases))
+        self.assertTrue(all(case["production"] for case in cases))
+        self.assertIn(RO1_MALFORMED_IRI, {case["value"] for case in cases})
+        self.assertTrue(any("RFC 3987" in source for source in corpus["sources"]))
+        self.assertTrue(any("RO1" in source for source in corpus["sources"]))
+        for case in cases:
+            with self.subTest(case=case["id"], production=case["production"]):
+                self.assertEqual(is_rfc3987_iri(case["value"]), case["valid"])
 
 
 class Ro3OracleTests(unittest.TestCase):
@@ -190,6 +192,182 @@ class Ro3RegistrationTests(unittest.TestCase):
             "ro3/coverage_matrix.csv", "ro3/iri_differential.json", "ro3/metamorphic.json"
         }.issubset(study["planned_outputs"]))
         self.assertIn("C-RQ-SAVE-GATE", study["claim_ids"])
+
+
+class Ro3GraphLoadTests(unittest.TestCase):
+    def test_condition_graph_uses_direct_graphdb_upload_with_extended_timeout(self) -> None:
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        response = SimpleNamespace(status_code=204, text="")
+        session = Mock()
+        session.post.return_value = response
+        client = SimpleNamespace(
+            graphdb_url="http://localhost:7330",
+            repository="pca_rdl_validation_test",
+            timeout=60.0,
+            session=session,
+        )
+
+        graph = Graph()
+        graph.add((URIRef("urn:ex:s"), URIRef("urn:ex:p"), URIRef("urn:ex:o")))
+        sent = _load_condition_graph(
+            client, graph, "urn:arrowmapper:validation:ro3:101:C0", batch_size=500
+        )
+
+        self.assertEqual(sent, 1)
+        kwargs = session.post.call_args.kwargs
+        self.assertEqual(
+            session.post.call_args.args[0],
+            "http://localhost:7330/repositories/pca_rdl_validation_test/statements",
+        )
+        self.assertEqual(kwargs["params"], {"context": "<urn:arrowmapper:validation:ro3:101:C0>"})
+        self.assertEqual(kwargs["headers"], {"Content-Type": "text/turtle"})
+        self.assertEqual(kwargs["timeout"], RO3_GRAPHDB_OPERATION_TIMEOUT)
+
+    def test_a_large_condition_graph_is_loaded_in_several_requests(self) -> None:
+        """One request per batch, so no single request waits on the whole graph."""
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        session = Mock()
+        session.post.return_value = SimpleNamespace(status_code=204, text="")
+        client = SimpleNamespace(
+            graphdb_url="http://localhost:7330",
+            repository="pca_rdl_validation_test",
+            timeout=60.0,
+            session=session,
+        )
+
+        graph = Graph()
+        for index in range(40):
+            graph.add((URIRef(f"urn:ex:s{index}"), URIRef("urn:ex:p"), URIRef("urn:ex:o")))
+        sent = _load_condition_graph(
+            client, graph, "urn:arrowmapper:validation:ro3:101:C0", batch_size=10
+        )
+
+        self.assertEqual(sent, 4)
+        self.assertEqual(session.post.call_count, 4)
+        for call in session.post.call_args_list:
+            self.assertEqual(
+                call.kwargs["params"], {"context": "<urn:arrowmapper:validation:ro3:101:C0>"}
+            )
+
+    def test_condition_graph_cleanup_uses_the_retrying_drop_for_ro3_graphs(self) -> None:
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        dropped = []
+        session = Mock()
+        client = SimpleNamespace(session=session, drop_graph=dropped.append)
+        graph_name = "urn:arrowmapper:validation:ro3:101:C0"
+
+        _clear_condition_graph(client, graph_name)
+
+        # The removal goes through the client's own drop, which retries a timeout
+        # or a 5xx and carries the long removal budget, instead of a bare POST.
+        self.assertEqual(dropped, [graph_name])
+        session.post.assert_not_called()
+
+    def test_condition_graph_cleanup_refuses_non_ro3_graphs(self) -> None:
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        dropped = []
+        client = SimpleNamespace(session=Mock(), drop_graph=dropped.append)
+        with self.assertRaisesRegex(RuntimeError, "non-RO3 validation graph"):
+            _clear_condition_graph(client, "http://example.test/core")
+        self.assertEqual(dropped, [])
+        client.session.post.assert_not_called()
+
+
+class Ro3ConditionBatchTests(unittest.TestCase):
+    """A batch boundary must never fall inside a blank-node closure.
+
+    Each batch is sent as its own Turtle document, so blank node labels are not
+    shared between batches. Splitting a restriction across two batches would
+    load two unrelated blank nodes, and the condition graph would be silently
+    wrong -- the load would succeed and the validation results would be measured
+    against a graph nobody intended. These tests reassemble the batches the way
+    the server does, by parsing each one separately, and compare the complete
+    restrictions rather than the triple count.
+    """
+
+    LIS = "http://rds.posccaesar.org/ontology/lis14/rdl/"
+    PCA = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_"
+
+    def _graph(self, classes: int = 40, per_class: int = 3) -> Graph:
+        from rdflib import BNode, Literal
+        from rdflib.namespace import OWL
+
+        graph = Graph()
+        for index in range(classes):
+            class_uri = URIRef(f"{self.PCA}{100001000 + index}")
+            for offset in range(per_class):
+                restriction = BNode()
+                graph.add((class_uri, RDFS.subClassOf, restriction))
+                graph.add((restriction, RDF.type, OWL.Restriction))
+                graph.add((
+                    restriction,
+                    OWL.onProperty,
+                    URIRef(self.LIS + ("hasQuality" if offset % 2 else "participantIn")),
+                ))
+                graph.add((restriction, OWL.someValuesFrom, URIRef(f"{self.PCA}{100003800 + offset}")))
+            graph.add((class_uri, RDFS.label, Literal(f"Class {index}")))
+        return graph
+
+    @staticmethod
+    def _restrictions(graph: Graph) -> list[tuple[str, str, str]]:
+        from rdflib.namespace import OWL
+
+        found = []
+        for class_uri, _, restriction in graph.triples((None, RDFS.subClassOf, None)):
+            if (restriction, RDF.type, OWL.Restriction) not in graph:
+                continue
+            for prop in graph.objects(restriction, OWL.onProperty):
+                for filler in graph.objects(restriction, OWL.someValuesFrom):
+                    found.append((str(class_uri), str(prop), str(filler)))
+        return sorted(found)
+
+    def _reassemble(self, batches: list[Graph]) -> Graph:
+        rebuilt = Graph()
+        for batch in batches:
+            rebuilt.parse(data=batch.serialize(format="turtle"), format="turtle")
+        return rebuilt
+
+    def test_every_restriction_survives_each_batch_size(self) -> None:
+        graph = self._graph()
+        expected = self._restrictions(graph)
+        self.assertTrue(expected)
+        for size in (500, 100, 25, 7, 1):
+            with self.subTest(size=size):
+                batches = condition_graph_batches(graph, size)
+                rebuilt = self._reassemble(batches)
+                self.assertEqual(len(rebuilt), len(graph))
+                self.assertEqual(self._restrictions(rebuilt), expected)
+
+    def test_a_closure_is_kept_whole_even_below_the_bound(self) -> None:
+        # One class's closure is 1 subClassOf + 3 restriction triples, so a bound
+        # of 1 cannot be honoured without splitting it. Keeping it whole is the
+        # correct trade: the bound is a target, never a reason to corrupt a graph.
+        batches = condition_graph_batches(self._graph(classes=2, per_class=1), 1)
+        self.assertTrue(all(len(batch) >= 1 for batch in batches))
+        self.assertEqual(sum(len(batch) for batch in batches), 2 * 5)
+
+    def test_a_blank_node_no_named_subject_reaches_is_still_loaded(self) -> None:
+        from rdflib import BNode
+        from rdflib.namespace import OWL
+
+        graph = self._graph(classes=1)
+        orphan = BNode()
+        graph.add((orphan, RDF.type, OWL.Restriction))
+        batches = condition_graph_batches(graph, 4)
+        self.assertEqual(sum(len(batch) for batch in batches), len(graph))
+
+    def test_a_non_positive_batch_size_is_refused(self) -> None:
+        for size in (0, -1):
+            with self.subTest(size=size), self.assertRaises(ValueError):
+                condition_graph_batches(self._graph(classes=1), size)
 
 
 if __name__ == "__main__":

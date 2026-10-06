@@ -603,6 +603,38 @@ class Ro1GuardTests(unittest.TestCase):
             response = client._graphdb_request("ASK {}", accept="application/json")
         self.assertEqual(response.status_code, 200)
 
+    def test_drop_graph_retries_a_transient_read_timeout(self) -> None:
+        import requests
+
+        responses = [
+            requests.ReadTimeout("GraphDB was still materialising the drop"),
+            SimpleNamespace(status_code=204, text=""),
+        ]
+
+        class Session:
+            def __init__(self) -> None:
+                self.calls = 0
+
+            def post(self, *_args, **_kwargs):
+                self.calls += 1
+                result = responses.pop(0)
+                if isinstance(result, Exception):
+                    raise result
+                return result
+
+        session = Session()
+        client = object.__new__(Ro1ApiClient)
+        client.timeout = 60.0
+        client.session = session
+        client.graphdb_url = "http://localhost:7300"
+        client.repository = "pca_rdl_validation_test"
+        with mock.patch.dict(
+            os.environ, {"ARROWMAPPER_VALIDATION_GRAPHDB_RETRIES": "2"}
+        ), mock.patch("validation.common.ro1_api.time.sleep"):
+            client.drop_graph("urn:arrowmapper:validation:ro3:101:C0")
+
+        self.assertEqual(session.calls, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

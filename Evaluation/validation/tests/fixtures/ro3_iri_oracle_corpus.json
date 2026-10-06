@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "sources": [
+    "RFC 3987 section 2.2 IRI grammar, with RFC 3986 section 3 authority and path alternatives",
+    "RO1 malformed_filler_iri mutation"
+  ],
+  "cases": [
+    {"id": "scheme-empty-hier", "production": "IRI / scheme / ihier-part", "value": "a:", "valid": true},
+    {"id": "urn-rootless", "production": "ipath-rootless", "value": "urn:isbn:0451450523", "valid": true},
+    {"id": "authority-empty-path", "production": "iauthority / ipath-abempty", "value": "https://example.test", "valid": true},
+    {"id": "userinfo-port-query-fragment", "production": "iuserinfo / port / iquery / ifragment", "value": "https://user:pass@example.test:8080/a/b?x=1#frag", "valid": true},
+    {"id": "unicode-reg-name-path", "production": "ucschar in ireg-name and ipath", "value": "https://例え.テスト/路径/測定", "valid": true},
+    {"id": "unicode-query-fragment", "production": "ucschar in iquery and ifragment", "value": "https://example.test/?名前=値#片", "valid": true},
+    {"id": "iprivate-query", "production": "iprivate in iquery", "value": "https://example.test/path?q=", "valid": true},
+    {"id": "percent-encoded", "production": "pct-encoded", "value": "https://example.test/a%20b/%E2%82%AC", "valid": true},
+    {"id": "ipv4-literal", "production": "IPv4address", "value": "http://192.0.2.1/value", "valid": true},
+    {"id": "ipv6-literal", "production": "IPv6address", "value": "https://[2001:db8::1]/value", "valid": true},
+    {"id": "ipvfuture-literal", "production": "IPvFuture", "value": "https://[v1.fe80::a]/value", "valid": true},
+    {"id": "empty-authority", "production": "iauthority / ipath-abempty", "value": "file:///tmp/value", "valid": true},
+    {"id": "absolute-path", "production": "ipath-absolute", "value": "custom:/one/two", "valid": true},
+    {"id": "rootless-at", "production": "ipath-rootless / ipchar", "value": "mailto:user@example.test", "valid": true},
+    {"id": "empty-port", "production": "port = *DIGIT", "value": "https://example.test:/value", "valid": true},
+    {"id": "uppercase-scheme", "production": "scheme", "value": "HTTP://example.test/value", "valid": true},
+    {"id": "sub-delimiters", "production": "sub-delims", "value": "x:a!$&'()*+,;=:@", "valid": true},
+
+    {"id": "empty", "production": "IRI requires scheme and colon", "value": "", "valid": false},
+    {"id": "relative-reference", "production": "absolute IRI", "value": "relative/path", "valid": false},
+    {"id": "ro1-malformed-filler", "production": "RO1 malformed_filler_iri mutation", "value": "../not a registered iri", "valid": false},
+    {"id": "digit-leading-scheme", "production": "scheme begins ALPHA", "value": "1http://example.test/x", "valid": false},
+    {"id": "unicode-scheme", "production": "scheme is ASCII", "value": "hættps://example.test/x", "valid": false},
+    {"id": "space-in-path", "production": "ipchar", "value": "https://example.test/a b", "valid": false},
+    {"id": "tab-in-path", "production": "ipchar", "value": "https://example.test/a\tb", "valid": false},
+    {"id": "trailing-newline", "production": "complete IRI match", "value": "https://example.test/a\n", "valid": false},
+    {"id": "trailing-carriage-return", "production": "complete IRI match", "value": "urn:example:value\r", "valid": false},
+    {"id": "bad-percent-hex", "production": "pct-encoded", "value": "https://example.test/%G1", "valid": false},
+    {"id": "short-percent", "production": "pct-encoded", "value": "https://example.test/%2", "valid": false},
+    {"id": "iprivate-path", "production": "iprivate only in iquery", "value": "https://example.test/", "valid": false},
+    {"id": "iprivate-fragment", "production": "iprivate only in iquery", "value": "https://example.test/#", "valid": false},
+    {"id": "nonnumeric-port", "production": "port = *DIGIT", "value": "https://example.test:nope/x", "valid": false},
+    {"id": "malformed-ipv6", "production": "IPv6address", "value": "https://[2001:db8:::1]/x", "valid": false},
+    {"id": "scoped-ipv6", "production": "IP-literal; RFC 3987 has no zone identifier", "value": "https://[fe80::1%eth0]/v", "valid": false},
+    {"id": "unclosed-ip-literal", "production": "IP-literal", "value": "https://[2001:db8::1/value", "valid": false},
+    {"id": "invalid-ipvfuture", "production": "IPvFuture", "value": "https://[v.fe80]/value", "valid": false},
+    {"id": "double-fragment", "production": "single ifragment", "value": "https://example.test/a#one#two", "valid": false},
+    {"id": "left-angle", "production": "ipchar", "value": "https://example.test/a<b", "valid": false},
+    {"id": "backslash", "production": "ipchar", "value": "https://example.test/a\\b", "valid": false}
+  ]
+}

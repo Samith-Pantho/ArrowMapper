@@ -244,6 +244,8 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
         "api_reauthentication_count": client.reauthentication_count,
         "api_failed_token_refresh_count": client.failed_token_refresh_count,
         "api_unexpected_401_count": client.unexpected_401_count,
+        "api_load_count": client.load_count,
+        "api_load_retry_count": client.load_retry_count,
     }
     # An observed failure outranks an incomplete run: shortening the evidence
     # with --limit must not turn a real round-trip failure into "pending".

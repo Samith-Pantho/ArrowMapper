@@ -219,7 +219,15 @@ def validate_evidence_study_ids(
     return errors
 
 
-def evidence_details(relative_paths: list[str], evidence_root: Path) -> list[dict[str, Any]]:
+def evidence_details(
+    relative_paths: list[str], evidence_root: Path, claim_id: str | None = None
+) -> list[dict[str, Any]]:
+    """Describe each evidence file for one claim.
+
+    A file that assigns separate verdicts to several claims (``metrics.claim_verdicts``)
+    contributes the verdict for ``claim_id``, and the file's own objective verdict
+    otherwise, so a claim is never held to a verdict that was written for another.
+    """
     details: list[dict[str, Any]] = []
     resolved_root = evidence_root.resolve()
     for relative_path in relative_paths:
@@ -238,6 +246,9 @@ def evidence_details(relative_paths: list[str], evidence_root: Path) -> list[dic
             try:
                 payload = json.loads(path.read_text(encoding="utf-8"))
                 entry["verdict"] = payload.get("verdict")
+                per_claim = (payload.get("metrics") or {}).get("claim_verdicts")
+                if claim_id and isinstance(per_claim, dict) and claim_id in per_claim:
+                    entry["verdict"] = per_claim[claim_id]
             except (json.JSONDecodeError, AttributeError):
                 entry["read_error"] = "JSON evidence is not a valid evidence object"
         details.append(entry)
@@ -260,7 +271,7 @@ def compute_verdicts(claim_config: dict[str, Any], evidence_root: Path) -> dict[
     for claim in claim_config["claims"]:
         if claim.get("verdict") == "out_of_scope":
             continue
-        evidence = evidence_details(claim["evidence_files"], evidence_root)
+        evidence = evidence_details(claim["evidence_files"], evidence_root, claim["id"])
         complete = bool(evidence) and all(item["exists"] for item in evidence)
         recorded = [item["verdict"] for item in evidence if item["verdict"] in VERDICT_STRENGTH]
         computed = (
@@ -327,10 +338,16 @@ def scope_rows(rows: list[dict[str, Any]], scope: list[str] | None) -> list[dict
 
 
 def strict_failures(rows: list[dict[str, Any]]) -> dict[str, int]:
+    missing_planned_outputs = {
+        path
+        for row in rows
+        for path in row.get("planned_outputs_not_produced", [])
+    }
     return {
         "claims": len(rows),
         "unresolved": sum(row["verdict"] == "pending" for row in rows),
         "incomplete_evidence": sum(not row["evidence_complete"] for row in rows),
+        "missing_planned_outputs": len(missing_planned_outputs),
         "without_machine_readable_verdict": sum(
             row["verdict_agrees_with_evidence"] is None for row in rows
         ),
@@ -341,10 +358,18 @@ def build_report(
     claim_config: dict[str, Any],
     evidence_root: Path,
     strict_scope: list[str] | None = None,
+    planned_outputs: dict[str, set[str]] | None = None,
 ) -> dict[str, Any]:
+    """Build the traceability report.
+
+    ``planned_outputs`` maps each study to the outputs it registered. A claim
+    reports the planned outputs of its studies that were never produced, so a
+    study that skipped a registered file cannot hide behind a claim whose own
+    evidence files are all present.
+    """
     rows: list[dict[str, Any]] = []
     for claim in claim_config["claims"]:
-        evidence = evidence_details(claim["evidence_files"], evidence_root)
+        evidence = evidence_details(claim["evidence_files"], evidence_root, claim["id"])
         recorded = [item["verdict"] for item in evidence if item["verdict"] in VERDICT_STRENGTH]
         weakest = (
             min(recorded, key=lambda value: VERDICT_STRENGTH[value]) if recorded else None
@@ -372,6 +397,12 @@ def build_report(
                 "independent_oracle": claim["independent_oracle"],
                 "evidence": evidence,
                 "evidence_complete": bool(evidence) and all(item["exists"] for item in evidence),
+                "planned_outputs_not_produced": sorted(
+                    path
+                    for study in claim["evaluations"]
+                    for path in (planned_outputs or {}).get(str(study), set())
+                    if not (evidence_root / path).is_file()
+                ),
                 "verdict": claim["verdict"],
                 "evidence_verdicts": recorded,
                 "weakest_evidence_verdict": weakest,
@@ -397,6 +428,9 @@ def build_report(
     independent_count = len(independent_clause_ids)
     unresolved_count = sum(row["verdict"] == "pending" for row in rows)
     complete_evidence_count = sum(row["evidence_complete"] for row in rows)
+    missing_planned_outputs = sorted({
+        path for row in rows for path in row["planned_outputs_not_produced"]
+    })
     overstated = [row for row in rows if row["verdict_agrees_with_evidence"] is False]
     unverified = [row for row in rows if row["verdict_agrees_with_evidence"] is None]
     scoped = scope_rows(rows, strict_scope)
@@ -411,6 +445,7 @@ def build_report(
             "clauses_with_independent_oracle": independent_count,
             "independent_oracle_coverage": independent_count / clause_count if clause_count else None,
             "claims_with_complete_evidence": complete_evidence_count,
+            "planned_outputs_not_produced": len(missing_planned_outputs),
             "unresolved_claims": unresolved_count,
             "claims_overstating_their_evidence": len(overstated),
             "claims_without_a_machine_readable_verdict": len(unverified),
@@ -429,6 +464,7 @@ def build_report(
             }
             for row in overstated
         ],
+        "missing_planned_outputs": missing_planned_outputs,
         "claims": rows,
     }
 
@@ -438,7 +474,8 @@ def write_csv(path: Path, report: dict[str, Any]) -> None:
     fields = [
         "claim_id", "rq_clause_ids", "rq_clause", "test_scale", "ro", "requirements", "components", "evaluations",
         "independent_oracle", "evidence_files", "evidence_checksums",
-        "evidence_complete", "verdict", "weakest_evidence_verdict", "verdict_agrees_with_evidence",
+        "evidence_complete", "planned_outputs_not_produced", "verdict", "weakest_evidence_verdict",
+        "verdict_agrees_with_evidence",
     ]
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -459,6 +496,7 @@ def write_csv(path: Path, report: dict[str, Any]) -> None:
                     "evidence_files": "; ".join(item["path"] for item in evidence),
                     "evidence_checksums": "; ".join(item["sha256"] or "MISSING" for item in evidence),
                     "evidence_complete": row["evidence_complete"],
+                    "planned_outputs_not_produced": "; ".join(row["planned_outputs_not_produced"]),
                     "verdict": row["verdict"],
                     "weakest_evidence_verdict": row["weakest_evidence_verdict"] or "UNRECORDED",
                     "verdict_agrees_with_evidence": (
@@ -480,25 +518,27 @@ def write_markdown(path: Path, report: dict[str, Any]) -> None:
         f"- Evaluation coverage: {metrics['clauses_with_evaluation']}/{metrics['rq_clause_count']}",
         f"- Independent-oracle coverage: {metrics['clauses_with_independent_oracle']}/{metrics['rq_clause_count']}",
         f"- Claims with complete evidence: {metrics['claims_with_complete_evidence']}/{metrics['claim_count']}",
+        f"- Planned outputs not produced: {metrics['planned_outputs_not_produced']}",
         f"- Unresolved claims: {metrics['unresolved_claims']}",
         f"- Claims asserting more than their evidence: {metrics['claims_overstating_their_evidence']}",
         f"- Claims with no machine-readable evidence verdict: {metrics['claims_without_a_machine_readable_verdict']}",
         "",
-        "| Claim | RO | Test scale | Requirements | Evaluation | Evidence | Verdict |",
-        "|---|---|---|---|---|---|---|",
+        "| Claim | RO | Test scale | Requirements | Evaluation | Evidence | Missing planned outputs | Verdict |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for row in report["claims"]:
         evidence = ", ".join(
             f"`{item['path']}` ({'present' if item['exists'] else 'missing'})" for item in row["evidence"]
         )
         lines.append(
-            "| {claim} | {ro} | {scale} | {requirements} | {evaluations} | {evidence} | {verdict} |".format(
+            "| {claim} | {ro} | {scale} | {requirements} | {evaluations} | {evidence} | {planned} | {verdict} |".format(
                 claim=row["claim_id"],
                 ro=", ".join(row["ro"]),
                 scale=row["test_scale"].replace("|", "\\|"),
                 requirements=", ".join(row["requirements"]) or "—",
                 evaluations=", ".join(row["evaluations"]),
                 evidence=evidence.replace("|", "\\|"),
+                planned=(", ".join(row["planned_outputs_not_produced"]) or "—").replace("|", "\\|"),
                 verdict=row["verdict"],
             )
         )
@@ -513,8 +553,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="fail if a claim has a pending verdict, missing evidence, or no machine-readable "
-        "verdict",
+        help="fail if a claim has a pending verdict, missing evidence, an unproduced planned "
+        "output, or no machine-readable verdict",
     )
     parser.add_argument(
         "--strict-scope",
@@ -549,7 +589,14 @@ def main() -> int:
             persist_verdicts(args.config_dir / "claims.yaml", updates)
             for claim_id, verdict in sorted(updates.items()):
                 print(f"Verdict updated: {claim_id} -> {verdict}")
-        report = build_report(claims, args.evidence_root, args.strict_scope)
+        report = build_report(
+            claims, args.evidence_root, args.strict_scope,
+            {
+                str(study["id"]): {str(path) for path in study.get("planned_outputs", [])}
+                for study in preregistration.get("studies", [])
+                if isinstance(study, dict) and "id" in study
+            },
+        )
         if args.strict_scope and not report["strict_scope"]["scoped_claim_ids"]:
             print(
                 f"CONFIG ERROR: --strict-scope {args.strict_scope} matches no claim in "
@@ -592,6 +639,7 @@ def main() -> int:
     reasons = [
         (counts["unresolved"], "still pending"),
         (counts["incomplete_evidence"], "missing an evidence file"),
+        (counts["missing_planned_outputs"], "planned output(s) not produced"),
         (counts["without_machine_readable_verdict"], "without a machine-readable verdict"),
     ]
     failing = [(count, text) for count, text in reasons if count]

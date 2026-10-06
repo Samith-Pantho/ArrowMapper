@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ArrowMapper validation evidence file",
+  "description": "Every study writes its result through write_evidence(); this is the shape finalize_outputs.py checks each one against.",
+  "type": "object",
+  "required": ["schema_version", "study_id", "observations", "metrics", "verdict", "limitations", "provenance"],
+  "properties": {
+    "schema_version": {"type": "integer", "enum": [1]},
+    "study_id": {"type": "string", "pattern": "^E-[A-Z0-9]+$"},
+    "observations": {},
+    "metrics": {},
+    "verdict": {"type": "string", "enum": ["supported", "partially_supported", "not_supported", "out_of_scope", "pending"]},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "provenance": {
+      "type": "object",
+      "required": ["created_at_utc", "runtime", "seeds"],
+      "properties": {
+        "created_at_utc": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T"},
+        "runtime": {
+          "type": "object",
+          "required": ["python", "platform"],
+          "properties": {"python": {"type": "string"}, "platform": {"type": "string"}}
+        },
+        "seeds": {"type": "array", "items": {"type": "integer"}}
+      }
+    }
+  }
+}

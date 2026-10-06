@@ -14,6 +14,28 @@ from validation.common.ro1 import HAS_QUALITY, PARTICIPANT_IN
 from validation.common.ro3 import LAYERS, ViolationTuple, recompute_status
 
 
+# Layer 1's required fields, written independently of production. The study
+# asserts that this table equals the one registered in the hash-pinned catalogue,
+# so editing either side alone fails before a request is sent.
+REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
+    "quality": ("internalName", "internalUri", "internalUnit", "dataType"),
+    "activity": ("internalName", "internalUri", "returnType"),
+}
+
+# The fields each graph-backed or syntactic layer examines, per row type.
+IRI_FIELDS: dict[str, tuple[str, ...]] = {
+    "quality": ("internalUri", "pcaUri", "uom"),
+    "activity": ("internalUri", "pcaUri"),
+}
+EXISTENCE_FIELDS: dict[str, tuple[str, ...]] = {
+    "quality": ("pcaUri", "uom", "internalUri"),
+    "activity": ("pcaUri", "internalUri"),
+}
+APPLICABILITY_FIELDS: dict[str, tuple[str, ...]] = {
+    "quality": ("pcaUri", "internalUri"),
+    "activity": ("pcaUri", "internalUri"),
+}
+
 _SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*$")
 _HEX = frozenset("0123456789abcdefABCDEF")
 _SUB_DELIMS = frozenset("!$&'()*+,;=")
@@ -79,6 +101,8 @@ def _valid_authority(authority: str) -> bool:
         if closing < 0:
             return False
         literal = host_port[1:closing]
+        if "%" in literal:  # RFC 3987 defines no zone identifier (RFC 6874 does)
+            return False
         suffix = host_port[closing + 1 :]
         if suffix:
             if not suffix.startswith(":"):
@@ -167,11 +191,14 @@ class OracleContext:
         return False
 
     def declared(self, value: str) -> bool:
-        ref = URIRef(value)
-        return (
-            next(self.graph.triples((ref, RDF.type, None)), None) is not None
-            or next(self.graph.triples((ref, RDFS.label, None)), None) is not None
-        )
+        for variant in iri_variants(value):
+            ref = URIRef(variant)
+            if (
+                next(self.graph.triples((ref, RDF.type, None)), None) is not None
+                or next(self.graph.triples((ref, RDFS.label, None)), None) is not None
+            ):
+                return True
+        return False
 
     def superclasses(self, class_uri: str) -> set[URIRef]:
         pending = [URIRef(class_uri)]
@@ -219,8 +246,8 @@ def expected_violations(document: Mapping[str, Any], context: OracleContext) -> 
     result: set[ViolationTuple] = set()
     for section in document.get("sections", []):
         for row_type, plural, required in (
-            ("quality", "qualities", ("internalName", "internalUri", "internalUnit", "dataType")),
-            ("activity", "activities", ("internalName", "internalUri", "returnType")),
+            ("quality", "qualities", REQUIRED_FIELDS["quality"]),
+            ("activity", "activities", REQUIRED_FIELDS["activity"]),
         ):
             for row in section.get(plural, []):
                 mapped = bool(row.get("internalName") or is_rfc3987_iri(str(row.get("internalUri", ""))))
@@ -231,8 +258,7 @@ def expected_violations(document: Mapping[str, Any], context: OracleContext) -> 
                 else:
                     _append(result, "completeness", section, row, "row", "warning")
 
-                iri_fields = ("internalUri", "pcaUri", "uom") if row_type == "quality" else ("internalUri", "pcaUri")
-                for field in iri_fields:
+                for field in IRI_FIELDS[row_type]:
                     value = str(row.get(field, ""))
                     if value and value != "-" and not is_rfc3987_iri(value):
                         _append(result, "iri_syntax", section, row, field, "error")
@@ -243,8 +269,7 @@ def expected_violations(document: Mapping[str, Any], context: OracleContext) -> 
             existence.append((str(class_data["pcaUri"]), None, "pcaUri", "section"))
         for row_type, plural in (("quality", "qualities"), ("activity", "activities")):
             for row in section.get(plural, []):
-                fields = ("pcaUri", "uom", "internalUri") if row_type == "quality" else ("pcaUri", "internalUri")
-                for field in fields:
+                for field in EXISTENCE_FIELDS[row_type]:
                     existence.append((str(row.get(field, "")), row, field, row_type))
         for value, row, field, _ in existence:
             if value and value != "-" and is_rfc3987_iri(value) and not context.mentioned(value):
@@ -254,15 +279,28 @@ def expected_violations(document: Mapping[str, Any], context: OracleContext) -> 
         if class_uri:
             for row_type, plural in (("quality", "qualities"), ("activity", "activities")):
                 for row in section.get(plural, []):
-                    for field in ("pcaUri", "internalUri"):
+                    for field in APPLICABILITY_FIELDS[row_type]:
                         value = str(row.get(field, ""))
                         if value and value != "-" and is_rfc3987_iri(value) and not context.applicable(class_uri, value, row_type):
                             _append(result, "applicability", section, row, field, "warning")
     return result
 
 
-def evaluate_document(document: Mapping[str, Any], context: OracleContext) -> dict[str, Any]:
+def evaluate_document(
+    document: Mapping[str, Any], context: OracleContext,
+    availability: Mapping[str, bool] | None = None,
+) -> dict[str, Any]:
+    """Return the expected tuples and decision for one document.
+
+    ``availability`` states which graph-backed layers the store can answer. A
+    layer that cannot answer reports nothing, and the decision table then yields
+    ``incomplete`` where no error outranks it.
+    """
     tuples = expected_violations(document, context)
+    down = {layer for layer, ok in (availability or {}).items() if not ok}
+    if "term_existence" in down:
+        down.add("applicability")
+    tuples = {item for item in tuples if item.layer not in down}
     mention_only: set[str] = set()
     for section in document.get("sections", []):
         values = []
@@ -270,13 +308,16 @@ def evaluate_document(document: Mapping[str, Any], context: OracleContext) -> di
         values.append(class_data.get("pcaUri", ""))
         for row in section.get("qualities", []) + section.get("activities", []):
             values.extend(row.get(field, "") for field in ("pcaUri", "internalUri", "uom"))
+        # A malformed IRI is reported by layer 2 and is never looked up, so it is
+        # skipped here instead of being handed to the graph as a URI it is not.
         mention_only.update(
             str(value) for value in values
-            if value and value != "-" and context.mentioned(str(value)) and not context.declared(str(value))
+            if value and value != "-" and is_rfc3987_iri(str(value))
+            and context.mentioned(str(value)) and not context.declared(str(value))
         )
     return {
         "tuples": tuples,
-        "overall_status": recompute_status(tuples),
+        "overall_status": recompute_status(tuples, availability),
         "mention_only": mention_only,
         "layer_counts": {layer: sum(item.layer == layer for item in tuples) for layer in LAYERS},
     }

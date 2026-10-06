@@ -20,8 +20,40 @@ from validation.common.ro3 import CONDITIONS, LAYERS, ViolationTuple, recompute_
 OUTPUT_ROOT = PACKAGE_ROOT / "outputs" / "ro3"
 
 
+SEVERITY_RANK = {"warning": 1, "error": 2}
+
+
 def _tuples(value: str) -> set[ViolationTuple]:
     return {ViolationTuple(**item) for item in json.loads(value or "[]")}
+
+
+def _location(item: ViolationTuple) -> tuple[str, str, str]:
+    return item.section_id, item.row_id, item.field
+
+
+def ablation_effect(
+    incremental: set[ViolationTuple], actual: set[ViolationTuple], removed: str
+) -> tuple[int, int]:
+    """Count the in-scope expected tuples the removed layer was the only layer to report.
+
+    A tuple the removed layer reported is lost when no other layer still reports
+    that location, and downgraded when another layer still does but at a lower
+    severity. Removing layer 3 from a missing PCA term leaves layer 4's warning
+    at the same location, so that fault is downgraded, not lost.
+    """
+    lost = downgraded = 0
+    for item in incremental:
+        if item.layer != removed or item not in actual:
+            continue
+        remaining = [
+            other for other in actual
+            if other.layer != removed and _location(other) == _location(item)
+        ]
+        if not remaining:
+            lost += 1
+        elif max(SEVERITY_RANK[other.severity] for other in remaining) < SEVERITY_RANK[item.severity]:
+            downgraded += 1
+    return lost, downgraded
 
 
 def execute() -> list[dict[str, object]]:
@@ -46,15 +78,9 @@ def execute() -> list[dict[str, object]]:
                 }
                 full_status = recompute_status(full, availability)
                 ablated_status = recompute_status(ablated, availability)
-                incremental = _tuples(row["incremental_tuples"])
-                if incremental and incremental.issubset(full) and not incremental.issubset(ablated):
-                    detection_loss += 1
-                    remaining_locations = {(item.section_id, item.row_id, item.field) for item in ablated}
-                    if any(
-                        (item.section_id, item.row_id, item.field) in remaining_locations
-                        for item in incremental
-                    ):
-                        severity_downgrades += 1
+                lost, downgraded = ablation_effect(_tuples(row["incremental_tuples"]), full, removed)
+                detection_loss += lost
+                severity_downgrades += downgraded
                 if full_status != ablated_status:
                     decision_changes += 1
                     full_accept = full_status in {"pass", "warning"}
@@ -73,8 +99,10 @@ def execute() -> list[dict[str, object]]:
         for row in members:
             if row["tier"] != "single_fault" or row["neutral"].lower() == "true":
                 continue
+            incremental_locations = {_location(item) for item in _tuples(row["incremental_tuples"])}
             for item in _tuples(row["actual_tuples"]):
-                operator_layers[row["operator"]].add(item.layer)
+                if _location(item) in incremental_locations:
+                    operator_layers[row["operator"]].add(item.layer)
         for left_index, left in enumerate(LAYERS):
             for right in LAYERS[left_index:]:
                 overlap = sum({left, right}.issubset(layers) for layers in operator_layers.values())

@@ -71,7 +71,7 @@
         "OOPS pitfall findings and dispositions",
         "signature-oracle detection of filler-category defects",
         "generated-file disk/download hash agreement",
-        "access-token renewal and re-authentication counts",
+        "access-token renewal and re-authentication counts, and the ontology loads that needed a retry",
         "robot diff agreement with the rdflib conversion-isomorphism decision",
         "reduce redundant-axiom count, split into template-inherited (diagnostic) and other (in-scope)",
         "inferred-equivalence-guard violations",
@@ -119,8 +119,7 @@
         "ro1/mutation_coverage.csv",
         "ro1/template_oracle.json",
         "ro1/semantics.csv",
-        "ro1/all_class_roundtrip.json",
-        "supporting/claim_traceability.json"
+        "ro1/all_class_roundtrip.json"
       ],
       "planned_figures_and_tables": [
         "RO1 claim-to-evidence and verdict table",
@@ -546,7 +545,7 @@
         "C-RQ-SAVE-GATE"
       ],
       "ro": "RO3",
-      "population_or_sampling_rule": "At least 100 generated cases per registered operator, stratum, and company-ontology condition cell. Run every cell under C0-C4, using the isolated evaluation database and GraphDB. Prefer all 234 equipment classes where runtime permits.",
+      "population_or_sampling_rule": "Ten generated cases per registered operator, stratum, and company-ontology condition cell, one for each of the ten registered seeds. Run every cell under C0-C4, using the isolated evaluation database and GraphDB. Every seed contributes one clean document per equipment class, its share of every cell, the pairwise shape rows and the registered controls; the layer-interaction combinations are exhaustive and are generated once per condition.",
       "company_ontology_conditions": {
         "C0": "No company ontology loaded; internal terms are absent from the knowledge graph.",
         "C1": "Complete matching company ontology: every generated internal term exists and has the expected class-property restriction.",
@@ -569,7 +568,7 @@
           "name": "Seeded fault catalogue",
           "version": "1",
           "path": "Evaluation/validation/config/ro3_fault_catalogue.yaml",
-          "sha256": "c6e54c6c9ca906f9e8eeac461c4b507cfcb48cfbe54baa33e455145c3a7291c1"
+          "sha256": "b71fd562f765758c642f7af3f2aa715eb744be95d72cef56f8fd1a6a5aed4cd9"
         }
       ],
       "independent_oracle": "Independent source-file/RFC 3987 oracle and a SHACL implementation over an RDF rendering of each generated document.",
@@ -582,21 +581,71 @@
         "ablation delta",
         "oracle agreement",
         "SHACL agreement",
-        "coverage matrix"
+        "coverage matrix",
+        "section localisation accuracy",
+        "neutral cases and neutral share per operator",
+        "macro and merged detection rate",
+        "coupling misses",
+        "violation-level precision per layer and condition",
+        "positive-control failures",
+        "blind-spot silence rate",
+        "save-decision outcomes",
+        "field-by-layer coverage",
+        "tier B and tier C combination coverage",
+        "mention-only IRI count",
+        "HTTP 5xx count and timeouts",
+        "IRI differential agreement by level",
+        "metamorphic relation and determinism re-send counts",
+        "tier B exclusions by constraint",
+        "triage of every primary disagreement by category",
+        "closure-divergent IRI count",
+        "parallel worker count, class-shard sizes and completed request count"
       ],
       "acceptance_criteria": [
         "in-scope detection rate >= 0.95 in every operator x row-type x document-shape x condition cell",
         "condition-specific false-positive rate <= 0.05 against the independent expected result for C0-C4",
         "severity accuracy = 1.0 for registered operators",
         "row/field localisation accuracy = 1.0 for localisable defects",
-        "all planned operator/stratum/condition cells have at least 100 cases"
+        "all planned operator/stratum/condition cells have at least 10 cases"
       ],
       "expected_failures": [
         "Pure semantic substitutions, incompatible-but-syntactically-valid units, and implausible data types are expected blind spots unless separately constrained."
       ],
-      "repetitions": 100,
-      "repetition_unit": "generated cases per operator x stratum x C0-C4 condition cell",
+      "repetitions": 10,
+      "repetition_unit": "generated cases per operator x stratum x C0-C4 condition cell, one per seed",
       "seed_group": "ro3",
+      "deviations": [
+        {
+          "date": "2026-10-05",
+          "description": "The catalogue was revised after the first RO3 execution and its hash re-registered. Each operator carries its transformation rule; the required-field table, the IRI generation grammar with its probabilities and the expected behaviours of each boundary control are registered; and the class stride is read from sampling.class_stride. No expected severity, layer, row type or operator count changed.",
+          "reason": "A review of the study against its plan (planning/RO3_Plan_vs_Implementation_Register.md) found these values held in code outside the hash gate.",
+          "effect": "Results of the first execution are superseded and are not mixed with later results."
+        },
+        {
+          "date": "2026-10-05",
+          "description": "D4 is implemented with reference facts read from the source and condition graphs by SPARQL for layers 3 and 4, in place of booleans copied from the primary oracle's expected tuples. The scope of the decision is unchanged: layers 1 and 2 are independent, layers 3 and 4 check constraint logic over graph facts.",
+          "reason": "The earlier encoding made SHACL agreement on layers 3 and 4 true by construction.",
+          "effect": "SHACL agreement on layers 3 and 4 can now disagree with the oracle."
+        },
+        {
+          "date": "2026-10-05",
+          "description": "The empty string and the bare hyphen, which layer 2 skips as sentinels, are classified as registered policy exemptions in the IRI differential and are reported separately from defects. A production defect in the IRI differential gives that evidence file the verdict not_supported, and the objective verdict is derived per claim by ro3_verdict.py.",
+          "reason": "Section 8.7 registers the sentinels as policy and section 8.12 requires the three claims to be assigned separately.",
+          "effect": "The first execution reported 350 production defects, all of which were sentinels."
+        },
+        {
+          "date": "2026-10-06",
+          "description": "Tier B places each operator on a row type and field it may target and applies the four registered constraints to the placement. The frozen counts are 1,267 valid combinations of 1,343, 76 excluded, and by constraint c1 48, c2 0, c3 68, c4 60. The required set is enumerated by a second, independent enumerator. Positive-control, blind-spot and boundary inputs are registered as rules in the catalogue, level three of the IRI differential expands a registered weighted grammar, and every primary disagreement is sent through the SHACL differential as a third verdict.",
+          "reason": "The earlier model pinned every operator to its first field, so constraints c2 and c4 excluded nothing and the 492 and 851 figures described that shortcut, not the registered constraints.",
+          "effect": "The tier B combination count and the catalogue hash change, and RO3 evidence produced before this date is superseded."
+        },
+        {
+          "date": "2026-10-06",
+          "description": "The registered scale is reduced from 100 to 10 generated cases per operator, stratum and condition cell (one per seed), so the registered run sends 23,985 requests instead of 55,260. Per condition that is 2,340 clean documents, 1,267 layer combinations, 130 shape tests, 230 positive controls, 40 blind spots, 40 boundary controls, 740 single mistakes and 10 mixed-address controls. Tier C and the controls now run for every seed, and requests are sent by five parallel workers that split the 234 classes 47, 47, 47, 47 and 46.",
+          "reason": "A full run at 100 cases per cell exceeded the available time and the GraphDB operation budgets.",
+          "effect": "Each detection cell rests on ten cases, so a detection rate below 1.0 fails the 0.95 criterion and the Wilson interval for a perfect cell is wide (about 0.72 to 1.0). The claims can no longer be described as tested at 100 cases per cell."
+        }
+      ],
       "planned_outputs": [
         "ro3/fault_catalogue.json",
         "ro3/observations.csv",
@@ -628,32 +677,84 @@
         "C-RO4-RECOVERY"
       ],
       "ro": "RO4",
-      "population_or_sampling_rule": "At least 10,000 generated state-machine operations per registered seed across 10 seeds (at least 100,000 transitions) against the evaluation-only PostgreSQL database, including success, warning, error, incomplete, forced transaction failure, concurrency, archive, retrieval, template replacement, and authentication transitions.",
+      "population_or_sampling_rule": "A command-sequence property test of at least 10,000 generated operations per registered seed across 10 seeds (at least 100,000 transitions) against the evaluation-only PostgreSQL database, with all fourteen invariants evaluated after every operation. The five save-gate decision classes (pass, warning, error, incomplete, unavailable mid-sequence) each receive at least 100 attempts spread over the ten seeds, with four controls (forged verdict, malformed payload, empty sections, legacy shape). The duplicate-URI rollback trigger is injected at least 100 times per seed, with an over-long unit value as a confirmatory case and a bounded crash probe. Concurrent saves run at least 100 batches per seed under one backend worker and under four. Payloads are built by construction from the RO3 generator against a C1 store fixture, never filtered.",
       "inputs": [
         {
           "name": "Generated state-machine sequences",
           "version": "seeded",
           "path": "Evaluation/validation/config/seeds.yaml"
+        },
+        {
+          "name": "RO4 invariant register",
+          "version": "1",
+          "path": "Evaluation/validation/config/ro4_invariants.yaml",
+          "sha256": "5c3b023f7c0f6c4b0f65374ddb82427011df76ec0fc12c0d4c8e1f438a85ac95"
+        },
+        {
+          "name": "RO4 decision table",
+          "version": "1",
+          "path": "Evaluation/validation/config/ro4_decision_table.yaml",
+          "sha256": "2f34c9340799fddb7a6ecc65318ca4b076ada616f1a32952090182d9d81b3c86"
+        },
+        {
+          "name": "RO4 operation weights, floors and study sizes",
+          "version": "1",
+          "path": "Evaluation/validation/config/ro4_operations.yaml",
+          "sha256": "a7c25664f700f013f09c37831f631c36b0bf233f22c7312ec5f5f1c16dfcad62"
+        },
+        {
+          "name": "Seeded fault catalogue used to build the payloads",
+          "version": "1",
+          "path": "Evaluation/validation/config/ro3_fault_catalogue.yaml",
+          "sha256": "b71fd562f765758c642f7af3f2aa715eb744be95d72cef56f8fd1a6a5aed4cd9"
+        },
+        {
+          "name": "Multi-worker backend override",
+          "version": "1",
+          "path": "Evaluation/docker-compose.validation.ro4-workers.yml",
+          "sha256": "42afa3cd97d1368eb452bba3c60b5f11db1d9b878327513b884b14e012f9f05b"
         }
       ],
-      "independent_oracle": "Explicit database and API state invariants evaluated against PostgreSQL state, with generated model state maintained separately from the production services.",
+      "independent_oracle": "A model of document state, version chains and expected audit rows maintained by the evaluation and never read from the application, a registered decision table, the RO3 oracle for each payload's predicted outcome, and relational invariants evaluated by direct read-only queries against PostgreSQL.",
       "metrics": [
-        "invariant violations per 10,000 steps",
-        "version recovery rate",
-        "audit completeness",
-        "orphan-row count",
-        "concurrent conflict outcomes",
-        "shrunk counterexample traces"
+        "invariant violations per 10,000 steps, per invariant, with the step of the first violation",
+        "semantic recovery rate over the registered field set, and per-field agreement",
+        "audit completeness over committed versions",
+        "orphan-row count after every refusal and forced failure",
+        "gate decision accuracy and confusion matrix over the five decision classes",
+        "gate control results (forged verdict, malformed payload, empty sections, legacy shape)",
+        "transaction-failure outcome per injection",
+        "concurrent-batch outcome per configuration, with the worker count and override recorded",
+        "chain completeness (gaps and cycles)",
+        "document-version-latest divergence",
+        "validation-status distribution including not_validated",
+        "tenant-isolation violations per operation and per endpoint",
+        "metamorphic relation violations",
+        "operation distribution against its registered floors",
+        "reduced counterexample sequences",
+        "unexpected server errors",
+        "generator self-check faults, reported separately from application results"
       ],
       "acceptance_criteria": [
-        "no error or incomplete document is committed",
+        "no error or incomplete document is committed in any attempt",
+        "each of the five decision classes holds at least 100 attempts and decision accuracy = 1.0",
+        "forged verdict control is refused",
+        "malformed payload returns 400 without an audit row",
         "rejected and failed saves create zero version-scoped rows",
-        "version recovery rate = 1.0",
-        "audit completeness = 1.0",
+        "duplicate-URI forced failure returns 500 and leaves zero version-scoped rows and one error audit row",
+        "semantic recovery rate = 1.0 over the registered field set",
+        "audit completeness = 1.0 outside the registered exceptions",
         "version chain has no gaps or cycles",
-        "tenant-isolation violations = 0"
+        "tenant-isolation violations = 0",
+        "no violation of invariants 1 to 9 and 11 in at least 100,000 transitions",
+        "concurrent outcomes: every response is 200 or 500, new versions equal the number of 200 responses, no duplicate or skipped number; one 200 and one 500 per batch under several workers"
       ],
-      "expected_failures": [],
+      "expected_failures": [
+        "an empty section list or a legacy-shaped section validates as pass and commits a version with no ontology rows (invariant 14)",
+        "a payload that passes all four validation layers and violates a unique constraint returns 500 and leaves an error audit row with no version (invariant 13)",
+        "two concurrent saves of one document under several workers can conflict on the version number, returning 200 and 500 (fact 3)",
+        "the version commits before its audit row is written, so a crash between the two leaves a version with no audit row (invariant 12)"
+      ],
       "repetitions": 10,
       "repetition_unit": "10,000-step state-machine runs",
       "seed_group": "ro4",
@@ -662,7 +763,8 @@
         "ro4/invariants.csv",
         "ro4/transaction_failures.json",
         "ro4/concurrent_saves.json",
-        "ro4/validation_gate.json"
+        "ro4/validation_gate.json",
+        "ro4/verdict.json"
       ],
       "planned_figures_and_tables": [
         "RO4 invariant results table",
@@ -671,7 +773,13 @@
         "Concurrent-save outcomes table"
       ],
       "known_exclusions": [
-        "Longitudinal maintainability in an organisation"
+        "Longitudinal maintainability in an organisation",
+        "Whether PostgreSQL honours its own guarantees",
+        "Whether the schema would survive a hostile administrator",
+        "Whether the audit trail would satisfy a regulator",
+        "Byte-identical recovery of submitted content, which the application does not store",
+        "Atomicity of a save and its audit record, which the code does not provide",
+        "Tenant scoping of the comparison route, which was not reviewed"
       ]
     },
     {
@@ -739,30 +847,39 @@
         "C-SINGLE-COMMAND"
       ],
       "ro": "supporting",
-      "population_or_sampling_rule": "At least 100 cross-tenant read/write probe pairs per seed across 10 seeds, plus checks after every RO4 transition. Run 10 clean deployments and 10 restart-mode deployments of the isolated validation stack.",
+      "population_or_sampling_rule": "At least 100 cross-tenant read/write probe pairs per seed across the 10 supporting seeds, plus the isolation check after every RO4 transition (invariant 7). Ten clean and ten restart-mode deployments of the isolated validation stack, each in a Compose project of its own, timed from the single `up -d` command to every service healthy.",
       "inputs": [
         {
-          "name": "Docker Compose deployment",
+          "name": "Validation Docker Compose deployment",
           "version": "repository revision",
-          "path": "docker-compose.yml"
+          "path": "Evaluation/docker-compose.validation.yml",
+          "sha256": "18e64d5b4e3f3fe3c42e602a8a1efa874cd5d271d61a3597997071d6dc79ed15"
+        },
+        {
+          "name": "Pinned ontology inputs",
+          "version": "PCA RDL 0.9.1 and IDO",
+          "path": "Evaluation/validation/inputs/manifest.sha256"
         }
       ],
-      "independent_oracle": "HTTP access-control probes and Docker health/status inspection.",
+      "independent_oracle": "HTTP access-control probes judged against a non-existent identifier, direct ownership fixtures, and Docker health and log inspection.",
       "metrics": [
         "blocked cross-tenant reads and writes",
         "identifier-disclosure responses",
+        "authorised access that remains available (owner reads, the comparison carve-out)",
+        "administrator refused by the document routes",
         "healthy service count",
         "provisioning completion",
-        "startup time",
+        "time from `up -d` to every service healthy, median and interquartile range",
         "cross-run functional agreement",
-        "container and ontology hashes"
+        "container image and ontology input hashes"
       ],
       "acceptance_criteria": [
         "cross-tenant read/write violations = 0",
         "foreign identifier existence is not disclosed",
-        "4 of 4 services healthy",
-        "ontology provisioning completes",
-        "functional outputs agree across all 10 clean runs"
+        "an owner can still read their own document and the comparison carve-out still answers",
+        "4 of 4 services healthy in every run",
+        "ontology provisioning completes: loaded on a clean run, already loaded on a restart",
+        "functional outputs agree across all 10 clean runs and the restart runs"
       ],
       "expected_failures": [],
       "repetitions": 10,
@@ -778,7 +895,9 @@
       ],
       "known_exclusions": [
         "General security certification",
-        "Performance and scalability claims"
+        "Performance and scalability claims",
+        "The ordinary application's own docker-compose.yml, which is never started by the evaluation",
+        "Tenant scoping of the comparison route, which was not reviewed"
       ]
     }
   ]

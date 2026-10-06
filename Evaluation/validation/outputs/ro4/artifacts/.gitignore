@@ -1,0 +1,20 @@
+# Which RO4 run artefacts are version-controlled.
+#
+# Not kept, because they are bulky and fully reconstructible:
+#   steps/   One gzip-compressed JSON-lines file per registered seed: for every
+#            step, the model's expected record, the direct database snapshot of
+#            the affected document and what the step did. Each file's SHA-256 is
+#            recorded in ../state_machine_runs.json, and ro4_invariants.py refuses
+#            a file that no longer matches it, so the evidence chain survives
+#            without committing about 200 MB. `run_validations.sh RO4`
+#            regenerates them.
+#
+# Kept: concurrent_single.json and concurrent_multi.json, the two per-
+# configuration results ../concurrent_saves.json is merged from.
+#
+# Anything ignored here must have its hash or its result recorded in the
+# corresponding evidence JSON; do not ignore an artefact that nothing else
+# attests to.
+
+steps/*
+!steps/.gitkeep

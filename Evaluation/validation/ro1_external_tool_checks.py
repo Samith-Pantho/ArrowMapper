@@ -21,7 +21,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
-from validation.common.evidence import write_evidence
+from validation.common.evidence import sha256_file, write_evidence
 from validation.common.rdl_oracle import DEFAULT_SOURCE_PATHS
 from validation.common.ro1 import (
     HAS_QUALITY,
@@ -243,6 +243,10 @@ def write_mutation_coverage_csv(path: Path) -> dict[str, Any]:
             name = pitfall_names.get(code, {}).get("name", "")
             mapped = ", ".join(operators_by_pitfall.get(code, [])) or "(none)"
             writer.writerow(["pitfalls_to_operators", code, pitfall["status"], f"{name} -> {mapped}"])
+
+    # The table is evidence too, so it carries its own SHA-256 like every other output.
+    checksum = path.with_suffix(path.suffix + ".sha256")
+    checksum.write_text(f"{sha256_file(path)}  {path.name}\n", encoding="utf-8")
 
     return {
         "catalogue_pitfalls_total": len(pitfalls),

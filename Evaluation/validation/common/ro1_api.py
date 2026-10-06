@@ -82,6 +82,11 @@ class Ro1ApiClient:
         self.token_refresh_count = 0
         self.failed_token_refresh_count = 0
         self.unexpected_401_count = 0
+        # Ontology loads and the extra attempts they needed. A load that only
+        # succeeded on its third attempt is otherwise indistinguishable from one
+        # that succeeded at once, so both counts reach the evidence.
+        self.load_count = 0
+        self.load_retry_count = 0
 
     @classmethod
     def from_environment(cls) -> "Ro1ApiClient":
@@ -217,11 +222,28 @@ class Ro1ApiClient:
             )
             self._fixture_role = role
         account = self._fixture_account
-        response = self.session.post(
-            f"{self.api_url}/api/v1/auth/login",
-            json={"email": account["email"], "password": account["password"]},
-            timeout=self.timeout,
-        )
+        # Signing in changes nothing but the session, so a transport failure or a
+        # 5xx can be retried safely. A refusal (4xx) is a real answer and is not.
+        attempts = int(os.environ.get("ARROWMAPPER_VALIDATION_LOGIN_RETRIES", "4"))
+        response = None
+        last_error: Exception | None = None
+        for attempt in range(attempts):
+            try:
+                response = self.session.post(
+                    f"{self.api_url}/api/v1/auth/login",
+                    json={"email": account["email"], "password": account["password"]},
+                    timeout=self.timeout,
+                )
+            except requests.RequestException as exc:
+                response, last_error = None, exc
+            else:
+                if response.status_code < 500:
+                    break
+                last_error = Ro1Error(f"login returned HTTP {response.status_code}")
+            if attempt + 1 < attempts:
+                time.sleep(min(0.5 * (2**attempt), 8.0))
+        if response is None:
+            raise Ro1Error(f"login failed after {attempts} attempts: {last_error}")
         response.raise_for_status()
         self._store_tokens(response.json())
         self.login_count += 1
@@ -322,13 +344,16 @@ class Ro1ApiClient:
                 )
             if response.status_code == 401 and attempt + 1 < attempts:
                 self.unexpected_401_count += 1
+                self.load_retry_count += 1
                 if not self._try_token_refresh():
                     self._login_fixture(self._fixture_role)
                 continue
             if response.status_code >= 500 and attempt + 1 < attempts:
+                self.load_retry_count += 1
                 time.sleep(min(1.0 * (2**attempt), 8.0))
                 continue
             break
+        self.load_count += 1
         if response.status_code != 200:
             raise Ro1Error(f"ontology load returned HTTP {response.status_code}: {response.text[:500]}")
         return response.json()
@@ -371,20 +396,51 @@ class Ro1ApiClient:
         a study that must observe a store containing only its own uploads cannot
         do so if a previous objective's graphs are still present. It is refused
         unless the target looks like one of the evaluation's own graphs, so a
-        mistyped argument cannot drop a pinned reference graph.
+        mistyped argument cannot drop a pinned reference graph. DROP GRAPH is
+        idempotent, so transient GraphDB timeouts and 5xx responses can be
+        retried safely; a timed-out first request may already have completed on
+        the server before the retry arrives.
         """
         if not named_graph.startswith("urn:arrowmapper:validation:"):
             raise Ro1Error(f"refusing to drop a non-validation named graph: {named_graph}")
         if ">" in named_graph or "<" in named_graph:
             raise Ro1Error(f"refusing an unsafe named graph IRI: {named_graph}")
-        response = self.session.post(
-            f"{self.sparql_endpoint}/statements",
-            data={"update": f"DROP GRAPH <{named_graph}>"},
-            timeout=max(self.timeout, 180.0),
-        )
+        attempts = int(os.environ.get("ARROWMAPPER_VALIDATION_GRAPHDB_RETRIES", "7"))
+        response = None
+        last_error: Exception | None = None
+        for attempt in range(attempts):
+            try:
+                # Removing statements from a reasoned repository forces the ruleset
+                # to retract everything that depended on them, so a drop costs
+                # about what the matching load cost. The budget is therefore
+                # longer than a query's and can be raised for a slow host.
+                response = self.session.post(
+                    f"{self.sparql_endpoint}/statements",
+                    data={"update": f"DROP GRAPH <{named_graph}>"},
+                    timeout=max(
+                        self.timeout,
+                        float(os.environ.get("ARROWMAPPER_VALIDATION_DROP_TIMEOUT", "900")),
+                    ),
+                )
+            except requests.RequestException as exc:
+                last_error = exc
+            else:
+                if response.status_code < 500:
+                    break
+                last_error = Ro1Error(
+                    f"dropping {named_graph} returned HTTP {response.status_code}: "
+                    f"{response.text[:300]}"
+                )
+            if attempt + 1 < attempts:
+                time.sleep(min(0.5 * (2**attempt), 8.0))
+        if response is None:
+            raise Ro1Error(
+                f"dropping {named_graph} failed after {attempts} attempts: {last_error}"
+            )
         if response.status_code >= 400:
             raise Ro1Error(
-                f"dropping {named_graph} failed with HTTP {response.status_code}: "
+                f"dropping {named_graph} failed after {attempts} attempts with HTTP "
+                f"{response.status_code}: "
                 f"{response.text[:300]}"
             )
 

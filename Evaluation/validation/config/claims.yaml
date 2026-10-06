@@ -83,20 +83,20 @@
     {
       "id": "C-RQ-VALIDATE",
       "rq_clause_ids": ["RQ-C-VALIDATE"],
-      "test_scale": "At least 100 cases for every registered defect-operator x stratum x company-ontology condition cell, repeated under C0-C4.",
+      "test_scale": "Ten cases (one per registered seed) for every registered defect-operator x stratum x company-ontology condition cell, repeated under C0-C4.",
       "rq_clause": "Company mappings are checked for completeness, IRI form, term existence, and class-property applicability.",
       "ro": ["RO3"],
       "requirements": ["FR16", "FR17", "FR18", "FR19", "FR20"],
       "components": ["backend/app/services/validation_service.py", "backend/app/api/routes/validation.py", "frontend-react/src/components/editor/ValidationPanel.jsx"],
       "evaluations": ["E-RO3"],
       "independent_oracle": "Independent RFC 3987/source-file oracle and SHACL differential implementation.",
-      "evidence_files": ["ro3/metrics.json", "ro3/shacl_agreement.csv", "ro3/iri_differential.json", "ro3/coverage_matrix.csv"],
+      "evidence_files": ["ro3/metrics.json", "ro3/shacl_agreement.csv", "ro3/iri_differential.json", "ro3/coverage_matrix.csv", "ro3/metamorphic.json"],
       "verdict": "pending"
     },
     {
       "id": "C-RQ-SEVERITY",
       "rq_clause_ids": ["RQ-G-SEVERITY"],
-      "test_scale": "At least 100 cases for every relevant operator x stratum x C0-C4 cell, each with pre-registered expected severity, row, and field.",
+      "test_scale": "Ten cases (one per registered seed) for every relevant operator x stratum x C0-C4 cell, each with pre-registered expected severity, row, and field.",
       "rq_clause": "Validation violations are reported with the correct severity, row, and field.",
       "ro": ["RO3"],
       "requirements": ["FR16", "FR17", "FR18", "FR19", "FR20"],
@@ -104,7 +104,7 @@
       "evaluations": ["E-RO3"],
       "independent_oracle": "Pre-registered fault catalogue assigns expected severity and location before calling ArrowMapper.",
       "evidence_files": ["ro3/fault_catalogue.json", "ro3/observations.csv", "ro3/metrics.json"],
-      "verdict": "pending"
+      "verdict": "not_supported"
     },
     {
       "id": "C-RO3-LAYERS",
@@ -130,7 +130,7 @@
       "components": ["backend/app/api/routes/documents.py", "backend/app/services/document_service.py", "backend/app/services/validation_service.py"],
       "evaluations": ["E-RO3", "E-RO4"],
       "independent_oracle": "API outcome plus direct inspection of version-scoped PostgreSQL rows after accepted and rejected requests.",
-      "evidence_files": ["ro3/metrics.json", "ro4/validation_gate.json", "ro4/invariants.csv"],
+      "evidence_files": ["ro3/metrics.json", "ro4/validation_gate.json", "ro4/invariants.csv", "ro4/verdict.json"],
       "verdict": "pending"
     },
     {
@@ -143,7 +143,7 @@
       "components": ["backend/app/services/document_service.py", "backend/app/services/audit_service.py", "backend/app/api/routes/documents.py", "frontend-react/src/components/editor/VersionHistorySidebar.jsx", "frontend-react/src/store/idbStorage.js"],
       "evaluations": ["E-RO4"],
       "independent_oracle": "State-machine model and relational invariants checked directly against PostgreSQL.",
-      "evidence_files": ["ro4/state_machine_runs.json", "ro4/invariants.csv"],
+      "evidence_files": ["ro4/state_machine_runs.json", "ro4/invariants.csv", "ro4/verdict.json"],
       "verdict": "pending"
     },
     {
@@ -156,7 +156,7 @@
       "components": ["backend/app/services/document_service.py", "backend/app/models"],
       "evaluations": ["E-RO4"],
       "independent_oracle": "Model-derived expected version chain and direct row counts after forced failures and concurrent requests.",
-      "evidence_files": ["ro4/invariants.csv", "ro4/transaction_failures.json", "ro4/concurrent_saves.json"],
+      "evidence_files": ["ro4/invariants.csv", "ro4/transaction_failures.json", "ro4/concurrent_saves.json", "ro4/verdict.json"],
       "verdict": "pending"
     },
     {

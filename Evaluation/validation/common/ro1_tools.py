@@ -32,6 +32,10 @@ from validation.common.ro1 import (
 )
 from validation.common.rdl_oracle import graph_digest
 
+# The malformed IRI RO1's filler mutation writes into a generated template. RO3's
+# oracle corpus carries the same value, so both import this one definition.
+RO1_MALFORMED_IRI = "../not a registered iri"
+
 
 def load_json_config(path: Path) -> Any:
     """Read the JSON-compatible YAML used throughout ``validation/config``."""
@@ -517,7 +521,7 @@ def _mutate_property_text(source: Path, destination: Path, kind: str, slot: str)
         filler_index = text.index(filler_marker, property_index)
         end = text.index(">", filler_index + len(filler_marker))
         mutated = (
-            text[: filler_index + len(filler_marker)] + "../not a registered iri" + text[end:]
+            text[: filler_index + len(filler_marker)] + RO1_MALFORMED_IRI + text[end:]
         )
     else:  # pragma: no cover - guarded by _TEXT_KINDS
         raise Ro1Error(f"unknown RO1 text mutation: {kind}")

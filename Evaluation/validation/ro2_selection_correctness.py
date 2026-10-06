@@ -390,6 +390,8 @@ def execute(
             client.reauthentication_count + engineer.reauthentication_count
         ),
         "api_unexpected_401_count": client.unexpected_401_count + engineer.unexpected_401_count,
+        "api_load_count": client.load_count + engineer.load_count,
+        "api_load_retry_count": client.load_retry_count + engineer.load_retry_count,
         "api_sessions": {
             "administrator": {
                 "role": "admin",
@@ -397,6 +399,8 @@ def execute(
                 "token_refresh_count": client.token_refresh_count,
                 "reauthentication_count": client.reauthentication_count,
                 "unexpected_401_count": client.unexpected_401_count,
+                "load_count": client.load_count,
+                "load_retry_count": client.load_retry_count,
             },
             "engineer": {
                 "role": "user",

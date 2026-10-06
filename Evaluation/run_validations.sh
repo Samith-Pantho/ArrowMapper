@@ -11,11 +11,15 @@ FROM_STEP=""
 
 usage() {
   cat <<EOF
-Usage: $0 [RO1|RO2|RO3|RO4|RO5] [--strict] [--rerun] [--from STEP]
+Usage: $0 [RO1|RO2|RO3|RO4|RO5|SUPPORTING] [--strict] [--rerun] [--from STEP]
        $0 --foundation-only [--strict]
 
 Without an RO argument, all implemented evaluations run when --rerun is
-given. With an RO argument, only that objective's previous evidence is
+given, RO1 to RO5 first, then the supporting properties: tenant isolation on the
+same stack, and single-command deployment last, because it tears the stack down
+and rebuilds it in a Compose project of its own.
+
+With an RO argument, only that objective's previous evidence is
 cleared before its evaluation scripts run inside the isolated, freshly seeded
 validation stack.
 
@@ -47,6 +51,17 @@ base ports and unsuffixed names and can run beside a selected one. Export
 ARROWMAPPER_VALIDATION_BACKEND_PORT, ..._GRAPHDB_PORT, ..._POSTGRES_PORT or
 ..._FRONTEND_PORT to override a computed port. Every parallel stack runs its
 own 4 GB-heap GraphDB, so check the host has memory for all of them.
+
+RO4 runs its concurrency study twice. The backend is restarted with
+docker-compose.validation.ro4-workers.yml between the two passes, so the same
+study is measured under one uvicorn worker (the deployed behaviour) and under four
+(the configuration that exercises the version-number race), and the deployed
+configuration is restored afterwards.
+
+After every --rerun, and on a plain evidence check, finalize_outputs.py validates
+each evidence file against config/evidence_schema.json and its checksum sidecar,
+and writes the Markdown summaries, the evidence index, the figures and the final
+manifest with per-study verdicts to outputs/supporting/.
 
 --from STEP resumes a partial run of a single RO starting at STEP instead of
 from the beginning, reusing the earlier steps' already-written evidence as-is
@@ -107,7 +122,7 @@ case "${1:-}" in
     usage
     exit 0
     ;;
-  [Rr][Oo][1-5]) SELECTED_RO="${1,,}" ;;
+  [Rr][Oo][1-5]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt][Ii][Nn][Gg]) SELECTED_RO="${1,,}" ;;
   *)
     echo "Unknown evaluation selector: ${1}" >&2
     usage >&2
@@ -161,6 +176,8 @@ fi
 if [[ "$RERUN" != true ]]; then
   echo "No --rerun given: checking existing evidence only, nothing is cleared or re-executed."
   "$PYTHON" "$PACKAGE_DIR/claim_traceability.py" "${TRACEABILITY_ARGS[@]+"${TRACEABILITY_ARGS[@]}"}"
+  echo "Validating evidence and writing the final manifest..."
+  "$PYTHON" "$PACKAGE_DIR/finalize_outputs.py"
   exit 0
 fi
 
@@ -209,16 +226,31 @@ RO2_ORDER=(
 )
 RO3_ORDER=(
   ro3_validation_effectiveness.py
+  ro3_metamorphic_relations.py
   ro3_layer_ablation.py
   ro3_shacl_differential.py
   ro3_iri_differential.py
-  ro3_metamorphic_relations.py
+  ro3_verdict.py
+)
+RO4_ORDER=(
+  ro4_state_machine.py
+  ro4_invariants.py
+  ro4_validation_gate.py
+  ro4_transaction_failure.py
+  ro4_concurrent_save.py
+  ro4_verdict.py
+)
+# Tenant isolation runs on the shared stack. Single-command deployment runs last
+# and on its own, because it deliberately tears the stack down and rebuilds it.
+SUPPORTING_ORDER=(
+  supporting_tenant_isolation.py
+  supporting_single_command_deployment.py
 )
 
 # Declared orders are dependency contracts. A misspelled or missing step must
 # fail before evidence is cleared; silently skipping it could leave a plausible
 # but incomplete objective result.
-for declared_ro in RO1 RO2 RO3; do
+for declared_ro in RO1 RO2 RO3 RO4 SUPPORTING; do
   declare -n declared_order="${declared_ro}_ORDER"
   for declared_script in "${declared_order[@]}"; do
     if [[ ! -f "$PACKAGE_DIR/$declared_script" ]]; then
@@ -278,7 +310,7 @@ fi
 if [[ -n "$SELECTED_RO" ]]; then
   add_studies "$SELECTED_RO" "$FROM_INDEX"
 else
-  for ro in ro1 ro2 ro3 ro4 ro5; do
+  for ro in ro1 ro2 ro3 ro4 ro5 supporting; do
     add_studies "$ro" 1
   done
 fi
@@ -311,7 +343,7 @@ else
   declare -A RUNNING_ROS=()
   for study in "${STUDIES[@]}"; do
     name="$(basename "$study")"
-    [[ "$name" =~ ^(ro[1-5])_ ]] && RUNNING_ROS["${BASH_REMATCH[1]}"]=1
+    [[ "$name" =~ ^(ro[1-5]|supporting)_ ]] && RUNNING_ROS["${BASH_REMATCH[1]}"]=1
   done
   for ro in $(printf '%s\n' "${!RUNNING_ROS[@]}" | sort); do
     echo "Clearing stale ${ro^^} evidence..."
@@ -343,12 +375,19 @@ COMPOSE_FILE="$SCRIPT_DIR/docker-compose.validation.yml"
 # wins, for a host that needs a different range.
 RO_PORT_OFFSET=0
 NAME_SUFFIX=""
-if [[ -n "$SELECTED_RO" ]]; then
+if [[ "$SELECTED_RO" == "supporting" ]]; then
+  RO_PORT_OFFSET=60
+  NAME_SUFFIX="_supporting"
+elif [[ -n "$SELECTED_RO" ]]; then
   RO_PORT_OFFSET=$(( ${SELECTED_RO#ro} * 10 ))
   NAME_SUFFIX="_${SELECTED_RO}"
 fi
 COMPOSE_PROJECT="arrowmapper-validation${SELECTED_RO:+-$SELECTED_RO}"
 COMPOSE_ARGS=(-p "$COMPOSE_PROJECT" -f "$COMPOSE_FILE" --profile validation)
+# The same project with the RO4 override added: the backend runs four uvicorn
+# workers, which is what lets two saves of one document race on the version number.
+RO4_OVERRIDE_FILE="$SCRIPT_DIR/docker-compose.validation.ro4-workers.yml"
+COMPOSE_ARGS_MULTI=(-p "$COMPOSE_PROJECT" -f "$COMPOSE_FILE" -f "$RO4_OVERRIDE_FILE" --profile validation)
 
 export ARROWMAPPER_VALIDATION_NAME_SUFFIX="$NAME_SUFFIX"
 export ARROWMAPPER_VALIDATION_POSTGRES_PORT="${ARROWMAPPER_VALIDATION_POSTGRES_PORT:-$((55432 + RO_PORT_OFFSET))}"
@@ -387,6 +426,13 @@ fi
 "$PYTHON" -c \
   "from validation.common.test_database import require_test_database; require_test_database()"
 
+# Single-command deployment manages a Compose project of its own, so a run made of
+# nothing else must not start the shared stack first.
+NEEDS_STACK=false
+for study in "${STUDIES[@]}"; do
+  [[ "$(basename "$study")" != "supporting_single_command_deployment.py" ]] && NEEDS_STACK=true
+done
+
 stop_validation_stack() {
   if [[ "${ARROWMAPPER_VALIDATION_KEEP_STACK:-0}" != "1" ]]; then
     docker compose "${COMPOSE_ARGS[@]}" down
@@ -394,12 +440,41 @@ stop_validation_stack() {
 }
 trap stop_validation_stack EXIT
 
-echo "Starting isolated validation stack..."
-docker compose "${COMPOSE_ARGS[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true
-docker compose "${COMPOSE_ARGS[@]}" up -d --build --wait --wait-timeout 300
+if [[ "$NEEDS_STACK" == true ]]; then
+  echo "Starting isolated validation stack..."
+  docker compose "${COMPOSE_ARGS[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true
+  docker compose "${COMPOSE_ARGS[@]}" up -d --build --wait --wait-timeout 300
 
-echo "Creating validation companies and users..."
-PYTHONPATH="$SCRIPT_DIR" "$PYTHON" "$PACKAGE_DIR/seed_test_data.py"
+  echo "Creating validation companies and users..."
+  PYTHONPATH="$SCRIPT_DIR" "$PYTHON" "$PACKAGE_DIR/seed_test_data.py"
+fi
+
+# Recreates only the backend, with one uvicorn worker (the deployed configuration)
+# or with the RO4 override's four, and records which for the study that follows.
+recreate_backend() {
+  local mode="$1"
+  local -a args=("${COMPOSE_ARGS[@]}")
+  local workers=1
+  if [[ "$mode" == "multi" ]]; then
+    args=("${COMPOSE_ARGS_MULTI[@]}")
+    workers=4
+  fi
+  echo "Restarting the backend with ${workers} uvicorn worker(s)..."
+  docker compose "${args[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 300 backend || return 1
+  export ARROWMAPPER_RO4_BACKEND_WORKERS="$workers"
+}
+
+# One study, two configurations. A failure to reach either leaves that mode's
+# partial result absent, which the study reports as an incomplete run rather
+# than as a pass.
+run_ro4_concurrency() {
+  local study="$1" status=0
+  recreate_backend single && "$PYTHON" "$study" --mode single || status=1
+  recreate_backend multi && "$PYTHON" "$study" --mode multi || status=1
+  recreate_backend single || status=1
+  return "$status"
+}
+export ARROWMAPPER_RO4_BACKEND_WORKERS=1
 
 # A study that measures what the store offers must see only its own uploads, so
 # the evaluation's own graphs are dropped when the run moves from one objective
@@ -407,19 +482,44 @@ PYTHONPATH="$SCRIPT_DIR" "$PYTHON" "$PACKAGE_DIR/seed_test_data.py"
 # pinned reference graphs are never touched.
 failed=0
 current_ro=""
+DEFERRED=()
 for study in "${STUDIES[@]}"; do
   name="$(basename "$study")"
   study_ro=""
-  [[ "$name" =~ ^(ro[1-5])_ ]] && study_ro="${BASH_REMATCH[1]}"
+  [[ "$name" =~ ^(ro[1-5]|supporting)_ ]] && study_ro="${BASH_REMATCH[1]}"
+  if [[ "$name" == "supporting_single_command_deployment.py" ]]; then
+    DEFERRED+=("$study")
+    continue
+  fi
   if [[ -n "$current_ro" && "$study_ro" != "$current_ro" ]]; then
     echo "Clearing ${current_ro^^} uploads from the validation GraphDB..."
     "$PYTHON" "$PACKAGE_DIR/clear_validation_graphs.py" || failed=1
   fi
   current_ro="$study_ro"
   echo "Running $name..."
-  "$PYTHON" "$study" || failed=1
+  if [[ "$name" == "ro4_concurrent_save.py" ]]; then
+    run_ro4_concurrency "$study" || failed=1
+  else
+    "$PYTHON" "$study" || failed=1
+  fi
 done
+
+# Last, because it rebuilds the stack: the shared stack is removed first, and the
+# study then brings up and tears down a Compose project of its own, so nothing it
+# does can reach the ordinary application.
+if [[ ${#DEFERRED[@]} -gt 0 ]]; then
+  if [[ "$NEEDS_STACK" == true ]]; then
+    echo "Removing the shared validation stack before the deployment study..."
+    docker compose "${COMPOSE_ARGS[@]}" down --volumes --remove-orphans || true
+  fi
+  for study in "${DEFERRED[@]}"; do
+    echo "Running $(basename "$study")..."
+    "$PYTHON" "$study" || failed=1
+  done
+fi
 
 echo "Regenerating claim traceability after study execution..."
 "$PYTHON" "$PACKAGE_DIR/claim_traceability.py" "${TRACEABILITY_ARGS[@]+"${TRACEABILITY_ARGS[@]}"}" || failed=1
+echo "Validating evidence and writing the final manifest..."
+"$PYTHON" "$PACKAGE_DIR/finalize_outputs.py" || failed=1
 exit "$failed"

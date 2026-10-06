@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Run RO3 metamorphic controls and finalise the aggregate verdict."""
+"""Run RO3 determinism and metamorphic controls over a stratified sample.
+
+This is a diagnostic control: it writes ``metamorphic.json`` only. The RO3 claim
+and objective verdicts belong to ``ro3_verdict.py``.
+"""
 
 from __future__ import annotations
 
@@ -55,52 +59,17 @@ def _load_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def _finalise_metrics(_metamorphic_verdict: str, relation_violations: int) -> str:
-    metrics_path = OUTPUT_ROOT / "metrics.json"
-    payload = json.loads(metrics_path.read_text(encoding="utf-8"))
-    metrics = dict(payload.get("metrics", {}))
-    core = str(metrics.get("core_verdict", "pending"))
+def stratified_sample(rows: list[dict[str, str]], size: int) -> list[dict[str, str]]:
+    """Take ``size`` rows evenly spaced through the rows ordered by seed, condition, then case.
 
-    ablation_rows = _load_csv(OUTPUT_ROOT / "ablation.csv") if (OUTPUT_ROOT / "ablation.csv").is_file() else []
-    ablation_complete = sum(row.get("record_type") == "ablation" for row in ablation_rows) == 20
-    shacl_rows = _load_csv(OUTPUT_ROOT / "shacl_agreement.csv") if (OUTPUT_ROOT / "shacl_agreement.csv").is_file() else []
-    shacl_failures = sum(bool(row.get("failure")) for row in shacl_rows)
-    shacl_unclassified = sum(
-        row.get("tuple_agreement", "").lower() != "true" and not row.get("classification")
-        for row in shacl_rows
-    )
-    iri_payload = json.loads((OUTPUT_ROOT / "iri_differential.json").read_text(encoding="utf-8")) if (OUTPUT_ROOT / "iri_differential.json").is_file() else {}
-    iri_verdict = str(iri_payload.get("verdict", "pending"))
-    supplements_complete = (
-        ablation_complete and bool(shacl_rows) and shacl_failures == 0
-        and shacl_unclassified == 0 and iri_verdict == "supported"
-    )
-
-    if core == "not_supported" or iri_verdict == "not_supported":
-        verdict = "not_supported"
-    elif core == "supported" and supplements_complete:
-        verdict = "supported"
-    elif core == "supported":
-        verdict = "partially_supported"
-    else:
-        verdict = "pending"
-
-    metrics.update({
-        "ablation_complete": ablation_complete,
-        "shacl_cases": len(shacl_rows),
-        "shacl_engine_failures": shacl_failures,
-        "shacl_unclassified_disagreements": shacl_unclassified,
-        "iri_differential_verdict": iri_verdict,
-        "metamorphic_relation_violations": relation_violations,
-        "supplemental_complete": supplements_complete,
-    })
-    write_evidence(
-        metrics_path, study_id="E-RO3", observations=payload.get("observations", {}),
-        metrics=metrics, verdict_value=verdict,
-        seeds=payload.get("provenance", {}).get("seeds", []),
-        limitations=payload.get("limitations", []),
-    )
-    return verdict
+    Evenly spaced picks cover every seed, condition, operator and document shape
+    in proportion, where a prefix would draw from one corner of the design.
+    """
+    ordered = sorted(rows, key=lambda row: (row["seed"], row["condition"], row["case_id"]))
+    if len(ordered) <= size:
+        return ordered
+    step = len(ordered) / size
+    return [ordered[int(index * step)] for index in range(size)]
 
 
 def execute() -> tuple[dict[str, Any], str]:
@@ -113,7 +82,7 @@ def execute() -> tuple[dict[str, Any], str]:
         condition: next((row for row in observations if row["tier"] == "clean" and row["condition"] == condition), None)
         for condition in {row["condition"] for row in observations}
     }
-    samples = sorted(faulty, key=lambda row: row["case_id"])[:100]
+    samples = stratified_sample(faulty, 100)
     client = Ro1ApiClient.from_environment()
     client.login_fixture_user()
     admin = Ro1ApiClient.from_environment()
@@ -128,7 +97,9 @@ def execute() -> tuple[dict[str, Any], str]:
             graph_path = OUTPUT_ROOT / "artifacts" / "conditions" / f"{row['seed']}-{row['condition']}.ttl"
             admin.load_file(
                 graph_path,
-                named_graph=f"urn:arrowmapper:validation:ro3:{row['seed']}:{row['condition']}:metamorphic",
+                # The graph name the main study used, so a difference between
+                # the two runs is the pipeline's and not the install's.
+                named_graph=f"urn:arrowmapper:validation:ro3:{row['seed']}:{row['condition']}",
                 source=f"RO3 metamorphic {row['seed']} {row['condition']}",
             )
             active_graph = graph_key
@@ -182,6 +153,9 @@ def execute() -> tuple[dict[str, Any], str]:
     clear_custom_graphs(admin)
 
     violations = sum(not item["holds"] or int(item["http_status"]) >= 500 for item in results)
+    determinism_differences = sum(
+        item["relation"] == "determinism_resend" and not item["holds"] for item in results
+    )
     complete = len(samples) == 100 and len(results) >= 200
     # These relations are registered diagnostics: a violation is retained as
     # a defect finding but does not itself change the RO3 claim verdict.
@@ -189,7 +163,14 @@ def execute() -> tuple[dict[str, Any], str]:
     metrics = {
         "sampled_documents": len(samples), "executions": len(results),
         "relation_violations": violations,
+        "determinism_differences": determinism_differences,
+        "sample_seeds": sorted({row["seed"] for row in samples}),
+        "sample_conditions": sorted({row["condition"] for row in samples}),
+        "sample_operators": len({row["operator"] for row in samples}),
+        "sample_ten_section_documents": sum(row["document_shape"] == "10" for row in samples),
         "diagnostic_status": "violations_observed" if violations else "no_violations_observed",
+        "api_load_count": admin.load_count,
+        "api_load_retry_count": admin.load_retry_count,
         "by_relation": {
             relation: {
                 "executions": sum(item["relation"] == relation for item in results),
@@ -205,14 +186,18 @@ def execute() -> tuple[dict[str, Any], str]:
         verdict_value=verdict, seeds=seeds,
         limitations=["Metamorphic relations are diagnostic and do not replace the independent tuple oracle."],
     )
-    aggregate = _finalise_metrics(verdict, violations)
-    return metrics, aggregate
+    return metrics, verdict
 
 
 def main() -> int:
     metrics, verdict = execute()
-    print(f"RO3 metamorphic controls: {metrics['relation_violations']} violations; aggregate={verdict}")
-    return 0
+    print(
+        f"RO3 metamorphic controls: {metrics['relation_violations']} violations, "
+        f"{metrics['determinism_differences']} determinism differences"
+    )
+    # A determinism difference has to be traced to the harness or the pipeline
+    # before any other RO3 result is read, so it fails the step loudly.
+    return 1 if metrics["determinism_differences"] else 0
 
 
 if __name__ == "__main__":

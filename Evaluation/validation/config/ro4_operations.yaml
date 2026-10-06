@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "sequence": {
+    "steps_per_seed": 10000,
+    "seeds": 10,
+    "class_count": 12,
+    "pool_size_per_kind": 24,
+    "documents_in_flight": 3,
+    "tenant_probe_every_step": true,
+    "tenant_write_probe_every": 10,
+    "replay_prefix_steps": 300,
+    "shrink_evaluation_budget": 60,
+    "floor_scale_rule": "A floor applies in full only when the run executes the registered steps_per_seed; a shortened run scales every floor by the share of steps run and is reported as shortened."
+  },
+  "operations": [
+    {"name": "create_document", "weight": 4, "floor": 200, "requires": "none"},
+    {"name": "save_pass", "weight": 28, "floor": 1500, "requires": "active_document"},
+    {"name": "save_warning", "weight": 10, "floor": 600, "requires": "active_document"},
+    {"name": "attempt_error", "weight": 12, "floor": 700, "requires": "active_document"},
+    {"name": "attempt_malformed", "weight": 3, "floor": 150, "requires": "active_document"},
+    {"name": "attempt_legacy", "weight": 3, "floor": 150, "requires": "active_document"},
+    {"name": "force_constraint_failure", "weight": 4, "floor": 200, "requires": "active_document"},
+    {"name": "attempt_unavailable", "weight": 0.1, "floor": 3, "requires": "active_document+graphdb_control"},
+    {"name": "concurrent_pair", "weight": 3, "floor": 150, "requires": "active_document+multi_worker"},
+    {"name": "archive", "weight": 2, "floor": 100, "requires": "active_document"},
+    {"name": "retrieve_version", "weight": 22, "floor": 1200, "requires": "active_document"},
+    {"name": "replace_template", "weight": 2, "floor": 100, "requires": "none"},
+    {"name": "relogin", "weight": 2, "floor": 100, "requires": "none"}
+  ],
+  "recovery": {
+    "registered_field_set": {
+      "class": ["class_uri", "class_label"],
+      "quality": ["pca_name", "pca_uri", "unit", "internal_name", "internal_uri", "internal_unit", "data_type"],
+      "activity": ["pca_name", "pca_uri", "internal_name", "internal_uri", "return_type"]
+    },
+    "dropped_fields": [
+      "row identifier",
+      "quality symbol",
+      "uom when a unit symbol is also given",
+      "uomLabel",
+      "pcaName of a custom row (stored as '-')",
+      "company-side fields of a row with no internalName",
+      "the difference between an empty string and NULL"
+    ],
+    "ordering": "Row order is recovered from (create_dt, primary key). Recovery is decided on the multiset of rows; whether order was preserved is reported beside it."
+  },
+  "gate": {
+    "minimum_attempts_per_class_over_all_seeds": 100,
+    "attempts_per_class_per_seed": 10,
+    "outage_window_attempts": 4,
+    "outage_windows_per_seed": 3,
+    "response_body_capture_characters": 4000
+  },
+  "transaction_failure": {
+    "duplicate_uri_injections_per_seed": 100,
+    "overlong_unit_injections_per_seed": 10,
+    "overlong_unit_length": 51,
+    "crash_probe_attempts_per_seed": 2,
+    "crash_probe_delay_milliseconds": [40, 400]
+  },
+  "concurrency": {
+    "batches_per_seed_per_mode": 100,
+    "batch_width": 2,
+    "single_worker_count": 1,
+    "multi_worker_count": 4,
+    "registered_expectation": "Every response is 200 or 500; the number of new versions equals the number of 200 responses; no version number is duplicated or skipped; the chain stays linear. A batch with one 200 and one 500 is the registered conflict outcome."
+  },
+  "class_selection": {
+    "stride": 5,
+    "note": "Classes are taken from the seed's registered cases at a fixed stride so the same classes are used in every study of one seed."
+  }
+}

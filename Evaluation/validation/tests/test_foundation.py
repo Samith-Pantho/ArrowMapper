@@ -7,6 +7,7 @@ import sys
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
+from unittest import mock
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 EVALUATION_ROOT = PACKAGE_ROOT.parent
@@ -23,6 +24,8 @@ from validation.claim_traceability import (
 from validation.clear_ro_outputs import SCRIPT_OUTPUTS, clear_ro_output, missing_prerequisites
 from validation.clear_validation_graphs import clear_custom_graphs, custom_graphs
 from validation.common.evidence import (
+    evidence_write_retries,
+    replace_with_retry,
     sha256_file,
     verify_manifest,
     write_evidence,
@@ -58,6 +61,25 @@ class GeneratorTests(unittest.TestCase):
         flattened = [seed for group in book.groups.values() for seed in group]
         self.assertEqual(len(flattened), len(set(flattened)))
         self.assertTrue(all(len(seeds) == 10 for seeds in book.groups.values()))
+
+
+class EvidenceWriteRetryTests(unittest.TestCase):
+    def test_atomic_replace_retries_transient_file_locks(self) -> None:
+        with (
+            mock.patch("validation.common.evidence.os.replace", side_effect=[PermissionError, PermissionError, None]) as replace,
+            mock.patch("validation.common.evidence.time.sleep") as sleep,
+        ):
+            replace_with_retry(Path("temporary"), Path("destination"), retries=2)
+        self.assertEqual(replace.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+
+    def test_retry_count_can_be_set_by_environment(self) -> None:
+        with mock.patch.dict("os.environ", {"ARROWMAPPER_EVIDENCE_WRITE_RETRIES": "7"}):
+            self.assertEqual(evidence_write_retries(), 7)
+
+    def test_negative_retry_count_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            evidence_write_retries(-1)
 
 
 class MetricTests(unittest.TestCase):

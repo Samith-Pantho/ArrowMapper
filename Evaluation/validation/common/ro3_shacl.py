@@ -1,8 +1,11 @@
 """SHACL differential for RO3.
 
-Layers 1 and 2 are executed as SHACL constraints.  For layers 3 and 4 the
-source/condition oracle materialises the graph facts and SHACL checks the
-constraint logic, matching the independence boundary registered for Phase 6.
+Layers 1 and 2 are executed as SHACL constraints. For layers 3 and 4 the
+reference facts -- is this IRI mentioned, is this filler licensed for this
+class -- are read from the source and condition graphs by SPARQL, and SHACL
+checks the constraint logic over them. That matches the independence boundary
+registered as decision D4: the facts come from the graphs, never from the
+primary oracle's verdict, so the SHACL result can disagree with the oracle.
 """
 
 from __future__ import annotations
@@ -14,14 +17,53 @@ from rdflib import BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, SH, XSD
 
 from validation.common.evidence import sha256_file, write_text_atomic
-from validation.common.ro3 import ViolationTuple
-from validation.common.ro3_oracle import OracleContext, is_rfc3987_iri
+from validation.common.ro1 import HAS_QUALITY, PARTICIPANT_IN
+from validation.common.ro3 import ViolationTuple, layer_severity_map
+from validation.common.ro3_oracle import is_rfc3987_iri, iri_variants
 
 
 EX = Namespace("urn:arrowmapper:validation:ro3:")
+IRI_ENVELOPE_PATTERN = r"^[A-Za-z][A-Za-z0-9+.-]*:[^ <>\"{}|\\^`]*$"
+
+
+class GraphFacts:
+    """Layer 3 and 4 reference facts read from a graph with SPARQL.
+
+    This is a second implementation of the two reference questions the oracle
+    answers with triple walks. The queries follow the registered readings --
+    mention as subject or object with the http/https and trailing-slash variants,
+    and a restriction reached through ``rdfs:subClassOf*`` -- so a disagreement
+    between the two means one of them transcribed a reading wrongly.
+    """
+
+    def __init__(self, graph: Graph) -> None:
+        self.graph = graph
+
+    def mentioned(self, value: str) -> bool:
+        for variant in iri_variants(value):
+            query = f"ASK {{ {{ <{variant}> ?p ?o }} UNION {{ ?s ?p <{variant}> }} }}"
+            if bool(self.graph.query(query).askAnswer):
+                return True
+        return False
+
+    def applicable(self, class_uri: str, value: str, row_type: str) -> bool:
+        predicate = HAS_QUALITY if row_type == "quality" else PARTICIPANT_IN
+        query = (
+            "ASK { "
+            f"<{class_uri}> <http://www.w3.org/2000/01/rdf-schema#subClassOf>* ?ancestor . "
+            "?ancestor <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?restriction . "
+            "?restriction a <http://www.w3.org/2002/07/owl#Restriction> ; "
+            f"<http://www.w3.org/2002/07/owl#onProperty> <{predicate}> ; "
+            f"<http://www.w3.org/2002/07/owl#someValuesFrom> <{value}> . }}"
+        )
+        return bool(self.graph.query(query).askAnswer)
 
 
 def generated_shapes(catalogue: Mapping[str, Any]) -> Graph:
+    """Generate the shapes graph; every severity is read from the catalogue."""
+    severities = layer_severity_map(catalogue)
+    sh_severity = {"warning": SH.Warning, "error": SH.Violation}
+    severity_of = {layer: sh_severity[value] for layer, value in severities.items()}
     graph = Graph()
     graph.bind("sh", SH)
     graph.bind("ro3", EX)
@@ -61,13 +103,13 @@ def generated_shapes(catalogue: Mapping[str, Any]) -> Graph:
     # rules: SHACL Core cardinality for layer 1 and SHACL-SPARQL constraints
     # over oracle-materialised reference facts for layers 3 and 4.
     min_count_shape(
-        "CompletenessShape", EX.CompletenessField, EX.present, SH.Warning, "completeness"
+        "CompletenessShape", EX.CompletenessField, EX.present, severity_of["completeness"], "completeness"
     )
     sparql_shape(
-        "ExistenceShape", EX.ExistenceField, EX.exists, SH.Violation, "term_existence"
+        "ExistenceShape", EX.ExistenceField, EX.exists, severity_of["term_existence"], "term_existence"
     )
     sparql_shape(
-        "ApplicabilityShape", EX.ApplicabilityField, EX.applicable, SH.Warning, "applicability"
+        "ApplicabilityShape", EX.ApplicabilityField, EX.applicable, severity_of["applicability"], "applicability"
     )
 
     iri_shape = EX.IriShape
@@ -79,9 +121,8 @@ def generated_shapes(catalogue: Mapping[str, Any]) -> Graph:
     # XPath/SPARQL regex. This deliberately checks the absolute-IRI envelope;
     # the recursive RFC recogniser remains the primary oracle and every
     # disagreement is retained rather than silently voted away.
-    graph.add((iri_prop, SH.pattern, Literal(r"^[A-Za-z][A-Za-z0-9+.-]*:[^ <>\"{}|\\^`]*$")))
-    graph.add((iri_prop, SH.flags, Literal("s")))
-    graph.add((iri_prop, SH.severity, SH.Violation))
+    graph.add((iri_prop, SH.pattern, Literal(IRI_ENVELOPE_PATTERN)))
+    graph.add((iri_prop, SH.severity, severity_of["iri_syntax"]))
     graph.add((iri_prop, EX.layer, Literal("iri_syntax")))
 
     for operator in catalogue.get("operators", []):
@@ -100,7 +141,7 @@ def write_shapes(path: Path | str, catalogue: Mapping[str, Any]) -> Path:
     return destination
 
 
-def render_document(document: Mapping[str, Any], context: OracleContext) -> Graph:
+def render_document(document: Mapping[str, Any], context: Any) -> Graph:
     graph = Graph()
     graph.bind("ro3", EX)
     serial = 0
@@ -162,24 +203,32 @@ def render_document(document: Mapping[str, Any], context: OracleContext) -> Grap
 
 
 def validate_document_shacl(
-    document: Mapping[str, Any], context: OracleContext, catalogue: Mapping[str, Any]
+    document: Mapping[str, Any], context: Any, catalogue: Mapping[str, Any],
+    *, shapes: Graph | None = None, meta_shacl: bool = True,
 ) -> tuple[set[ViolationTuple], bool, str]:
+    """Validate one document. ``context`` answers ``mentioned`` and ``applicable``.
+
+    ``shapes`` lets a caller that validates thousands of documents build the
+    shapes once; ``meta_shacl`` lets it check them against the SHACL-SHACL
+    shapes on the first call only, since the shapes never change.
+    """
     try:
         from pyshacl import validate
     except ImportError as exc:  # pragma: no cover - environment guard
         raise RuntimeError("pyshacl is required for the RO3 SHACL differential") from exc
 
     data_graph = render_document(document, context)
-    shapes = generated_shapes(catalogue)
+    shapes = shapes if shapes is not None else generated_shapes(catalogue)
     conforms, results_graph, results_text = validate(
         data_graph,
         shacl_graph=shapes,
         inference="none",
         abort_on_first=False,
-        meta_shacl=True,
+        meta_shacl=meta_shacl,
         advanced=True,
     )
     findings: set[ViolationTuple] = set()
+    components: dict[ViolationTuple, set[Any]] = {}
     severity_map = {SH.Warning: "warning", SH.Violation: "error", SH.Info: "info"}
     for result in results_graph.subjects(RDF.type, SH.ValidationResult):
         focus = results_graph.value(result, SH.focusNode)
@@ -188,13 +237,86 @@ def validate_document_shacl(
         if layer is None and source_shape is not None:
             layer = shapes.value(source_shape, EX.layer)
         severity = results_graph.value(result, SH.resultSeverity)
-        findings.add(
-            ViolationTuple(
-                layer=str(layer or "unknown"),
-                section_id=str(data_graph.value(focus, EX.sectionId) or ""),
-                row_id=str(data_graph.value(focus, EX.rowId) or ""),
-                field=str(data_graph.value(focus, EX.field) or ""),
-                severity=severity_map.get(severity, "error"),
-            )
+        found = ViolationTuple(
+            layer=str(layer or "unknown"),
+            section_id=str(data_graph.value(focus, EX.sectionId) or ""),
+            row_id=str(data_graph.value(focus, EX.rowId) or ""),
+            field=str(data_graph.value(focus, EX.field) or ""),
+            severity=severity_map.get(severity, "error"),
         )
+        findings.add(found)
+        components.setdefault(found, set()).add(results_graph.value(result, SH.sourceConstraintComponent))
+    # The comparison key omits the constraint component. If two components ever
+    # fired on one focus node at one severity they would collapse into a single
+    # tuple, so the collapse is refused rather than compared.
+    collapsed = [item for item, names in components.items() if len(names) > 1]
+    if collapsed:
+        raise RuntimeError(f"two SHACL constraint components reported the same tuple: {collapsed[:3]}")
     return findings, bool(conforms), str(results_text)
+
+
+def planted_controls(catalogue: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Return documents with one known fault each, over a small hand-written graph.
+
+    Each control states its expected tuples literally, so the check does not
+    depend on the oracle and cannot be satisfied by shapes that flag nothing:
+    the clean control must stay silent and every planted fault must fire in its
+    own layer. The graph licenses the template terms for the class and mentions
+    one further term that nothing licenses.
+    """
+    from rdflib.namespace import OWL, RDFS
+
+    class_uri = "https://control.example.test/class/pump"
+    template_quality = "https://control.example.test/quality/flow"
+    company_quality = "https://control.example.test/company/flow"
+    unlicensed = "https://control.example.test/company/other"
+    absent = "https://control.example.test/company/absent"
+
+    graph = Graph()
+    for filler in (template_quality, company_quality):
+        restriction = BNode()
+        graph.add((URIRef(class_uri), RDFS.subClassOf, restriction))
+        graph.add((restriction, RDF.type, OWL.Restriction))
+        graph.add((restriction, OWL.onProperty, URIRef(HAS_QUALITY)))
+        graph.add((restriction, OWL.someValuesFrom, URIRef(filler)))
+        graph.add((URIRef(filler), RDF.type, RDFS.Resource))
+    graph.add((URIRef(unlicensed), RDF.type, RDFS.Resource))
+
+    def document(**overrides: str) -> dict[str, Any]:
+        row = {
+            "id": "q1", "pcaName": "Flow", "pcaUri": template_quality, "uom": "-",
+            "internalName": "Flow", "internalUri": company_quality, "internalUnit": "L/s",
+            "dataType": "xsd:decimal",
+        }
+        row.update(overrides)
+        return {"sections": [{
+            "id": "s1", "pcaClass": {"pcaUri": class_uri, "pcaName": "Pump"},
+            "qualities": [row], "activities": [],
+        }]}
+
+    severities = layer_severity_map(catalogue)
+
+    def tuple_for(layer: str, field: str) -> ViolationTuple:
+        return ViolationTuple(layer, "s1", "q1", field, severities[layer])
+
+    return [
+        {"id": "CONTROL-CLEAN", "document": document(), "graph": graph, "expected": set()},
+        {
+            "id": "CONTROL-COMPLETENESS", "document": document(internalUnit=""), "graph": graph,
+            "expected": {tuple_for("completeness", "internalUnit")},
+        },
+        {
+            "id": "CONTROL-IRI-SYNTAX", "document": document(internalUri="not an iri"), "graph": graph,
+            "expected": {tuple_for("iri_syntax", "internalUri")},
+        },
+        {
+            "id": "CONTROL-TERM-EXISTENCE", "document": document(internalUri=absent), "graph": graph,
+            "expected": {
+                tuple_for("term_existence", "internalUri"), tuple_for("applicability", "internalUri"),
+            },
+        },
+        {
+            "id": "CONTROL-APPLICABILITY", "document": document(internalUri=unlicensed), "graph": graph,
+            "expected": {tuple_for("applicability", "internalUri")},
+        },
+    ]

@@ -19,6 +19,7 @@ PACKAGE_ROOT = Path(__file__).resolve().parent
 EVALUATION_ROOT = PACKAGE_ROOT.parent
 CONFIG_PATH = PACKAGE_ROOT / "config" / "tools.yaml"
 TOOLS_ROOT = EVALUATION_ROOT / ".tools"
+PYTHON_ARTIFACT_ROOT = TOOLS_ROOT / "python-packages"
 EVIDENCE_PATH = PACKAGE_ROOT / "outputs" / "supporting" / "toolchain.json"
 
 
@@ -53,6 +54,35 @@ def ensure_pip() -> None:
         run([sys.executable, "-m", "ensurepip", "--upgrade"], timeout=300)
 
 
+def ensure_python_artifact(name: str, requirement: str, artifact: dict[str, str]) -> Path:
+    """Return a locally cached wheel only after checking its registered hash."""
+    PYTHON_ARTIFACT_ROOT.mkdir(parents=True, exist_ok=True)
+    destination = PYTHON_ARTIFACT_ROOT / artifact["filename"]
+    expected_hash = artifact["sha256"].lower()
+    if destination.is_file() and file_sha256(destination) == expected_hash:
+        return destination.resolve()
+
+    with tempfile.TemporaryDirectory(dir=PYTHON_ARTIFACT_ROOT) as directory:
+        run(
+            [sys.executable, "-m", "pip", "download", "--no-deps", "--only-binary=:all:",
+             "--dest", directory, requirement],
+            timeout=900,
+        )
+        downloaded = Path(directory) / artifact["filename"]
+        if not downloaded.is_file():
+            raise RuntimeError(
+                f"pinned artifact for {name} was not downloaded as {artifact['filename']}"
+            )
+        actual_hash = file_sha256(downloaded)
+        if actual_hash != expected_hash:
+            raise RuntimeError(
+                f"{name} artifact checksum mismatch: expected {expected_hash}, "
+                f"received {actual_hash}"
+            )
+        downloaded.replace(destination)
+    return destination.resolve()
+
+
 def ensure_packages(
     packages: dict[str, str], artifacts: dict[str, dict[str, str]] | None = None
 ) -> dict[str, str]:
@@ -65,32 +95,24 @@ def ensure_packages(
             actual = None
         if actual != expected:
             missing.append(f"{name}=={expected}")
-    if missing:
+    # An exact version string does not prove that the installed files came from
+    # the registered distribution artifact. Artifact-backed packages are always
+    # reinstalled, without dependencies, from the hash-verified cached wheel.
+    # This gives a pre-provisioned environment the same provenance guarantee as
+    # a clean environment and repairs any locally modified package files.
+    if missing or artifacts:
         ensure_pip()
-        for requirement in tuple(missing):
-            name = requirement.split("==", 1)[0]
-            artifact = artifacts.get(name)
-            if not artifact:
-                continue
-            with tempfile.TemporaryDirectory() as directory:
-                run(
-                    [sys.executable, "-m", "pip", "download", "--no-deps", "--only-binary=:all:",
-                     "--dest", directory, requirement],
-                    timeout=900,
-                )
-                downloaded = Path(directory) / artifact["filename"]
-                if not downloaded.is_file():
-                    raise RuntimeError(
-                        f"pinned artifact for {name} was not downloaded as {artifact['filename']}"
-                    )
-                actual_hash = file_sha256(downloaded)
-                if actual_hash != artifact["sha256"].lower():
-                    raise RuntimeError(
-                        f"{name} artifact checksum mismatch: expected {artifact['sha256']}, "
-                        f"received {actual_hash}"
-                    )
-                run([sys.executable, "-m", "pip", "install", str(downloaded)], timeout=900)
-            missing.remove(requirement)
+        for name, artifact in artifacts.items():
+            if name not in packages:
+                raise RuntimeError(f"artifact registered for unknown Python package {name}")
+            requirement = f"{name}=={packages[name]}"
+            wheel = ensure_python_artifact(name, requirement, artifact)
+            run(
+                [sys.executable, "-m", "pip", "install", "--force-reinstall", "--no-deps", str(wheel)],
+                timeout=900,
+            )
+            if requirement in missing:
+                missing.remove(requirement)
         # Packages without a registered distribution artifact retain the
         # project's existing exact-version installation behaviour.
     if missing:
@@ -140,9 +162,8 @@ def ensure_browser(browser: str) -> dict[str, object]:
 
 def main() -> int:
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    packages = ensure_packages(
-        config["python_packages"], config.get("python_package_artifacts")
-    )
+    artifact_config = config.get("python_package_artifacts", {})
+    packages = ensure_packages(config["python_packages"], artifact_config)
     robot_path, robot = ensure_robot(config["robot"])
     browser = ensure_browser(config["browser"])
     evidence = {
@@ -150,7 +171,15 @@ def main() -> int:
         "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
         "python": {"executable": sys.executable, "version": sys.version},
         "packages": packages,
-        "package_artifacts": config.get("python_package_artifacts", {}),
+        "package_artifacts": {
+            name: {
+                **artifact,
+                "path": str((PYTHON_ARTIFACT_ROOT / artifact["filename"]).resolve()),
+                "verified_sha256": file_sha256(PYTHON_ARTIFACT_ROOT / artifact["filename"]),
+                "installation": "forced reinstall from verified wheel with --no-deps",
+            }
+            for name, artifact in artifact_config.items()
+        },
         "robot": robot,
         "browser": browser,
         "environment": {

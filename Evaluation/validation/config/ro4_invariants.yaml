@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "invariants": [
+    {"id": "I01", "name": "unique_increasing_versions", "expected": "zero_violations", "verdict_weight": "claim"},
+    {"id": "I02", "name": "semantic_recovery", "expected": "recovery_rate_one", "verdict_weight": "claim"},
+    {"id": "I03", "name": "complete_linear_chain", "expected": "zero_violations", "verdict_weight": "claim"},
+    {"id": "I04", "name": "one_success_audit_per_committed_version", "expected": "one_outside_registered_exceptions", "verdict_weight": "claim"},
+    {"id": "I05", "name": "refused_or_failed_save_leaves_no_row", "expected": "zero_orphans", "verdict_weight": "claim"},
+    {"id": "I06", "name": "archived_document_retains_rows", "expected": "zero_violations", "verdict_weight": "claim"},
+    {"id": "I07", "name": "tenant_isolation", "expected": "zero_violations", "verdict_weight": "claim"},
+    {"id": "I08", "name": "no_error_or_incomplete_committed", "expected": "zero_violations", "verdict_weight": "claim"},
+    {"id": "I09", "name": "pass_and_warning_preserved_on_stored_version", "expected": "agreement_one", "verdict_weight": "claim"},
+    {"id": "I10", "name": "document_version_latest_equals_newest_history", "expected": "no_divergence", "verdict_weight": "reported"},
+    {"id": "I11", "name": "validation_status_and_summary_on_every_committed_version", "expected": "zero_violations", "verdict_weight": "claim"},
+    {"id": "I12", "name": "version_committed_without_audit_row", "expected": "registered_reachable_counted", "verdict_weight": "reported"},
+    {"id": "I13", "name": "failed_save_error_audit_without_version", "expected": "registered_reachable_counted", "verdict_weight": "reported"},
+    {"id": "I14", "name": "legacy_or_empty_shape_commits_zero_ontology_rows", "expected": "registered_reachable_counted", "verdict_weight": "reported"}
+  ]
+}

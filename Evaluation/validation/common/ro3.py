@@ -15,7 +15,7 @@ import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Iterator, Mapping, Sequence
+from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS
@@ -77,6 +77,10 @@ class FaultOperator:
     fields: tuple[str, ...]
     severity: str
     mutation: str
+    rule: Mapping[str, Any] | None = None
+
+
+_TIER_B_CACHE: dict[str, tuple[list[tuple[str, ...]], dict[str, int]]] = {}
 
 
 def validate_catalogue(data: dict[str, Any]) -> dict[str, Any]:
@@ -84,7 +88,8 @@ def validate_catalogue(data: dict[str, Any]) -> dict[str, Any]:
     required_top_level = {
         "schema_version", "decision_table", "conditions", "operators",
         "positive_controls", "blind_spots", "boundary_controls", "sampling",
-        "interaction_model", "acceptance",
+        "interaction_model", "acceptance", "required_fields", "iri_generation",
+        "policy_exemptions",
     }
     missing = required_top_level - set(data)
     unknown = set(data) - required_top_level
@@ -102,7 +107,7 @@ def validate_catalogue(data: dict[str, Any]) -> dict[str, Any]:
     if set(data.get("conditions", {})) != set(CONDITIONS):
         raise Ro3Error("RO3 catalogue must define exactly C0-C4")
     for item in operators:
-        expected_fields = {"id", "layer", "rows", "fields", "severity", "mutation"}
+        expected_fields = {"id", "layer", "rows", "fields", "severity", "mutation", "rule"}
         if set(item) != expected_fields:
             raise Ro3Error(
                 f"operator {item.get('id')} fields differ from the registered schema"
@@ -115,30 +120,114 @@ def validate_catalogue(data: dict[str, Any]) -> dict[str, Any]:
             raise Ro3Error(f"unknown row type for {item.get('id')}")
         if not item.get("fields") or not item.get("mutation"):
             raise Ro3Error(f"operator {item.get('id')} has no target field or mutation")
+        if not isinstance(item.get("rule"), dict) or not item["rule"]:
+            raise Ro3Error(f"operator {item.get('id')} has no registered transformation rule")
+    layer_severity: dict[str, str] = {}
+    for item in operators:
+        if layer_severity.setdefault(item["layer"], item["severity"]) != item["severity"]:
+            raise Ro3Error(f"operators of layer {item['layer']} register more than one severity")
+    if set(data.get("required_fields", {})) != {"quality", "activity"}:
+        raise Ro3Error("RO3 catalogue must register the required fields of quality and activity rows")
     controls = data.get("positive_controls")
     if not isinstance(controls, list) or len(controls) != 12:
         raise Ro3Error("RO3 catalogue must contain 12 positive controls")
-    if any(set(item) != {"id", "silent_layers"} for item in controls):
+    if any(set(item) != {"id", "silent_layers", "rule"} or not item["rule"] for item in controls):
         raise Ro3Error("positive-control fields differ from the registered schema")
     if len(data.get("blind_spots", [])) != 4 or len(data.get("boundary_controls", [])) != 4:
         raise Ro3Error("RO3 catalogue must contain four blind spots and four boundary controls")
+    if any(set(item) != {"id", "rule"} or not item["rule"] for item in data["blind_spots"]):
+        raise Ro3Error("every blind spot must register its transformation rule")
+    if any(
+        set(item) != {"id", "behaviours", "rule"} or not item["behaviours"] or not item["rule"]
+        for item in data["boundary_controls"]
+    ):
+        raise Ro3Error("every boundary control must register its expected behaviours and its input")
+    iri_generation = data["iri_generation"]
+    if iri_generation.get("level_one_alphabet") != "python:string.printable":
+        raise Ro3Error("RO3 level-one IRI alphabet must be registered as python:string.printable")
+    check_grammar(iri_generation["level_three_grammar"])
+    if int(data["sampling"]["class_stride"]) <= 0:
+        raise Ro3Error("class_stride must be positive")
+    seed_count = int(data["sampling"].get("registered_seed_count", 0))
+    cases_per_seed = int(data["sampling"].get("cases_per_seed_per_cell", 0))
+    cases_per_cell = int(data["sampling"].get("cases_per_cell", 0))
+    if seed_count <= 0 or cases_per_seed <= 0 or cases_per_cell != seed_count * cases_per_seed:
+        raise Ro3Error(
+            "RO3 sampling must register a positive seed count and per-seed cell count "
+            "whose product equals cases_per_cell"
+        )
+    if int(data["sampling"].get("parallel_workers", 0)) != 5:
+        raise Ro3Error("RO3 sampling must register exactly five parallel workers")
     raw = 1
     for layer in LAYERS:
         raw *= 1 + sum(item["layer"] == layer for item in operators)
     raw -= 1
-    combinations = valid_layer_combinations(data)
+    key = json.dumps(data["operators"], sort_keys=True)
+    if key not in _TIER_B_CACHE:
+        from validation.common import ro3_model_check
+
+        combinations = valid_layer_combinations(data)
+        independent = ro3_model_check.valid_combinations(data)
+        if {frozenset(value for value in item if value != "NONE") for item in combinations} != independent:
+            raise Ro3Error("the generator's and the independent enumerator's tier B combinations differ")
+        by_constraint = tier_b_exclusions_by_constraint(data)
+        if by_constraint != ro3_model_check.exclusions_by_constraint(data):
+            raise Ro3Error("the generator's and the independent enumerator's exclusions by constraint differ")
+        _TIER_B_CACHE[key] = (combinations, by_constraint)
+    combinations, by_constraint = _TIER_B_CACHE[key]
     pairwise = pairwise_covering_array(SHAPE_MODEL)
     coverage = pairwise_coverage(pairwise, SHAPE_MODEL)
     computed_interaction = {
         "tier_b_raw_combinations_excluding_all_none": raw,
         "tier_b_valid_combinations": len(combinations),
         "tier_b_constraint_exclusions": raw - len(combinations),
+        "tier_b_exclusions_by_constraint": by_constraint,
         "tier_c_pairwise_rows": len(pairwise),
         "tier_c_required_pairs": coverage["required"],
     }
     if data["interaction_model"] != computed_interaction or coverage["coverage"] != 1.0:
         raise Ro3Error("RO3 interaction counts differ from the independently computed model")
     return data
+
+
+def check_grammar(grammar: Mapping[str, Any]) -> None:
+    """Refuse a grammar with an undefined production, an unknown list or a non-positive weight."""
+    productions = grammar["productions"]
+    if grammar["start"] not in productions:
+        raise Ro3Error("the IRI grammar's start symbol has no production")
+    for name, alternatives in productions.items():
+        if not alternatives or any(float(item["weight"]) <= 0 for item in alternatives):
+            raise Ro3Error(f"grammar production {name} needs positive weights")
+        for alternative in alternatives:
+            for symbol in alternative["symbols"]:
+                if symbol.startswith("'"):
+                    continue
+                if symbol.startswith("@"):
+                    if symbol[1:] not in grammar["lists"] or not grammar["lists"][symbol[1:]]:
+                        raise Ro3Error(f"grammar list {symbol} is not defined")
+                elif symbol.startswith("#"):
+                    if int(symbol[1:]) <= 0:
+                        raise Ro3Error(f"grammar number {symbol} must be positive")
+                elif symbol not in productions:
+                    raise Ro3Error(f"grammar symbol {symbol} has no production")
+
+
+def expand_grammar(grammar: Mapping[str, Any], symbol: str, rng: Any) -> str:
+    """Expand a symbol of the registered stochastic grammar with ``rng``.
+
+    A literal is written ``'text``, ``@name`` picks uniformly from a registered
+    list, ``#N`` is a random integer below N, and any other symbol is a
+    production whose alternatives are chosen by their registered weights.
+    """
+    if symbol.startswith("'"):
+        return symbol[1:]
+    if symbol.startswith("@"):
+        return str(rng.choice(grammar["lists"][symbol[1:]]))
+    if symbol.startswith("#"):
+        return str(rng.randrange(int(symbol[1:])))
+    alternatives = grammar["productions"][symbol]
+    chosen = rng.choices(alternatives, weights=[float(item["weight"]) for item in alternatives])[0]
+    return "".join(expand_grammar(grammar, item, rng) for item in chosen["symbols"])
 
 
 def load_catalogue(path: Path | str) -> dict[str, Any]:
@@ -154,6 +243,7 @@ def operators(catalogue: Mapping[str, Any]) -> tuple[FaultOperator, ...]:
             fields=tuple(str(value) for value in item["fields"]),
             severity=str(item["severity"]),
             mutation=str(item["mutation"]),
+            rule=dict(item["rule"]),
         )
         for item in catalogue["operators"]
     )
@@ -225,6 +315,8 @@ def ten_section_document(
     faulty: dict[str, Any], clean_documents: Sequence[dict[str, Any]]
 ) -> dict[str, Any]:
     """Put a faulty section among nine clean sections with globally unique IDs."""
+    if len(clean_documents) < 9:
+        raise Ro3Error("a ten-section document needs nine clean context documents")
     result = copy.deepcopy(faulty)
     sections = list(result["sections"])
     for offset, source in enumerate(clean_documents[:9], 1):
@@ -250,6 +342,40 @@ def _target_row(
     return section, rows[row_index % len(rows)]
 
 
+def _single_character_edits(value: str, alphabet: str) -> Iterator[str]:
+    """Yield every single-character replacement of ``value``, last position first."""
+    for position in range(len(value) - 1, -1, -1):
+        for character in alphabet:
+            if character != value[position]:
+                yield value[:position] + character + value[position + 1 :]
+
+
+def iri_near_miss(
+    current: str, *, alphabet: str, mentioned: Callable[[str], bool], valid: Callable[[str], bool]
+) -> str:
+    """Return the first single-character edit that is a well-formed IRI the context does not mention.
+
+    PCA identifiers are dense decimal codes, so an arbitrary edit usually lands
+    on another real term and the fault would add no violation. Scanning for an
+    edit the context does not mention keeps the operator measurable, and failing
+    loudly when none exists keeps an unmeasurable case out of the denominator.
+    """
+    for candidate in _single_character_edits(current, alphabet):
+        if valid(candidate) and not mentioned(candidate):
+            return candidate
+    raise Ro3Error(f"no single-character edit of {current!r} is absent from the repository")
+
+
+def _pick_unlicensed(
+    terms: Sequence[Any], start: int, *, exclude: str, accept: Callable[[Any], bool]
+) -> Any:
+    for offset in range(len(terms)):
+        term = terms[(start + offset) % len(terms)]
+        if term.uri != exclude and accept(term):
+            return term
+    raise Ro3Error("no candidate term satisfies the registered operator rule")
+
+
 def apply_operator(
     document: dict[str, Any],
     operator: FaultOperator,
@@ -259,58 +385,73 @@ def apply_operator(
     case_index: int = 0,
     row_index: int = 0,
     target_field: str | None = None,
+    mentioned: Callable[[str], bool] | None = None,
+    applicable: Callable[[str, str, str], bool] | None = None,
 ) -> tuple[dict[str, Any], dict[str, str]]:
-    """Apply one registered first-order mutation and return its target."""
+    """Apply one registered first-order mutation and return its target.
+
+    Every constant comes from the operator's registered ``rule``. The target
+    field and the lexical variant are chosen by different digits of
+    ``case_index`` so that no variant is tied to one field.
+    """
     if row_type not in operator.rows:
         raise Ro3Error(f"{operator.id} does not apply to {row_type}")
+    rule = dict(operator.rule or {})
     mutated = copy.deepcopy(document)
     section, row = _target_row(mutated, row_type, row_index)
     field = target_field if target_field in operator.fields else operator.fields[case_index % len(operator.fields)]
-    if row_type == "section":
-        target = section["pcaClass"]
-    else:
-        target = row
+    variant = case_index // len(operator.fields)
+    target = section["pcaClass"] if row_type == "section" else row
+    class_uri = str((section.get("pcaClass") or {}).get("pcaUri", ""))
+    is_licensed = applicable or (lambda *_: False)
+    registered = {
+        term.uri for terms in (population.equipment_classes, population.qualities, population.activities)
+        for term in terms
+    }
+    seen = mentioned or (lambda value: value in registered)
 
     mutation = operator.mutation
     if mutation == "empty":
-        target[field] = ""
+        target[field] = str(rule["set"])
     elif mutation == "clear_internal_fields":
-        for name in (("internalName", "internalUri", "internalUnit", "dataType")
-                     if row_type == "quality" else ("internalName", "internalUri", "returnType")):
+        for name in rule["clear"][row_type]:
             row[name] = ""
         field = "row"
-    elif mutation == "relative_reference":
-        target[field] = "relative/no-scheme"
+    elif mutation in {"relative_reference", "private_fragment", "nonnumeric_port", "malformed_ipv6"}:
+        target[field] = str(rule["value"])
     elif mutation == "forbidden_character":
-        characters = (" ", "<", ">", '\"', "{", "}", "|", "\\", "^", "`")
-        target[field] = f"https://invalid.example.test/a{characters[case_index % len(characters)]}b"
-    elif mutation == "malformed_percent":
-        target[field] = "https://invalid.example.test/%G1" if case_index % 2 == 0 else "https://invalid.example.test/%2"
-    elif mutation == "invalid_scheme":
-        target[field] = "1http://invalid.example.test/x" if case_index % 2 == 0 else "hættps://invalid.example.test/x"
-    elif mutation == "private_fragment":
-        target[field] = "https://invalid.example.test/path#\ue000"
-    elif mutation == "nonnumeric_port":
-        target[field] = "https://invalid.example.test:not-a-port/path"
-    elif mutation == "malformed_ipv6":
-        target[field] = "https://[2001:db8:::1]/path"
+        characters = rule["characters"]
+        target[field] = str(rule["template"]).replace("{c}", characters[variant % len(characters)])
+    elif mutation in {"malformed_percent", "invalid_scheme"}:
+        values = rule["values"]
+        target[field] = str(values[variant % len(values)])
     elif mutation in {"absent_internal", "absent_pca", "absent_unit"}:
-        target[field] = f"{ABSENT_ROOT}{operator.id.lower()}/{stable_token(case_index, row.get('id', 'section'))}"
+        target[field] = f"{rule['root']}{rule['segment']}/{stable_token(case_index, row.get('id', 'section'))}"
     elif mutation == "iri_near_miss":
-        current = str(target[field])
-        target[field] = current[:-1] + ("0" if current[-1:] != "0" else "1")
+        from validation.common.ro3_oracle import is_rfc3987_iri
+
+        target[field] = iri_near_miss(
+            str(target[field]), alphabet=str(rule["alphabet"]), mentioned=seen, valid=is_rfc3987_iri
+        )
     elif mutation == "absent_class":
-        target[field] = f"{ABSENT_ROOT}class/{stable_token(section['id'], case_index)}"
+        target[field] = f"{rule['root']}{rule['segment']}/{stable_token(section['id'], case_index)}"
     elif mutation == "other_class_term":
         terms = population.qualities if row_type == "quality" else population.activities
-        target[field] = next(term.uri for term in terms if term.uri != row.get("pcaUri"))
+        chosen = _pick_unlicensed(
+            terms, case_index, exclude=str(row.get("pcaUri")),
+            accept=lambda term: not is_licensed(class_uri, term.uri, row_type),
+        )
+        target[field] = chosen.uri
     elif mutation == "opposite_kind_term":
         terms = population.activities if row_type == "quality" else population.qualities
         target[field] = terms[case_index % len(terms)].uri
     elif mutation == "other_class_internal":
         terms = population.qualities if row_type == "quality" else population.activities
-        other = next(term.uri for term in terms if term.uri != row.get("pcaUri"))
-        target[field] = internal_iri(other, row_type)
+        chosen = _pick_unlicensed(
+            terms, case_index, exclude=str(row.get("pcaUri")),
+            accept=lambda term: not is_licensed(class_uri, internal_iri(term.uri, row_type), row_type),
+        )
+        target[field] = internal_iri(chosen.uri, row_type)
     else:
         raise Ro3Error(f"unknown mutation {mutation!r}")
 
@@ -322,20 +463,50 @@ def apply_operator(
     }
 
 
+def wrong_class_for(
+    case: TemplateCase, classes: Sequence[str], start: int,
+    superclasses: Callable[[str], Iterable[Any]] | None,
+) -> str:
+    """Choose the next class in order that cannot license the case's own terms.
+
+    A restriction on a superclass is inherited by the case's class, so a
+    superclass is not a wrong class: choosing one would leave the term licensed
+    and turn a conflict into a clean document.
+    """
+    inherited = {str(item) for item in superclasses(case.class_uri)} if superclasses else set()
+    inherited.add(case.class_uri)
+    for offset in range(len(classes)):
+        candidate = classes[(start + offset) % len(classes)]
+        if candidate not in inherited:
+            return candidate
+    if len(classes) == 1:  # a one-class toy graph has no other class to choose
+        return classes[0]
+    raise Ro3Error(f"no class other than {case.class_uri} and its superclasses exists")
+
+
 def combined_condition_graph(
-    cases: Sequence[TemplateCase], condition: str, seed: int
+    cases: Sequence[TemplateCase], condition: str, seed: int, *, include_template: bool = True,
+    superclasses: Callable[[str], Iterable[Any]] | None = None,
 ) -> Graph:
-    """Build one template-plus-company graph for a seed and C0-C4 condition."""
+    """Build one template-plus-company graph for a seed and C0-C4 condition.
+
+    ``include_template=False`` returns the company half alone. The study then
+    adds the template the application actually generated, so layer 4's reference
+    graph holds what was installed and never the evaluation's model of it.
+    """
     if condition not in CONDITIONS:
         raise Ro3Error(f"unknown condition: {condition}")
     graph = Graph()
-    for case in cases:
+    for case in cases if include_template else ():
         for triple in expected_graph(case):
             graph.add(triple)
 
     all_classes = [case.class_uri for case in cases]
     for case_index, case in enumerate(cases):
-        wrong_class = all_classes[(case_index + 1) % len(all_classes)]
+        wrong_class = wrong_class_for(case, all_classes, case_index + 1, superclasses)
+        # C4 cycles three conflicts: the right property on the wrong class, the
+        # wrong property on the right class, and both wrong.
+        conflict = case_index % 3
         for row_type, predicate, terms in (
             ("quality", HAS_QUALITY, case.qualities),
             ("activity", PARTICIPANT_IN, case.activities),
@@ -353,10 +524,12 @@ def combined_condition_graph(
                 if condition == "C2":
                     continue
                 restriction = BNode()
-                subject = URIRef(wrong_class if condition == "C4" else case.class_uri)
+                wrong_target = condition == "C4" and conflict in (0, 2)
+                wrong_property = condition == "C4" and conflict in (1, 2)
+                subject = URIRef(wrong_class if wrong_target else case.class_uri)
                 actual_predicate = (
                     PARTICIPANT_IN if predicate == HAS_QUALITY else HAS_QUALITY
-                ) if condition == "C4" and case_index % 2 else predicate
+                ) if wrong_property else predicate
                 graph.add((subject, RDFS.subClassOf, restriction))
                 graph.add((restriction, RDF.type, OWL.Restriction))
                 graph.add((restriction, OWL.onProperty, URIRef(actual_predicate)))
@@ -414,40 +587,99 @@ def response_availability(response: Mapping[str, Any]) -> dict[str, bool]:
     }
 
 
-def valid_layer_combinations(catalogue: Mapping[str, Any]) -> list[tuple[str, ...]]:
-    """Enumerate the registered Tier-B space independently of any generator."""
+ROW_FIELDS: dict[str, tuple[str, ...]] = {
+    "quality": ("internalName", "internalUri", "internalUnit", "dataType", "pcaUri", "uom", "row"),
+    "activity": ("internalName", "internalUri", "returnType", "pcaUri", "row"),
+    "section": ("pcaUri",),
+}
+TIER_B_CONSTRAINTS = ("c1", "c2", "c3", "c4")
+GRAPH_LAYERS = ("term_existence", "applicability")
+
+
+def target_options(operator: FaultOperator) -> list[tuple[str, str]]:
+    """Every (row type, field) an operator could be placed on, before constraint c4."""
+    return [
+        (row_type, field)
+        for row_type in ROW_TYPES
+        for field in operator.fields
+        if field in ROW_FIELDS[row_type]
+    ]
+
+
+def violated_constraints(placed: Sequence[tuple[FaultOperator, str, str]]) -> set[str]:
+    """Name the registered tier B constraints a full set of placements breaks."""
+    broken: set[str] = set()
+    for operator, row_type, _ in placed:
+        if row_type not in operator.rows:
+            broken.add("c4")
+    for (left, left_row, left_field), (right, right_row, right_field) in itertools.combinations(placed, 2):
+        same_row = left_row == right_row
+        if same_row and left_field == right_field:
+            broken.add("c1")
+            if "iri_syntax" in (left.layer, right.layer) and (
+                left.layer in GRAPH_LAYERS or right.layer in GRAPH_LAYERS
+            ):
+                broken.add("c2")
+        if same_row and "row" in (left_field, right_field):
+            broken.add("c3")
+    return broken
+
+
+def feasible_placements(
+    selected: Sequence[FaultOperator], dropped: Iterable[str] = ()
+) -> list[dict[str, tuple[str, str]]]:
+    """List every placement of the selected operators that satisfies the active constraints."""
+    ignored = set(dropped)
+    placements = []
+    for choice in itertools.product(*(target_options(operator) for operator in selected)):
+        placed = [(operator, row, field) for operator, (row, field) in zip(selected, choice)]
+        if not (violated_constraints(placed) - ignored):
+            placements.append({operator.id: target for operator, target in zip(selected, choice)})
+    return placements
+
+
+def _combination_space(catalogue: Mapping[str, Any]) -> Iterator[tuple[tuple[str, ...], list[FaultOperator]]]:
     by_layer = {
         layer: ["NONE"] + [op.id for op in operators(catalogue) if op.layer == layer]
         for layer in LAYERS
     }
     by_id = {operator.id: operator for operator in operators(catalogue)}
-    valid: list[tuple[str, ...]] = []
     for combination in itertools.product(*(by_layer[layer] for layer in LAYERS)):
-        selected = [value for value in combination if value != "NONE"]
-        if not selected:
-            continue
-        targets = []
-        for operator_id in selected:
-            operator = by_id[operator_id]
-            row_type = "quality" if "quality" in operator.rows else (
-                "activity" if "activity" in operator.rows else "section"
-            )
-            targets.append((operator_id, row_type, operator.fields[0]))
-        # At most one fault per field of a row. This also implements the
-        # malformed-IRI exclusion only when an existence/applicability fault
-        # actually targets that same field, rather than discarding unrelated
-        # cross-layer combinations.
-        target_keys = [(row_type, field) for _, row_type, field in targets]
-        if len(target_keys) != len(set(target_keys)):
-            continue
-        row_faults = {(row_type, operator_id) for operator_id, row_type, _ in targets if operator_id == "CMP-ROW"}
-        if any(
-            any(other_row == row_type and other_id != operator_id for other_id, other_row, _ in targets)
-            for row_type, operator_id in row_faults
-        ):
-            continue
-        valid.append(tuple(combination))
-    return valid
+        selected = [by_id[value] for value in combination if value != "NONE"]
+        if selected:
+            yield tuple(combination), selected
+
+
+def valid_layer_combinations(catalogue: Mapping[str, Any]) -> list[tuple[str, ...]]:
+    """Enumerate the registered tier B space: combinations some placement makes valid."""
+    return [
+        combination for combination, selected in _combination_space(catalogue)
+        if feasible_placements(selected)
+    ]
+
+
+def tier_b_exclusions_by_constraint(catalogue: Mapping[str, Any]) -> dict[str, int]:
+    """Count the combinations each constraint alone excludes (valid once it is dropped)."""
+    valid = set(valid_layer_combinations(catalogue))
+    return {
+        name: sum(
+            1 for combination, selected in _combination_space(catalogue)
+            if combination not in valid and feasible_placements(selected, [name])
+        )
+        for name in TIER_B_CONSTRAINTS
+    }
+
+
+def layer_combination_targets(
+    catalogue: Mapping[str, Any], combination: Sequence[str], rotation: int = 0
+) -> dict[str, tuple[str, str]]:
+    """Choose a placement for a valid combination, cycling through its feasible ones by ``rotation``."""
+    by_id = {operator.id: operator for operator in operators(catalogue)}
+    selected = [by_id[value] for value in combination if value != "NONE"]
+    placements = feasible_placements(selected)
+    if not placements:
+        raise Ro3Error(f"combination {tuple(combination)} has no valid placement")
+    return placements[rotation % len(placements)]
 
 
 def pairwise_covering_array(parameters: Mapping[str, Sequence[str]]) -> list[dict[str, str]]:
@@ -514,25 +746,160 @@ def pairwise_coverage(rows: Sequence[Mapping[str, str]], parameters: Mapping[str
 
 
 def field_layer_matrix() -> list[dict[str, Any]]:
-    fields = {
-        "section.pcaClass.pcaUri": (False, False, True, True),
-        "quality.pcaUri": (False, True, True, True),
-        "quality.uom": (False, True, True, False),
-        "quality.internalName": (True, False, False, False),
-        "quality.internalUri": (True, True, True, True),
-        "quality.internalUnit": (True, False, False, False),
-        "quality.dataType": (True, False, False, False),
-        "activity.pcaUri": (False, True, True, True),
-        "activity.internalName": (True, False, False, False),
-        "activity.internalUri": (True, True, True, True),
-        "activity.returnType": (True, False, False, False),
-    }
-    return [
-        {"field": field, **{layer: covered for layer, covered in zip(LAYERS, values)}}
-        for field, values in fields.items()
-    ]
+    """Which layers examine which fields, derived from the oracle's field tables.
+
+    Completeness reads the registered required-field table, layer 2 and layer 3
+    read the IRI-valued fields, and layer 4 reads the two licensing fields plus
+    the section class. The matrix is computed from those tables, not written
+    out, so it cannot drift from what the oracle examines.
+    """
+    from validation.common.ro3_oracle import (
+        APPLICABILITY_FIELDS, EXISTENCE_FIELDS, IRI_FIELDS, REQUIRED_FIELDS,
+    )
+
+    rows: list[dict[str, Any]] = [{
+        "field": "section.pcaClass.pcaUri",
+        "completeness": False, "iri_syntax": False, "term_existence": True, "applicability": False,
+    }]
+    # Layer 4 examines each row's licensing fields against the section's class,
+    # so the section class itself is the one field it reads from the section.
+    rows[0]["applicability"] = True
+    for kind in ("quality", "activity"):
+        names = sorted(
+            set(REQUIRED_FIELDS[kind]) | set(IRI_FIELDS[kind]) | set(EXISTENCE_FIELDS[kind])
+            | set(APPLICABILITY_FIELDS[kind])
+        )
+        for name in names:
+            rows.append({
+                "field": f"{kind}.{name}",
+                "completeness": name in REQUIRED_FIELDS[kind],
+                "iri_syntax": name in IRI_FIELDS[kind],
+                "term_existence": name in EXISTENCE_FIELDS[kind],
+                "applicability": name in APPLICABILITY_FIELDS[kind],
+            })
+    return rows
 
 
 def cases_per_cell(catalogue: Mapping[str, Any]) -> int:
     override = os.environ.get("ARROWMAPPER_RO3_CASES_PER_CELL")
     return int(override) if override else int(catalogue["sampling"]["cases_per_cell"])
+
+
+def layer_severity_map(catalogue: Mapping[str, Any]) -> dict[str, str]:
+    """Return the one severity each layer registers, as the catalogue states it."""
+    return {str(item["layer"]): str(item["severity"]) for item in catalogue["operators"]}
+
+
+def triage_disagreement(oracle: Any, production: Any, third: Any) -> str:
+    """Attribute a disagreement among three independent verdicts.
+
+    The four registered categories follow the one verdict that stands apart.
+    Production alone departing is a production defect; the third system alone
+    departing is an encoding difference; the oracle alone departing is an oracle
+    defect, because two independently built systems agree against it; and three
+    different answers cannot be attributed, so they are a policy question for a
+    person to decide. Agreement returns an empty string.
+    """
+    if oracle == production == third:
+        return ""
+    if oracle == third != production:
+        return "production_defect"
+    if oracle == production != third:
+        return "shacl_encoding_difference"
+    if production == third != oracle:
+        return "oracle_defect"
+    return "unregistered_policy_question"
+
+
+def reduce_to_fixpoint(
+    subject: Any,
+    transformations: Sequence[Callable[[Any], Iterator[Any]]],
+    still_disagrees: Callable[[Any], bool],
+    *,
+    max_evaluations: int = 400,
+) -> tuple[Any, dict[str, Any]]:
+    """Shrink ``subject`` while the disagreement survives.
+
+    Each transformation proposes smaller candidates. A candidate is kept when
+    the disagreement still holds and backed out otherwise, and the set of
+    transformations is cycled until a whole pass changes nothing. The budget
+    bounds the re-runs, and the result says whether the fixpoint was reached.
+    """
+    evaluations = accepted = 0
+    changed = True
+    exhausted = False
+    while changed and not exhausted:
+        changed = False
+        for transformation in transformations:
+            progressed = True
+            while progressed and not exhausted:
+                progressed = False
+                for candidate in transformation(subject):
+                    if evaluations >= max_evaluations:
+                        exhausted = True
+                        break
+                    evaluations += 1
+                    if still_disagrees(candidate):
+                        subject = candidate
+                        accepted += 1
+                        progressed = changed = True
+                        break
+    return subject, {"evaluations": evaluations, "accepted": accepted, "fixpoint": not exhausted}
+
+
+def string_reductions() -> tuple[Callable[[str], Iterator[str]], ...]:
+    """Transformations for a lexical value: drop chunks, drop a character, simplify one."""
+
+    def drop_chunks(value: str) -> Iterator[str]:
+        size = len(value) // 2
+        while size >= 1:
+            for start in range(0, len(value), size):
+                yield value[:start] + value[start + size :]
+            size //= 2
+
+    def drop_character(value: str) -> Iterator[str]:
+        for position in range(len(value)):
+            yield value[:position] + value[position + 1 :]
+
+    def simplify_character(value: str) -> Iterator[str]:
+        for position, character in enumerate(value):
+            if character != "a":
+                yield value[:position] + "a" + value[position + 1 :]
+
+    return drop_chunks, drop_character, simplify_character
+
+
+def document_reductions() -> tuple[Callable[[dict[str, Any]], Iterator[dict[str, Any]]], ...]:
+    """Transformations for a document: delete a section, delete a row, shorten a field value."""
+
+    def delete_section(document: dict[str, Any]) -> Iterator[dict[str, Any]]:
+        sections = document.get("sections", [])
+        for index in range(len(sections)):
+            if len(sections) > 1:
+                candidate = copy.deepcopy(document)
+                del candidate["sections"][index]
+                yield candidate
+
+    def delete_row(document: dict[str, Any]) -> Iterator[dict[str, Any]]:
+        for s_index, section in enumerate(document.get("sections", [])):
+            for plural in ("qualities", "activities"):
+                for r_index in range(len(section.get(plural, []))):
+                    candidate = copy.deepcopy(document)
+                    del candidate["sections"][s_index][plural][r_index]
+                    yield candidate
+
+    def shorten_value(document: dict[str, Any]) -> Iterator[dict[str, Any]]:
+        shortest = {"internalUri": "a:b", "pcaUri": "a:b", "uom": "a:b"}
+        for s_index, section in enumerate(document.get("sections", [])):
+            for plural in ("qualities", "activities"):
+                for r_index, row in enumerate(section.get(plural, [])):
+                    for field, value in row.items():
+                        if field == "id" or not isinstance(value, str) or not value:
+                            continue
+                        replacement = shortest.get(field, "x")
+                        if value != replacement:
+                            candidate = copy.deepcopy(document)
+                            candidate["sections"][s_index][plural][r_index][field] = replacement
+                            yield candidate
+
+    return delete_section, delete_row, shorten_value

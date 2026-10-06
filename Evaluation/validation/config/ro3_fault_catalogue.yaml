@@ -1,9 +1,20 @@
 {
   "schema_version": 1,
   "decision_table": {
-    "error_layers": ["iri_syntax", "term_existence"],
-    "warning_layers": ["completeness", "applicability"],
-    "precedence": ["error", "incomplete", "warning", "pass"]
+    "error_layers": [
+      "iri_syntax",
+      "term_existence"
+    ],
+    "warning_layers": [
+      "completeness",
+      "applicability"
+    ],
+    "precedence": [
+      "error",
+      "incomplete",
+      "warning",
+      "pass"
+    ]
   },
   "conditions": {
     "C0": "template only; internal terms absent and unlicensed",
@@ -13,57 +24,82 @@
     "C4": "all internal terms declared but licensed for the wrong class/property"
   },
   "operators": [
-    {"id":"CMP-NAME","layer":"completeness","rows":["quality","activity"],"fields":["internalName"],"severity":"warning","mutation":"empty"},
-    {"id":"CMP-URI","layer":"completeness","rows":["quality","activity"],"fields":["internalUri"],"severity":"warning","mutation":"empty"},
-    {"id":"CMP-UNIT","layer":"completeness","rows":["quality"],"fields":["internalUnit"],"severity":"warning","mutation":"empty"},
-    {"id":"CMP-DTYPE","layer":"completeness","rows":["quality"],"fields":["dataType"],"severity":"warning","mutation":"empty"},
-    {"id":"CMP-RTYPE","layer":"completeness","rows":["activity"],"fields":["returnType"],"severity":"warning","mutation":"empty"},
-    {"id":"CMP-ROW","layer":"completeness","rows":["quality","activity"],"fields":["row"],"severity":"warning","mutation":"clear_internal_fields"},
-    {"id":"IRI-NOSCHEME","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"relative_reference"},
-    {"id":"IRI-CHAR","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"forbidden_character"},
-    {"id":"IRI-PCT","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"malformed_percent"},
-    {"id":"IRI-SCHEME","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"invalid_scheme"},
-    {"id":"IRI-IPRIVATE-FRAG","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"private_fragment"},
-    {"id":"IRI-PORT","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"nonnumeric_port"},
-    {"id":"IRI-IPV6","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"malformed_ipv6"},
-    {"id":"EXI-INTERNAL","layer":"term_existence","rows":["quality","activity"],"fields":["internalUri"],"severity":"error","mutation":"absent_internal"},
-    {"id":"EXI-PCA","layer":"term_existence","rows":["quality","activity"],"fields":["pcaUri"],"severity":"error","mutation":"absent_pca"},
-    {"id":"EXI-UNIT","layer":"term_existence","rows":["quality"],"fields":["uom"],"severity":"error","mutation":"absent_unit"},
-    {"id":"EXI-NEARMISS","layer":"term_existence","rows":["quality","activity"],"fields":["pcaUri"],"severity":"error","mutation":"iri_near_miss"},
-    {"id":"EXI-CLASS","layer":"term_existence","rows":["section"],"fields":["pcaUri"],"severity":"error","mutation":"absent_class"},
-    {"id":"APP-PCA","layer":"applicability","rows":["quality","activity"],"fields":["pcaUri"],"severity":"warning","mutation":"other_class_term"},
-    {"id":"APP-KIND","layer":"applicability","rows":["quality","activity"],"fields":["pcaUri"],"severity":"warning","mutation":"opposite_kind_term"},
-    {"id":"APP-INTERNAL","layer":"applicability","rows":["quality","activity"],"fields":["internalUri"],"severity":"warning","mutation":"other_class_internal"}
+    {"id":"CMP-NAME","layer":"completeness","rows":["quality","activity"],"fields":["internalName"],"severity":"warning","mutation":"empty","rule":{"set":""}},
+    {"id":"CMP-URI","layer":"completeness","rows":["quality","activity"],"fields":["internalUri"],"severity":"warning","mutation":"empty","rule":{"set":""}},
+    {"id":"CMP-UNIT","layer":"completeness","rows":["quality"],"fields":["internalUnit"],"severity":"warning","mutation":"empty","rule":{"set":""}},
+    {"id":"CMP-DTYPE","layer":"completeness","rows":["quality"],"fields":["dataType"],"severity":"warning","mutation":"empty","rule":{"set":""}},
+    {"id":"CMP-RTYPE","layer":"completeness","rows":["activity"],"fields":["returnType"],"severity":"warning","mutation":"empty","rule":{"set":""}},
+    {"id":"CMP-ROW","layer":"completeness","rows":["quality","activity"],"fields":["row"],"severity":"warning","mutation":"clear_internal_fields","rule":{"clear":{"quality":["internalName","internalUri","internalUnit","dataType"],"activity":["internalName","internalUri","returnType"]}}},
+    {"id":"IRI-NOSCHEME","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"relative_reference","rule":{"value":"relative/no-scheme"}},
+    {"id":"IRI-CHAR","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"forbidden_character","rule":{"template":"https://invalid.example.test/a{c}b","characters":[" ","<",">","\"","{","}","|","\\","^","`"]}},
+    {"id":"IRI-PCT","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"malformed_percent","rule":{"values":["https://invalid.example.test/%G1","https://invalid.example.test/%2"]}},
+    {"id":"IRI-SCHEME","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"invalid_scheme","rule":{"values":["1http://invalid.example.test/x","hættps://invalid.example.test/x"]}},
+    {"id":"IRI-IPRIVATE-FRAG","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"private_fragment","rule":{"value":"https://invalid.example.test/path#"}},
+    {"id":"IRI-PORT","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"nonnumeric_port","rule":{"value":"https://invalid.example.test:not-a-port/path"}},
+    {"id":"IRI-IPV6","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"malformed_ipv6","rule":{"value":"https://[2001:db8:::1]/path"}},
+    {"id":"EXI-INTERNAL","layer":"term_existence","rows":["quality","activity"],"fields":["internalUri"],"severity":"error","mutation":"absent_internal","rule":{"root":"https://absent.example.test/ro3/","segment":"exi-internal"}},
+    {"id":"EXI-PCA","layer":"term_existence","rows":["quality","activity"],"fields":["pcaUri"],"severity":"error","mutation":"absent_pca","rule":{"root":"https://absent.example.test/ro3/","segment":"exi-pca"}},
+    {"id":"EXI-UNIT","layer":"term_existence","rows":["quality"],"fields":["uom"],"severity":"error","mutation":"absent_unit","rule":{"root":"https://absent.example.test/ro3/","segment":"exi-unit"}},
+    {"id":"EXI-NEARMISS","layer":"term_existence","rows":["quality","activity"],"fields":["pcaUri"],"severity":"error","mutation":"iri_near_miss","rule":{"edit":"replace one character of the existing IRI with a digit","alphabet":"0123456789","scan":"last character first","must_be_absent":true}},
+    {"id":"EXI-CLASS","layer":"term_existence","rows":["section"],"fields":["pcaUri"],"severity":"error","mutation":"absent_class","rule":{"root":"https://absent.example.test/ro3/","segment":"class"}},
+    {"id":"APP-PCA","layer":"applicability","rows":["quality","activity"],"fields":["pcaUri"],"severity":"warning","mutation":"other_class_term","rule":{"source":"term of the same kind, chosen by case index","must_be_unlicensed_for_class":true}},
+    {"id":"APP-KIND","layer":"applicability","rows":["quality","activity"],"fields":["pcaUri"],"severity":"warning","mutation":"opposite_kind_term","rule":{"source":"term of the opposite kind, chosen by case index"}},
+    {"id":"APP-INTERNAL","layer":"applicability","rows":["quality","activity"],"fields":["internalUri"],"severity":"warning","mutation":"other_class_internal","rule":{"source":"internal IRI of another class term, chosen by case index","must_be_unlicensed_for_class":true}}
   ],
   "positive_controls": [
-    {"id":"PC-NONASCII","silent_layers":["iri_syntax"]},
-    {"id":"PC-IPRIVATE-QUERY","silent_layers":["iri_syntax"]},
-    {"id":"PC-EMPTY-AUTH","silent_layers":["iri_syntax"]},
-    {"id":"PC-URN","silent_layers":["iri_syntax"]},
-    {"id":"PC-IPV6","silent_layers":["iri_syntax"]},
-    {"id":"PC-PCT","silent_layers":["iri_syntax"]},
-    {"id":"PC-UPPER-SCHEME","silent_layers":["iri_syntax"]},
-    {"id":"PC-SENTINEL","silent_layers":["iri_syntax","term_existence"]},
-    {"id":"PC-HTTPS","silent_layers":["term_existence"]},
-    {"id":"PC-SLASH","silent_layers":["term_existence"]},
-    {"id":"PC-INHERITED","silent_layers":["applicability"]},
-    {"id":"PC-DUPLICATE","silent_layers":["completeness","iri_syntax","term_existence","applicability"]}
+    {"id":"PC-NONASCII","silent_layers":["iri_syntax"],"rule":{"field":"internalUri","value":"https://company.example.test/mått"}},
+    {"id":"PC-IPRIVATE-QUERY","silent_layers":["iri_syntax"],"rule":{"field":"internalUri","value":"https://company.example.test/value?q="}},
+    {"id":"PC-EMPTY-AUTH","silent_layers":["iri_syntax"],"rule":{"field":"internalUri","value":"file:///company/value"}},
+    {"id":"PC-URN","silent_layers":["iri_syntax"],"rule":{"field":"internalUri","value":"urn:company:value"}},
+    {"id":"PC-IPV6","silent_layers":["iri_syntax"],"rule":{"field":"internalUri","value":"https://[2001:db8::1]/value"}},
+    {"id":"PC-PCT","silent_layers":["iri_syntax"],"rule":{"field":"internalUri","value":"https://company.example.test/a%20b"}},
+    {"id":"PC-UPPER-SCHEME","silent_layers":["iri_syntax"],"rule":{"field":"internalUri","value":"HTTPS://company.example.test/value"}},
+    {"id":"PC-SENTINEL","silent_layers":["iri_syntax","term_existence"],"rule":{"field":"uom","values":["-",""]}},
+    {"id":"PC-HTTPS","silent_layers":["term_existence"],"rule":{"field":"pcaUri","replace":["http://","https://"]}},
+    {"id":"PC-SLASH","silent_layers":["term_existence"],"rule":{"field":"pcaUri","ensure_suffix":"/"}},
+    {"id":"PC-INHERITED","silent_layers":["applicability"],"rule":{"field":"pcaUri","source":"first quality of a mapped named superclass"}},
+    {"id":"PC-DUPLICATE","silent_layers":["completeness","iri_syntax","term_existence","applicability"],"rule":{"duplicate_row":true}}
   ],
-  "blind_spots": ["SEM-SWAP", "SEM-UNIT", "SEM-DTYPE", "SEM-NAME"],
-  "boundary_controls": ["MALFORMED-CLASS", "NO-CLASS", "EMPTY-SECTIONS", "EMPTY-REQUEST"],
+  "blind_spots": [
+    {"id":"SEM-SWAP","rule":{"swap":"internalUri","rows":[0,1]}},
+    {"id":"SEM-UNIT","rule":{"field":"uom","source":"a unit entailed for another quality"}},
+    {"id":"SEM-DTYPE","rule":{"field":"dataType","value":"definitely-not-a-data-type"}},
+    {"id":"SEM-NAME","rule":{"field":"internalName","value":"Contradictory company label"}}
+  ],
+  "boundary_controls": [
+    {"id":"MALFORMED-CLASS","behaviours":["applicability_unavailable","matches_oracle"],"rule":{"field":"pcaClass.pcaUri","value":"not a legal class IRI"}},
+    {"id":"NO-CLASS","behaviours":["matches_oracle"],"rule":{"pcaClass":null}},
+    {"id":"EMPTY-SECTIONS","behaviours":["matches_oracle","http_422"],"rule":{"sections":[]}},
+    {"id":"EMPTY-REQUEST","behaviours":["http_422","matches_oracle"],"rule":{"request":{}}}
+  ],
   "sampling": {
-    "cases_per_cell": 100,
-    "cases_per_seed_per_cell": 10,
-    "document_shapes": [1, 10],
+    "cases_per_cell": 10,
+    "cases_per_seed_per_cell": 1,
+    "registered_seed_count": 10,
+    "document_shapes": [
+      1,
+      10
+    ],
     "class_stride": 5,
+    "parallel_workers": 5,
     "iri_differential_per_level": 10000,
     "determinism_resends": 100,
-    "shacl_cases_per_cell_condition": 10
+    "shacl_cases_per_cell_condition": 10,
+    "sentinel_values": [
+      "-",
+      ""
+    ]
   },
   "interaction_model": {
     "tier_b_raw_combinations_excluding_all_none": 1343,
-    "tier_b_valid_combinations": 492,
-    "tier_b_constraint_exclusions": 851,
+    "tier_b_valid_combinations": 1267,
+    "tier_b_constraint_exclusions": 76,
+    "tier_b_exclusions_by_constraint": {
+      "c1": 48,
+      "c2": 0,
+      "c3": 68,
+      "c4": 60
+    },
     "tier_c_pairwise_rows": 13,
     "tier_c_required_pairs": 67
   },
@@ -73,5 +109,215 @@
     "severity_accuracy": 1.0,
     "row_localisation_accuracy": 1.0,
     "field_localisation_accuracy": 1.0
-  }
+  },
+  "required_fields": {
+    "quality": [
+      "internalName",
+      "internalUri",
+      "internalUnit",
+      "dataType"
+    ],
+    "activity": [
+      "internalName",
+      "internalUri",
+      "returnType"
+    ]
+  },
+  "iri_generation": {
+    "schemes": [
+      "http",
+      "https",
+      "urn",
+      "doi",
+      "file",
+      "custom+v1"
+    ],
+    "hosts": [
+      "example.test",
+      "sub.example.test",
+      "127.0.0.1",
+      "[2001:db8::1]",
+      ""
+    ],
+    "segments": [
+      "alpha",
+      "b%20c",
+      "mått",
+      "x_y",
+      "~user",
+      ""
+    ],
+    "delimiters": [
+      ":",
+      "/",
+      "?",
+      "#",
+      "%",
+      "@",
+      "[",
+      "]",
+      " "
+    ],
+    "level_one_max_length": 60,
+    "level_one_alphabet": "python:string.printable",
+    "level_two_max_pieces": 8,
+    "nearby_every": 10,
+    "level_seven_source": "every non-sentinel IRI-valued field of the clean documents of the registered ro3 seeds",
+    "nearby_operations": [
+      "delete",
+      "insert",
+      "substitute"
+    ],
+    "nearby_mode": "additional strings, one per nearby_every base strings",
+    "level_three_grammar": {
+      "notation": "symbols: \"'text\" is a literal, \"@list\" picks uniformly from a list, \"#N\" is a random integer below N, anything else is a production",
+      "start": "IRI",
+      "lists": {
+        "hierarchical_schemes": [
+          "http",
+          "https",
+          "file",
+          "custom+v1"
+        ],
+        "opaque_schemes": [
+          "urn",
+          "doi"
+        ],
+        "hosts": [
+          "example.test",
+          "sub.example.test",
+          "127.0.0.1",
+          "[2001:db8::1]"
+        ],
+        "segments": [
+          "alpha",
+          "b%20c",
+          "mått",
+          "x_y",
+          "~user",
+          ""
+        ],
+        "segments_nonempty": [
+          "alpha",
+          "b%20c",
+          "mått",
+          "x_y",
+          "~user"
+        ]
+      },
+      "productions": {
+        "IRI": [
+          {
+            "weight": 4,
+            "symbols": [
+              "hierarchical"
+            ]
+          },
+          {
+            "weight": 2,
+            "symbols": [
+              "opaque"
+            ]
+          }
+        ],
+        "hierarchical": [
+          {
+            "weight": 1,
+            "symbols": [
+              "@hierarchical_schemes",
+              "'://",
+              "@hosts",
+              "'/",
+              "path",
+              "query_opt",
+              "fragment_opt"
+            ]
+          }
+        ],
+        "opaque": [
+          {
+            "weight": 1,
+            "symbols": [
+              "@opaque_schemes",
+              "':",
+              "@segments_nonempty",
+              "':",
+              "#1000000"
+            ]
+          }
+        ],
+        "path": [
+          {
+            "weight": 1,
+            "symbols": []
+          },
+          {
+            "weight": 1,
+            "symbols": [
+              "@segments"
+            ]
+          },
+          {
+            "weight": 1,
+            "symbols": [
+              "@segments",
+              "'/",
+              "@segments"
+            ]
+          },
+          {
+            "weight": 1,
+            "symbols": [
+              "@segments",
+              "'/",
+              "@segments",
+              "'/",
+              "@segments"
+            ]
+          },
+          {
+            "weight": 1,
+            "symbols": [
+              "@segments",
+              "'/",
+              "@segments",
+              "'/",
+              "@segments",
+              "'/",
+              "@segments"
+            ]
+          }
+        ],
+        "query_opt": [
+          {
+            "weight": 7,
+            "symbols": []
+          },
+          {
+            "weight": 3,
+            "symbols": [
+              "'?q=",
+              "@segments"
+            ]
+          }
+        ],
+        "fragment_opt": [
+          {
+            "weight": 7,
+            "symbols": []
+          },
+          {
+            "weight": 3,
+            "symbols": [
+              "'#f",
+              "#100"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "policy_exemptions": [
+    "sentinel_empty_or_dash_skipped_by_layer_two"
+  ]
 }

@@ -7,6 +7,7 @@ import csv
 import json
 import os
 import platform
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -72,12 +73,41 @@ def runtime_metadata(seeds: Iterable[int] = ()) -> dict[str, Any]:
     }
 
 
-def write_json_atomic(path: Path | str, payload: Any) -> Path:
+def evidence_write_retries(retries: int | None = None) -> int:
+    """Return the requested number of retries for transient evidence-write failures."""
+    value = retries if retries is not None else int(
+        os.environ.get("ARROWMAPPER_EVIDENCE_WRITE_RETRIES", "5")
+    )
+    if value < 0:
+        raise ValueError("evidence write retries must be zero or greater")
+    return value
+
+
+def replace_with_retry(
+    temporary_path: Path, destination: Path, *, retries: int | None = None
+) -> None:
+    """Atomically replace ``destination``, retrying transient Windows file locks."""
+    retry_count = evidence_write_retries(retries)
+    for attempt in range(retry_count + 1):
+        try:
+            os.replace(temporary_path, destination)
+            return
+        except OSError:
+            if attempt == retry_count:
+                raise
+            time.sleep(min(0.05 * (2 ** attempt), 1.0))
+
+
+def write_json_atomic(
+    path: Path | str, payload: Any, *, retries: int | None = None
+) -> Path:
     content = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-    return write_text_atomic(path, content)
+    return write_text_atomic(path, content, retries=retries)
 
 
-def write_text_atomic(path: Path | str, content: str) -> Path:
+def write_text_atomic(
+    path: Path | str, content: str, *, retries: int | None = None
+) -> Path:
     """Write UTF-8 text through a same-directory temporary file.
 
     Besides avoiding partial reports, this is more reliable than truncating an
@@ -91,7 +121,7 @@ def write_text_atomic(path: Path | str, content: str) -> Path:
             handle.write(content)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary_path, destination)
+        replace_with_retry(temporary_path, destination, retries=retries)
     except BaseException:
         try:
             temporary_path.unlink()
@@ -102,7 +132,8 @@ def write_text_atomic(path: Path | str, content: str) -> Path:
 
 
 def write_csv_evidence(
-    path: Path | str, fieldnames: Iterable[str], rows: Iterable[dict[str, Any]]
+    path: Path | str, fieldnames: Iterable[str], rows: Iterable[dict[str, Any]], *,
+    retries: int | None = None,
 ) -> Path:
     """Atomically write CSV evidence and its SHA-256 sidecar."""
     destination = Path(path)
@@ -115,7 +146,7 @@ def write_csv_evidence(
             writer.writerows(rows)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary_path, destination)
+        replace_with_retry(temporary_path, destination, retries=retries)
     except BaseException:
         try:
             temporary_path.unlink()
@@ -123,7 +154,9 @@ def write_csv_evidence(
             pass
         raise
     checksum_path = destination.with_suffix(destination.suffix + ".sha256")
-    write_text_atomic(checksum_path, f"{sha256_file(destination)}  {destination.name}\n")
+    write_text_atomic(
+        checksum_path, f"{sha256_file(destination)}  {destination.name}\n", retries=retries
+    )
     return destination
 
 
@@ -136,6 +169,7 @@ def write_evidence(
     verdict_value: str,
     seeds: Iterable[int] = (),
     limitations: Iterable[str] = (),
+    write_retries: int | None = None,
 ) -> Path:
     allowed = {"supported", "partially_supported", "not_supported", "out_of_scope", "pending"}
     if verdict_value not in allowed:
@@ -149,7 +183,11 @@ def write_evidence(
         "limitations": list(limitations),
         "provenance": runtime_metadata(seeds),
     }
-    destination = write_json_atomic(path, payload)
+    destination = write_json_atomic(path, payload, retries=write_retries)
     checksum_path = destination.with_suffix(destination.suffix + ".sha256")
-    checksum_path.write_text(f"{sha256_file(destination)}  {destination.name}\n", encoding="utf-8")
+    write_text_atomic(
+        checksum_path,
+        f"{sha256_file(destination)}  {destination.name}\n",
+        retries=write_retries,
+    )
     return destination
