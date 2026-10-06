@@ -37,7 +37,7 @@
     },
     {
       "id": "C-RQ-SEVERITY",
-      "verdict": "supported"
+      "verdict": "not_supported"
     },
     {
       "id": "C-RO3-LAYERS",
@@ -45,15 +45,15 @@
     },
     {
       "id": "C-RQ-SAVE-GATE",
-      "verdict": "pending"
+      "verdict": "not_supported"
     },
     {
       "id": "C-RQ-VERSION-AUDIT",
-      "verdict": "pending"
+      "verdict": "not_supported"
     },
     {
       "id": "C-RO4-RECOVERY",
-      "verdict": "pending"
+      "verdict": "partially_supported"
     },
     {
       "id": "C-RQ-COMPARE",
@@ -76,7 +76,7 @@
       "verdict": "pending"
     }
   ],
-  "created_at_utc": "2026-10-06T11:07:33.125972+00:00",
+  "created_at_utc": "2026-10-06T15:11:35.077356+00:00",
   "criteria_fixed_before_run": false,
   "earliest_evidence_utc": "2026-10-02T02:43:08.916910+00:00",
   "environment": {
@@ -181,7 +181,7 @@
         "executable": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\.venv\\Scripts\\python.exe",
         "version": "3.11.15 (main, Mar  3 2026, 14:55:34) [MSC v.1944 64 bit (AMD64)]"
       },
-      "recorded_at_utc": "2026-10-06T10:26:10.234838+00:00",
+      "recorded_at_utc": "2026-10-06T11:32:04.009056+00:00",
       "robot": {
         "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\.tools\\robot-1.9.10.jar",
         "sha256": "16a73c074f3df359a7338a84b4e0788785fe06117f931bb9796e9619ea776105",
@@ -1040,7 +1040,7 @@
     {
       "bytes": 3750,
       "path": "ro3/ablation.csv",
-      "sha256": "ba417866ff216d3211199a46f7063b5dd72bf25c9c6953aeb7114465c1be9c18"
+      "sha256": "2f6ec6fb908599c1f9077eef296b85c850ff645a45138e1f60118339d9ae21cf"
     },
     {
       "bytes": 2,
@@ -1300,7 +1300,7 @@
     {
       "bytes": 4641124,
       "path": "ro3/artifacts/manifests/2026100101-C1.json",
-      "sha256": "cd1f8a3ce54b9081526fb9b3e7eb13958a3fab5729ff873b7b30b2860cc21109"
+      "sha256": "a737af77b2034564504d0a7202087e337aeee3777777da345b4bb428345a81a5"
     },
     {
       "bytes": 5461246,
@@ -1308,14 +1308,14 @@
       "sha256": "8a424b89434ff9371ec1d4e3d51085f2db8169ffcf522c1e14064db77dd9358f"
     },
     {
-      "bytes": 5064702,
+      "bytes": 5066894,
       "path": "ro3/artifacts/manifests/2026100101-C3.json",
-      "sha256": "9ef0ad5a3f51d01ea13ba7f2145e17ed210e3716ac77a8e7ead73e7e2c8206d1"
+      "sha256": "05ce60480b19cb247c857127683e84c44a833c41241226b37fb0c43ab2340572"
     },
     {
-      "bytes": 5452706,
+      "bytes": 5457746,
       "path": "ro3/artifacts/manifests/2026100101-C4.json",
-      "sha256": "f5b6f731f28ba17ab7c8e5b1dad13e6fd1e8bc537d01ba21acde8f9b2c6f2b50"
+      "sha256": "cc281fe9c91b99ec16e7a8a6a537aef82ae98c0784c10715eac3f4ee0e2a729e"
     },
     {
       "bytes": 2276493,
@@ -1333,14 +1333,14 @@
       "sha256": "3a10d940e2427fd32fbf22b1858e484b0fbb561a4664313ac8bba6fba02ec7a6"
     },
     {
-      "bytes": 2004623,
+      "bytes": 2010090,
       "path": "ro3/artifacts/manifests/2026100102-C3.json",
-      "sha256": "f493e1c242972440ccd4aac23659329cd9f1945d2984a21b3ae5a02120f10a32"
+      "sha256": "a3340a77ca20f97e8f814a8b324b7a162686c68dea2c50d68551e0da91ea0ca5"
     },
     {
-      "bytes": 2273857,
+      "bytes": 2275613,
       "path": "ro3/artifacts/manifests/2026100102-C4.json",
-      "sha256": "821aa666ff3b64aad5be2c559a41c89966cd3f789574f6e2ba0af76aeb7adaa5"
+      "sha256": "30df29f31235842c1b8b37d8124cc7355ff049aac3538a462d5a2e1305ec7771"
     },
     {
       "bytes": 2281845,
@@ -1358,14 +1358,14 @@
       "sha256": "3169e80f2a6b4d4dbdbf1bcd1d294812c9b7050548baac413945a6fa17a78658"
     },
     {
-      "bytes": 2011249,
+      "bytes": 2015451,
       "path": "ro3/artifacts/manifests/2026100103-C3.json",
-      "sha256": "a9819013b0cd75a206a418f03c1634aed0e4c173d3a23d3ffe88e9b5eb8bb2d7"
+      "sha256": "5ae2faf8e0fe1b5e31f395bf1d7c5f714f74573695463ee448c49453f527f836"
     },
     {
-      "bytes": 2277695,
+      "bytes": 2279457,
       "path": "ro3/artifacts/manifests/2026100103-C4.json",
-      "sha256": "e438332702599f7a91bad019b5a8cad0f61f1a92a61c8c9a09988429406bcd90"
+      "sha256": "e5c96f245eee95b3a72d54d07ec96b32f789e7080b53081b9d17f09d73aa58e0"
     },
     {
       "bytes": 2249092,
@@ -1383,14 +1383,14 @@
       "sha256": "48b48aafd2b5d0485988c6b46f3db4b036bca7020aa265e9755dfd20fa4c7989"
     },
     {
-      "bytes": 2002953,
+      "bytes": 2003847,
       "path": "ro3/artifacts/manifests/2026100104-C3.json",
-      "sha256": "eeb98f280e6c4c0c9e25019ba063b11acdcaeb90328434b06c1d3ed2680e05aa"
+      "sha256": "a529acff50b0b0e51cee734858f006207ac87880c3bd127c7b5eb651e6e2c29e"
     },
     {
-      "bytes": 2247784,
+      "bytes": 2248212,
       "path": "ro3/artifacts/manifests/2026100104-C4.json",
-      "sha256": "781db46b6835936ebdc164b6ec1adefe67107be75dda7bf72a1c921f4089a065"
+      "sha256": "7d7d74cb499bc13eee0da2b40b3b578262d91e005d180a9cfbe2ef11190d9ced"
     },
     {
       "bytes": 2258282,
@@ -1408,14 +1408,14 @@
       "sha256": "b5f8f66a5beaeed8168862a07582d504be4fb22d23bd16d73b1e0dabb212f789"
     },
     {
-      "bytes": 1983627,
+      "bytes": 1987382,
       "path": "ro3/artifacts/manifests/2026100105-C3.json",
-      "sha256": "72f9e5e1cdea091598bce58f13f800def86bea6f5e7d91c0b62ba3467fe96306"
+      "sha256": "14cc4955804f7f37a01a0266bc2a3ecd3f5b20304c5e07b1ecfe75addf89972b"
     },
     {
-      "bytes": 2254804,
+      "bytes": 2256342,
       "path": "ro3/artifacts/manifests/2026100105-C4.json",
-      "sha256": "25e94243b683c9df59c71b4c9448f77c74f74d8f1a7d75d42d02d25e9453a895"
+      "sha256": "f687041a613d37558958c0434e943203d10719aa35af562555d7f219745d7123"
     },
     {
       "bytes": 2297782,
@@ -1433,14 +1433,14 @@
       "sha256": "c830655efbe5d559c639ae2a52c8c980815f3c2430e9d573003a3c4afa7133fb"
     },
     {
-      "bytes": 2021965,
+      "bytes": 2024381,
       "path": "ro3/artifacts/manifests/2026100106-C3.json",
-      "sha256": "3ee50f28d0a16ec3c81f3d9c989f87ab1b9862223c6ba67ef3a918d10649a39a"
+      "sha256": "6fff130f0fa12da54b52a46bbf07451cfc8fedb5fbb77c27269885050dc4ae1b"
     },
     {
-      "bytes": 2291826,
+      "bytes": 2296902,
       "path": "ro3/artifacts/manifests/2026100106-C4.json",
-      "sha256": "46134ad96717d7986563642dd935b8ddcf199d67f6f36772b6f289c49d269087"
+      "sha256": "810b3551c2354c4b38e2966272bd8fcd19696b2929aa4bc2a9fabdb398c8e736"
     },
     {
       "bytes": 2269329,
@@ -1458,14 +1458,14 @@
       "sha256": "9a19b0c4fc64236cf60c936ae37ded438e9de05de151476a016657a36419d744"
     },
     {
-      "bytes": 1982751,
+      "bytes": 1984960,
       "path": "ro3/artifacts/manifests/2026100107-C3.json",
-      "sha256": "947f4016f73575978562f2b35a94f9e35143bc02746fa4014720c3b0c3695827"
+      "sha256": "cd0f8cf3dadacbb66486aae0a22ad32a47bbc9838ef4e59ef90af999cdba18fd"
     },
     {
-      "bytes": 2264751,
+      "bytes": 2267797,
       "path": "ro3/artifacts/manifests/2026100107-C4.json",
-      "sha256": "6d08be1120a872a1867acbfee697ecb351857523d37e601471af9c6528c1dfc0"
+      "sha256": "c8c0b69935ab7da57706990a18c28387577bd51fa0f0c929bf27ab88f07fe8e0"
     },
     {
       "bytes": 2274502,
@@ -1483,14 +1483,14 @@
       "sha256": "c9f2aad214c1bdbb47b302285f82e9c681ce5bcd3ffdfce7ecc406eae40c7e37"
     },
     {
-      "bytes": 2018802,
+      "bytes": 2019872,
       "path": "ro3/artifacts/manifests/2026100108-C3.json",
-      "sha256": "f8b0ce85d41c65403bc8af5dfb65c88af41e5693f38eaaaa32f5a570c9b8c3c7"
+      "sha256": "9a6623b01d8ff8613ef69db9f972ee615498cb889e58928ff90a4632a5b7eb98"
     },
     {
-      "bytes": 2272980,
+      "bytes": 2273642,
       "path": "ro3/artifacts/manifests/2026100108-C4.json",
-      "sha256": "90eaea2f07cba55ea71f64cd126041da59e873d669d1c9edf84bfae46f48e718"
+      "sha256": "a3126148bd4ddfa2490d4567c9dd6d9478956a2b5c0744f7cb474367d09a4f45"
     },
     {
       "bytes": 2274049,
@@ -1508,14 +1508,14 @@
       "sha256": "b282a029f07a50ca2c1409fabd9d7229c0e61e87f296cb1c1454fc03343f41d4"
     },
     {
-      "bytes": 2016150,
+      "bytes": 2020586,
       "path": "ro3/artifacts/manifests/2026100109-C3.json",
-      "sha256": "81b0cf5ed6808be5d04e1aa6df9b449d850c82773da4bb2eb19c968669311d2d"
+      "sha256": "f6b8e2ef23dafabf0d799278b486bd33148ae8c149946d59ff7be292d5f6da3c"
     },
     {
-      "bytes": 2267477,
+      "bytes": 2271641,
       "path": "ro3/artifacts/manifests/2026100109-C4.json",
-      "sha256": "172344486d881e2e24b370b7e04646d0d16089635bfd12e79065fe332f206f25"
+      "sha256": "cd14bd67b54f53327e92c18edfad89b3e055a45262f6e1b119f4b6b0af3c3959"
     },
     {
       "bytes": 2246075,
@@ -1533,14 +1533,14 @@
       "sha256": "ee5ebe05721325089d7a1add0d2996e6174c0d9ee28a345510aeb8dcc99c73f0"
     },
     {
-      "bytes": 1999442,
+      "bytes": 2002984,
       "path": "ro3/artifacts/manifests/2026100110-C3.json",
-      "sha256": "472e43c181cd8b06cc764bff92e32b6294fec5b222e1dc33f77ec864c396f9fb"
+      "sha256": "5865b5c75d3835dd90517317adcef9e141d218fc528500fccacb4b13687c0877"
     },
     {
-      "bytes": 2239961,
+      "bytes": 2245643,
       "path": "ro3/artifacts/manifests/2026100110-C4.json",
-      "sha256": "47c6e8109d9835a781ca93ea8ac88416db3ae1c38e27566b811d60cd27832fca"
+      "sha256": "89bc9d0a9621aa9ae3d3017625c4030947af2b79d2d47b487ccddbe8c22e9d67"
     },
     {
       "bytes": 2880,
@@ -1548,64 +1548,109 @@
       "sha256": "5c8cc021912de016d2abc333e83bc51070681bfcf646ccb10b220bd5852fe5c2"
     },
     {
-      "bytes": 36490,
+      "bytes": 36552,
       "path": "ro3/coverage_matrix.csv",
-      "sha256": "475e25ea120f075ae2508fd6ab555f2c8a2505476034bd09b94d5aee5832ab3d"
+      "sha256": "f4765517564d927e3e3466e3830588759b605aba3f7ca123c47183c18c04d197"
     },
     {
       "bytes": 17421,
       "path": "ro3/fault_catalogue.json",
-      "sha256": "51d177995501fd8d7560e6d6563aebefe2feff5ec86f16d70bd04571abefe1a5"
+      "sha256": "f0e8f2b97f6ff9589839c769467d9ba4238fd2ee1d177e8b213396108b0c82e3"
     },
     {
       "bytes": 164276,
       "path": "ro3/iri_differential.json",
-      "sha256": "6b0ab1d94298e6b64d65065bb0723344a9d3692adea4e1ea57297123d28999e5"
+      "sha256": "c7068e2e46462424b9a00a1c8a22050a3f4090b52831a608347a8c65eaf48ce2"
     },
     {
       "bytes": 71293,
       "path": "ro3/metamorphic.json",
-      "sha256": "c705207145d90c7328116361abe04941caaa746e1c41b195da5b09853e6fbab5"
+      "sha256": "3b8ba64b4da3f566fde06853cd366cfd06ab16a07cd91e8435e533ad935f7ada"
     },
     {
-      "bytes": 25861,
+      "bytes": 27556,
       "path": "ro3/metrics.json",
-      "sha256": "868abbc29147ea8d52a0a16e96c12d2805f57be1da0aec8cd737f81916fd04cc"
+      "sha256": "82e737df82f3aa6fbb1034e9ef9f12a0972dfdf4ebcb6a0864de26c23cbf181d"
     },
     {
-      "bytes": 109007573,
+      "bytes": 109085034,
       "path": "ro3/observations.csv",
-      "sha256": "052965e2be5bd3ce4d532fe623305974a78e3860046c3b9b5f72e337093f1742"
+      "sha256": "4f28123f808d0cef1269635e692362ca0df91ce2eb5a4ff102dd832767559f8a"
     },
     {
-      "bytes": 6262211,
+      "bytes": 6277536,
       "path": "ro3/shacl_agreement.csv",
-      "sha256": "733e0cc09aa4265b00e13f1e98e5e61f0d368905693cbfb191a924b053a2160e"
+      "sha256": "0396334462b7ee9984d4d9c2aa5d9d2e50af796b817ffc9b3ef020d23719f05c"
     },
     {
-      "bytes": 1897,
+      "bytes": 234487,
+      "path": "ro4/artifacts/concurrent_multi.json",
+      "sha256": "8d1e7eb312d71b1f69d0e9916f4b4713f90a8d067232bbdcacf7ecfd833efcbe"
+    },
+    {
+      "bytes": 233973,
+      "path": "ro4/artifacts/concurrent_single.json",
+      "sha256": "d2eb1a932b610581b5b42a3f0abfa5968c8ff96f2a2bebc56d2b2b2375907d4a"
+    },
+    {
+      "bytes": 616866,
+      "path": "ro4/concurrent_saves.json",
+      "sha256": "71c9cdfc9c39139672d23b84a7363766b2c34d21b9e29461c437ce51cec7f372"
+    },
+    {
+      "bytes": 64570,
+      "path": "ro4/invariants.csv",
+      "sha256": "68faff0e768fda8c81eacb7608b7ab0208ac073de83d5f8d65bb410901f91be9"
+    },
+    {
+      "bytes": 75907,
+      "path": "ro4/state_machine_runs.json",
+      "sha256": "23c396b878e5212a183ba27e3e0f269dd1a7be1f9c35d8beaccd3e4f4faf2eb1"
+    },
+    {
+      "bytes": 568192,
+      "path": "ro4/transaction_failures.json",
+      "sha256": "520ccab5f296b72b38e6de8ea6dd704cb07c85afeee6f036d4791982fbdab356"
+    },
+    {
+      "bytes": 726078,
+      "path": "ro4/validation_gate.json",
+      "sha256": "c40759af5c8e78951b24b9b45569d5a93dd1f594f1529d2749f03cb1093e00f5"
+    },
+    {
+      "bytes": 3576,
       "path": "ro4/verdict.json",
-      "sha256": "571e290d44b1a270f68af371e1976f5e460589f48eb25e8d5b5138dd3f26d556"
+      "sha256": "228d711f3790f6b0cd71705b12d18148003a906f74104052817fc2fd6c6cc454"
     },
     {
-      "bytes": 14455,
+      "bytes": 14559,
       "path": "supporting/claim_traceability.csv",
-      "sha256": "0679087e2f0b34bac9dc33a87c333e1b2a4b95d6138a8f92331e31bc081fd846"
+      "sha256": "542e88310aa3a5a16f66949e4497990c2e6351f072b3e0709d078680486d236f"
     },
     {
-      "bytes": 33794,
+      "bytes": 33507,
       "path": "supporting/claim_traceability.json",
-      "sha256": "56799fa44336f30002ec9516ea49c3ff142401fdde31abd2e8d472452e87d45e"
+      "sha256": "dd67ca62c8ff362febcf1c9fc7be093f2cba9b9e9f33611f2774ad8c1cd1a3df"
     },
     {
-      "bytes": 7044,
+      "bytes": 6553,
       "path": "supporting/claim_traceability.md",
-      "sha256": "b101b93ab0fa76e9e2ac17de5abef0bfd8c9bd4f575983c307f64d561624e888"
+      "sha256": "0347af6e00596d05f2af5399dd434ea882cdfaf4b8ff6fd3860ad87dff471dd3"
     },
     {
-      "bytes": 3197,
+      "bytes": 3154,
       "path": "supporting/figures/claim_verdicts.svg",
-      "sha256": "da4ae19d14eb4e1a20cd9934907aaf17de9a6260f17f49e3593dd42c3874b925"
+      "sha256": "977ca151c1023c1439ebb70bf84e16613210056b49a11c90624640ce04e1f2a8"
+    },
+    {
+      "bytes": 3263,
+      "path": "supporting/figures/ro3_detection_by_operator.svg",
+      "sha256": "836ed6f6be91f5e92724a0629df5ade6ed2d011a70d9bc7c0a852d2bbb512673"
+    },
+    {
+      "bytes": 2402,
+      "path": "supporting/figures/ro4_invariant_violations.svg",
+      "sha256": "daba8ab901fb7843c7c74d3c5c88b8f46d484f2c750e661670b3a648ff50e99b"
     },
     {
       "bytes": 768,
@@ -1618,14 +1663,14 @@
       "sha256": "6f105d22768ab01b6ed22d332b87a8a315e22e4ecd546861325ad998e113dbc0"
     },
     {
-      "bytes": 83,
+      "bytes": 386,
       "path": "supporting/summaries/ro3.md",
-      "sha256": "c9f3571e0f27ecf4300e674df556ff5085e59ac6f060545d8edf250f7d5de571"
+      "sha256": "a42da6790544abb5e734f629d33cfef692bc09b5b054be86c7323603d20488a3"
     },
     {
-      "bytes": 83,
+      "bytes": 218,
       "path": "supporting/summaries/ro4.md",
-      "sha256": "9bf4a4bf2a03a3aa702f0ac61586875f2520f4221853fee67a52dbf3fd49a350"
+      "sha256": "94127d8eeb64a411a13048b7af0c591ae4773afa9e206e88618d088f0058e7c5"
     },
     {
       "bytes": 83,
@@ -1640,15 +1685,15 @@
     {
       "bytes": 2602,
       "path": "supporting/test_fixtures.json",
-      "sha256": "d6d85c4f21e0f78d6e642c13eb65dc5b165dd864dbbe610bba3cbcf9ba2f122a"
+      "sha256": "9bd74e6ea873d04d575fc43359e497f8da195a0d8c83ba24cc7d4fc71c5fed89"
     },
     {
       "bytes": 2268,
       "path": "supporting/toolchain.json",
-      "sha256": "23cd3833d122027204b411042f369468b976a8546373bd19d5e5fb416fc31837"
+      "sha256": "3be3b7aadbacd4a774cb44a60c4caebdee6da4e420e3dd2b90210267e6d14a8f"
     }
   ],
-  "latest_configuration_change_utc": "2026-10-06T11:07:29.956841+00:00",
+  "latest_configuration_change_utc": "2026-10-06T15:11:24.474619+00:00",
   "pinned_inputs": {
     "files": [
       {
@@ -1691,9 +1736,9 @@
   },
   "registered_configuration": [
     {
-      "modified_utc": "2026-10-06T11:07:29.956841+00:00",
+      "modified_utc": "2026-10-06T15:11:24.474619+00:00",
       "path": "config/claims.yaml",
-      "sha256": "8a196c2ec3e30c6adc38ef4bf8d577df96e54ed9bf0936c75bb1bcdaaa13e9e1"
+      "sha256": "f61be873af2a97ef374707d5dc4391ef9ece110be110221109ccb3c4d5cbbd1c"
     },
     {
       "modified_utc": "2026-09-29T01:56:33.061785+00:00",
@@ -1711,9 +1756,9 @@
       "sha256": "fb20ec8b8004228f6be095fa752e08345375c6f1a876cca0132ec7c6d8b4baf5"
     },
     {
-      "modified_utc": "2026-10-06T11:03:06.780037+00:00",
+      "modified_utc": "2026-10-06T14:10:41.073150+00:00",
       "path": "config/preregistration.yaml",
-      "sha256": "69f913a21d9d33ba6ddabe5df11ee755ad15e465dbfd0428f150de0381bc4e88"
+      "sha256": "b50f1ad89a794caaa61f0deadd2bbdcbfc92f1e7d42da77ec8f257e013cf72aa"
     },
     {
       "modified_utc": "2026-10-01T06:01:38.184501+00:00",
@@ -1736,9 +1781,9 @@
       "sha256": "5c3b023f7c0f6c4b0f65374ddb82427011df76ec0fc12c0d4c8e1f438a85ac95"
     },
     {
-      "modified_utc": "2026-10-06T02:25:48.531167+00:00",
+      "modified_utc": "2026-10-06T11:25:48.715658+00:00",
       "path": "config/ro4_operations.yaml",
-      "sha256": "a7c25664f700f013f09c37831f631c36b0bf233f22c7312ec5f5f1c16dfcad62"
+      "sha256": "fa631cf8b896bc2ac7a1db1e202f59419da5c571e65327e190ef5748a98f2d15"
     },
     {
       "modified_utc": "2026-10-06T07:43:45.949727+00:00",
@@ -1783,7 +1828,7 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100101-C1.json",
-      "sha256": "cd1f8a3ce54b9081526fb9b3e7eb13958a3fab5729ff873b7b30b2860cc21109"
+      "sha256": "a737af77b2034564504d0a7202087e337aeee3777777da345b4bb428345a81a5"
     },
     {
       "file": "ro3/artifacts/manifests/2026100101-C2.json",
@@ -1791,11 +1836,11 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100101-C3.json",
-      "sha256": "9ef0ad5a3f51d01ea13ba7f2145e17ed210e3716ac77a8e7ead73e7e2c8206d1"
+      "sha256": "05ce60480b19cb247c857127683e84c44a833c41241226b37fb0c43ab2340572"
     },
     {
       "file": "ro3/artifacts/manifests/2026100101-C4.json",
-      "sha256": "f5b6f731f28ba17ab7c8e5b1dad13e6fd1e8bc537d01ba21acde8f9b2c6f2b50"
+      "sha256": "cc281fe9c91b99ec16e7a8a6a537aef82ae98c0784c10715eac3f4ee0e2a729e"
     },
     {
       "file": "ro3/artifacts/manifests/2026100102-C0.json",
@@ -1811,11 +1856,11 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100102-C3.json",
-      "sha256": "f493e1c242972440ccd4aac23659329cd9f1945d2984a21b3ae5a02120f10a32"
+      "sha256": "a3340a77ca20f97e8f814a8b324b7a162686c68dea2c50d68551e0da91ea0ca5"
     },
     {
       "file": "ro3/artifacts/manifests/2026100102-C4.json",
-      "sha256": "821aa666ff3b64aad5be2c559a41c89966cd3f789574f6e2ba0af76aeb7adaa5"
+      "sha256": "30df29f31235842c1b8b37d8124cc7355ff049aac3538a462d5a2e1305ec7771"
     },
     {
       "file": "ro3/artifacts/manifests/2026100103-C0.json",
@@ -1831,11 +1876,11 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100103-C3.json",
-      "sha256": "a9819013b0cd75a206a418f03c1634aed0e4c173d3a23d3ffe88e9b5eb8bb2d7"
+      "sha256": "5ae2faf8e0fe1b5e31f395bf1d7c5f714f74573695463ee448c49453f527f836"
     },
     {
       "file": "ro3/artifacts/manifests/2026100103-C4.json",
-      "sha256": "e438332702599f7a91bad019b5a8cad0f61f1a92a61c8c9a09988429406bcd90"
+      "sha256": "e5c96f245eee95b3a72d54d07ec96b32f789e7080b53081b9d17f09d73aa58e0"
     },
     {
       "file": "ro3/artifacts/manifests/2026100104-C0.json",
@@ -1851,11 +1896,11 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100104-C3.json",
-      "sha256": "eeb98f280e6c4c0c9e25019ba063b11acdcaeb90328434b06c1d3ed2680e05aa"
+      "sha256": "a529acff50b0b0e51cee734858f006207ac87880c3bd127c7b5eb651e6e2c29e"
     },
     {
       "file": "ro3/artifacts/manifests/2026100104-C4.json",
-      "sha256": "781db46b6835936ebdc164b6ec1adefe67107be75dda7bf72a1c921f4089a065"
+      "sha256": "7d7d74cb499bc13eee0da2b40b3b578262d91e005d180a9cfbe2ef11190d9ced"
     },
     {
       "file": "ro3/artifacts/manifests/2026100105-C0.json",
@@ -1871,11 +1916,11 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100105-C3.json",
-      "sha256": "72f9e5e1cdea091598bce58f13f800def86bea6f5e7d91c0b62ba3467fe96306"
+      "sha256": "14cc4955804f7f37a01a0266bc2a3ecd3f5b20304c5e07b1ecfe75addf89972b"
     },
     {
       "file": "ro3/artifacts/manifests/2026100105-C4.json",
-      "sha256": "25e94243b683c9df59c71b4c9448f77c74f74d8f1a7d75d42d02d25e9453a895"
+      "sha256": "f687041a613d37558958c0434e943203d10719aa35af562555d7f219745d7123"
     },
     {
       "file": "ro3/artifacts/manifests/2026100106-C0.json",
@@ -1891,11 +1936,11 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100106-C3.json",
-      "sha256": "3ee50f28d0a16ec3c81f3d9c989f87ab1b9862223c6ba67ef3a918d10649a39a"
+      "sha256": "6fff130f0fa12da54b52a46bbf07451cfc8fedb5fbb77c27269885050dc4ae1b"
     },
     {
       "file": "ro3/artifacts/manifests/2026100106-C4.json",
-      "sha256": "46134ad96717d7986563642dd935b8ddcf199d67f6f36772b6f289c49d269087"
+      "sha256": "810b3551c2354c4b38e2966272bd8fcd19696b2929aa4bc2a9fabdb398c8e736"
     },
     {
       "file": "ro3/artifacts/manifests/2026100107-C0.json",
@@ -1911,11 +1956,11 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100107-C3.json",
-      "sha256": "947f4016f73575978562f2b35a94f9e35143bc02746fa4014720c3b0c3695827"
+      "sha256": "cd0f8cf3dadacbb66486aae0a22ad32a47bbc9838ef4e59ef90af999cdba18fd"
     },
     {
       "file": "ro3/artifacts/manifests/2026100107-C4.json",
-      "sha256": "6d08be1120a872a1867acbfee697ecb351857523d37e601471af9c6528c1dfc0"
+      "sha256": "c8c0b69935ab7da57706990a18c28387577bd51fa0f0c929bf27ab88f07fe8e0"
     },
     {
       "file": "ro3/artifacts/manifests/2026100108-C0.json",
@@ -1931,11 +1976,11 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100108-C3.json",
-      "sha256": "f8b0ce85d41c65403bc8af5dfb65c88af41e5693f38eaaaa32f5a570c9b8c3c7"
+      "sha256": "9a6623b01d8ff8613ef69db9f972ee615498cb889e58928ff90a4632a5b7eb98"
     },
     {
       "file": "ro3/artifacts/manifests/2026100108-C4.json",
-      "sha256": "90eaea2f07cba55ea71f64cd126041da59e873d669d1c9edf84bfae46f48e718"
+      "sha256": "a3126148bd4ddfa2490d4567c9dd6d9478956a2b5c0744f7cb474367d09a4f45"
     },
     {
       "file": "ro3/artifacts/manifests/2026100109-C0.json",
@@ -1951,11 +1996,11 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100109-C3.json",
-      "sha256": "81b0cf5ed6808be5d04e1aa6df9b449d850c82773da4bb2eb19c968669311d2d"
+      "sha256": "f6b8e2ef23dafabf0d799278b486bd33148ae8c149946d59ff7be292d5f6da3c"
     },
     {
       "file": "ro3/artifacts/manifests/2026100109-C4.json",
-      "sha256": "172344486d881e2e24b370b7e04646d0d16089635bfd12e79065fe332f206f25"
+      "sha256": "cd14bd67b54f53327e92c18edfad89b3e055a45262f6e1b119f4b6b0af3c3959"
     },
     {
       "file": "ro3/artifacts/manifests/2026100110-C0.json",
@@ -1971,11 +2016,11 @@
     },
     {
       "file": "ro3/artifacts/manifests/2026100110-C3.json",
-      "sha256": "472e43c181cd8b06cc764bff92e32b6294fec5b222e1dc33f77ec864c396f9fb"
+      "sha256": "5865b5c75d3835dd90517317adcef9e141d218fc528500fccacb4b13687c0877"
     },
     {
       "file": "ro3/artifacts/manifests/2026100110-C4.json",
-      "sha256": "47c6e8109d9835a781ca93ea8ac88416db3ae1c38e27566b811d60cd27832fca"
+      "sha256": "89bc9d0a9621aa9ae3d3017625c4030947af2b79d2d47b487ccddbe8c22e9d67"
     }
   ],
   "ro3_shapes": {
@@ -2154,40 +2199,76 @@
       "verdict": "supported"
     },
     {
-      "created_at_utc": "2026-10-06T10:39:35.814489+00:00",
+      "created_at_utc": "2026-10-06T14:38:07.985574+00:00",
       "file": "ro3/iri_differential.json",
       "schema_valid": true,
-      "sha256": "6b0ab1d94298e6b64d65065bb0723344a9d3692adea4e1ea57297123d28999e5",
+      "sha256": "c7068e2e46462424b9a00a1c8a22050a3f4090b52831a608347a8c65eaf48ce2",
       "sidecar": "ok",
       "study_id": "E-RO3",
       "verdict": "supported"
     },
     {
-      "created_at_utc": "2026-10-06T09:32:33.460681+00:00",
+      "created_at_utc": "2026-10-06T13:13:28.942792+00:00",
       "file": "ro3/metamorphic.json",
       "schema_valid": true,
-      "sha256": "c705207145d90c7328116361abe04941caaa746e1c41b195da5b09853e6fbab5",
+      "sha256": "3b8ba64b4da3f566fde06853cd366cfd06ab16a07cd91e8435e533ad935f7ada",
       "sidecar": "ok",
       "study_id": "E-RO3",
       "verdict": "supported"
     },
     {
-      "created_at_utc": "2026-10-06T10:39:39.296206+00:00",
+      "created_at_utc": "2026-10-06T14:38:13.061834+00:00",
       "file": "ro3/metrics.json",
       "schema_valid": true,
-      "sha256": "868abbc29147ea8d52a0a16e96c12d2805f57be1da0aec8cd737f81916fd04cc",
+      "sha256": "82e737df82f3aa6fbb1034e9ef9f12a0972dfdf4ebcb6a0864de26c23cbf181d",
       "sidecar": "ok",
       "study_id": "E-RO3",
       "verdict": "not_supported"
     },
     {
-      "created_at_utc": "2026-10-06T11:07:28.138152+00:00",
-      "file": "ro4/verdict.json",
+      "created_at_utc": "2026-10-06T15:10:48.247166+00:00",
+      "file": "ro4/concurrent_saves.json",
       "schema_valid": true,
-      "sha256": "571e290d44b1a270f68af371e1976f5e460589f48eb25e8d5b5138dd3f26d556",
+      "sha256": "71c9cdfc9c39139672d23b84a7363766b2c34d21b9e29461c437ce51cec7f372",
       "sidecar": "ok",
       "study_id": "E-RO4",
-      "verdict": "pending"
+      "verdict": "partially_supported"
+    },
+    {
+      "created_at_utc": "2026-10-06T14:16:22.668225+00:00",
+      "file": "ro4/state_machine_runs.json",
+      "schema_valid": true,
+      "sha256": "23c396b878e5212a183ba27e3e0f269dd1a7be1f9c35d8beaccd3e4f4faf2eb1",
+      "sidecar": "ok",
+      "study_id": "E-RO4",
+      "verdict": "supported"
+    },
+    {
+      "created_at_utc": "2026-10-06T14:58:15.724611+00:00",
+      "file": "ro4/transaction_failures.json",
+      "schema_valid": true,
+      "sha256": "520ccab5f296b72b38e6de8ea6dd704cb07c85afeee6f036d4791982fbdab356",
+      "sidecar": "ok",
+      "study_id": "E-RO4",
+      "verdict": "supported"
+    },
+    {
+      "created_at_utc": "2026-10-06T14:50:28.319507+00:00",
+      "file": "ro4/validation_gate.json",
+      "schema_valid": true,
+      "sha256": "c40759af5c8e78951b24b9b45569d5a93dd1f594f1529d2749f03cb1093e00f5",
+      "sidecar": "ok",
+      "study_id": "E-RO4",
+      "verdict": "supported"
+    },
+    {
+      "created_at_utc": "2026-10-06T15:11:17.575076+00:00",
+      "file": "ro4/verdict.json",
+      "schema_valid": true,
+      "sha256": "228d711f3790f6b0cd71705b12d18148003a906f74104052817fc2fd6c6cc454",
+      "sidecar": "ok",
+      "study_id": "E-RO4",
+      "verdict": "not_supported"
     }
   ]
 }

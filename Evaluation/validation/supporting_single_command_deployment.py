@@ -13,124 +13,47 @@ runs (``down`` keeping volumes, then ``up -d`` again) are timed from the single
   backend's health endpoint answers "ok" without ever checking GraphDB, so the log
   is the real signal that the ontology is usable and not merely that containers are up;
 * a functional output (the sorted PCA equipment-class IRIs the application serves
-  to an administrator), so the clean reruns can be compared for agreement;
+  to an administrator), so the reruns can be compared for agreement: ten clean runs
+  that each served a different class list would be ten successful deployments of
+  ten different systems;
 * the exact image identifiers of the four containers.
 
-The stack is the validation Compose file in a project of its own, on its own ports,
-so this study never touches the ordinary application. It runs last, after every
-other study, because it deliberately tears the stack down and rebuilds it.
+Like the tenant-isolation study, this one owns its stack: the validation Compose
+file in a Compose project, container-name set and port range of its own, so it
+never touches the ordinary application or another objective's stack. It runs last
+in a full run, because it deliberately tears its stack down and rebuilds it.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
-import json
-import os
-import platform
-import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Mapping
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 EVALUATION_ROOT = PACKAGE_ROOT.parent
-REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
-from validation.common.evidence import parse_sha256_manifest, write_evidence
+from validation.common.evidence import parse_sha256_manifest
 from validation.common.metrics import median_and_iqr
+from validation.common.supporting import (
+    DEPLOYMENT_STACK, await_provisioning, compose_down, compose_up, docker_versions, image_ids,
+    require_supporting_environment, service_health, write_supporting,
+)
+from validation.common.supporting_log import event, run_logged
 from validation.seed_test_data import ApiClient, load_fixture_config, login, seed_validation_fixtures
 
-OUTPUT_ROOT = PACKAGE_ROOT / "outputs" / "supporting"
-COMPOSE_FILE = EVALUATION_ROOT / "docker-compose.validation.yml"
-PROJECT = "arrowmapper-validation-deploy"
-SUFFIX = "_deploy"
-PORTS = {
-    "ARROWMAPPER_VALIDATION_POSTGRES_PORT": "55502",
-    "ARROWMAPPER_VALIDATION_GRAPHDB_PORT": "7370",
-    "ARROWMAPPER_VALIDATION_BACKEND_PORT": "8170",
-    "ARROWMAPPER_VALIDATION_FRONTEND_PORT": "5170",
-}
-SERVICES = {
-    "PostgreSQL": f"arrow_mapper_validation_test_db{SUFFIX}",
-    "GraphDB": f"arrow_mapper_validation_test_graphdb{SUFFIX}",
-    "FastAPI backend": f"arrow_mapper_validation_test_backend{SUFFIX}",
-    "React frontend": f"arrow_mapper_validation_test_frontend{SUFFIX}",
-}
-BACKEND = SERVICES["FastAPI backend"]
-LOADED = "PCA RDL ontology loaded"
-ALREADY = "PCA RDL ontology already loaded"
-FAILED = ("GraphDB auto-provisioning failed", "Skipping GraphDB auto-provisioning")
-STARTED = "ArrowMapper API started successfully."
+STUDY = "supporting_single_command_deployment"
+STACK = DEPLOYMENT_STACK
 RUNS = 10
-UP_TIMEOUT_SECONDS = 600
-PROVISION_TIMEOUT_SECONDS = 240
-
-Runner = Callable[..., "subprocess.CompletedProcess[str]"]
-
-
-def environment() -> dict[str, str]:
-    values = dict(os.environ)
-    values.update(PORTS)
-    values["ARROWMAPPER_VALIDATION_NAME_SUFFIX"] = SUFFIX
-    return values
-
-
-def run(command: list[str], *, timeout: float = 120.0) -> "subprocess.CompletedProcess[str]":
-    return subprocess.run(
-        command, capture_output=True, text=True, timeout=timeout, check=False, env=environment(), cwd=EVALUATION_ROOT
-    )
-
-
-def compose(*arguments: str) -> list[str]:
-    return ["docker", "compose", "-p", PROJECT, "-f", str(COMPOSE_FILE), "--profile", "validation", *arguments]
-
-
-def service_health(runner: Runner = run) -> dict[str, str]:
-    result = {}
-    for label, container in SERVICES.items():
-        inspected = runner(["docker", "inspect", "--format", "{{.State.Health.Status}}", container], timeout=30)
-        result[label] = inspected.stdout.strip() if inspected.returncode == 0 else "missing"
-    return result
-
-
-def image_ids(runner: Runner = run) -> dict[str, str]:
-    result = {}
-    for label, container in SERVICES.items():
-        inspected = runner(["docker", "inspect", "--format", "{{.Image}}", container], timeout=30)
-        result[label] = inspected.stdout.strip() if inspected.returncode == 0 else ""
-    return result
-
-
-def classify_provisioning(log_text: str) -> str:
-    """Read the backend log the way the deployment contract defines the outcome."""
-    if any(marker in log_text for marker in FAILED):
-        return "failed"
-    if LOADED in log_text:
-        return "loaded"
-    if ALREADY in log_text and STARTED in log_text:
-        return "already_loaded"
-    return "not_seen"
-
-
-def await_provisioning(runner: Runner = run, *, timeout: float = PROVISION_TIMEOUT_SECONDS) -> str:
-    deadline = time.monotonic() + timeout
-    outcome = "not_seen"
-    while time.monotonic() < deadline:
-        logs = runner(["docker", "logs", BACKEND], timeout=60)
-        outcome = classify_provisioning((logs.stdout or "") + (logs.stderr or ""))
-        if outcome != "not_seen":
-            return outcome
-        time.sleep(3)
-    return outcome
 
 
 def functional_digest() -> dict[str, Any]:
     """Seed the fixtures and fingerprint what the application serves to an administrator."""
-    base_url = f"http://localhost:{PORTS['ARROWMAPPER_VALIDATION_BACKEND_PORT']}"
-    client = ApiClient(base_url, timeout=60.0)
+    client = ApiClient(STACK.api_url, timeout=60.0)
     config = load_fixture_config()
     seed_validation_fixtures(client, config)
     account = next(
@@ -147,15 +70,12 @@ def functional_digest() -> dict[str, Any]:
 
 
 def one_cycle(kind: str, number: int, *, build: bool = False) -> dict[str, Any]:
-    down = run(compose("down", *(["--volumes", "--remove-orphans"] if kind == "clean" else [])), timeout=300)
+    down = compose_down(STACK, volumes=kind == "clean")
     started = time.monotonic()
-    up = run(
-        compose("up", "-d", *(["--build"] if build else []), "--wait", "--wait-timeout", str(UP_TIMEOUT_SECONDS)),
-        timeout=UP_TIMEOUT_SECONDS + 900 if build else UP_TIMEOUT_SECONDS + 120,
-    )
+    up = compose_up(STACK, build=build)
     elapsed = time.monotonic() - started
-    health = service_health()
-    provisioning = await_provisioning() if up.returncode == 0 else "not_attempted"
+    health = service_health(STACK)
+    provisioning = await_provisioning(STACK) if up.returncode == 0 else "not_attempted"
     functional: dict[str, Any] = {}
     error = ""
     if up.returncode == 0 and provisioning in {"loaded", "already_loaded"}:
@@ -168,7 +88,8 @@ def one_cycle(kind: str, number: int, *, build: bool = False) -> dict[str, Any]:
         "up_exit_code": up.returncode, "seconds_to_healthy": round(elapsed, 1),
         "services_healthy": sum(status == "healthy" for status in health.values()),
         "service_health": health, "provisioning": provisioning, "functional": functional,
-        "images": image_ids(), "error": error or (up.stderr.strip()[-400:] if up.returncode else ""),
+        "images": image_ids(STACK),
+        "error": error or (up.stderr.strip()[-400:] if up.returncode else ""),
     }
 
 
@@ -192,11 +113,21 @@ def judge(cycles: list[dict[str, Any]], runs: int) -> tuple[str, dict[str, Any]]
         "clean_runs_healthy_and_provisioned": clean_ok, "restart_runs_healthy_and_provisioned": restart_ok,
         "functional_outputs_agree_across_clean_runs": agree,
         "distinct_functional_fingerprints": len(fingerprints | restart_fingerprints),
-        "seconds_to_healthy_clean": median_and_iqr([c["seconds_to_healthy"] for c in clean if c["up_exit_code"] == 0])
-        if any(c["up_exit_code"] == 0 for c in clean) else None,
+        # Only the first clean run builds the images, so its timing includes the build
+        # and is excluded here rather than left to stand out as an unexplained outlier.
+        "seconds_to_healthy_clean": median_and_iqr(
+            [c["seconds_to_healthy"] for c in clean if c["up_exit_code"] == 0 and not c["built"]]
+        ) if any(c["up_exit_code"] == 0 and not c["built"] for c in clean) else None,
         "seconds_to_healthy_restart": median_and_iqr([c["seconds_to_healthy"] for c in restart if c["up_exit_code"] == 0])
         if any(c["up_exit_code"] == 0 for c in restart) else None,
+        "seconds_to_healthy_including_build": [
+            c["seconds_to_healthy"] for c in cycles if c["built"]
+        ],
         "services_healthy_every_run": all(c["services_healthy"] == 4 for c in cycles) if cycles else False,
+        "provisioning_outcomes": {
+            mode: sorted({c["provisioning"] for c in group})
+            for mode, group in (("clean", clean), ("restart", restart)) if group
+        },
     }
     failed = (clean_ok != len(clean) or restart_ok != len(restart) or not agree) and bool(cycles)
     if failed:
@@ -214,49 +145,61 @@ def main() -> int:
     args = parser.parse_args()
     if args.runs < 1:
         parser.error("--runs must be positive")
+    guards = require_supporting_environment(STACK)
     cycles: list[dict[str, Any]] = []
     try:
-        for number in range(1, args.runs + 1):
-            cycles.append(one_cycle("clean", number, build=(number == 1)))
-            print(f"Single-command deployment: clean {number}/{args.runs}: {cycles[-1]['seconds_to_healthy']} s, "
-                  f"{cycles[-1]['services_healthy']}/4 healthy, ontology {cycles[-1]['provisioning']}", flush=True)
-        for number in range(1, args.runs + 1):
-            cycles.append(one_cycle("restart", number))
-            print(f"Single-command deployment: restart {number}/{args.runs}: {cycles[-1]['seconds_to_healthy']} s, "
-                  f"{cycles[-1]['services_healthy']}/4 healthy, ontology {cycles[-1]['provisioning']}", flush=True)
+        for mode in ("clean", "restart"):
+            for number in range(1, args.runs + 1):
+                event(f"{mode} deployment", run=f"{number}/{args.runs}")
+                cycles.append(one_cycle(mode, number, build=(mode == "clean" and number == 1)))
+                latest = cycles[-1]
+                print(
+                    f"Single-command deployment: {mode} {number}/{args.runs}: "
+                    f"{latest['seconds_to_healthy']} s, {latest['services_healthy']}/4 healthy, "
+                    f"ontology {latest['provisioning']}",
+                    flush=True,
+                )
     finally:
-        run(compose("down", "--volumes", "--remove-orphans"), timeout=300)
+        compose_down(STACK, volumes=True)
     verdict, metrics = judge(cycles, args.runs)
     inputs = [
         {"sha256": digest, "path": path}
         for digest, path in parse_sha256_manifest(PACKAGE_ROOT / "inputs" / "manifest.sha256")
     ]
-    version = run(["docker", "compose", "version", "--short"], timeout=30)
-    engine = run(["docker", "version", "--format", "{{.Server.Version}}"], timeout=30)
     limitations = [
-        "The validation Compose file is exercised in a project of its own, not the ordinary application's "
-        "docker-compose.yml, so the ordinary application's ports, containers and volumes are never touched.",
-        "Only the first clean run builds the images; later clean runs reuse them, so the build time is "
-        "recorded once and is not part of the later timings.",
+        "The validation Compose file is exercised in a Compose project, container-name set and port "
+        "range of its own, not the ordinary application's docker-compose.yml, so the ordinary "
+        "application's ports, containers and volumes are never touched.",
+        "Only the first clean run builds the images; later clean runs reuse them, so the build time "
+        "is recorded once, reported separately and excluded from the reported timings.",
+        "The timings measure one host with one Docker Engine and Compose version, so they say "
+        "nothing about other hosts or about production operation, and they are not a performance result.",
+        "Healthy is not provisioned: the backend's health endpoint answers without asking GraphDB, "
+        "so the provisioning outcome is read from the backend's own log.",
     ]
     if args.runs < RUNS:
         limitations.append(f"Shortened run: {args.runs} runs per mode instead of {RUNS}.")
-    write_evidence(
-        OUTPUT_ROOT / "single_command_deployment.json", study_id="E-SUPPORTING",
+    write_supporting(
+        "single_command_deployment.json",
         observations={"cycles": cycles, "ontology_inputs": inputs},
         metrics={
             **metrics,
-            "host": {"platform": platform.platform(), "docker_compose": version.stdout.strip(), "docker_engine": engine.stdout.strip()},
+            "host": docker_versions(),
+            "stack": {
+                "project": STACK.project, "name_suffix": STACK.suffix, "api_url": STACK.api_url,
+                "ports": STACK.ports,
+            },
             "image_ids_per_service": {
-                label: sorted({c["images"].get(label, "") for c in cycles}) for label in SERVICES
+                label: sorted({c["images"].get(label, "") for c in cycles}) for label in STACK.services
             },
             "ontology_input_files": len(inputs),
+            "registered_configuration": guards["registered_configuration"],
         },
-        verdict_value=verdict, seeds=[], limitations=limitations,
+        verdict=verdict, seeds=[], limitations=limitations,
     )
     print(f"Single-command deployment: verdict {verdict}")
     return 1 if verdict == "not_supported" else 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run_logged(STUDY, main))

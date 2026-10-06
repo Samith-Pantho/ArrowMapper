@@ -23,20 +23,20 @@
 <rect x="300" y="206" width="0.0" height="18" fill="#c62828"/>
 <text x="306.0" y="219">0</text>
 <text x="292" y="245" text-anchor="end">C-RQ-SEVERITY</text>
-<rect x="300" y="232" width="470.0" height="18" fill="#2e7d32"/>
-<text x="776.0" y="245">3</text>
+<rect x="300" y="232" width="0.0" height="18" fill="#c62828"/>
+<text x="306.0" y="245">0</text>
 <text x="292" y="271" text-anchor="end">C-RO3-LAYERS</text>
 <rect x="300" y="258" width="470.0" height="18" fill="#2e7d32"/>
 <text x="776.0" y="271">3</text>
 <text x="292" y="297" text-anchor="end">C-RQ-SAVE-GATE</text>
-<rect x="300" y="284" width="156.7" height="18" fill="#757575"/>
-<text x="462.66666666666663" y="297">1</text>
+<rect x="300" y="284" width="0.0" height="18" fill="#c62828"/>
+<text x="306.0" y="297">0</text>
 <text x="292" y="323" text-anchor="end">C-RQ-VERSION-AUDIT</text>
-<rect x="300" y="310" width="156.7" height="18" fill="#757575"/>
-<text x="462.66666666666663" y="323">1</text>
+<rect x="300" y="310" width="0.0" height="18" fill="#c62828"/>
+<text x="306.0" y="323">0</text>
 <text x="292" y="349" text-anchor="end">C-RO4-RECOVERY</text>
-<rect x="300" y="336" width="156.7" height="18" fill="#757575"/>
-<text x="462.66666666666663" y="349">1</text>
+<rect x="300" y="336" width="313.3" height="18" fill="#f9a825"/>
+<text x="619.3333333333333" y="349">2</text>
 <text x="292" y="375" text-anchor="end">C-RQ-COMPARE</text>
 <rect x="300" y="362" width="156.7" height="18" fill="#757575"/>
 <text x="462.66666666666663" y="375">1</text>

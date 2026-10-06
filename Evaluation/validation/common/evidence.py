@@ -62,6 +62,46 @@ def verify_manifest(manifest_path: Path | str, repo_root: Path | str) -> dict[st
     return {"valid": bool(checks) and all(item["matches"] for item in checks), "files": checks}
 
 
+def verify_registered_inputs(
+    preregistration_path: Path | str, repo_root: Path | str, study_ids: Iterable[str] | None = None,
+) -> dict[str, Any]:
+    """Check every input of the chosen studies that carries a ``sha256`` in ``preregistration.yaml``.
+
+    Paths are relative to the repository root. A file that is missing or whose hash differs is a
+    mismatch; an input with no hash is not checked, and is listed so the gap is visible.
+    """
+    registration = json.loads(Path(preregistration_path).read_text(encoding="utf-8"))
+    wanted = set(study_ids) if study_ids is not None else None
+    root = Path(repo_root).resolve()
+    checks: list[dict[str, Any]] = []
+    unhashed: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for study in registration.get("studies", []):
+        if wanted is not None and study.get("id") not in wanted:
+            continue
+        seen.add(study.get("id"))
+        for item in study.get("inputs", []):
+            relative = str(item.get("path", ""))
+            if "sha256" not in item:
+                unhashed.append({"study": study["id"], "path": relative})
+                continue
+            candidate = (root / relative).resolve()
+            try:
+                candidate.relative_to(root)
+            except ValueError as exc:
+                raise ValueError(f"registered input escapes repository: {relative}") from exc
+            exists = candidate.is_file()
+            actual = sha256_file(candidate) if exists else None
+            checks.append({
+                "study": study["id"], "path": relative, "exists": exists,
+                "expected_sha256": str(item["sha256"]).lower(), "actual_sha256": actual,
+                "matches": exists and actual == str(item["sha256"]).lower(),
+            })
+    unknown = sorted((wanted or set()) - seen)
+    return {"valid": all(item["matches"] for item in checks) and not unknown,
+            "unknown_studies": unknown, "inputs": checks, "unhashed": unhashed}
+
+
 def runtime_metadata(seeds: Iterable[int] = ()) -> dict[str, Any]:
     return {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),

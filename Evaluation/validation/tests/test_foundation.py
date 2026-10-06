@@ -440,6 +440,206 @@ class ValidationFixtureTests(unittest.TestCase):
             )
 
 
+class StudyLogFormatTests(unittest.TestCase):
+    """Every study logs ``time | RO | study | details``, whatever objective it belongs to."""
+
+    LINE = r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+0[23]:00 \| (RO[1-5]|SUPPORTING) \| [a-z0-9_]+ \| .+$"
+
+    def test_the_ro_column_comes_from_the_study_name(self) -> None:
+        from validation.common.run_log import ro_label
+
+        self.assertEqual(
+            [ro_label(name) for name in ("ro1_builder_workflow", "ro2_klm_model", "ro3_layer_ablation",
+                                         "ro4_state_machine", "ro5_export_privacy", "supporting_tenant_isolation")],
+            ["RO1", "RO2", "RO3", "RO4", "RO5", "SUPPORTING"],
+        )
+        self.assertEqual(ro_label("something_else"), "-")
+
+    def test_every_line_has_four_columns_and_prints_are_captured_in_the_same_format(self) -> None:
+        import io
+        import re
+        import tempfile
+
+        from validation.common.run_log import event, run_logged
+
+        for study in ("ro1_builder_workflow", "ro3_layer_ablation", "supporting_tenant_isolation"):
+            with tempfile.TemporaryDirectory() as folder:
+                console = io.StringIO()
+
+                def body() -> int:
+                    print("a plain print from the study")
+                    print("progress 5/10", end="\r")
+                    print("progress 10/10")
+                    event("an event", count=3)
+                    return 0
+
+                run_logged(study, body, root=Path(folder), stream=console, heartbeat_seconds=60.0)
+                lines = console.getvalue().splitlines()
+                self.assertTrue(all(re.match(self.LINE, line) for line in lines), lines)
+                text = (Path(folder) / f"{study}.log").read_text(encoding="utf-8")
+                self.assertEqual(text.splitlines(), lines)
+                label = lines[0].split(" | ")[1]
+                self.assertTrue(all(line.split(" | ")[1:3] == [label, study] for line in lines))
+                details = [line.split(" | ", 3)[3] for line in lines]
+                for expected in ("a plain print from the study", "progress 5/10", "progress 10/10", "an event | count=3"):
+                    self.assertIn(expected, details)
+
+    def test_stdout_and_stderr_are_restored_after_the_study(self) -> None:
+        import io
+        import tempfile
+
+        from validation.common.run_log import run_logged
+
+        before = (sys.stdout, sys.stderr)
+        with tempfile.TemporaryDirectory() as folder:
+            run_logged("ro2_klm_model", lambda: 0, root=Path(folder), stream=io.StringIO(), heartbeat_seconds=60.0)
+        self.assertEqual((sys.stdout, sys.stderr), before)
+
+    def test_every_ro1_to_ro3_study_script_runs_inside_the_log(self) -> None:
+        for path in sorted(PACKAGE_ROOT.glob("ro[123]_*.py")):
+            text = path.read_text(encoding="utf-8")
+            self.assertIn(f'run_logged("{path.stem}", main)', text, path.name)
+
+    def test_a_long_loop_logs_at_every_hundred_items_and_at_the_end(self) -> None:
+        import io
+        import tempfile
+
+        from validation.common.run_log import Progress, run_logged
+
+        with tempfile.TemporaryDirectory() as folder:
+            console = io.StringIO()
+
+            def body() -> int:
+                progress = Progress("cases", 250, seconds=3600.0)
+                for _ in range(250):
+                    progress.step()
+                return 0
+
+            run_logged("ro1_unit_loop", body, root=Path(folder), stream=console, heartbeat_seconds=60.0)
+        lines = [line.split(" | ", 3)[3] for line in console.getvalue().splitlines() if " | cases: " in line]
+        self.assertEqual([line.split(" | ")[0] for line in lines], ["cases: 100/250 (40%)", "cases: 200/250 (80%)", "cases: 250/250 (100%)"])
+
+    def test_a_slow_loop_with_few_items_still_logs_when_time_passes(self) -> None:
+        import io
+        import tempfile
+
+        from validation.common.run_log import Progress, run_logged
+
+        clock = iter(range(0, 1000, 70))
+        with tempfile.TemporaryDirectory() as folder:
+            console = io.StringIO()
+
+            def body() -> int:
+                progress = Progress("slow cases", 5, seconds=60.0, clock=lambda: float(next(clock)))
+                for _ in range(5):
+                    progress.step()
+                return 0
+
+            run_logged("ro1_unit_slow", body, root=Path(folder), stream=console, heartbeat_seconds=60.0)
+        self.assertEqual(sum(" | slow cases: " in line for line in console.getvalue().splitlines()), 5)
+
+    def test_track_wraps_a_loop_and_keeps_the_items(self) -> None:
+        import io
+        import tempfile
+
+        from validation.common.run_log import run_logged, track
+
+        seen = []
+
+        def body() -> int:
+            seen.extend(track(list(range(205)), "items", seconds=3600.0))
+            return 0
+
+        with tempfile.TemporaryDirectory() as folder:
+            console = io.StringIO()
+            run_logged("ro2_unit_track", body, root=Path(folder), stream=console, heartbeat_seconds=60.0)
+        self.assertEqual(seen, list(range(205)))
+        self.assertEqual(sum(" | items: " in line for line in console.getvalue().splitlines()), 3)
+
+    def test_every_study_that_handles_a_hundred_items_reports_its_progress(self) -> None:
+        """Each long RO1 to RO5 study logs through ``track``, ``Progress`` or its own count-based interval."""
+        long_running = {
+            "ro1_all_class_roundtrip": "track(", "ro1_builder_workflow": "track(", "ro1_competency_questions": "track(",
+            "ro1_conformance_reasoning": "track(", "ro1_template_oracle": "track(",
+            "ro2_selection_correctness": "should_report_progress", "ro2_unit_entailment": "track(",
+            "ro2_walkthrough_repeated": "should_report_progress",
+            "ro3_validation_effectiveness": "interval: int = 100", "ro3_metamorphic_relations": "track(",
+            "ro3_iri_differential": "Progress(", "ro3_shacl_differential": "should_report_progress",
+            "ro4_state_machine": "% 100 == 0", "ro4_invariants": "track(",
+            "ro5_comparison_metamorphic": "Progress(", "ro5_export_contract": "Progress(", "ro5_export_privacy": "Progress(",
+        }
+        for name, marker in long_running.items():
+            text = (PACKAGE_ROOT / f"{name}.py").read_text(encoding="utf-8")
+            self.assertIn(marker, text, name)
+
+    def test_the_log_directory_follows_the_study_name(self) -> None:
+        from validation.common.ro4_log import LOG_BASE, StudyLog
+
+        for study, folder in (("ro1_semantics", "ro1"), ("ro3_layer_ablation", "ro3"), ("ro5_export_contract", "ro5"),
+                              ("supporting_tenant_isolation", "supporting")):
+            self.assertEqual(StudyLog(study).root, LOG_BASE / folder)
+
+
+class RegisteredInputTests(unittest.TestCase):
+    """Every study lists the files its scripts read; the ones that never change carry a SHA-256 that still matches."""
+
+    PREREGISTRATION = PACKAGE_ROOT / "config" / "preregistration.yaml"
+
+    def test_only_files_that_never_change_carry_a_hash_and_each_still_matches(self) -> None:
+        from validation.common.evidence import verify_registered_inputs
+
+        result = verify_registered_inputs(self.PREREGISTRATION, PACKAGE_ROOT.parent.parent)
+        self.assertEqual([item for item in result["inputs"] if not item["matches"]], [])
+        self.assertTrue(result["valid"])
+        for item in result["inputs"]:
+            name = Path(item["path"]).name
+            self.assertTrue(
+                item["path"].startswith("IDO-PCA RDL/") or name in {"manifest.sha256", "tools.yaml"}, item["path"]
+            )
+        for item in result["unhashed"]:
+            self.assertNotIn(item["path"].split("/")[0], {"IDO-PCA RDL"}, item)
+
+    def test_every_study_registers_the_files_its_scripts_read(self) -> None:
+        registration = json.loads(self.PREREGISTRATION.read_text(encoding="utf-8"))
+        paths = {study["id"]: {Path(item["path"]).name for item in study["inputs"]} for study in registration["studies"]}
+        self.assertIn("seeds.yaml", paths["E-RO1"] & paths["E-RO2"] & paths["E-RO3"] & paths["E-RO4"] & paths["E-RO5"]
+                      & paths["E-SUPPORTING"])
+        self.assertLessEqual({"tools.yaml", "mutation_operators.yaml", "robot_report_classification.yaml",
+                              "robot_report_profile.txt", "ro1_decisions.yaml", "ro1_oops_dispositions.yaml"}, paths["E-RO1"])
+        self.assertLessEqual({"ro2_cost_model.yaml", "manifest.sha256"}, paths["E-RO2"])
+        self.assertLessEqual({"ro3_fault_catalogue.yaml", "ro3_frozen_decisions.yaml", "tools.yaml"}, paths["E-RO3"])
+        self.assertLessEqual({"ro4_invariants.yaml", "ro4_decision_table.yaml", "ro4_operations.yaml"}, paths["E-RO4"])
+        self.assertLessEqual({"ro5_relations.yaml", "ro5_export_contract.yaml", "test_fixtures.yaml"}, paths["E-RO5"])
+        self.assertLessEqual({"supporting_cases.yaml", "docker-compose.validation.yml"}, paths["E-SUPPORTING"])
+
+    def test_a_changed_or_missing_registered_file_is_reported_for_its_study_only(self) -> None:
+        import tempfile
+
+        from validation.common.evidence import sha256_file, verify_registered_inputs
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "one.txt").write_text("one", encoding="utf-8")
+            (root / "two.txt").write_text("two", encoding="utf-8")
+            registration = {"studies": [
+                {"id": "E-A", "inputs": [{"path": "one.txt", "sha256": sha256_file(root / "one.txt")}]},
+                {"id": "E-B", "inputs": [{"path": "two.txt", "sha256": sha256_file(root / "two.txt")},
+                                         {"path": "missing.txt", "sha256": "0" * 64},
+                                         {"path": "free.txt"}]},
+            ]}
+            path = root / "prereg.json"
+            path.write_text(json.dumps(registration), encoding="utf-8")
+            self.assertTrue(verify_registered_inputs(path, root, ["E-A"])["valid"])
+            both = verify_registered_inputs(path, root)
+            self.assertFalse(both["valid"])
+            self.assertEqual([item["path"] for item in both["inputs"] if not item["matches"]], ["missing.txt"])
+            self.assertEqual(both["unhashed"], [{"study": "E-B", "path": "free.txt"}])
+            (root / "one.txt").write_text("edited", encoding="utf-8")
+            self.assertFalse(verify_registered_inputs(path, root, ["E-A"])["valid"])
+            self.assertTrue(verify_registered_inputs(path, root, ["E-B"])["inputs"][0]["matches"])
+            self.assertFalse(verify_registered_inputs(path, root, ["E-Z"])["valid"])
+
+
 class TraceabilityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

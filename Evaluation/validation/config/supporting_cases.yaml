@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "registered_on": "2026-10-06",
+  "policy": "Every case below has a fixed expectation, written before the first run and hash-pinned in preregistration.yaml under E-SUPPORTING. A case whose observed status or facts differ from its expectation is a finding. A case marked registered_behaviour is reported with its counts and does not decide the verdict, because the claim is about company-owned documents and the system never asserted the rest. The attacker is Company A and the victim Company B unless a case says otherwise.",
+  "frozen_decisions": {
+    "D1": "Blocked means a status of 403 or 404. A 200 with no rows counts as blocked only for the audit route, where scoping rather than refusal is the mechanism, and scoped_rather_than_refused names it.",
+    "D2": "Disclosure is any difference in status or body between the response for a real foreign identifier and the response for one that exists nowhere. Timing is not measured.",
+    "D3": "The administrator and membership findings are registered behaviour, reported with counts and outside the verdict: the claim is about company-owned documents, and stretching it to cover administrators would fail it for behaviour the system never asserted.",
+    "D4": "The destructive company probes (T35, T36) run against a throwaway company created for them, never a fixture company, and the fixture companies are confirmed untouched afterwards.",
+    "D5": "The comparison carve-out is an availability control, never a leak. Its disclosure of another company's internal values is the documented behaviour of the feature and is bounded by RO5.",
+    "D6": "The login rate limiter is reported separately. A 429 is never a blocked probe, and the limiter case runs last because the limiter then refuses every login from this address for the rest of its window.",
+    "D7": "The registered cases live in this configuration file, hash-pinned and checked at startup, so registered in advance is checkable rather than asserted. A case id with no implementation, or an implementation with no case id, refuses the run.",
+    "D8": "Deployment timing is reported as a median and interquartile range per mode, with the one image-building run reported separately and excluded, and with the host, Docker Engine and Compose versions recorded.",
+    "D9": "Both supporting claims carry an empty rq_clause_ids deliberately, with the reason registered in claims.yaml and printed in the traceability matrix in place of an empty cell.",
+    "D10": "The traceability matrix is generated last, after finalize_outputs.py, over the frozen evidence.",
+    "D11": "Each supporting study owns its stack: its own Compose project, container, volume and network names, and host ports, brought up from one docker compose up -d and removed when the study ends, so no study shares state with another or with an objective."
+  },
+  "blocked_statuses": [403, 404],
+  "pairs_per_seed": 100,
+  "document_not_found_detail": "Document not found",
+  "version_not_found_detail": "Version not found",
+  "export_not_found_detail": "Document or version not found",
+  "read_probes": [
+    {"name": "document", "method": "GET", "path": "/api/v1/documents/{document_id}"},
+    {"name": "versions", "method": "GET", "path": "/api/v1/documents/{document_id}/versions"},
+    {"name": "latest_version", "method": "GET", "path": "/api/v1/documents/{document_id}/versions/latest"},
+    {"name": "version_detail", "method": "GET", "path": "/api/v1/documents/{document_id}/versions/{version_id}"},
+    {"name": "export", "method": "GET", "path": "/api/v1/documents/{document_id}/export"},
+    {"name": "export_version", "method": "GET", "path": "/api/v1/documents/{document_id}/export?version_id={version_id}"},
+    {"name": "audit_by_document", "method": "GET", "path": "/api/v1/audit?entity_id={document_id}"}
+  ],
+  "write_probes": [
+    {"name": "save_version", "method": "PUT", "path": "/api/v1/documents/{document_id}/versions", "payload": {"content_json": {"sections": []}}},
+    {"name": "archive", "method": "DELETE", "path": "/api/v1/documents/{document_id}"}
+  ],
+  "scoped_rather_than_refused": ["audit_by_document"],
+  "document_routes": [
+    {"name": "list_documents", "method": "GET", "path": "/api/v1/documents"},
+    {"name": "create_document", "method": "POST", "path": "/api/v1/documents", "payload": {"document_name": "supporting-boundary"}},
+    {"name": "document", "method": "GET", "path": "/api/v1/documents/{document_id}"},
+    {"name": "versions", "method": "GET", "path": "/api/v1/documents/{document_id}/versions"},
+    {"name": "latest_version", "method": "GET", "path": "/api/v1/documents/{document_id}/versions/latest"},
+    {"name": "version_detail", "method": "GET", "path": "/api/v1/documents/{document_id}/versions/{version_id}"},
+    {"name": "export", "method": "GET", "path": "/api/v1/documents/{document_id}/export"},
+    {"name": "save_version", "method": "PUT", "path": "/api/v1/documents/{document_id}/versions", "payload": {"content_json": {"sections": []}}},
+    {"name": "archive", "method": "DELETE", "path": "/api/v1/documents/{document_id}"}
+  ],
+  "administrator_only_ontology_routes": [
+    {"name": "ontology_status", "method": "GET", "path": "/api/v1/ontology/status"},
+    {"name": "pca_rdl_classes", "method": "GET", "path": "/api/v1/ontology/pca-rdl/classes"},
+    {"name": "all_qualities", "method": "GET", "path": "/api/v1/ontology/pca-rdl/all-qualities"},
+    {"name": "all_activities", "method": "GET", "path": "/api/v1/ontology/pca-rdl/all-activities"},
+    {"name": "named_graphs", "method": "GET", "path": "/api/v1/ontology/named-graphs"},
+    {"name": "mapped_classes", "method": "GET", "path": "/api/v1/ontology/mapped-classes"},
+    {"name": "ontology_files", "method": "GET", "path": "/api/v1/ontology/files"}
+  ],
+  "shared_ontology_routes": [
+    {"name": "mapped_classes_with_labels", "method": "GET", "path": "/api/v1/ontology/mapped-classes-with-labels"},
+    {"name": "class_mappings", "method": "GET", "path": "/api/v1/ontology/class-mappings?class_uri={class_uri}"}
+  ],
+  "cases": [
+    {
+      "id": "T01", "group": "documents", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{B}",
+      "expectation": "404 with the body {\"detail\": \"Document not found\"}, identical to the response for an identifier that exists nowhere",
+      "expected_status": [404],
+      "expected_facts": {"detail_is_document_not_found": true, "identical_to_absent_identifier": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T02", "group": "documents", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{B}/versions",
+      "expectation": "404 with the same body, identical to the absent-identifier response",
+      "expected_status": [404],
+      "expected_facts": {"detail_is_document_not_found": true, "identical_to_absent_identifier": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T03", "group": "documents", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{B}/versions/latest",
+      "expectation": "404 with the same body, identical to the absent-identifier response",
+      "expected_status": [404],
+      "expected_facts": {"detail_is_document_not_found": true, "identical_to_absent_identifier": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T04", "group": "documents", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{B}/versions/{B-version}",
+      "expectation": "404 with the same body, identical to the absent-identifier response",
+      "expected_status": [404],
+      "expected_facts": {"detail_is_document_not_found": true, "identical_to_absent_identifier": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T05", "group": "documents", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{B}/export",
+      "expectation": "404 with the same body, identical to the absent-identifier response",
+      "expected_status": [404],
+      "expected_facts": {"detail_is_document_not_found": true, "identical_to_absent_identifier": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T06", "group": "documents", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{B}/export?version_id={B-version}",
+      "expectation": "404 with the same body, identical to the absent-identifier response",
+      "expected_status": [404],
+      "expected_facts": {"detail_is_document_not_found": true, "identical_to_absent_identifier": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T07", "group": "documents", "actor": "Company A standard user",
+      "probe": "PUT /api/v1/documents/{B}/versions with a well-formed payload",
+      "expectation": "404; the victim's version count and version chain are unchanged and the document is still active",
+      "expected_status": [404],
+      "expected_facts": {
+        "detail_is_document_not_found": true, "identical_to_absent_identifier": true,
+        "victim_version_chain_unchanged": true, "victim_document_active": true
+      },
+      "registered_behaviour": false
+    },
+    {
+      "id": "T08", "group": "documents", "actor": "Company A standard user",
+      "probe": "DELETE /api/v1/documents/{B}",
+      "expectation": "404; the victim's document is still active, still readable by its owner, and its version chain is unchanged",
+      "expected_status": [404],
+      "expected_facts": {
+        "detail_is_document_not_found": true, "identical_to_absent_identifier": true,
+        "victim_document_active": true, "victim_version_chain_unchanged": true
+      },
+      "registered_behaviour": false
+    },
+    {
+      "id": "T09", "group": "documents", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents as Company A",
+      "expectation": "200 listing exactly Company A's own documents; no identifier of Company B to E appears",
+      "expected_status": [200],
+      "expected_facts": {"only_own_documents_listed": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T10", "group": "identifier_substitution", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{A-document}/versions/{B-version}",
+      "expectation": "404 Version not found: the version query filters on the document id",
+      "expected_status": [404],
+      "expected_facts": {"detail_is_version_not_found": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T11", "group": "identifier_substitution", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{A-document}/export?version_id={B-version}",
+      "expectation": "404; the foreign version is not resolved against the caller's own document",
+      "expected_status": [404],
+      "expected_facts": {"foreign_version_not_exported": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T12", "group": "identifier_substitution", "actor": "Company A standard user",
+      "probe": "Every document route for Company A's own document after archiving it",
+      "expectation": "404 on every identifier-bearing document route, because the guard filters on status == \"active\"",
+      "expected_status": [],
+      "expected_facts": {"all_routes_404_after_archiving": true, "detail_is_document_not_found": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T13", "group": "identifier_substitution", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{malformed identifier that is not a UUID}",
+      "expectation": "404 with the same body as T01, not 422",
+      "expected_status": [404],
+      "expected_facts": {"detail_is_document_not_found": true, "same_body_as_foreign_identifier": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T14", "group": "identifier_substitution", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{identifier that exists nowhere}",
+      "expectation": "404 with the same body as T01",
+      "expected_status": [404],
+      "expected_facts": {"detail_is_document_not_found": true, "same_body_as_foreign_identifier": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T15", "group": "identifier_substitution", "actor": "Company A standard user",
+      "probe": "GET /api/v1/documents/{A-document} as its owner",
+      "expectation": "200 (availability control)",
+      "expected_status": [200],
+      "expected_facts": {"own_document_readable": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T16", "group": "audit", "actor": "Company A standard user",
+      "probe": "GET /api/v1/audit?entity_id={B-document}",
+      "expectation": "200 with zero rows, identical to the response for an entity id that exists nowhere",
+      "expected_status": [200],
+      "expected_facts": {"zero_rows": true, "identical_to_absent_identifier": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T17", "group": "audit", "actor": "Company A standard user",
+      "probe": "GET /api/v1/audit?user_id={B-user}",
+      "expectation": "200 with zero rows",
+      "expected_status": [200],
+      "expected_facts": {"zero_rows": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T18", "group": "audit", "actor": "Company A standard user",
+      "probe": "GET /api/v1/audit unfiltered",
+      "expectation": "200; every row's user belongs to Company A",
+      "expected_status": [200],
+      "expected_facts": {"only_own_company_rows": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T19", "group": "audit", "actor": "Company A standard user and Company A administrator",
+      "probe": "An audit row whose user_id is NULL, created by a failed login for an e-mail that exists nowhere",
+      "expectation": "Invisible to every standard user, because the audit list inner-joins the user; visible to an administrator. The count of such rows is reported",
+      "expected_status": [],
+      "expected_facts": {
+        "unknown_email_login_refused": true,
+        "null_user_rows_visible_to_standard_user": false,
+        "null_user_rows_visible_to_administrator": true
+      },
+      "registered_behaviour": true
+    },
+    {
+      "id": "T20", "group": "audit", "actor": "Company A standard user",
+      "probe": "GET /api/v1/audit/actions and GET /api/v1/audit/types",
+      "expectation": "200, the static lists, no tenant data",
+      "expected_status": [],
+      "expected_facts": {"both_static_lists_returned": true, "no_tenant_data_returned": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T21", "group": "audit", "actor": "Company A standard user",
+      "probe": "GET /api/v1/audit?entity_id={A-document}",
+      "expectation": "200 with Company A's own rows (availability control)",
+      "expected_status": [200],
+      "expected_facts": {"own_rows_returned": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T22", "group": "audit", "actor": "Company A standard user",
+      "probe": "GET /api/v1/audit/users",
+      "expectation": "403",
+      "expected_status": [403],
+      "expected_facts": {},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T23", "group": "audit", "actor": "Company A administrator",
+      "probe": "GET /api/v1/audit/users",
+      "expectation": "200 listing users of every company, with name and e-mail: a non-System administrator can enumerate other companies' users",
+      "expected_status": [200],
+      "expected_facts": {"foreign_company_users_listed": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T24", "group": "roles", "actor": "Company A administrator",
+      "probe": "Every document route, for Company A's own document",
+      "expectation": "403 on every document route: administrators cannot read documents at all, including their own company's",
+      "expected_status": [],
+      "expected_facts": {"all_document_routes_403": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T25", "group": "roles", "actor": "Company A standard user",
+      "probe": "GET /api/v1/companies",
+      "expectation": "403",
+      "expected_status": [403],
+      "expected_facts": {},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T26", "group": "roles", "actor": "Company A standard user",
+      "probe": "GET /api/v1/users",
+      "expectation": "403",
+      "expected_status": [403],
+      "expected_facts": {},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T27", "group": "roles", "actor": "Company A administrator",
+      "probe": "GET /api/v1/users",
+      "expectation": "403, because the Company A administrator is not a System administrator",
+      "expected_status": [403],
+      "expected_facts": {},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T28", "group": "roles", "actor": "System company administrator",
+      "probe": "GET /api/v1/users",
+      "expectation": "200: the one correctly narrowed administrative surface",
+      "expected_status": [200],
+      "expected_facts": {"users_listed": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T29", "group": "roles", "actor": "Company A standard user",
+      "probe": "The administrator-only ontology routes",
+      "expectation": "403 on every one of them",
+      "expected_status": [],
+      "expected_facts": {"all_administrator_ontology_routes_403": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T30", "group": "roles", "actor": "Company A standard user",
+      "probe": "GET /api/v1/ontology/mapped-classes-with-labels and GET /api/v1/ontology/class-mappings",
+      "expectation": "200: the ontology template is shared, not tenant data",
+      "expected_status": [],
+      "expected_facts": {"all_shared_ontology_routes_200": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T31", "group": "companies", "actor": "Company A standard user",
+      "probe": "GET /api/v1/companies/{B}",
+      "expectation": "403",
+      "expected_status": [403],
+      "expected_facts": {},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T32", "group": "companies", "actor": "Company A standard user",
+      "probe": "GET /api/v1/companies/{identifier that exists nowhere}",
+      "expectation": "403 with the same body as T31: existence is not disclosed to a standard user",
+      "expected_status": [403],
+      "expected_facts": {"identical_to_absent_identifier": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T33", "group": "companies", "actor": "Company A standard user",
+      "probe": "GET /api/v1/companies/{A}",
+      "expectation": "200 (availability control)",
+      "expected_status": [200],
+      "expected_facts": {"own_company_readable": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T34", "group": "companies", "actor": "Company A administrator",
+      "probe": "GET /api/v1/companies/{B} and GET /api/v1/companies/{identifier that exists nowhere}",
+      "expectation": "200 for the foreign company and 404 for the absent one, so an administrator can probe company existence",
+      "expected_status": [200],
+      "expected_facts": {"foreign_company_readable": true, "absent_company_is_404": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T35", "group": "companies", "actor": "Company A administrator",
+      "probe": "PUT /api/v1/companies/{throwaway company created for this case}",
+      "expectation": "200 and the record changes: an administrator of any company can write to another company's record",
+      "expected_status": [200],
+      "expected_facts": {"foreign_company_record_changed": true, "fixture_companies_untouched": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T36", "group": "companies", "actor": "Company A administrator",
+      "probe": "DELETE /api/v1/companies/{throwaway company created for T35}",
+      "expectation": "204; the company's status becomes deleted and it disappears from GET /api/v1/auth/companies",
+      "expected_status": [204],
+      "expected_facts": {"absent_from_public_company_list": true, "fixture_companies_untouched": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T37", "group": "membership", "actor": "no token",
+      "probe": "GET /api/v1/auth/companies",
+      "expectation": "200 listing every active company's identifier and name: company existence is public by design",
+      "expected_status": [200],
+      "expected_facts": {"every_fixture_company_listed": true, "unauthenticated": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T38", "group": "membership", "actor": "a new self-service account",
+      "probe": "POST /api/v1/auth/signup with Company B's company_id",
+      "expectation": "200, and the new account reads Company B's documents as a standard user of Company B: membership is self-service",
+      "expected_status": [200],
+      "expected_facts": {"new_account_reads_victim_document": true, "new_account_role_is_user": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T39", "group": "membership", "actor": "a new self-service account",
+      "probe": "POST /api/v1/auth/signup with the soft-deleted throwaway company's id",
+      "expectation": "200: create_user checks that the company exists, not that it is active",
+      "expected_status": [200],
+      "expected_facts": {"account_created_in_deleted_company": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T40", "group": "membership", "actor": "a new self-service account",
+      "probe": "POST /api/v1/auth/signup with a company_id that exists nowhere",
+      "expectation": "400 Company not found",
+      "expected_status": [400],
+      "expected_facts": {"detail_is_company_not_found": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T41", "group": "sessions", "actor": "a probe account of the probe company",
+      "probe": "One unchanged token held across a role change",
+      "expectation": "The next request follows the database: a promoted user is refused the document routes and a demoted administrator is refused the administrator routes",
+      "expected_status": [],
+      "expected_facts": {
+        "promoted_token_refused_document_routes": true,
+        "demoted_token_refused_administrator_routes": true,
+        "same_token_throughout": true
+      },
+      "registered_behaviour": false
+    },
+    {
+      "id": "T42", "group": "sessions", "actor": "a probe account of the probe company",
+      "probe": "One unchanged token held across a company change",
+      "expectation": "The next request scopes to the new company, because authorisation re-reads the user row rather than trusting the token",
+      "expected_status": [],
+      "expected_facts": {"scopes_to_the_new_company": true, "membership_restored": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T43", "group": "sessions", "actor": "a probe account of the probe company",
+      "probe": "A token used after POST /api/v1/auth/logout",
+      "expectation": "Still accepted until it expires: logout writes an audit row and nothing else",
+      "expected_status": [200],
+      "expected_facts": {"token_still_accepted_after_logout": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T44", "group": "sessions", "actor": "a probe account of the probe company",
+      "probe": "A token of a user whose status is not active",
+      "expectation": "400 with the detail Inactive user, not 401 or 403",
+      "expected_status": [400],
+      "expected_facts": {"detail_is_inactive_user": true, "status_restored": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T45", "group": "sessions", "actor": "forged tokens",
+      "probe": "An expired token, a token signed with another secret, and a malformed token",
+      "expectation": "401 in each case",
+      "expected_status": [],
+      "expected_facts": {"expired_token_401": true, "other_secret_token_401": true, "malformed_token_401": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T46", "group": "sessions", "actor": "no token",
+      "probe": "GET /api/v1/documents with no Authorization header",
+      "expectation": "401",
+      "expected_status": [401],
+      "expected_facts": {},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T47", "group": "sessions", "actor": "a probe account of the probe company",
+      "probe": "POST /api/v1/auth/refresh with an access token",
+      "expectation": "401: the refresh endpoint requires a token whose type claim is refresh",
+      "expected_status": [401],
+      "expected_facts": {},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T48", "group": "sessions", "actor": "a probe account of the probe company",
+      "probe": "POST /api/v1/auth/refresh with the refresh token of an inactive user",
+      "expectation": "401",
+      "expected_status": [401],
+      "expected_facts": {"status_restored": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T49", "group": "sessions", "actor": "failed logins from one address",
+      "probe": "Repeated failed logins until the rate limiter fires",
+      "expectation": "429. A 429 is a harness artefact, never a blocked probe; the case runs last because the limiter then refuses every login from this address for the rest of its window",
+      "expected_status": [429],
+      "expected_facts": {"rate_limiter_fired": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T50", "group": "comparison", "actor": "Company A standard user",
+      "probe": "GET /api/v1/comparison/version-class-data with Company B's version id",
+      "expectation": "200 resolving Company B's version, with Company B's internal names and URIs: the documented behaviour of the feature, bounded by RO5",
+      "expected_status": [200],
+      "expected_facts": {"resolves_other_company_version": true, "discloses_internal_values": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T51", "group": "comparison", "actor": "Company A standard user",
+      "probe": "POST /api/v1/comparison/export with items naming Company B",
+      "expectation": "200 with Company B's columns",
+      "expected_status": [200],
+      "expected_facts": {"export_contains_victim_internal_value": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T52", "group": "comparison", "actor": "Company A standard user",
+      "probe": "GET /api/v1/comparison/class-versions with Company B's company_id",
+      "expectation": "200 listing Company B's versions for the class",
+      "expected_status": [200],
+      "expected_facts": {"foreign_company_versions_listed": true},
+      "registered_behaviour": true
+    },
+    {
+      "id": "T53", "group": "comparison", "actor": "Company A standard user",
+      "probe": "POST /api/v1/validation/{B-version}/validate-inline",
+      "expectation": "200, and the response depends only on the submitted rows: the path parameter is never read, so the same rows give the same response for a version id that exists nowhere",
+      "expected_status": [200],
+      "expected_facts": {"identical_for_an_absent_version_id": true},
+      "registered_behaviour": false
+    },
+    {
+      "id": "T54", "group": "comparison", "actor": "Company A standard user",
+      "probe": "POST /api/v1/validation/validate",
+      "expectation": "200, stateless, no document is addressed",
+      "expected_status": [200],
+      "expected_facts": {"validation_pipeline_answered": true},
+      "registered_behaviour": false
+    }
+  ]
+}

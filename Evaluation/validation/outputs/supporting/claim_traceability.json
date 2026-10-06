@@ -72,6 +72,7 @@
         "FR11",
         "FR12"
       ],
+      "requirements_note": "",
       "ro": [
         "RO1"
       ],
@@ -79,6 +80,7 @@
       "rq_clause_ids": [
         "RQ-A-DEFINE"
       ],
+      "rq_clause_note": "",
       "test_scale": "All 234 equipment classes across 10 registered seeds (2,340 generated class/seed cases), with all 144 qualities and 42 activities covered across the generated inputs.",
       "verdict": "supported",
       "verdict_agrees_with_evidence": true,
@@ -136,6 +138,7 @@
         "FR11",
         "FR12"
       ],
+      "requirements_note": "",
       "ro": [
         "RO1"
       ],
@@ -143,6 +146,7 @@
       "rq_clause_ids": [
         "RQ-A-DEFINE"
       ],
+      "rq_clause_note": "",
       "test_scale": "All 234 equipment classes across 10 registered seeds: 2,340 file-to-GraphDB-to-API round trips.",
       "verdict": "supported",
       "verdict_agrees_with_evidence": true,
@@ -185,6 +189,7 @@
         "FR9",
         "FR12"
       ],
+      "requirements_note": "",
       "ro": [
         "RO1"
       ],
@@ -192,6 +197,7 @@
       "rq_clause_ids": [
         "RQ-A-DEFINE"
       ],
+      "rq_clause_note": "",
       "test_scale": "Named-graph and core-hash invariants checked for all 2,340 RO1 class/seed round trips.",
       "verdict": "supported",
       "verdict_agrees_with_evidence": true,
@@ -238,6 +244,7 @@
         "FR13",
         "FR14"
       ],
+      "requirements_note": "",
       "ro": [
         "RO2"
       ],
@@ -245,6 +252,7 @@
       "rq_clause_ids": [
         "RQ-B-CREATE"
       ],
+      "rq_clause_note": "",
       "test_scale": "All 234 equipment classes across 10 registered seeds: 2,340 guided mapping scenarios.",
       "verdict": "supported",
       "verdict_agrees_with_evidence": true,
@@ -289,6 +297,7 @@
         "FR13",
         "FR14"
       ],
+      "requirements_note": "",
       "ro": [
         "RO2"
       ],
@@ -296,6 +305,7 @@
       "rq_clause_ids": [
         "RQ-B-CREATE"
       ],
+      "rq_clause_note": "",
       "test_scale": "All 234 equipment classes across 10 registered seeds, evaluated with reasoning enabled and with the no-reasoning ablation.",
       "verdict": "supported",
       "verdict_agrees_with_evidence": true,
@@ -334,6 +344,7 @@
         "FR13",
         "FR14"
       ],
+      "requirements_note": "",
       "ro": [
         "RO2"
       ],
@@ -341,6 +352,7 @@
       "rq_clause_ids": [
         "RQ-B-CREATE"
       ],
+      "rq_clause_note": "",
       "test_scale": "234 equipment classes x 10 registered seeds = 2,340 instrumented walkthroughs and KLM calculations.",
       "verdict": "supported",
       "verdict_agrees_with_evidence": true,
@@ -361,44 +373,57 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro3/metrics.json",
-          "sha256": "868abbc29147ea8d52a0a16e96c12d2805f57be1da0aec8cd737f81916fd04cc",
-          "verdict": "not_supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro3/shacl_agreement.csv",
-          "sha256": "733e0cc09aa4265b00e13f1e98e5e61f0d368905693cbfb191a924b053a2160e",
+          "sha256": null,
           "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
+          "path": "ro3/shacl_differential.json",
+          "sha256": null,
+          "verdict": null
+        },
+        {
+          "exists": false,
           "path": "ro3/iri_differential.json",
-          "sha256": "6b0ab1d94298e6b64d65065bb0723344a9d3692adea4e1ea57297123d28999e5",
-          "verdict": "supported"
-        },
-        {
-          "exists": true,
-          "path": "ro3/coverage_matrix.csv",
-          "sha256": "475e25ea120f075ae2508fd6ab555f2c8a2505476034bd09b94d5aee5832ab3d",
+          "sha256": null,
           "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
+          "path": "ro3/coverage_matrix.csv",
+          "sha256": null,
+          "verdict": null
+        },
+        {
+          "exists": false,
           "path": "ro3/metamorphic.json",
-          "sha256": "c705207145d90c7328116361abe04941caaa746e1c41b195da5b09853e6fbab5",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "not_supported",
-        "supported",
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Independent RFC 3987/source-file oracle and SHACL differential implementation.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro3/ablation.csv",
+        "ro3/coverage_matrix.csv",
+        "ro3/fault_catalogue.json",
+        "ro3/iri_differential.json",
+        "ro3/layer_ablation.json",
+        "ro3/metamorphic.json",
+        "ro3/metrics.json",
+        "ro3/observations.csv",
+        "ro3/shacl_agreement.csv",
+        "ro3/shacl_differential.json"
+      ],
       "requirements": [
         "FR16",
         "FR17",
@@ -406,20 +431,22 @@
         "FR19",
         "FR20"
       ],
+      "requirements_note": "",
       "ro": [
         "RO3"
       ],
-      "rq_clause": "Company mappings are checked for completeness, IRI form, term existence, and class-property applicability.",
+      "rq_clause": "Company mappings are checked for completeness, IRI form, term existence, and class-property applicability against exact stored fillers on the selected class or its named superclasses, without expanding the quality or activity hierarchy.",
       "rq_clause_ids": [
         "RQ-C-VALIDATE"
       ],
+      "rq_clause_note": "",
       "test_scale": "Ten cases (one per registered seed) for every registered defect-operator x stratum x company-ontology condition cell, repeated under C0-C4.",
-      "verdict": "not_supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO3"
       ],
-      "weakest_evidence_verdict": "not_supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-SEVERITY",
@@ -432,31 +459,39 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro3/fault_catalogue.json",
-          "sha256": "51d177995501fd8d7560e6d6563aebefe2feff5ec86f16d70bd04571abefe1a5",
-          "verdict": "supported"
-        },
-        {
-          "exists": true,
-          "path": "ro3/observations.csv",
-          "sha256": "052965e2be5bd3ce4d532fe623305974a78e3860046c3b9b5f72e337093f1742",
+          "sha256": null,
           "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
+          "path": "ro3/observations.csv",
+          "sha256": null,
+          "verdict": null
+        },
+        {
+          "exists": false,
           "path": "ro3/metrics.json",
-          "sha256": "868abbc29147ea8d52a0a16e96c12d2805f57be1da0aec8cd737f81916fd04cc",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "supported",
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Pre-registered fault catalogue assigns expected severity and location before calling ArrowMapper.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro3/ablation.csv",
+        "ro3/coverage_matrix.csv",
+        "ro3/fault_catalogue.json",
+        "ro3/iri_differential.json",
+        "ro3/layer_ablation.json",
+        "ro3/metamorphic.json",
+        "ro3/metrics.json",
+        "ro3/observations.csv",
+        "ro3/shacl_agreement.csv",
+        "ro3/shacl_differential.json"
+      ],
       "requirements": [
         "FR16",
         "FR17",
@@ -464,6 +499,7 @@
         "FR19",
         "FR20"
       ],
+      "requirements_note": "",
       "ro": [
         "RO3"
       ],
@@ -471,13 +507,14 @@
       "rq_clause_ids": [
         "RQ-G-SEVERITY"
       ],
+      "rq_clause_note": "",
       "test_scale": "Ten cases (one per registered seed) for every relevant operator x stratum x C0-C4 cell, each with pre-registered expected severity, row, and field.",
-      "verdict": "supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO3"
       ],
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO3-LAYERS",
@@ -490,24 +527,33 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro3/ablation.csv",
-          "sha256": "ba417866ff216d3211199a46f7063b5dd72bf25c9c6953aeb7114465c1be9c18",
+          "sha256": null,
           "verdict": null
         },
         {
-          "exists": true,
-          "path": "ro3/metrics.json",
-          "sha256": "868abbc29147ea8d52a0a16e96c12d2805f57be1da0aec8cd737f81916fd04cc",
-          "verdict": "supported"
+          "exists": false,
+          "path": "ro3/layer_ablation.json",
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Controlled ablation against the same pre-registered generated cases.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro3/ablation.csv",
+        "ro3/coverage_matrix.csv",
+        "ro3/fault_catalogue.json",
+        "ro3/iri_differential.json",
+        "ro3/layer_ablation.json",
+        "ro3/metamorphic.json",
+        "ro3/metrics.json",
+        "ro3/observations.csv",
+        "ro3/shacl_agreement.csv",
+        "ro3/shacl_differential.json"
+      ],
       "requirements": [
         "FR16",
         "FR17",
@@ -515,6 +561,7 @@
         "FR19",
         "FR20"
       ],
+      "requirements_note": "",
       "ro": [
         "RO3"
       ],
@@ -522,13 +569,14 @@
       "rq_clause_ids": [
         "RQ-C-VALIDATE"
       ],
+      "rq_clause_note": "",
       "test_scale": "The complete RO3 case set is run once with all four layers and four more times with one layer removed, under every C0-C4 condition.",
-      "verdict": "supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO3"
       ],
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-SAVE-GATE",
@@ -543,10 +591,10 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro3/metrics.json",
-          "sha256": "868abbc29147ea8d52a0a16e96c12d2805f57be1da0aec8cd737f81916fd04cc",
-          "verdict": "not_supported"
+          "sha256": null,
+          "verdict": null
         },
         {
           "exists": false,
@@ -561,20 +609,28 @@
           "verdict": null
         },
         {
-          "exists": true,
-          "path": "ro4/verdict.json",
-          "sha256": "571e290d44b1a270f68af371e1976f5e460589f48eb25e8d5b5138dd3f26d556",
-          "verdict": "pending"
+          "exists": false,
+          "path": "ro4/invariant_checks.json",
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_verdicts": [
-        "not_supported",
-        "pending"
-      ],
+      "evidence_verdicts": [],
       "independent_oracle": "API outcome plus direct inspection of version-scoped PostgreSQL rows after accepted and rejected requests.",
       "planned_outputs_not_produced": [
+        "ro3/ablation.csv",
+        "ro3/coverage_matrix.csv",
+        "ro3/fault_catalogue.json",
+        "ro3/iri_differential.json",
+        "ro3/layer_ablation.json",
+        "ro3/metamorphic.json",
+        "ro3/metrics.json",
+        "ro3/observations.csv",
+        "ro3/shacl_agreement.csv",
+        "ro3/shacl_differential.json",
         "ro4/concurrent_saves.json",
+        "ro4/invariant_checks.json",
         "ro4/invariants.csv",
         "ro4/state_machine_runs.json",
         "ro4/transaction_failures.json",
@@ -588,6 +644,7 @@
         "FR19",
         "FR20"
       ],
+      "requirements_note": "",
       "ro": [
         "RO3",
         "RO4"
@@ -596,13 +653,14 @@
       "rq_clause_ids": [
         "RQ-F-SAVE-GATE"
       ],
+      "rq_clause_note": "",
       "test_scale": "At least 100 save attempts for each decision class (pass, warning, error, incomplete, and validation unavailable), distributed across 10 seeds.",
       "verdict": "pending",
-      "verdict_agrees_with_evidence": false,
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO4"
       ],
-      "weakest_evidence_verdict": "not_supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-VERSION-AUDIT",
@@ -630,19 +688,18 @@
           "verdict": null
         },
         {
-          "exists": true,
-          "path": "ro4/verdict.json",
-          "sha256": "571e290d44b1a270f68af371e1976f5e460589f48eb25e8d5b5138dd3f26d556",
-          "verdict": "pending"
+          "exists": false,
+          "path": "ro4/invariant_checks.json",
+          "sha256": null,
+          "verdict": null
         }
       ],
       "evidence_complete": false,
-      "evidence_verdicts": [
-        "pending"
-      ],
+      "evidence_verdicts": [],
       "independent_oracle": "State-machine model and relational invariants checked directly against PostgreSQL.",
       "planned_outputs_not_produced": [
         "ro4/concurrent_saves.json",
+        "ro4/invariant_checks.json",
         "ro4/invariants.csv",
         "ro4/state_machine_runs.json",
         "ro4/transaction_failures.json",
@@ -657,6 +714,7 @@
         "FR23",
         "FR24"
       ],
+      "requirements_note": "",
       "ro": [
         "RO4"
       ],
@@ -665,13 +723,14 @@
         "RQ-D-VERSION",
         "RQ-H-AUDIT"
       ],
-      "test_scale": "10,000 generated state-machine operations per seed across 10 seeds: at least 100,000 state transitions.",
+      "rq_clause_note": "",
+      "test_scale": "1,000 generated state-machine operations per seed across 10 seeds: at least 10,000 state transitions.",
       "verdict": "pending",
-      "verdict_agrees_with_evidence": true,
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO4"
       ],
-      "weakest_evidence_verdict": "pending"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO4-RECOVERY",
@@ -691,6 +750,12 @@
         },
         {
           "exists": false,
+          "path": "ro4/invariant_checks.json",
+          "sha256": null,
+          "verdict": null
+        },
+        {
+          "exists": false,
           "path": "ro4/transaction_failures.json",
           "sha256": null,
           "verdict": null
@@ -700,21 +765,14 @@
           "path": "ro4/concurrent_saves.json",
           "sha256": null,
           "verdict": null
-        },
-        {
-          "exists": true,
-          "path": "ro4/verdict.json",
-          "sha256": "571e290d44b1a270f68af371e1976f5e460589f48eb25e8d5b5138dd3f26d556",
-          "verdict": "pending"
         }
       ],
       "evidence_complete": false,
-      "evidence_verdicts": [
-        "pending"
-      ],
+      "evidence_verdicts": [],
       "independent_oracle": "Model-derived expected version chain and direct row counts after forced failures and concurrent requests.",
       "planned_outputs_not_produced": [
         "ro4/concurrent_saves.json",
+        "ro4/invariant_checks.json",
         "ro4/invariants.csv",
         "ro4/state_machine_runs.json",
         "ro4/transaction_failures.json",
@@ -726,6 +784,7 @@
         "FR15",
         "FR23"
       ],
+      "requirements_note": "",
       "ro": [
         "RO4"
       ],
@@ -733,13 +792,14 @@
       "rq_clause_ids": [
         "RQ-D-VERSION"
       ],
+      "rq_clause_note": "",
       "test_scale": "At least 100 forced transaction failures and 100 concurrent-save batches per seed across 10 seeds.",
       "verdict": "pending",
-      "verdict_agrees_with_evidence": true,
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO4"
       ],
-      "weakest_evidence_verdict": "pending"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-COMPARE",
@@ -753,33 +813,23 @@
       ],
       "evidence": [
         {
-          "exists": false,
+          "exists": true,
           "path": "ro5/comparison_metamorphic.json",
-          "sha256": null,
-          "verdict": null
-        },
-        {
-          "exists": false,
-          "path": "ro5/verdict.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "3c1cd92540622308410e778c8a73aa71e3d0bc30ce45fa440e8dccd2ff9b38c9",
+          "verdict": "partially_supported"
         }
       ],
-      "evidence_complete": false,
-      "evidence_verdicts": [],
-      "independent_oracle": "Set-algebra and metamorphic relations over generated company mapping sets.",
-      "planned_outputs_not_produced": [
-        "ro5/comparison_metamorphic.json",
-        "ro5/export_contract.json",
-        "ro5/export_privacy.json",
-        "ro5/independent_consumer.json",
-        "ro5/observations.csv",
-        "ro5/verdict.json"
+      "evidence_complete": true,
+      "evidence_verdicts": [
+        "partially_supported"
       ],
+      "independent_oracle": "Set-algebra and metamorphic relations over generated company mapping sets.",
+      "planned_outputs_not_produced": [],
       "requirements": [
         "FR4",
         "FR21"
       ],
+      "requirements_note": "",
       "ro": [
         "RO5"
       ],
@@ -787,13 +837,14 @@
       "rq_clause_ids": [
         "RQ-E-COMPARE"
       ],
+      "rq_clause_note": "",
       "test_scale": "All 234 classes x 10 seeds x company counts 2-5 x overlap levels 0, 0.25, 0.5, and 1: 37,440 comparison scenarios on two surfaces, plus the relations that need a new save, run on follow-up versions.",
-      "verdict": "pending",
-      "verdict_agrees_with_evidence": null,
+      "verdict": "partially_supported",
+      "verdict_agrees_with_evidence": true,
       "verdict_owner": [
         "RO5"
       ],
-      "weakest_evidence_verdict": null
+      "weakest_evidence_verdict": "partially_supported"
     },
     {
       "claim_id": "C-RO5-EXPORT",
@@ -806,38 +857,29 @@
       ],
       "evidence": [
         {
-          "exists": false,
+          "exists": true,
           "path": "ro5/export_contract.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "e0e0c22eecef22ad1a4fe56b0ca908052d83d598b9136f5a76fe9080e3644dc0",
+          "verdict": "supported"
         },
         {
-          "exists": false,
+          "exists": true,
           "path": "ro5/independent_consumer.json",
-          "sha256": null,
-          "verdict": null
-        },
-        {
-          "exists": false,
-          "path": "ro5/verdict.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "bbcaf0b18ab208d07293842e24a8071c95037a345706d94ec7f8cb0fa2ad2ecf",
+          "verdict": "supported"
         }
       ],
-      "evidence_complete": false,
-      "evidence_verdicts": [],
-      "independent_oracle": "Documented export-field schema and an independently implemented consumer.",
-      "planned_outputs_not_produced": [
-        "ro5/comparison_metamorphic.json",
-        "ro5/export_contract.json",
-        "ro5/export_privacy.json",
-        "ro5/independent_consumer.json",
-        "ro5/observations.csv",
-        "ro5/verdict.json"
+      "evidence_complete": true,
+      "evidence_verdicts": [
+        "supported",
+        "supported"
       ],
+      "independent_oracle": "Documented export-field schema and an independently implemented consumer.",
+      "planned_outputs_not_produced": [],
       "requirements": [
         "FR22"
       ],
+      "requirements_note": "",
       "ro": [
         "RO5"
       ],
@@ -845,13 +887,14 @@
       "rq_clause_ids": [
         "RQ-E-COMPARE"
       ],
+      "rq_clause_note": "",
       "test_scale": "Every saved document version of the RO5 fixture (200 base and 200 follow-up versions, each holding all 234 classes) is exported, checked against the contract and parsed by the independent consumer.",
-      "verdict": "pending",
-      "verdict_agrees_with_evidence": null,
+      "verdict": "supported",
+      "verdict_agrees_with_evidence": true,
       "verdict_owner": [
         "RO5"
       ],
-      "weakest_evidence_verdict": null
+      "weakest_evidence_verdict": "supported"
     },
     {
       "claim_id": "C-RO5-PRIVACY",
@@ -864,38 +907,22 @@
       ],
       "evidence": [
         {
-          "exists": false,
+          "exists": true,
           "path": "ro5/export_privacy.json",
-          "sha256": null,
-          "verdict": null
-        },
-        {
-          "exists": false,
-          "path": "ro5/export_contract.json",
-          "sha256": null,
-          "verdict": null
-        },
-        {
-          "exists": false,
-          "path": "ro5/verdict.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "b61fd6acbcb7f87e53a28e4063022b7c8fa3f883302cac338cc89aee67be29db",
+          "verdict": "supported"
         }
       ],
-      "evidence_complete": false,
-      "evidence_verdicts": [],
-      "independent_oracle": "Canary values planted in the fixture and searched for recursively in the raw response, against a hand-written export contract.",
-      "planned_outputs_not_produced": [
-        "ro5/comparison_metamorphic.json",
-        "ro5/export_contract.json",
-        "ro5/export_privacy.json",
-        "ro5/independent_consumer.json",
-        "ro5/observations.csv",
-        "ro5/verdict.json"
+      "evidence_complete": true,
+      "evidence_verdicts": [
+        "supported"
       ],
+      "independent_oracle": "Canary values planted in the fixture and searched for recursively in the raw response, against a hand-written export contract.",
+      "planned_outputs_not_produced": [],
       "requirements": [
         "FR22"
       ],
+      "requirements_note": "",
       "ro": [
         "RO5"
       ],
@@ -903,18 +930,21 @@
       "rq_clause_ids": [
         "RQ-E-COMPARE"
       ],
+      "rq_clause_note": "",
       "test_scale": "Every exported version is searched for planted canary values: the forbidden internal values of PCA-linked rows, peer-company values, and the declared disclosures that must appear.",
-      "verdict": "pending",
-      "verdict_agrees_with_evidence": null,
+      "verdict": "supported",
+      "verdict_agrees_with_evidence": true,
       "verdict_owner": [
         "RO5"
       ],
-      "weakest_evidence_verdict": null
+      "weakest_evidence_verdict": "supported"
     },
     {
       "claim_id": "C-TENANT-ISOLATION",
       "components": [
+        "backend/app/api/deps.py",
         "backend/app/api/routes/documents.py",
+        "backend/app/api/routes/audit.py",
         "backend/app/api/routes/comparison.py",
         "backend/app/services/document_service.py"
       ],
@@ -938,13 +968,15 @@
       ],
       "evidence_complete": false,
       "evidence_verdicts": [],
-      "independent_oracle": "Cross-tenant HTTP probes and direct ownership fixtures.",
+      "independent_oracle": "Cross-tenant HTTP probes judged against an identifier that exists nowhere, the victim document's own state after every refused write, and registered per-case expectations fixed before the run.",
       "planned_outputs_not_produced": [
         "ro4/concurrent_saves.json",
+        "ro4/invariant_checks.json",
         "ro4/invariants.csv",
         "ro4/state_machine_runs.json",
         "ro4/transaction_failures.json",
         "ro4/validation_gate.json",
+        "supporting/observations.csv",
         "supporting/single_command_deployment.json",
         "supporting/tenant_isolation.json"
       ],
@@ -953,12 +985,14 @@
         "FR21",
         "FR23"
       ],
+      "requirements_note": "",
       "ro": [
         "supporting"
       ],
       "rq_clause": "Company-owned documents remain isolated across tenants while authorised comparison remains available.",
       "rq_clause_ids": [],
-      "test_scale": "At least 100 cross-tenant read/write probe pairs per seed across 10 seeds, plus an isolation check after every RO4 state transition.",
+      "rq_clause_note": "No RQ clause: tenant isolation is a property of the access control around the document routes, asserted outside the research question, so it contributes nothing to the clause-coverage figures by design.",
+      "test_scale": "1,000 cross-tenant read probes and 1,000 write probes over 10 registered seeds, each fired twice (against the victim's identifier and against one that exists nowhere), plus 54 registered cases with expectations hash-pinned before the run, plus an isolation check after every RO4 state transition.",
       "verdict": "pending",
       "verdict_agrees_with_evidence": null,
       "verdict_owner": [
@@ -987,17 +1021,20 @@
       ],
       "evidence_complete": false,
       "evidence_verdicts": [],
-      "independent_oracle": "Docker service health and functional endpoint inspection after clean startup.",
+      "independent_oracle": "Docker service health, the backend's own ontology-provisioning log, and the functional output the application serves after startup.",
       "planned_outputs_not_produced": [
+        "supporting/observations.csv",
         "supporting/single_command_deployment.json",
         "supporting/tenant_isolation.json"
       ],
       "requirements": [],
+      "requirements_note": "No requirement identifier: the thesis states single-command deployment as a property of the deployment artefacts rather than as a numbered requirement, and the blank is registered as deliberate rather than left as an oversight.",
       "ro": [
         "supporting"
       ],
       "rq_clause": "The four-service application and ontology provisioning start with one Docker Compose command.",
       "rq_clause_ids": [],
+      "rq_clause_note": "No RQ clause: single-command deployment is a property of the deployment artefacts, asserted outside the research question, so it contributes nothing to the clause-coverage figures by design.",
       "test_scale": "10 clean deployments and 10 restart-mode deployments, with health, provisioning, hashes, and functional agreement recorded for every run.",
       "verdict": "pending",
       "verdict_agrees_with_evidence": null,
@@ -1009,60 +1046,69 @@
   ],
   "metrics": {
     "claim_count": 17,
-    "claims_overstating_their_evidence": 1,
+    "claims_overstating_their_evidence": 0,
     "claims_with_complete_evidence": 9,
-    "claims_without_a_machine_readable_verdict": 5,
+    "claims_without_a_machine_readable_verdict": 8,
     "clauses_with_evaluation": 8,
     "clauses_with_independent_oracle": 8,
     "evaluation_coverage": 1.0,
     "independent_oracle_coverage": 1.0,
-    "planned_outputs_not_produced": 13,
+    "planned_outputs_not_produced": 19,
     "rq_clause_count": 8,
     "unresolved_claims": 8
   },
   "missing_planned_outputs": [
+    "ro3/ablation.csv",
+    "ro3/coverage_matrix.csv",
+    "ro3/fault_catalogue.json",
+    "ro3/iri_differential.json",
+    "ro3/layer_ablation.json",
+    "ro3/metamorphic.json",
+    "ro3/metrics.json",
+    "ro3/observations.csv",
+    "ro3/shacl_agreement.csv",
+    "ro3/shacl_differential.json",
     "ro4/concurrent_saves.json",
+    "ro4/invariant_checks.json",
     "ro4/invariants.csv",
     "ro4/state_machine_runs.json",
     "ro4/transaction_failures.json",
     "ro4/validation_gate.json",
-    "ro5/comparison_metamorphic.json",
-    "ro5/export_contract.json",
-    "ro5/export_privacy.json",
-    "ro5/independent_consumer.json",
-    "ro5/observations.csv",
-    "ro5/verdict.json",
+    "supporting/observations.csv",
     "supporting/single_command_deployment.json",
     "supporting/tenant_isolation.json"
   ],
   "research_question": "How can a web-based application let an organisation define OWL restrictions between PCA RDL equipment classes and the qualities and activities those classes may carry, and let its engineers create, validate, version and compare company-specific property mappings against those restrictions, so that the server checks every submitted mapping against the ontology before persistence, violations are reported with their severity, and every change is auditable?",
   "schema_version": 1,
   "strict_scope": {
+    "claims": null,
     "counts": {
-      "claims": 3,
-      "incomplete_evidence": 3,
-      "missing_planned_outputs": 5,
-      "unresolved": 3,
-      "without_machine_readable_verdict": 0
+      "claims": 17,
+      "incomplete_evidence": 8,
+      "missing_planned_outputs": 19,
+      "unresolved": 8,
+      "without_machine_readable_verdict": 8
     },
-    "objectives": [
-      "RO4"
-    ],
+    "objectives": null,
     "scoped_claim_ids": [
+      "C-RQ-DEFINE",
+      "C-RO1-ROUNDTRIP",
+      "C-RO1-ISOLATION",
+      "C-RQ-CREATE",
+      "C-RO2-SELECTION",
+      "C-RO2-COST",
+      "C-RQ-VALIDATE",
+      "C-RQ-SEVERITY",
+      "C-RO3-LAYERS",
       "C-RQ-SAVE-GATE",
       "C-RQ-VERSION-AUDIT",
-      "C-RO4-RECOVERY"
+      "C-RO4-RECOVERY",
+      "C-RQ-COMPARE",
+      "C-RO5-EXPORT",
+      "C-RO5-PRIVACY",
+      "C-TENANT-ISOLATION",
+      "C-SINGLE-COMMAND"
     ]
   },
-  "verdict_mismatches": [
-    {
-      "claim_id": "C-RQ-SAVE-GATE",
-      "claim_verdict": "pending",
-      "evidence_verdicts": [
-        "not_supported",
-        "pending"
-      ],
-      "weakest_evidence_verdict": "not_supported"
-    }
-  ]
+  "verdict_mismatches": []
 }
