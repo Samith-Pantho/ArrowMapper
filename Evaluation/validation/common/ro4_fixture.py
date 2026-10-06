@@ -254,11 +254,9 @@ def install_fixture(
 ) -> Ro4Fixture:
     """Install the seed's combined C1 graph and build and check its payload pools.
 
-    The graph is the template the application itself generates for the selected
-    classes, merged with the company half of condition C1 (every internal term
-    declared and licensed), so a clean document validates to ``pass``. It is
-    installed as one named graph because loading the company restrictions as a
-    second file would delete the template's (RO3 fact 7).
+    The graph is the complete template the application itself generates for the
+    selected classes (condition C1: every selected pair licensed), so a clean
+    document validates to ``pass``. It is installed as one named graph.
     """
     from validation.clear_validation_graphs import custom_graphs
     from validation.common.graph_load import load_condition_graph
@@ -280,11 +278,9 @@ def install_fixture(
     )
     turtle, _ = admin.download(str(generation["file_id"]))
     condition_graph = combined_condition_graph(
-        cases, "C1", seed, include_template=False,
+        cases, "C1", seed, template=parse_turtle(turtle),
         superclasses=source_oracle.transitive_superclasses,
     )
-    for triple in parse_turtle(turtle):
-        condition_graph.add(triple)
     load_condition_graph(admin, condition_graph, graph_name, batch_size=batch_size)
     context = OracleContext.from_graphs(source_oracle.graph, condition_graph)
     pools = build_pools(

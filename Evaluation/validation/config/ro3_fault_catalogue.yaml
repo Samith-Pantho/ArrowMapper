@@ -17,11 +17,11 @@
     ]
   },
   "conditions": {
-    "C0": "template only; internal terms absent and unlicensed",
-    "C1": "all internal terms declared and licensed for the matching class/property",
-    "C2": "all internal terms declared but unlicensed",
-    "C3": "a seeded half of internal terms declared and licensed",
-    "C4": "all internal terms declared but licensed for the wrong class/property"
+    "C0": "no template module installed; PCA terms exist, none is licensed for any class",
+    "C1": "the complete template installed; every selected PCA term is licensed for its class and property",
+    "C2": "the module installed with no restriction; PCA terms are declared but none is licensed",
+    "C3": "a seeded half of the template restrictions installed; the other half is missing",
+    "C4": "every template restriction moved to the wrong class, the wrong property, or both"
   },
   "operators": [
     {"id":"CMP-NAME","layer":"completeness","rows":["quality","activity"],"fields":["internalName"],"severity":"warning","mutation":"empty","rule":{"set":""}},
@@ -37,14 +37,12 @@
     {"id":"IRI-IPRIVATE-FRAG","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"private_fragment","rule":{"value":"https://invalid.example.test/path#"}},
     {"id":"IRI-PORT","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"nonnumeric_port","rule":{"value":"https://invalid.example.test:not-a-port/path"}},
     {"id":"IRI-IPV6","layer":"iri_syntax","rows":["quality","activity"],"fields":["internalUri","pcaUri"],"severity":"error","mutation":"malformed_ipv6","rule":{"value":"https://[2001:db8:::1]/path"}},
-    {"id":"EXI-INTERNAL","layer":"term_existence","rows":["quality","activity"],"fields":["internalUri"],"severity":"error","mutation":"absent_internal","rule":{"root":"https://absent.example.test/ro3/","segment":"exi-internal"}},
     {"id":"EXI-PCA","layer":"term_existence","rows":["quality","activity"],"fields":["pcaUri"],"severity":"error","mutation":"absent_pca","rule":{"root":"https://absent.example.test/ro3/","segment":"exi-pca"}},
     {"id":"EXI-UNIT","layer":"term_existence","rows":["quality"],"fields":["uom"],"severity":"error","mutation":"absent_unit","rule":{"root":"https://absent.example.test/ro3/","segment":"exi-unit"}},
     {"id":"EXI-NEARMISS","layer":"term_existence","rows":["quality","activity"],"fields":["pcaUri"],"severity":"error","mutation":"iri_near_miss","rule":{"edit":"replace one character of the existing IRI with a digit","alphabet":"0123456789","scan":"last character first","must_be_absent":true}},
     {"id":"EXI-CLASS","layer":"term_existence","rows":["section"],"fields":["pcaUri"],"severity":"error","mutation":"absent_class","rule":{"root":"https://absent.example.test/ro3/","segment":"class"}},
     {"id":"APP-PCA","layer":"applicability","rows":["quality","activity"],"fields":["pcaUri"],"severity":"warning","mutation":"other_class_term","rule":{"source":"term of the same kind, chosen by case index","must_be_unlicensed_for_class":true}},
-    {"id":"APP-KIND","layer":"applicability","rows":["quality","activity"],"fields":["pcaUri"],"severity":"warning","mutation":"opposite_kind_term","rule":{"source":"term of the opposite kind, chosen by case index"}},
-    {"id":"APP-INTERNAL","layer":"applicability","rows":["quality","activity"],"fields":["internalUri"],"severity":"warning","mutation":"other_class_internal","rule":{"source":"internal IRI of another class term, chosen by case index","must_be_unlicensed_for_class":true}}
+    {"id":"APP-KIND","layer":"applicability","rows":["quality","activity"],"fields":["pcaUri"],"severity":"warning","mutation":"opposite_kind_term","rule":{"source":"term of the opposite kind, chosen by case index"}}
   ],
   "positive_controls": [
     {"id":"PC-NONASCII","silent_layers":["iri_syntax"],"rule":{"field":"internalUri","value":"https://company.example.test/mått"}},
@@ -64,7 +62,9 @@
     {"id":"SEM-SWAP","rule":{"swap":"internalUri","rows":[0,1]}},
     {"id":"SEM-UNIT","rule":{"field":"uom","source":"a unit entailed for another quality"}},
     {"id":"SEM-DTYPE","rule":{"field":"dataType","value":"definitely-not-a-data-type"}},
-    {"id":"SEM-NAME","rule":{"field":"internalName","value":"Contradictory company label"}}
+    {"id":"SEM-NAME","rule":{"field":"internalName","value":"Contradictory company label"}},
+    {"id":"INT-ABSENT","rule":{"field":"internalUri","value":"https://absent.example.test/ro3/internal-absent"}},
+    {"id":"INT-OTHER-CLASS","rule":{"field":"internalUri","other_term_internal":true}}
   ],
   "boundary_controls": [
     {"id":"MALFORMED-CLASS","behaviours":["applicability_unavailable","matches_oracle"],"rule":{"field":"pcaClass.pcaUri","value":"not a legal class IRI"}},
@@ -91,14 +91,14 @@
     ]
   },
   "interaction_model": {
-    "tier_b_raw_combinations_excluding_all_none": 1343,
-    "tier_b_valid_combinations": 1267,
-    "tier_b_constraint_exclusions": 76,
+    "tier_b_raw_combinations_excluding_all_none": 839,
+    "tier_b_valid_combinations": 807,
+    "tier_b_constraint_exclusions": 32,
     "tier_b_exclusions_by_constraint": {
-      "c1": 48,
+      "c1": 32,
       "c2": 0,
-      "c3": 68,
-      "c4": 60
+      "c3": 32,
+      "c4": 32
     },
     "tier_c_pairwise_rows": 13,
     "tier_c_required_pairs": 67

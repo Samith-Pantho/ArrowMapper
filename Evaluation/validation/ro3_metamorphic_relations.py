@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Mapping
@@ -18,7 +19,10 @@ PACKAGE_ROOT = Path(__file__).resolve().parent
 EVALUATION_ROOT = PACKAGE_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from rdflib import Graph
+
 from validation.common.evidence import write_evidence
+from validation.common.graph_load import load_condition_graph
 from validation.common.ro1 import registered_seed_book
 from validation.common.ro1_api import Ro1ApiClient
 from validation.common.ro3 import ViolationTuple, response_tuples
@@ -95,12 +99,16 @@ def execute() -> tuple[dict[str, Any], str]:
         if graph_key != active_graph:
             clear_custom_graphs(admin)
             graph_path = OUTPUT_ROOT / "artifacts" / "conditions" / f"{row['seed']}-{row['condition']}.ttl"
-            admin.load_file(
-                graph_path,
-                # The graph name the main study used, so a difference between
-                # the two runs is the pipeline's and not the install's.
-                named_graph=f"urn:arrowmapper:validation:ro3:{row['seed']}:{row['condition']}",
-                source=f"RO3 metamorphic {row['seed']} {row['condition']}",
+            # Installed in bounded batches under the graph name the main study
+            # used, so a difference between the two runs is the pipeline's and not
+            # the install's. One request carrying the whole graph can outlast the
+            # backend's request budget while the reasoner materialises it.
+            condition_graph = Graph()
+            condition_graph.parse(graph_path, format="turtle")
+            load_condition_graph(
+                admin, condition_graph,
+                f"urn:arrowmapper:validation:ro3:{row['seed']}:{row['condition']}",
+                batch_size=int(os.environ.get("ARROWMAPPER_RO3_CONDITION_BATCH_SIZE", "500")),
             )
             active_graph = graph_key
         document = json.loads(row["document_json"])

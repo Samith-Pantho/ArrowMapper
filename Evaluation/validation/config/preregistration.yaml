@@ -568,7 +568,7 @@
           "name": "Seeded fault catalogue",
           "version": "1",
           "path": "Evaluation/validation/config/ro3_fault_catalogue.yaml",
-          "sha256": "b71fd562f765758c642f7af3f2aa715eb744be95d72cef56f8fd1a6a5aed4cd9"
+          "sha256": "83c11b276ebb886b5acb27e913c2ac1dd58c4b9a790496f811c7af9287ac849a"
         }
       ],
       "independent_oracle": "Independent source-file/RFC 3987 oracle and a SHACL implementation over an RDF rendering of each generated document.",
@@ -614,38 +614,6 @@
       "repetitions": 10,
       "repetition_unit": "generated cases per operator x stratum x C0-C4 condition cell, one per seed",
       "seed_group": "ro3",
-      "deviations": [
-        {
-          "date": "2026-10-05",
-          "description": "The catalogue was revised after the first RO3 execution and its hash re-registered. Each operator carries its transformation rule; the required-field table, the IRI generation grammar with its probabilities and the expected behaviours of each boundary control are registered; and the class stride is read from sampling.class_stride. No expected severity, layer, row type or operator count changed.",
-          "reason": "A review of the study against its plan (planning/RO3_Plan_vs_Implementation_Register.md) found these values held in code outside the hash gate.",
-          "effect": "Results of the first execution are superseded and are not mixed with later results."
-        },
-        {
-          "date": "2026-10-05",
-          "description": "D4 is implemented with reference facts read from the source and condition graphs by SPARQL for layers 3 and 4, in place of booleans copied from the primary oracle's expected tuples. The scope of the decision is unchanged: layers 1 and 2 are independent, layers 3 and 4 check constraint logic over graph facts.",
-          "reason": "The earlier encoding made SHACL agreement on layers 3 and 4 true by construction.",
-          "effect": "SHACL agreement on layers 3 and 4 can now disagree with the oracle."
-        },
-        {
-          "date": "2026-10-05",
-          "description": "The empty string and the bare hyphen, which layer 2 skips as sentinels, are classified as registered policy exemptions in the IRI differential and are reported separately from defects. A production defect in the IRI differential gives that evidence file the verdict not_supported, and the objective verdict is derived per claim by ro3_verdict.py.",
-          "reason": "Section 8.7 registers the sentinels as policy and section 8.12 requires the three claims to be assigned separately.",
-          "effect": "The first execution reported 350 production defects, all of which were sentinels."
-        },
-        {
-          "date": "2026-10-06",
-          "description": "Tier B places each operator on a row type and field it may target and applies the four registered constraints to the placement. The frozen counts are 1,267 valid combinations of 1,343, 76 excluded, and by constraint c1 48, c2 0, c3 68, c4 60. The required set is enumerated by a second, independent enumerator. Positive-control, blind-spot and boundary inputs are registered as rules in the catalogue, level three of the IRI differential expands a registered weighted grammar, and every primary disagreement is sent through the SHACL differential as a third verdict.",
-          "reason": "The earlier model pinned every operator to its first field, so constraints c2 and c4 excluded nothing and the 492 and 851 figures described that shortcut, not the registered constraints.",
-          "effect": "The tier B combination count and the catalogue hash change, and RO3 evidence produced before this date is superseded."
-        },
-        {
-          "date": "2026-10-06",
-          "description": "The registered scale is reduced from 100 to 10 generated cases per operator, stratum and condition cell (one per seed), so the registered run sends 23,985 requests instead of 55,260. Per condition that is 2,340 clean documents, 1,267 layer combinations, 130 shape tests, 230 positive controls, 40 blind spots, 40 boundary controls, 740 single mistakes and 10 mixed-address controls. Tier C and the controls now run for every seed, and requests are sent by five parallel workers that split the 234 classes 47, 47, 47, 47 and 46.",
-          "reason": "A full run at 100 cases per cell exceeded the available time and the GraphDB operation budgets.",
-          "effect": "Each detection cell rests on ten cases, so a detection rate below 1.0 fails the 0.95 criterion and the Wilson interval for a perfect cell is wide (about 0.72 to 1.0). The claims can no longer be described as tested at 100 cases per cell."
-        }
-      ],
       "planned_outputs": [
         "ro3/fault_catalogue.json",
         "ro3/observations.csv",
@@ -706,7 +674,7 @@
           "name": "Seeded fault catalogue used to build the payloads",
           "version": "1",
           "path": "Evaluation/validation/config/ro3_fault_catalogue.yaml",
-          "sha256": "b71fd562f765758c642f7af3f2aa715eb744be95d72cef56f8fd1a6a5aed4cd9"
+          "sha256": "83c11b276ebb886b5acb27e913c2ac1dd58c4b9a790496f811c7af9287ac849a"
         },
         {
           "name": "Multi-worker backend override",

@@ -19,7 +19,9 @@ from rdflib.namespace import RDF, SH, XSD
 from validation.common.evidence import sha256_file, write_text_atomic
 from validation.common.ro1 import HAS_QUALITY, PARTICIPANT_IN
 from validation.common.ro3 import ViolationTuple, layer_severity_map
-from validation.common.ro3_oracle import is_rfc3987_iri, iri_variants
+from validation.common.ro3_oracle import (
+    APPLICABILITY_FIELDS, EXISTENCE_FIELDS, is_rfc3987_iri, iri_variants,
+)
 
 
 EX = Namespace("urn:arrowmapper:validation:ro3:")
@@ -54,7 +56,8 @@ class GraphFacts:
             "?ancestor <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?restriction . "
             "?restriction a <http://www.w3.org/2002/07/owl#Restriction> ; "
             f"<http://www.w3.org/2002/07/owl#onProperty> <{predicate}> ; "
-            f"<http://www.w3.org/2002/07/owl#someValuesFrom> <{value}> . }}"
+            "<http://www.w3.org/2002/07/owl#someValuesFrom> ?declared . "
+            f"?declared <http://www.w3.org/2000/01/rdf-schema#subClassOf>* <{value}> . }}"
         )
         return bool(self.graph.query(query).askAnswer)
 
@@ -168,6 +171,7 @@ def render_document(document: Mapping[str, Any], context: Any) -> Graph:
             ("quality", "qualities", ("internalName", "internalUri", "internalUnit", "dataType"), ("internalUri", "pcaUri", "uom")),
             ("activity", "activities", ("internalName", "internalUri", "returnType"), ("internalUri", "pcaUri")),
         ):
+            existence_fields = EXISTENCE_FIELDS[row_type]
             for row in section.get(plural, []):
                 row_id = str(row.get("id", ""))
                 mapped = bool(row.get("internalName") or is_rfc3987_iri(str(row.get("internalUri", ""))))
@@ -188,12 +192,12 @@ def render_document(document: Mapping[str, Any], context: Any) -> Graph:
                     iri_node = field_node("iri_syntax", section_id, row_id, field)
                     graph.add((iri_node, RDF.type, EX.IriField))
                     graph.add((iri_node, EX.value, Literal(value)))
-                    if is_rfc3987_iri(value):
+                    if field in existence_fields and is_rfc3987_iri(value):
                         exists_node = field_node("term_existence", section_id, row_id, field)
                         graph.add((exists_node, RDF.type, EX.ExistenceField))
                         graph.add((exists_node, EX.exists, Literal(context.mentioned(value))))
 
-                for field in ("pcaUri", "internalUri"):
+                for field in APPLICABILITY_FIELDS[row_type]:
                     value = str(row.get(field, ""))
                     if class_uri and value and value != "-" and is_rfc3987_iri(value):
                         node = field_node("applicability", section_id, row_id, field)
@@ -310,13 +314,18 @@ def planted_controls(catalogue: Mapping[str, Any]) -> list[dict[str, Any]]:
             "expected": {tuple_for("iri_syntax", "internalUri")},
         },
         {
-            "id": "CONTROL-TERM-EXISTENCE", "document": document(internalUri=absent), "graph": graph,
+            "id": "CONTROL-TERM-EXISTENCE", "document": document(pcaUri=absent), "graph": graph,
             "expected": {
-                tuple_for("term_existence", "internalUri"), tuple_for("applicability", "internalUri"),
+                tuple_for("term_existence", "pcaUri"), tuple_for("applicability", "pcaUri"),
             },
         },
         {
-            "id": "CONTROL-APPLICABILITY", "document": document(internalUri=unlicensed), "graph": graph,
-            "expected": {tuple_for("applicability", "internalUri")},
+            "id": "CONTROL-APPLICABILITY", "document": document(pcaUri=unlicensed), "graph": graph,
+            "expected": {tuple_for("applicability", "pcaUri")},
+        },
+        {
+            # The company's own term is neither looked up nor checked for licensing.
+            "id": "CONTROL-INTERNAL-SILENT", "document": document(internalUri=absent), "graph": graph,
+            "expected": set(),
         },
     ]

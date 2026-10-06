@@ -280,7 +280,7 @@ def absent_iris(documents: Iterable[Mapping[str, Any]], context: OracleContext) 
         for section in document.get("sections", []):
             values = [str((section.get("pcaClass") or {}).get("pcaUri", ""))]
             for row in section.get("qualities", []) + section.get("activities", []):
-                values.extend(str(row.get(field, "")) for field in ("pcaUri", "internalUri", "uom"))
+                values.extend(str(row.get(field, "")) for field in ("pcaUri", "uom"))
             found.update(
                 value for value in values
                 if value and value != "-" and is_rfc3987_iri(value) and not context.mentioned(value)
@@ -555,6 +555,11 @@ def _blind_spot(
             rows.append(duplicate)
         field = rule["swap"]
         rows[first][field], rows[second][field] = rows[second][field], rows[first][field]
+    elif rule.get("other_term_internal"):
+        # The company's own address for a different PCA term: nothing in layers 3
+        # and 4 reads it, so the application must stay as silent as for the base.
+        other = next(term for term in population.qualities if term.uri != quality["pcaUri"])
+        quality[rule["field"]] = internal_iri(other.uri, "quality")
     elif "source" in rule:
         alternatives = sorted({
             unit.uri
@@ -1098,25 +1103,18 @@ def execute() -> tuple[dict[str, Any], str]:
             # the oracle's reference graph is exactly what is installed and
             # never the evaluation's model of what should have been.
             condition_graph = combined_condition_graph(
-                seed_cases, condition, seed, include_template=False,
+                seed_cases, condition, seed, template=generated_graph,
                 superclasses=source_oracle.transitive_superclasses,
             )
-            for triple in generated_graph:
-                condition_graph.add(triple)
             graph_path = OUTPUT_ROOT / "artifacts" / "conditions" / f"{seed}-{condition}.ttl"
             write_graph(graph_path, condition_graph)
             condition_batch_loads += _load_condition_graph(
                 admin, condition_graph, graph_name, batch_size=condition_batch_size
             )
             context = OracleContext.from_graphs(source_oracle.graph, condition_graph)
-            wrong_condition = "C1" if condition == "C0" else "C0"
-            wrong_graph = combined_condition_graph(
-                seed_cases, wrong_condition, seed, include_template=False,
-                superclasses=source_oracle.transitive_superclasses,
-            )
-            for triple in generated_graph:
-                wrong_graph.add(triple)
-            wrong_context = OracleContext.from_graphs(source_oracle.graph, wrong_graph)
+            # An oracle that knows no ontology at all: it expects every PCA term to be
+            # absent, so its comparison with production must fail.
+            wrong_context = OracleContext.from_graphs()
             condition_start = len(observations)
 
             manifest_rows: list[dict[str, Any]] = []
@@ -1247,12 +1245,8 @@ def execute() -> tuple[dict[str, Any], str]:
                     if len(case.qualities) >= 2
                     and len({
                         (
-                            context.mentioned(internal_iri(term.uri, "quality")),
-                            context.applicable(
-                                case.class_uri,
-                                internal_iri(term.uri, "quality"),
-                                "quality",
-                            ),
+                            context.mentioned(term.uri),
+                            context.applicable(case.class_uri, term.uri, "quality"),
                         )
                         for term in case.qualities[:2]
                     }) == 1
@@ -1417,7 +1411,7 @@ def execute() -> tuple[dict[str, Any], str]:
             # Completion order is deliberately discarded so the evidence remains
             # byte-stable relative to the registered schedule.
             observations.extend(rows_by_id[item[0]] for item in scheduled)
-            # The wrong-condition oracle goes through the same comparison as the
+            # The empty-graph oracle goes through the same comparison as the
             # real one: production's actual tuples against its expectation. The
             # comparison has to fail for some clean document and for some faulty
             # one, otherwise it could not have failed for the real oracle either.
@@ -1516,8 +1510,8 @@ def execute() -> tuple[dict[str, Any], str]:
             for index, client in enumerate(users, 1)
         ],
     }
-    metrics["wrong_condition_oracle_checks"] = oracle_sensitivity_checks
-    metrics["wrong_condition_oracle_failures"] = oracle_sensitivity_failures
+    metrics["wrong_graph_oracle_checks"] = oracle_sensitivity_checks
+    metrics["wrong_graph_oracle_failures"] = oracle_sensitivity_failures
     metrics["graphdb_unavailability_control"] = availability_control
     claim_verdicts = metrics["claim_verdicts"]
     if oracle_sensitivity_failures or (

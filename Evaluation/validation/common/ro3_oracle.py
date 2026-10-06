@@ -22,18 +22,21 @@ REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
     "activity": ("internalName", "internalUri", "returnType"),
 }
 
-# The fields each graph-backed or syntactic layer examines, per row type.
+# The fields each graph-backed or syntactic layer examines, per row type. The
+# company's own ``internalUri`` is read by layers 1 and 2 only: layers 3 and 4
+# ask the PCA RDL repository, which holds no company terms, so they examine PCA
+# URIs alone.
 IRI_FIELDS: dict[str, tuple[str, ...]] = {
     "quality": ("internalUri", "pcaUri", "uom"),
     "activity": ("internalUri", "pcaUri"),
 }
 EXISTENCE_FIELDS: dict[str, tuple[str, ...]] = {
-    "quality": ("pcaUri", "uom", "internalUri"),
-    "activity": ("pcaUri", "internalUri"),
+    "quality": ("pcaUri", "uom"),
+    "activity": ("pcaUri",),
 }
 APPLICABILITY_FIELDS: dict[str, tuple[str, ...]] = {
-    "quality": ("pcaUri", "internalUri"),
-    "activity": ("pcaUri", "internalUri"),
+    "quality": ("pcaUri",),
+    "activity": ("pcaUri",),
 }
 
 _SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*$")
@@ -213,17 +216,39 @@ class OracleContext:
                     pending.append(parent)
         return visited
 
+    def generalisations(self, term: URIRef) -> set[URIRef]:
+        """``term`` and every named class it is a subclass of."""
+        pending = [term]
+        visited: set[URIRef] = set()
+        while pending:
+            current = pending.pop()
+            if current in visited:
+                continue
+            visited.add(current)
+            for parent in self.graph.objects(current, RDFS.subClassOf):
+                if isinstance(parent, URIRef) and parent not in visited:
+                    pending.append(parent)
+        return visited
+
     def applicable(self, class_uri: str, filler_uri: str, row_type: str) -> bool:
+        """Is ``filler_uri`` licensed for the class by a someValuesFrom restriction?
+
+        A class licensed for a filler F is also licensed for every generalisation
+        of F, because ``some P F`` entails ``some P G`` whenever F is a subclass
+        of G. The restriction may sit on the class or on any named superclass.
+        """
         predicate = URIRef(HAS_QUALITY if row_type == "quality" else PARTICIPANT_IN)
         filler = URIRef(filler_uri)
         for subject in self.superclasses(class_uri):
             for restriction in self.graph.objects(subject, RDFS.subClassOf):
                 if (
-                    (restriction, RDF.type, OWL.Restriction) in self.graph
-                    and (restriction, OWL.onProperty, predicate) in self.graph
-                    and (restriction, OWL.someValuesFrom, filler) in self.graph
+                    (restriction, RDF.type, OWL.Restriction) not in self.graph
+                    or (restriction, OWL.onProperty, predicate) not in self.graph
                 ):
-                    return True
+                    continue
+                for declared in self.graph.objects(restriction, OWL.someValuesFrom):
+                    if isinstance(declared, URIRef) and filler in self.generalisations(declared):
+                        return True
         return False
 
 
@@ -307,7 +332,7 @@ def evaluate_document(
         class_data = section.get("pcaClass") or {}
         values.append(class_data.get("pcaUri", ""))
         for row in section.get("qualities", []) + section.get("activities", []):
-            values.extend(row.get(field, "") for field in ("pcaUri", "internalUri", "uom"))
+            values.extend(row.get(field, "") for field in ("pcaUri", "uom"))
         # A malformed IRI is reported by layer 2 and is never looked up, so it is
         # skipped here instead of being handed to the graph as a URI it is not.
         mention_only.update(

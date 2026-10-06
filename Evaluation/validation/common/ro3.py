@@ -102,8 +102,8 @@ def validate_catalogue(data: dict[str, Any]) -> dict[str, Any]:
     if data.get("schema_version") != 1 or not isinstance(operators, list):
         raise Ro3Error("RO3 fault catalogue must be a schema-version 1 object")
     ids = [str(item.get("id", "")) for item in operators]
-    if len(ids) != 21 or len(set(ids)) != len(ids) or any(not value for value in ids):
-        raise Ro3Error("RO3 catalogue must contain 21 uniquely named operators")
+    if len(ids) != 19 or len(set(ids)) != len(ids) or any(not value for value in ids):
+        raise Ro3Error("RO3 catalogue must contain 19 uniquely named operators")
     if set(data.get("conditions", {})) != set(CONDITIONS):
         raise Ro3Error("RO3 catalogue must define exactly C0-C4")
     for item in operators:
@@ -133,8 +133,8 @@ def validate_catalogue(data: dict[str, Any]) -> dict[str, Any]:
         raise Ro3Error("RO3 catalogue must contain 12 positive controls")
     if any(set(item) != {"id", "silent_layers", "rule"} or not item["rule"] for item in controls):
         raise Ro3Error("positive-control fields differ from the registered schema")
-    if len(data.get("blind_spots", [])) != 4 or len(data.get("boundary_controls", [])) != 4:
-        raise Ro3Error("RO3 catalogue must contain four blind spots and four boundary controls")
+    if len(data.get("blind_spots", [])) != 6 or len(data.get("boundary_controls", [])) != 4:
+        raise Ro3Error("RO3 catalogue must contain six blind spots and four boundary controls")
     if any(set(item) != {"id", "rule"} or not item["rule"] for item in data["blind_spots"]):
         raise Ro3Error("every blind spot must register its transformation rule")
     if any(
@@ -484,22 +484,52 @@ def wrong_class_for(
     raise Ro3Error(f"no class other than {case.class_uri} and its superclasses exists")
 
 
+def _restriction_nodes(graph: Graph, subject: URIRef, predicate: str, filler: str) -> list[Any]:
+    """Restriction nodes hanging off ``subject`` with the given property and filler."""
+    return [
+        node for node in graph.objects(subject, RDFS.subClassOf)
+        if (node, RDF.type, OWL.Restriction) in graph
+        and (node, OWL.onProperty, URIRef(predicate)) in graph
+        and (node, OWL.someValuesFrom, URIRef(filler)) in graph
+    ]
+
+
 def combined_condition_graph(
-    cases: Sequence[TemplateCase], condition: str, seed: int, *, include_template: bool = True,
+    cases: Sequence[TemplateCase], condition: str, seed: int, *, template: Graph | None = None,
     superclasses: Callable[[str], Iterable[Any]] | None = None,
 ) -> Graph:
-    """Build one template-plus-company graph for a seed and C0-C4 condition.
+    """The seed's administrator template as it stands installed under a C0-C4 condition.
 
-    ``include_template=False`` returns the company half alone. The study then
-    adds the template the application actually generated, so layer 4's reference
-    graph holds what was installed and never the evaluation's model of it.
+    Layers 3 and 4 read PCA terms only, and the one thing that makes a PCA term
+    applicable to a class is the template's ``someValuesFrom`` restriction, so the
+    five conditions vary which of those restrictions are installed:
+
+    * C0 -- no module installed: no restriction exists, so nothing is licensed.
+    * C1 -- the complete template: every selected (class, term) pair is licensed.
+    * C2 -- the module is installed but holds no restriction: terms are declared,
+      none is licensed.
+    * C3 -- a seeded half of the restrictions: the other half is missing.
+    * C4 -- every restriction is moved to the wrong class, put under the wrong
+      property, or both, cycling through the three conflicts by class.
+
+    ``template`` is the module the application actually generated, so the oracle's
+    reference graph is what was installed and never the evaluation's model of it.
+    Without it, the evaluation's own expected graph for each case stands in.
     """
     if condition not in CONDITIONS:
         raise Ro3Error(f"unknown condition: {condition}")
+    if template is None:
+        template = Graph()
+        for case in cases:
+            for triple in expected_graph(case):
+                template.add(triple)
+    if condition == "C0":
+        return Graph()
     graph = Graph()
-    for case in cases if include_template else ():
-        for triple in expected_graph(case):
-            graph.add(triple)
+    for triple in template:
+        graph.add(triple)
+    if condition == "C1":
+        return graph
 
     all_classes = [case.class_uri for case in cases]
     for case_index, case in enumerate(cases):
@@ -507,33 +537,27 @@ def combined_condition_graph(
         # C4 cycles three conflicts: the right property on the wrong class, the
         # wrong property on the right class, and both wrong.
         conflict = case_index % 3
-        for row_type, predicate, terms in (
-            ("quality", HAS_QUALITY, case.qualities),
-            ("activity", PARTICIPANT_IN, case.activities),
-        ):
+        owner = URIRef(case.class_uri)
+        for predicate, terms in ((HAS_QUALITY, case.qualities), (PARTICIPANT_IN, case.activities)):
             for term in terms:
-                internal = internal_iri(term.uri, row_type)
-                selected = condition != "C0"
-                if condition == "C3":
-                    selected = int(stable_token(seed, case.class_uri, internal), 16) % 2 == 0
-                if not selected:
-                    continue
-                internal_ref = URIRef(internal)
-                graph.add((internal_ref, RDF.type, RDFS.Resource))
-                graph.add((internal_ref, RDFS.label, Literal(f"Company {term.label}")))
-                if condition == "C2":
-                    continue
-                restriction = BNode()
-                wrong_target = condition == "C4" and conflict in (0, 2)
-                wrong_property = condition == "C4" and conflict in (1, 2)
-                subject = URIRef(wrong_class if wrong_target else case.class_uri)
-                actual_predicate = (
-                    PARTICIPANT_IN if predicate == HAS_QUALITY else HAS_QUALITY
-                ) if wrong_property else predicate
-                graph.add((subject, RDFS.subClassOf, restriction))
-                graph.add((restriction, RDF.type, OWL.Restriction))
-                graph.add((restriction, OWL.onProperty, URIRef(actual_predicate)))
-                graph.add((restriction, OWL.someValuesFrom, internal_ref))
+                for node in _restriction_nodes(graph, owner, predicate, term.uri):
+                    if condition == "C4":
+                        wrong_target = conflict in (0, 2)
+                        wrong_property = conflict in (1, 2)
+                        if wrong_target:
+                            graph.remove((owner, RDFS.subClassOf, node))
+                            graph.add((URIRef(wrong_class), RDFS.subClassOf, node))
+                        if wrong_property:
+                            graph.remove((node, OWL.onProperty, URIRef(predicate)))
+                            graph.add((node, OWL.onProperty, URIRef(
+                                PARTICIPANT_IN if predicate == HAS_QUALITY else HAS_QUALITY
+                            )))
+                        continue
+                    if condition == "C3" and int(stable_token(seed, case.class_uri, term.uri), 16) % 2 == 0:
+                        continue
+                    # C2, and the unselected half of C3: the restriction is not installed.
+                    graph.remove((owner, RDFS.subClassOf, node))
+                    graph.remove((node, None, None))
     return graph
 
 

@@ -57,10 +57,10 @@ class Ro3CatalogueTests(unittest.TestCase):
     def test_registered_catalogue_has_expected_cell_cardinality(self) -> None:
         catalogue = load_catalogue(CATALOGUE_PATH)
         values = operators(catalogue)
-        self.assertEqual(len(values), 21)
+        self.assertEqual(len(values), 19)
         row_combinations = sum(len(item.rows) for item in values)
-        self.assertEqual(row_combinations, 37)
-        self.assertEqual(row_combinations * 2, 74)
+        self.assertEqual(row_combinations, 33)
+        self.assertEqual(row_combinations * 2, 66)
         self.assertEqual(set(catalogue["conditions"]), set(CONDITIONS))
 
         interaction = catalogue["interaction_model"]
@@ -131,12 +131,35 @@ class Ro3OracleTests(unittest.TestCase):
             source.add((URIRef(term.uri), RDFS.label, URIRef("http://example.test/label")))
         self.oracle = _Oracle(source)
 
-    def test_c0_and_c1_clean_statuses_follow_registered_model(self) -> None:
+    def test_clean_status_follows_which_pca_terms_the_installed_template_licenses(self) -> None:
+        """Layers 3 and 4 read PCA URIs only: the terms exist in every condition and
+        the template's restrictions decide whether the class is licensed for them."""
         document = clean_document(self.case, self.oracle)
-        c0 = OracleContext.from_graphs(self.oracle.graph, combined_condition_graph((self.case,), "C0", 101))
-        c1 = OracleContext.from_graphs(self.oracle.graph, combined_condition_graph((self.case,), "C1", 101))
-        self.assertEqual(evaluate_document(document, c0)["overall_status"], "error")
-        self.assertEqual(evaluate_document(document, c1)["overall_status"], "pass")
+        expected = {"C0": "warning", "C1": "pass", "C2": "warning"}
+        for condition, status in expected.items():
+            context = OracleContext.from_graphs(
+                self.oracle.graph, combined_condition_graph((self.case,), condition, 101)
+            )
+            result = evaluate_document(document, context)
+            self.assertEqual(result["overall_status"], status, condition)
+            if status == "warning":
+                self.assertEqual(
+                    {(item.layer, item.field) for item in result["tuples"]},
+                    {("applicability", "pcaUri")}, condition,
+                )
+            else:
+                self.assertEqual(result["tuples"], set(), condition)
+
+    def test_an_internal_uri_is_never_a_term_existence_or_applicability_finding(self) -> None:
+        document = clean_document(self.case, self.oracle)
+        row = document["sections"][0]["qualities"][0]
+        row["internalUri"] = "https://absent.example.test/ro3/internal"
+        context = OracleContext.from_graphs(self.oracle.graph)
+        reported = {
+            (item.layer, item.field) for item in evaluate_document(document, context)["tuples"]
+        }
+        self.assertNotIn(("term_existence", "internalUri"), reported)
+        self.assertNotIn(("applicability", "internalUri"), reported)
 
     def test_completeness_mutation_has_registered_location(self) -> None:
         catalogue = load_catalogue(CATALOGUE_PATH)

@@ -273,7 +273,7 @@ class ShaclIndependenceTests(unittest.TestCase):
         self.assertEqual(
             {item["id"] for item in controls},
             {"CONTROL-CLEAN", "CONTROL-COMPLETENESS", "CONTROL-IRI-SYNTAX",
-             "CONTROL-TERM-EXISTENCE", "CONTROL-APPLICABILITY"},
+             "CONTROL-TERM-EXISTENCE", "CONTROL-APPLICABILITY", "CONTROL-INTERNAL-SILENT"},
         )
         for control in controls:
             actual, _, _ = validate_document_shacl(
@@ -621,17 +621,62 @@ class ConditionGraphTests(unittest.TestCase):
 
     @staticmethod
     def _restriction_for(graph: Graph, case: TemplateCase):
-        from validation.common.ro3 import internal_iri
-
-        target = URIRef(internal_iri(case.qualities[0].uri, "quality"))
+        """The (class, property) the restriction for the case's first quality now sits under."""
+        target = URIRef(case.qualities[0].uri)
         for subject, _, restriction in graph.triples((None, RDFS.subClassOf, None)):
             if graph.value(restriction, OWL.someValuesFrom) == target:
                 return str(subject), str(graph.value(restriction, OWL.onProperty))
         return None
 
+    @staticmethod
+    def _template(cases) -> Graph:
+        from validation.common.ro1 import expected_graph
+
+        graph = Graph()
+        for case in cases:
+            for triple in expected_graph(case):
+                graph.add(triple)
+        return graph
+
+    def _restrictions(self, graph: Graph) -> int:
+        return sum(1 for _ in graph.subjects(RDF.type, OWL.Restriction))
+
+    def test_c0_installs_nothing_and_c1_installs_the_whole_template(self) -> None:
+        cases = self._cases(6)
+        template = self._template(cases)
+        self.assertEqual(len(combined_condition_graph(cases, "C0", 1, template=template)), 0)
+        self.assertEqual(set(combined_condition_graph(cases, "C1", 1, template=template)), set(template))
+
+    def test_c2_keeps_the_module_but_no_restriction(self) -> None:
+        cases = self._cases(6)
+        template = self._template(cases)
+        template.add((URIRef("http://example.test/module"), RDF.type, OWL.Ontology))
+        graph = combined_condition_graph(cases, "C2", 1, template=template)
+        self.assertGreater(self._restrictions(template), 0)
+        self.assertEqual(self._restrictions(graph), 0)
+        self.assertGreater(len(graph), 0)
+        self.assertEqual(
+            set(graph.subjects(RDF.type, OWL.Ontology)), set(template.subjects(RDF.type, OWL.Ontology)),
+        )
+
+    def test_c3_keeps_a_seeded_part_of_the_restrictions_and_is_reproducible(self) -> None:
+        cases = self._cases(40)
+        template = self._template(cases)
+        first = combined_condition_graph(cases, "C3", 7, template=template)
+        again = combined_condition_graph(cases, "C3", 7, template=template)
+        other = combined_condition_graph(cases, "C3", 8, template=template)
+        kept, total = self._restrictions(first), self._restrictions(template)
+        self.assertTrue(0 < kept < total)
+        self.assertEqual(self._restrictions(again), kept)
+        self.assertNotEqual(
+            {self._restriction_for(first, case) for case in cases},
+            {self._restriction_for(other, case) for case in cases},
+        )
+
     def test_c4_cycles_all_three_conflicts(self) -> None:
         cases = self._cases(6)
-        graph = combined_condition_graph(cases, "C4", 1, include_template=False)
+        graph = combined_condition_graph(cases, "C4", 1, template=self._template(cases))
+        self.assertEqual(self._restrictions(graph), self._restrictions(self._template(cases)))
         seen = set()
         for index, case in enumerate(cases):
             subject, prop = self._restriction_for(graph, case)
@@ -644,7 +689,7 @@ class ConditionGraphTests(unittest.TestCase):
         cases = self._cases(5)
         parents = {cases[0].class_uri: {cases[1].class_uri}}
         graph = combined_condition_graph(
-            cases, "C4", 1, include_template=False, superclasses=lambda uri: parents.get(uri, set()),
+            cases, "C4", 1, template=self._template(cases), superclasses=lambda uri: parents.get(uri, set()),
         )
         subject, _ = self._restriction_for(graph, cases[0])
         self.assertNotEqual(subject, cases[1].class_uri)
@@ -953,17 +998,17 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(per_seed, 1)
         breakdown = {
             "clean documents": 234 * 10,
-            "combinations (tier B)": 1267,
+            "combinations (tier B)": 807,
             "shape tests (tier C)": 13 * 10,
             "positive controls": 23 * 10,
-            "blind spots": 4 * 10,
+            "blind spots": 6 * 10,
             "boundary controls": 4 * 10,
-            "single mistakes": 74 * per_seed * 10,
+            "single mistakes": 66 * per_seed * 10,
             "mixed-address control": 1 * 10,
         }
-        self.assertEqual(sum(breakdown.values()), 4797)
-        self.assertEqual(planned_case_count(catalogue, [234] * 10, per_seed), 4797 * 5)
-        self.assertEqual(4797 * 5, 23985)
+        self.assertEqual(sum(breakdown.values()), 4277)
+        self.assertEqual(planned_case_count(catalogue, [234] * 10, per_seed), 4277 * 5)
+        self.assertEqual(4277 * 5, 21385)
 
     def test_planned_total_grows_with_the_cases_per_cell(self) -> None:
         from validation.ro3_validation_effectiveness import planned_case_count
@@ -971,7 +1016,7 @@ class ProgressTests(unittest.TestCase):
         catalogue = load_catalogue(CATALOGUE_PATH)
         small = planned_case_count(catalogue, [234] * 10, 1)
         large = planned_case_count(catalogue, [234] * 10, 10)
-        self.assertEqual(large - small, 74 * 9 * 10 * 5)
+        self.assertEqual(large - small, 66 * 9 * 10 * 5)
 
     def test_a_malformed_iri_is_not_looked_up_for_mention_only(self) -> None:
         from validation.common.ro3_oracle import OracleContext as Context
@@ -1158,3 +1203,62 @@ class LoginRetryAndDropBudgetTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"ARROWMAPPER_VALIDATION_DROP_TIMEOUT": "1500"}):
             client.drop_graph("urn:arrowmapper:validation:ro3:101:C0")
         self.assertEqual(seen, [900.0, 1500.0])
+
+
+class FillerGeneralisationTests(unittest.TestCase):
+    """A class licensed for a filler is licensed for every generalisation of it."""
+
+    CLASS = "http://example.test/Class"
+    PARENT = "http://example.test/ParentClass"
+    SPECIFIC = "http://example.test/SpecificActivity"
+    GENERAL = "http://example.test/GeneralActivity"
+    UNRELATED = "http://example.test/UnrelatedActivity"
+
+    def _graph(self) -> Graph:
+        from validation.common.ro1 import PARTICIPANT_IN
+
+        graph = Graph()
+        restriction = BNode()
+        # The restriction sits on a named superclass, and its filler has a parent.
+        graph.add((URIRef(self.CLASS), RDFS.subClassOf, URIRef(self.PARENT)))
+        graph.add((URIRef(self.PARENT), RDFS.subClassOf, restriction))
+        graph.add((restriction, RDF.type, OWL.Restriction))
+        graph.add((restriction, OWL.onProperty, URIRef(PARTICIPANT_IN)))
+        graph.add((restriction, OWL.someValuesFrom, URIRef(self.SPECIFIC)))
+        graph.add((URIRef(self.SPECIFIC), RDFS.subClassOf, URIRef(self.GENERAL)))
+        graph.add((URIRef(self.UNRELATED), RDF.type, OWL.Class))
+        return graph
+
+    def test_the_oracle_accepts_the_declared_filler_and_its_generalisations_only(self) -> None:
+        context = OracleContext(self._graph())
+        for filler, expected in (
+            (self.SPECIFIC, True), (self.GENERAL, True), (self.UNRELATED, False),
+        ):
+            with self.subTest(filler=filler):
+                self.assertEqual(context.applicable(self.CLASS, filler, "activity"), expected)
+
+    def test_a_filler_below_the_declared_one_is_not_licensed(self) -> None:
+        graph = self._graph()
+        graph.add((URIRef("http://example.test/Narrower"), RDFS.subClassOf, URIRef(self.SPECIFIC)))
+        self.assertFalse(OracleContext(graph).applicable(self.CLASS, "http://example.test/Narrower", "activity"))
+
+    def test_the_shacl_facts_agree_with_the_oracle(self) -> None:
+        graph = self._graph()
+        oracle = OracleContext(graph)
+        facts = GraphFacts(graph)
+        for filler in (self.SPECIFIC, self.GENERAL, self.UNRELATED):
+            with self.subTest(filler=filler):
+                self.assertEqual(
+                    facts.applicable(self.CLASS, filler, "activity"),
+                    oracle.applicable(self.CLASS, filler, "activity"),
+                )
+
+
+class MetamorphicInstallTests(unittest.TestCase):
+    def test_the_condition_graph_is_installed_in_bounded_batches(self) -> None:
+        """One request carrying a whole condition graph outlasted the backend's budget."""
+        text = (PACKAGE_ROOT / "ro3_metamorphic_relations.py").read_text(encoding="utf-8")
+        self.assertIn("load_condition_graph(", text)
+        self.assertNotIn(".load_file(", text)
+        self.assertIn("ARROWMAPPER_RO3_CONDITION_BATCH_SIZE", text)
+
