@@ -16,7 +16,7 @@ overlap,C0,,applicability,applicability,4277,,,,,,2
 ablation,C1,completeness,,,4277,898,0,216,0,0,
 ablation,C1,iri_syntax,,,4277,1077,0,517,0,517,
 ablation,C1,term_existence,,,4277,386,394,220,0,220,
-ablation,C1,applicability,,,4277,1151,0,122,0,0,
+ablation,C1,applicability,,,4277,1148,0,120,0,0,
 overlap,C1,,completeness,completeness,4277,,,,,,6
 overlap,C1,,completeness,iri_syntax,4277,,,,,,0
 overlap,C1,,completeness,term_existence,4277,,,,,,0
@@ -44,7 +44,7 @@ overlap,C2,,applicability,applicability,4277,,,,,,2
 ablation,C3,completeness,,,4277,898,0,12,0,0,
 ablation,C3,iri_syntax,,,4277,1077,0,517,0,517,
 ablation,C3,term_existence,,,4277,386,394,220,0,220,
-ablation,C3,applicability,,,4277,4558,0,2427,0,0,
+ablation,C3,applicability,,,4277,4551,0,2427,0,0,
 overlap,C3,,completeness,completeness,4277,,,,,,6
 overlap,C3,,completeness,iri_syntax,4277,,,,,,0
 overlap,C3,,completeness,term_existence,4277,,,,,,0
@@ -58,7 +58,7 @@ overlap,C3,,applicability,applicability,4277,,,,,,5
 ablation,C4,completeness,,,4277,898,0,0,0,0,
 ablation,C4,iri_syntax,,,4277,1077,0,517,0,517,
 ablation,C4,term_existence,,,4277,386,394,220,0,220,
-ablation,C4,applicability,,,4277,8192,0,2712,0,0,
+ablation,C4,applicability,,,4277,8209,0,2712,0,0,
 overlap,C4,,completeness,completeness,4277,,,,,,6
 overlap,C4,,completeness,iri_syntax,4277,,,,,,0
 overlap,C4,,completeness,term_existence,4277,,,,,,0

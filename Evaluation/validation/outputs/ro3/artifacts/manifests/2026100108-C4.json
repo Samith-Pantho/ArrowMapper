@@ -14164,6 +14164,13 @@
         {
           "field": "pcaUri",
           "layer": "applicability",
+          "row_id": "section-s08-c151-150-a01",
+          "section_id": "section-s08-c151-150",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
           "row_id": "section-s08-c151-150-a02",
           "section_id": "section-s08-c151-150",
           "severity": "warning"
@@ -37907,6 +37914,13 @@
         {
           "field": "pcaUri",
           "layer": "applicability",
+          "row_id": "section-s08-c151-107-a01-ctx7",
+          "section_id": "section-s08-c151-107-ctx7",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
           "row_id": "section-s08-c151-107-a02-ctx7",
           "section_id": "section-s08-c151-107-ctx7",
           "severity": "warning"
@@ -38726,6 +38740,13 @@
           "layer": "applicability",
           "row_id": "section-s08-c150-106-q01-ctx6",
           "section_id": "section-s08-c150-106-ctx6",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s08-c151-107-a01-ctx7",
+          "section_id": "section-s08-c151-107-ctx7",
           "severity": "warning"
         },
         {

@@ -15779,6 +15779,13 @@
         {
           "field": "pcaUri",
           "layer": "applicability",
+          "row_id": "section-s08-c193-192-a01",
+          "section_id": "section-s08-c193-192",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
           "row_id": "section-s08-c193-192-q01",
           "section_id": "section-s08-c193-192",
           "severity": "warning"
@@ -24400,6 +24407,13 @@
         {
           "field": "pcaUri",
           "layer": "applicability",
+          "row_id": "section-s08-c193-000-a01",
+          "section_id": "section-s08-c193-000",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
           "row_id": "section-s08-c193-000-q01",
           "section_id": "section-s08-c193-000",
           "severity": "warning"
@@ -24956,6 +24970,13 @@
         {
           "field": "pcaUri",
           "layer": "applicability",
+          "row_id": "section-s08-c193-000-a01",
+          "section_id": "section-s08-c193-000",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
           "row_id": "section-s08-c193-000-q01",
           "section_id": "section-s08-c193-000",
           "severity": "warning"
@@ -25167,6 +25188,13 @@
       "document_shape": 1,
       "expected_status": "warning",
       "expected_tuples": [
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s08-c193-000-a01",
+          "section_id": "section-s08-c193-000",
+          "severity": "warning"
+        },
         {
           "field": "pcaUri",
           "layer": "applicability",
@@ -25723,6 +25751,13 @@
       "document_shape": 10,
       "expected_status": "warning",
       "expected_tuples": [
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s08-c193-000-a01",
+          "section_id": "section-s08-c193-000",
+          "severity": "warning"
+        },
         {
           "field": "pcaUri",
           "layer": "applicability",

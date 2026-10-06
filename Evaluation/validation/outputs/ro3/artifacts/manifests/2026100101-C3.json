@@ -4540,6 +4540,13 @@
           "row_id": "section-s01-c056-055-a02",
           "section_id": "section-s01-c056-055",
           "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s01-c056-055-q02",
+          "section_id": "section-s01-c056-055",
+          "severity": "warning"
         }
       ],
       "operator": "CLEAN",
@@ -4853,6 +4860,13 @@
       "document_shape": 1,
       "expected_status": "warning",
       "expected_tuples": [
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s01-c060-059-a01",
+          "section_id": "section-s01-c060-059",
+          "severity": "warning"
+        },
         {
           "field": "pcaUri",
           "layer": "applicability",
@@ -11616,6 +11630,13 @@
       "document_shape": 1,
       "expected_status": "warning",
       "expected_tuples": [
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s01-c144-143-a01",
+          "section_id": "section-s01-c144-143",
+          "severity": "warning"
+        },
         {
           "field": "pcaUri",
           "layer": "applicability",
@@ -32642,6 +32663,13 @@
         {
           "field": "pcaUri",
           "layer": "applicability",
+          "row_id": "section-s01-c144-107-a01-ctx7",
+          "section_id": "section-s01-c144-107-ctx7",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
           "row_id": "section-s01-c144-107-a02-ctx7",
           "section_id": "section-s01-c144-107-ctx7",
           "severity": "warning"
@@ -33377,6 +33405,13 @@
           "layer": "applicability",
           "row_id": "section-s01-c143-106-q01-ctx6",
           "section_id": "section-s01-c143-106-ctx6",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s01-c144-107-a01-ctx7",
+          "section_id": "section-s01-c144-107-ctx7",
           "severity": "warning"
         },
         {
@@ -38787,6 +38822,13 @@
         {
           "field": "pcaUri",
           "layer": "applicability",
+          "row_id": "section-s01-c056-105-q02-ctx5",
+          "section_id": "section-s01-c056-105-ctx5",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
           "row_id": "section-s01-c058-107-a01-ctx7",
           "section_id": "section-s01-c058-107-ctx7",
           "severity": "warning"
@@ -38803,6 +38845,13 @@
           "layer": "applicability",
           "row_id": "section-s01-c059-108-a01-ctx8",
           "section_id": "section-s01-c059-108-ctx8",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s01-c060-109-a01-ctx9",
+          "section_id": "section-s01-c060-109-ctx9",
           "severity": "warning"
         },
         {
@@ -41797,7 +41846,7 @@
                 "internalName": "Company Transmitting Digital Signal",
                 "internalUri": "https://company.example.test/ontology/activity/9a2f2896aa3678bc6537",
                 "pcaName": "Transmitting Digital Signal",
-                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000002",
+                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000001",
                 "returnType": "xsd:boolean",
                 "status": ""
               },
@@ -41899,7 +41948,7 @@
                 "internalName": "Company Transmitting Digital Signal",
                 "internalUri": "https://company.example.test/ontology/activity/9a2f2896aa3678bc6537",
                 "pcaName": "Transmitting Digital Signal",
-                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000002",
+                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000001",
                 "returnType": "xsd:boolean",
                 "status": ""
               },
@@ -68924,6 +68973,13 @@
           "severity": "warning"
         },
         {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s01-c056-20245-q02",
+          "section_id": "section-s01-c056-20245",
+          "severity": "warning"
+        },
+        {
           "field": "internalUri",
           "layer": "completeness",
           "row_id": "section-s01-c056-20245-a01",
@@ -93545,6 +93601,13 @@
           "severity": "warning"
         },
         {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s01-c056-20479-q02",
+          "section_id": "section-s01-c056-20479",
+          "severity": "warning"
+        },
+        {
           "field": "dataType",
           "layer": "completeness",
           "row_id": "section-s01-c056-20479-q01",
@@ -118120,6 +118183,13 @@
           "field": "pcaUri",
           "layer": "applicability",
           "row_id": "section-s01-c056-20713-q01",
+          "section_id": "section-s01-c056-20713",
+          "severity": "warning"
+        },
+        {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s01-c056-20713-q02",
           "section_id": "section-s01-c056-20713",
           "severity": "warning"
         },

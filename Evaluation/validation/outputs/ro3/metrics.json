@@ -2,11 +2,10 @@
   "limitations": [
     "Synthetic mutation rates are not field error rates.",
     "Semantic equivalence, unit compatibility, and plausible data types remain outside the four-layer claim.",
-    "Final claim and objective verdicts assigned by ro3_verdict.py."
+    "Provisional: core result before the supplemental studies is not_supported. ro3_verdict.py assigns the final claim and objective verdicts after the last study has run."
   ],
   "metrics": {
-    "ablation_complete": true,
-    "all_detection_cells_met": true,
+    "all_detection_cells_met": false,
     "authentication": {
       "administrator": {
         "logins": 1,
@@ -46,13 +45,11 @@
     },
     "blind_spot_cases": 300,
     "blind_spot_silence_rate": 1.0,
-    "blind_spots_reported": true,
     "boundary_cases": 200,
     "cell_size_complete": true,
-    "cells_meeting_detection_and_size_criteria": 330,
+    "cells_meeting_detection_and_size_criteria": 326,
     "claim_verdicts": {
-      "C-RO3-LAYERS": "supported",
-      "C-RQ-SEVERITY": "supported",
+      "C-RQ-SEVERITY": "not_supported",
       "C-RQ-VALIDATE": "not_supported"
     },
     "class_shard_sizes": [
@@ -145,8 +142,8 @@
         "expected_statuses": {
           "error": 0,
           "incomplete": 0,
-          "pass": 284,
-          "warning": 2056
+          "pass": 271,
+          "warning": 2069
         },
         "false_positive_documents": 0,
         "false_positive_rate": 0.0,
@@ -171,11 +168,11 @@
           "pass": 0,
           "warning": 2340
         },
-        "false_positive_documents": 26,
-        "false_positive_rate": 0.011111111111111112,
+        "false_positive_documents": 0,
+        "false_positive_rate": 0.0,
         "wilson_95": [
-          0.0075937756985067365,
-          0.016230983698313047
+          0.0,
+          0.0016389584740202343
         ]
       }
     },
@@ -184,11 +181,10 @@
     "closure_divergent_iris": [],
     "condition_batch_loads": 180,
     "condition_batch_size": 500,
-    "core_verdict": "supported",
+    "core_verdict": "not_supported",
     "coupling_misses": [],
-    "detected_expected_violation_count": 3218,
+    "detected_expected_violation_count": 3216,
     "detection_cells": 330,
-    "determinism_differences": 0,
     "executed_cases_per_cell": 10,
     "expected_violation_count": 3218,
     "field_by_layer": [
@@ -276,7 +272,7 @@
       "applicability_status": "unavailable",
       "complete": true,
       "container": "arrow_mapper_validation_test_graphdb_ro3",
-      "elapsed_ms": 3331.529,
+      "elapsed_ms": 3294.301,
       "error": "",
       "four_layers_present": true,
       "http_status": 200,
@@ -287,16 +283,70 @@
     },
     "http_5xx": 0,
     "invalid_uri_warnings_suppressed": 384,
-    "iri_differential_verdict": "supported",
-    "localisation_deviations": [],
+    "localisation_deviations": [
+      {
+        "case_id": "fault-2026100101-C3-APP-PCA-activity-s1-00",
+        "expected": {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s01-c162-000-a01",
+          "section_id": "section-s01-c162-000",
+          "severity": "warning"
+        },
+        "failed_at": "row",
+        "reported": [
+          {
+            "field": "pcaUri",
+            "layer": "applicability",
+            "row_id": "section-s01-c162-000-q03",
+            "section_id": "section-s01-c162-000",
+            "severity": "warning"
+          }
+        ]
+      },
+      {
+        "case_id": "fault-2026100101-C3-APP-PCA-activity-s10-00",
+        "expected": {
+          "field": "pcaUri",
+          "layer": "applicability",
+          "row_id": "section-s01-c162-000-a01",
+          "section_id": "section-s01-c162-000",
+          "severity": "warning"
+        },
+        "failed_at": "row",
+        "reported": [
+          {
+            "field": "pcaUri",
+            "layer": "applicability",
+            "row_id": "section-s01-c162-000-q03",
+            "section_id": "section-s01-c162-000",
+            "severity": "warning"
+          },
+          {
+            "field": "pcaUri",
+            "layer": "applicability",
+            "row_id": "section-s01-c163-101-q01-ctx1",
+            "section_id": "section-s01-c163-101-ctx1",
+            "severity": "warning"
+          },
+          {
+            "field": "pcaUri",
+            "layer": "applicability",
+            "row_id": "section-s01-c164-102-q01-ctx2",
+            "section_id": "section-s01-c164-102-ctx2",
+            "severity": "warning"
+          }
+        ]
+      }
+    ],
     "localisation_stage_counts": {
-      "field": 3218,
-      "layer": 3218,
-      "row": 3218,
-      "section": 3218,
-      "severity": 3218
+      "field": 3214,
+      "layer": 3216,
+      "row": 3214,
+      "section": 3216,
+      "severity": 3214
     },
-    "macro_detection_rate": 1.0,
+    "macro_detection_rate": 0.9967105263157895,
     "mention_only_iri_count": 0,
     "mention_only_iris": [],
     "merged_detection_groups": [
@@ -428,9 +478,7 @@
         ]
       }
     ],
-    "merged_detection_rate": 1.0,
-    "metamorphic_complete": true,
-    "metamorphic_relation_violations": 0,
+    "merged_detection_rate": 0.996875,
     "mixed_iri_availability_cases": 50,
     "mixed_iri_availability_failures": 0,
     "neutral_by_condition": {
@@ -494,7 +542,7 @@
       }
     },
     "neutral_cases": 1747,
-    "overall_status_accuracy": 1.0,
+    "overall_status_accuracy": 0.9992380371837855,
     "overall_status_confusion_matrix": {
       "error": {
         "error": 6435,
@@ -513,16 +561,16 @@
       "pass": {
         "error": 0,
         "incomplete": 0,
-        "pass": 2624,
+        "pass": 2611,
         "unavailable": 0,
         "warning": 0
       },
       "warning": {
         "error": 0,
         "incomplete": 0,
-        "pass": 0,
+        "pass": 15,
         "unavailable": 0,
-        "warning": 10626
+        "warning": 10624
       }
     },
     "parallel_requests_completed": 21385,
@@ -542,7 +590,7 @@
         "rate": 1.0
       },
       "APP-PCA": {
-        "detected": 64,
+        "detected": 60,
         "detection_set": [
           [
             "applicability",
@@ -552,7 +600,7 @@
         "eligible": 64,
         "neutral": 136,
         "neutral_share": 0.68,
-        "rate": 1.0
+        "rate": 0.9375
       },
       "CMP-DTYPE": {
         "detected": 100,
@@ -818,22 +866,12 @@
     },
     "positive_control_cases": 1150,
     "positive_control_failures": 0,
-    "primary_disagreement_triage": {
-      "production_defect": 48,
-      "unregistered_policy_question": 23
-    },
-    "primary_disagreements": 71,
-    "primary_disagreements_triaged": 71,
-    "provisional_claim_verdicts": {
-      "C-RQ-SEVERITY": "supported",
-      "C-RQ-VALIDATE": "supported"
-    },
     "registered_cases_per_cell": 10,
     "registered_iri_count": 420,
     "reported_violations_by_layer": {
       "applicability": {
         "error": 0,
-        "warning": 94112
+        "warning": 94107
       },
       "completeness": {
         "error": 0,
@@ -849,7 +887,7 @@
       }
     },
     "request_failures": 0,
-    "row_localisation_accuracy": 1.0,
+    "row_localisation_accuracy": 0.9993781094527363,
     "save_decision_outcomes": {
       "C0": {
         "clean": {
@@ -935,13 +973,8 @@
     "section_localisation_accuracy": 1.0,
     "server_errors_and_timeouts": 0,
     "severity_accuracy": 1.0,
-    "shacl_cases": 15012,
-    "shacl_engine_or_control_failures": 0,
-    "shacl_open_policy_questions": 23,
-    "shacl_production_defects": 48,
-    "shacl_unclassified_disagreements": 0,
     "shortened_run": false,
-    "supplemental_complete": true,
+    "supplemental_complete": false,
     "tier_b_complete": true,
     "tier_b_constraint_exclusions": 32,
     "tier_b_exclusions_by_constraint": {
@@ -995,9 +1028,9 @@
       "C1": {
         "applicability": {
           "expected": 1583,
-          "matched": 1545,
+          "matched": 1542,
           "precision": 1.0,
-          "reported": 1545,
+          "reported": 1542,
           "unexpected": 0
         },
         "completeness": {
@@ -1054,10 +1087,10 @@
       },
       "C3": {
         "applicability": {
-          "expected": 13583,
-          "matched": 13543,
+          "expected": 13720,
+          "matched": 13541,
           "precision": 1.0,
-          "reported": 13543,
+          "reported": 13541,
           "unexpected": 0
         },
         "completeness": {
@@ -1084,11 +1117,11 @@
       },
       "C4": {
         "applicability": {
-          "expected": 26219,
-          "matched": 26181,
-          "precision": 0.9972954441566357,
+          "expected": 26352,
+          "matched": 26252,
+          "precision": 1.0,
           "reported": 26252,
-          "unexpected": 71
+          "unexpected": 0
         },
         "completeness": {
           "expected": 898,
@@ -1121,7 +1154,7 @@
     "condition_count": 5
   },
   "provenance": {
-    "created_at_utc": "2026-10-06T10:39:39.296206+00:00",
+    "created_at_utc": "2026-10-06T12:32:38.766016+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.22631-SP0",
       "python": "3.11.15"
@@ -1141,5 +1174,5 @@
   },
   "schema_version": 1,
   "study_id": "E-RO3",
-  "verdict": "not_supported"
+  "verdict": "pending"
 }

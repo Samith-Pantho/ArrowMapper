@@ -34858,7 +34858,7 @@
                 "internalName": "Company Transmitting Digital Signal",
                 "internalUri": "https://company.example.test/ontology/activity/9a2f2896aa3678bc6537",
                 "pcaName": "Transmitting Digital Signal",
-                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000002",
+                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000001",
                 "returnType": "xsd:boolean",
                 "status": ""
               },
@@ -34953,7 +34953,7 @@
                 "internalName": "Company Transmitting Digital Signal",
                 "internalUri": "https://company.example.test/ontology/activity/9a2f2896aa3678bc6537",
                 "pcaName": "Transmitting Digital Signal",
-                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000002",
+                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000001",
                 "returnType": "xsd:boolean",
                 "status": ""
               },
@@ -79901,7 +79901,7 @@
                 "internalName": "Company Absorbing",
                 "internalUri": "https://company.example.test/ontology/activity/98f26388ae0f80c6931d",
                 "pcaName": "Absorbing",
-                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004145",
+                "pcaUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004143",
                 "returnType": "xsd:boolean",
                 "status": ""
               }
