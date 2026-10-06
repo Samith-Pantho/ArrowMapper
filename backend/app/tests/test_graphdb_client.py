@@ -1,6 +1,7 @@
 import pytest
 import httpx
 from unittest.mock import patch, AsyncMock, MagicMock
+from urllib.parse import quote
 
 from app.infrastructure.graphdb import graphdb_client
 from app.infrastructure.settings import settings
@@ -221,6 +222,70 @@ class TestVerifyUriExists:
         with patch.object(graphdb_client, "query_sparql", new=AsyncMock(side_effect=Exception("boom"))):
             with pytest.raises(Exception, match="boom"):
                 await graphdb_client.verify_uri_exists(["http://a.example.org/1"])
+
+
+class TestQueryChunking:
+    """GraphDB refuses a request line over about 8 KB, so long VALUES lists are split."""
+
+    def test_chunks_stay_inside_the_budget_and_keep_every_item_in_order(self):
+        items = [f"http://rds.posccaesar.org/ontology/plm/rdl/PCA_{n:09d}" for n in range(400)]
+        chunks = graphdb_client._chunk_by_encoded_length(items, lambda v: f"<{v}>", limit=2000)
+
+        assert len(chunks) > 1
+        assert [item for chunk in chunks for item in chunk] == items
+        for chunk in chunks:
+            encoded = len(quote(" ".join(f"<{v}>" for v in chunk), safe=""))
+            assert encoded <= 2000
+
+    def test_an_oversized_item_gets_a_chunk_of_its_own(self):
+        items = ["http://a/1", "http://x/" + "z" * 500, "http://a/2"]
+        chunks = graphdb_client._chunk_by_encoded_length(items, lambda v: f"<{v}>", limit=100)
+
+        assert [item for chunk in chunks for item in chunk] == items
+        assert ["http://x/" + "z" * 500] in chunks
+
+    def test_empty_input_gives_no_chunks(self):
+        assert graphdb_client._chunk_by_encoded_length([], lambda v: v) == []
+
+    @pytest.mark.asyncio
+    async def test_verify_uri_exists_splits_a_long_list_and_merges_the_answers(self):
+        uris = [f"http://rds.posccaesar.org/ontology/plm/rdl/PCA_{n:09d}" for n in range(300)]
+        found = set(uris[::2])
+
+        async def answer(query, repository=None):
+            assert len(quote(query, safe="")) < 8000
+            return {"results": {"bindings": [
+                {"uri": {"value": u}} for u in uris if f"<{u}>" in query and u in found
+            ]}}
+
+        mock_query = AsyncMock(side_effect=answer)
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            result = await graphdb_client.verify_uri_exists(uris)
+
+        assert mock_query.await_count > 1
+        assert result == {u: (u in found) for u in uris}
+
+    @pytest.mark.asyncio
+    async def test_applicability_splits_long_pair_lists_per_kind(self):
+        class_uri = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
+        pairs = [(class_uri, f"http://rds.posccaesar.org/ontology/plm/rdl/PCA_{n:09d}") for n in range(300)]
+        valid = set(pairs[::3])
+
+        async def answer(query, repository=None):
+            assert len(quote(query, safe="")) < 8000
+            key = "quality" if "hasQuality" in query else "activity"
+            return {"results": {"bindings": [
+                {"class": {"value": c}, key: {"value": f}}
+                for c, f in pairs if f"(<{c}> <{f}>)" in query and (c, f) in valid
+            ]}}
+
+        mock_query = AsyncMock(side_effect=answer)
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            result = await graphdb_client.check_class_property_applicability(pairs, pairs)
+
+        assert mock_query.await_count > 2
+        assert result["valid_qualities"] == valid
+        assert result["valid_activities"] == valid
 
 
 class TestContentTypeForFilename:

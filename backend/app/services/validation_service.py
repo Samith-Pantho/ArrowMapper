@@ -518,13 +518,13 @@ class ValidationService:
     @staticmethod
     async def verify_uris(sections) -> tuple[List[Dict], bool]:
         """
-        Verify that every URI in the document exists in the knowledge graph
+        Verify that every PCA URI in the document exists in the knowledge graph
         via SPARQL: the section class URI, ``pcaUri`` and ``uom`` on
-        qualities, ``pcaUri`` on activities, and ``internalUri`` on both.
+        qualities, and ``pcaUri`` on activities.
 
-        Internal URIs resolve only when the company's own ontology has been
-        loaded into a GraphDB named graph; until then every internal URI is
-        reported as missing.
+        Company-owned ``internalUri`` values are not looked up here: they name
+        the company's own terms, which the PCA RDL repository does not hold, and
+        their syntax is already checked by Layers 1 and 2.
 
         Only URIs that passed the Layer 2 IRI Syntax check are sent —
         malformed ones are already flagged there and would break the SPARQL
@@ -548,15 +548,14 @@ class ValidationService:
                     "field": "pcaUri",
                 })
             for q in section.qualities:
-                for field, uri in (("pcaUri", q.pcaUri), ("uom", q.uom),
-                                   ("internalUri", q.internalUri)):
+                for field, uri in (("pcaUri", q.pcaUri), ("uom", q.uom)):
                     _collect(uri, {
                         "section_id": section.id, "row_id": q.id,
                         "row_type": "quality", "name": q.pcaName,
                         "field": field,
                     })
             for a in section.activities:
-                for field, uri in (("pcaUri", a.pcaUri), ("internalUri", a.internalUri)):
+                for field, uri in (("pcaUri", a.pcaUri),):
                     _collect(uri, {
                         "section_id": section.id, "row_id": a.id,
                         "row_type": "activity", "name": a.pcaName,
@@ -599,10 +598,9 @@ class ValidationService:
         """
         For each (class, property) pair, verify that the property is defined
         as applicable to the class via an ``owl:someValuesFrom`` restriction
-        in GraphDB. Both the PCA property (``pcaUri``) and the company
-        property (``internalUri``) of every quality/activity row are checked;
-        the latter resolves only once the company ontology declares its own
-        restrictions on the PCA class.
+        in GraphDB. Only the PCA property (``pcaUri``) of every
+        quality/activity row is checked; the company's own ``internalUri`` is
+        not, because the PCA RDL repository holds no restrictions for it.
 
         Only well-formed IRIs are sent — a single malformed URI (already
         flagged by the Layer 2 IRI Syntax check) would otherwise break the
@@ -628,7 +626,7 @@ class ValidationService:
             class_name = section.pcaClass.get("pcaName", class_uri)
 
             for q in section.qualities:
-                for field, uri in (("pcaUri", q.pcaUri), ("internalUri", q.internalUri)):
+                for field, uri in (("pcaUri", q.pcaUri),):
                     _collect(quality_pair_to_info, class_uri, uri, {
                         "section_id": section.id, "row_id": q.id,
                         "row_type": "quality", "name": q.pcaName,
@@ -636,7 +634,7 @@ class ValidationService:
                     })
 
             for a in section.activities:
-                for field, uri in (("pcaUri", a.pcaUri), ("internalUri", a.internalUri)):
+                for field, uri in (("pcaUri", a.pcaUri),):
                     _collect(activity_pair_to_info, class_uri, uri, {
                         "section_id": section.id, "row_id": a.id,
                         "row_type": "activity", "name": a.pcaName,
@@ -660,11 +658,7 @@ class ValidationService:
                         if (class_uri, uri) in valid:
                             continue
                         for info in infos:
-                            subject = (
-                                f"Internal URI {uri} of '{info['name']}'"
-                                if info["field"] == "internalUri"
-                                else f"'{info['name']}'"
-                            )
+                            subject = f"'{info['name']}'"
                             violations.append({
                                 "section_id": info["section_id"],
                                 "row_id": info["row_id"],

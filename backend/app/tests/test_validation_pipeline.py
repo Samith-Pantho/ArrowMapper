@@ -202,50 +202,39 @@ class TestVerifyUris:
 
         assert violations == []
         assert available is True
-        # class, pcaUri x2 and internalUri x2 are all sent in one batch
-        assert set(mock_verify.call_args.args[0]) == {
-            PUMP_URI, PRESSURE_URI, PUMPING_URI, INTERNAL_PRESSURE_URI, INTERNAL_PUMPING_URI,
-        }
+        # class and pcaUri x2 are sent in one batch; the company's internalUri values are not
+        assert set(mock_verify.call_args.args[0]) == {PUMP_URI, PRESSURE_URI, PUMPING_URI}
 
     @pytest.mark.asyncio
-    async def test_unknown_internal_uri_quality_error(self):
-        """internalUri is checked with the same severity as the PCA-side URIs."""
-        sections = [_section(qualities=[_quality()])]
-        with patch.object(OntologyService, "verify_uris", new=AsyncMock(return_value={
-            PUMP_URI: True, PRESSURE_URI: True, INTERNAL_PRESSURE_URI: False,
-        })):
-            violations, available = await ValidationService.verify_uris(sections)
-
-        assert available is True
-        assert len(violations) == 1
-        assert violations[0]["field"] == "internalUri"
-        assert violations[0]["row_type"] == "quality"
-        assert violations[0]["severity"] == "error"
-        assert violations[0]["uri"] == INTERNAL_PRESSURE_URI
-
-    @pytest.mark.asyncio
-    async def test_unknown_internal_uri_activity_error(self):
-        sections = [_section(activities=[_activity()])]
-        with patch.object(OntologyService, "verify_uris", new=AsyncMock(return_value={
-            PUMP_URI: True, PUMPING_URI: True, INTERNAL_PUMPING_URI: False,
-        })):
-            violations, available = await ValidationService.verify_uris(sections)
-
-        assert len(violations) == 1
-        assert violations[0]["field"] == "internalUri"
-        assert violations[0]["row_type"] == "activity"
-        assert violations[0]["severity"] == "error"
-
-    @pytest.mark.asyncio
-    async def test_empty_internal_uri_not_sent(self):
-        """An unmapped row (empty internalUri) is Layer 1's concern, not Layer 3's."""
-        sections = [_section(qualities=[_quality(internalUri="")])]
-        mock_verify = AsyncMock(return_value={PUMP_URI: True, PRESSURE_URI: True})
+    async def test_internal_uris_are_never_looked_up(self):
+        """The company's own terms are not in the PCA RDL repository, so Layer 3
+        neither sends internalUri to SPARQL nor reports it, however it is spelled."""
+        sections = [_section(
+            qualities=[_quality(), _quality(id="q2", internalUri="")],
+            activities=[_activity()],
+        )]
+        mock_verify = AsyncMock(return_value={PUMP_URI: True, PRESSURE_URI: True, PUMPING_URI: True})
         with patch.object(OntologyService, "verify_uris", new=mock_verify):
+            violations, available = await ValidationService.verify_uris(sections)
+
+        sent = set(mock_verify.call_args.args[0])
+        assert INTERNAL_PRESSURE_URI not in sent
+        assert INTERNAL_PUMPING_URI not in sent
+        assert "" not in sent
+        assert violations == []
+        assert available is True
+
+    @pytest.mark.asyncio
+    async def test_unknown_pca_uri_reports_pca_field_only(self):
+        sections = [_section(qualities=[_quality()], activities=[_activity()])]
+        with patch.object(OntologyService, "verify_uris", new=AsyncMock(return_value={
+            PUMP_URI: True, PRESSURE_URI: False, PUMPING_URI: False,
+        })):
             violations, _ = await ValidationService.verify_uris(sections)
 
-        assert "" not in mock_verify.call_args.args[0]
-        assert violations == []
+        assert {(v["field"], v["row_type"], v["severity"]) for v in violations} == {
+            ("pcaUri", "quality", "error"), ("pcaUri", "activity", "error"),
+        }
 
     @pytest.mark.asyncio
     async def test_class_uri_from_editor_shape_is_checked(self):
@@ -294,9 +283,9 @@ class TestVerifyUris:
     @pytest.mark.asyncio
     async def test_malformed_uri_skipped(self):
         """A malformed URI is Layer 2 (IRI Syntax)'s job — Layer 3 must not send
-        it to SPARQL, whether it is a pcaUri or an internalUri."""
+        it to SPARQL."""
         sections = [_section(
-            qualities=[_quality(pcaUri="not a uri", internalUri="also not a uri")],
+            qualities=[_quality(pcaUri="not a uri", uom="also not a uri")],
             activities=[],
         )]
         mock_verify = AsyncMock(return_value={PUMP_URI: True})
@@ -324,7 +313,7 @@ class TestValidateDomainRange:
     async def test_applicable_quality_no_violation(self):
         sections = [_section(qualities=[_quality()])]
         applicability = {
-            "valid_qualities": {(PUMP_URI, PRESSURE_URI), (PUMP_URI, INTERNAL_PRESSURE_URI)},
+            "valid_qualities": {(PUMP_URI, PRESSURE_URI)},
             "valid_activities": set(),
         }
         mock_check = AsyncMock(return_value=applicability)
@@ -333,10 +322,8 @@ class TestValidateDomainRange:
 
         assert violations == []
         assert available is True
-        # both the PCA property and the company property are paired with the class
-        assert set(mock_check.call_args.args[0]) == {
-            (PUMP_URI, PRESSURE_URI), (PUMP_URI, INTERNAL_PRESSURE_URI),
-        }
+        # only the PCA property is paired with the class
+        assert set(mock_check.call_args.args[0]) == {(PUMP_URI, PRESSURE_URI)}
 
     @pytest.mark.asyncio
     async def test_inapplicable_quality_violation(self):
@@ -352,19 +339,22 @@ class TestValidateDomainRange:
         assert violations[0]["field"] == "pcaUri"
 
     @pytest.mark.asyncio
-    async def test_inapplicable_internal_uri_quality_warning(self):
-        """The PCA property is applicable but the company property has no
-        restriction on the class -> one warning on the internalUri field."""
-        sections = [_section(qualities=[_quality()])]
-        applicability = {"valid_qualities": {(PUMP_URI, PRESSURE_URI)}, "valid_activities": set()}
-        with patch.object(OntologyService, "check_class_property_applicability", new=AsyncMock(return_value=applicability)):
-            violations, available = await ValidationService.validate_domain_range(sections)
+    async def test_internal_uri_is_never_paired_or_reported(self):
+        """The company property has no restriction in the PCA RDL repository, so
+        its absence is not a violation and it is not sent to SPARQL."""
+        sections = [_section(qualities=[_quality()], activities=[_activity()])]
+        applicability = {
+            "valid_qualities": {(PUMP_URI, PRESSURE_URI)},
+            "valid_activities": {(PUMP_URI, PUMPING_URI)},
+        }
+        mock_check = AsyncMock(return_value=applicability)
+        with patch.object(OntologyService, "check_class_property_applicability", new=mock_check):
+            violations, _ = await ValidationService.validate_domain_range(sections)
 
-        assert len(violations) == 1
-        assert violations[0]["severity"] == "warning"
-        assert violations[0]["field"] == "internalUri"
-        assert violations[0]["uri"] == INTERNAL_PRESSURE_URI
-        assert INTERNAL_PRESSURE_URI in violations[0]["message"]
+        assert violations == []
+        quality_pairs, activity_pairs = mock_check.call_args.args
+        assert quality_pairs == [(PUMP_URI, PRESSURE_URI)]
+        assert activity_pairs == [(PUMP_URI, PUMPING_URI)]
 
     @pytest.mark.asyncio
     async def test_applicable_activity_no_violation(self):
@@ -388,19 +378,19 @@ class TestValidateDomainRange:
 
         assert available is True
         assert {(v["field"], v["severity"], v["row_type"]) for v in violations} == {
-            ("pcaUri", "warning", "activity"), ("internalUri", "warning", "activity"),
+            ("pcaUri", "warning", "activity"),
         }
 
     @pytest.mark.asyncio
-    async def test_malformed_internal_uri_not_paired(self):
-        sections = [_section(qualities=[_quality(internalUri="not a uri")])]
-        applicability = {"valid_qualities": {(PUMP_URI, PRESSURE_URI)}, "valid_activities": set()}
-        mock_check = AsyncMock(return_value=applicability)
+    async def test_malformed_pca_uri_not_paired(self):
+        sections = [_section(qualities=[_quality(pcaUri="not a uri")])]
+        mock_check = AsyncMock(return_value={"valid_qualities": set(), "valid_activities": set()})
         with patch.object(OntologyService, "check_class_property_applicability", new=mock_check):
-            violations, _ = await ValidationService.validate_domain_range(sections)
+            violations, available = await ValidationService.validate_domain_range(sections)
 
-        assert mock_check.call_args.args[0] == [(PUMP_URI, PRESSURE_URI)]
+        mock_check.assert_not_called()
         assert violations == []
+        assert available is True
 
     @pytest.mark.asyncio
     async def test_editor_class_shape_is_checked(self):

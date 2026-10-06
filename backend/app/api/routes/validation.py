@@ -26,12 +26,11 @@ async def validate_all(
     4-layer validation pipeline:
       1. Completeness   — required fields on mapped rows
       2. IRI Syntax     — RFC 3987 conformance of every URI field
-      3. Term Existence — SPARQL check that every well-formed URI (class,
-                          pcaUri, uom and internalUri) exists in the
-                          knowledge graph
+      3. Term Existence — SPARQL check that every well-formed PCA URI (class,
+                          pcaUri and uom) exists in the knowledge graph;
+                          company internalUri values are not looked up
       4. Class–Property Applicability — OWL someValuesFrom check that each
-                          quality/activity (pcaUri and internalUri) is
-                          applicable to its class
+                          quality/activity pcaUri is applicable to its class
     """
 
     return await ValidationService.validate_sections(req.sections)

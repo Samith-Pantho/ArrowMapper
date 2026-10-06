@@ -131,7 +131,7 @@ class TestValidationRoutes:
         assert class_uri in verify.call_args.args[0]
         assert applicability.called
         assert data["applicability"]["status"] == "warning"
-        assert {v["field"] for v in data["applicability"]["violations"]} == {"pcaUri", "internalUri"}
+        assert {v["field"] for v in data["applicability"]["violations"]} == {"pcaUri"}
         assert all("Centrifugal Pump" in v["title"] for v in data["applicability"]["violations"])
 
     def test_validate_all_pca_class_string_shape_is_wrapped(self, test_client, auth_headers):

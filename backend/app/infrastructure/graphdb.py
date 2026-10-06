@@ -1,10 +1,18 @@
 import re
 import httpx
 import logging
-from typing import Optional, List, Dict, Any, Set
+from typing import Callable, Optional, List, Dict, Any, Set
+from urllib.parse import quote
 from app.infrastructure.settings import settings
 
 logger = logging.getLogger(__name__)
+
+# ``query_sparql`` sends the query in the URL, and GraphDB answers HTTP 400 once
+# the request line passes about 8 KB. A batched ``VALUES`` block grows with the
+# number of rows in a document, so it is split into chunks whose URL-encoded
+# length stays below this budget; the fixed part of each query and the endpoint
+# take roughly another 1.2 KB, which keeps every request well inside the limit.
+MAX_QUERY_VALUES_CHARS = 6000
 
 
 class GraphDBClient:
@@ -567,6 +575,31 @@ class GraphDBClient:
             }
 
     @staticmethod
+    def _chunk_by_encoded_length(
+        items: List[Any],
+        render: Callable[[Any], str],
+        limit: int = MAX_QUERY_VALUES_CHARS,
+    ) -> List[List[Any]]:
+        """Split ``items`` into consecutive chunks whose rendered, URL-encoded text fits ``limit``.
+
+        An item that is longer than the limit on its own still gets a chunk of its
+        own, so no item is ever dropped.
+        """
+        chunks: List[List[Any]] = []
+        current: List[Any] = []
+        size = 0
+        for item in items:
+            cost = len(quote(render(item) + " ", safe=""))
+            if current and size + cost > limit:
+                chunks.append(current)
+                current, size = [], 0
+            current.append(item)
+            size += cost
+        if current:
+            chunks.append(current)
+        return chunks
+
+    @staticmethod
     def _uri_variants(uri: str) -> List[str]:
         """Scheme (http/https) and trailing-slash variants of a URI, for tolerant matching."""
         stripped = uri[:-1] if uri.endswith('/') else uri
@@ -592,23 +625,24 @@ class GraphDBClient:
         variant_map: Dict[str, List[str]] = {uri: self._uri_variants(uri) for uri in uris}
         all_variants = sorted({v for variants in variant_map.values() for v in variants})
 
-        uri_list = " ".join([f"<{v}>" for v in all_variants])
-        # Check both subject and object positions — many PCA RDL URIs (e.g. UoM,
-        # quality superclasses) appear only as objects in rdfs:subClassOf triples.
-        query = f"""
-        SELECT DISTINCT ?uri WHERE {{
-            VALUES ?uri {{ {uri_list} }}
-            {{ ?uri ?p ?o }} UNION {{ ?s ?p ?uri }}
-        }}
-        """
-
         try:
             existing = set()
-            result = await self.query_sparql(query, repository=self.pca_rdl_repository)
-            existing.update(
-                binding["uri"]["value"]
-                for binding in result.get("results", {}).get("bindings", [])
-            )
+            # One query per chunk: the whole list would not fit in the request URL.
+            for chunk in self._chunk_by_encoded_length(all_variants, lambda v: f"<{v}>"):
+                uri_list = " ".join(f"<{v}>" for v in chunk)
+                # Check both subject and object positions — many PCA RDL URIs (e.g. UoM,
+                # quality superclasses) appear only as objects in rdfs:subClassOf triples.
+                query = f"""
+                        SELECT DISTINCT ?uri WHERE {{
+                            VALUES ?uri {{ {uri_list} }}
+                            {{ ?uri ?p ?o }} UNION {{ ?s ?p ?uri }}
+                        }}
+                        """
+                result = await self.query_sparql(query, repository=self.pca_rdl_repository)
+                existing.update(
+                    binding["uri"]["value"]
+                    for binding in result.get("results", {}).get("bindings", [])
+                )
             return {
                 uri: any(v in existing for v in variants)
                 for uri, variants in variant_map.items()
@@ -630,8 +664,9 @@ class GraphDBClient:
         valid_qualities: set = set()
         valid_activities: set = set()
 
-        if quality_pairs:
-            values_block = " ".join(f"(<{c}> <{q}>)" for c, q in quality_pairs)
+        # One query per chunk of pairs: the whole list would not fit in the request URL.
+        for chunk in self._chunk_by_encoded_length(list(quality_pairs), lambda pair: f"(<{pair[0]}> <{pair[1]}>)"):
+            values_block = " ".join(f"(<{c}> <{q}>)" for c, q in chunk)
             query = f"""
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
             PREFIX owl: <http://www.w3.org/2002/07/owl#>
@@ -649,8 +684,8 @@ class GraphDBClient:
             for b in result.get("results", {}).get("bindings", []):
                 valid_qualities.add((b["class"]["value"], b["quality"]["value"]))
 
-        if activity_pairs:
-            values_block = " ".join(f"(<{c}> <{a}>)" for c, a in activity_pairs)
+        for chunk in self._chunk_by_encoded_length(list(activity_pairs), lambda pair: f"(<{pair[0]}> <{pair[1]}>)"):
+            values_block = " ".join(f"(<{c}> <{a}>)" for c, a in chunk)
             query = f"""
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
             PREFIX owl: <http://www.w3.org/2002/07/owl#>
