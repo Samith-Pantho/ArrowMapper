@@ -56,8 +56,23 @@ class GraphFacts:
             "?ancestor <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?restriction . "
             "?restriction a <http://www.w3.org/2002/07/owl#Restriction> ; "
             f"<http://www.w3.org/2002/07/owl#onProperty> <{predicate}> ; "
+            f"<http://www.w3.org/2002/07/owl#someValuesFrom> <{value}> . }}"
+        )
+        if bool(self.graph.query(query).askAnswer):
+            return True
+        # A declared filler that is a subclass of the submitted one licenses it, provided some
+        # restriction on the same property in the graph names the submitted filler.
+        query = (
+            "ASK { "
+            f"<{class_uri}> <http://www.w3.org/2000/01/rdf-schema#subClassOf>* ?ancestor . "
+            "?ancestor <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?restriction . "
+            "?restriction a <http://www.w3.org/2002/07/owl#Restriction> ; "
+            f"<http://www.w3.org/2002/07/owl#onProperty> <{predicate}> ; "
             "<http://www.w3.org/2002/07/owl#someValuesFrom> ?declared . "
-            f"?declared <http://www.w3.org/2000/01/rdf-schema#subClassOf>* <{value}> . }}"
+            f"?declared <http://www.w3.org/2000/01/rdf-schema#subClassOf>* <{value}> . "
+            "?other a <http://www.w3.org/2002/07/owl#Restriction> ; "
+            f"<http://www.w3.org/2002/07/owl#onProperty> <{predicate}> ; "
+            f"<http://www.w3.org/2002/07/owl#someValuesFrom> <{value}> . }}"
         )
         return bool(self.graph.query(query).askAnswer)
 

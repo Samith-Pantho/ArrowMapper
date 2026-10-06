@@ -18,8 +18,8 @@ EVALUATION_ROOT = PACKAGE_ROOT.parent
 REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
-from validation.common.evidence import write_csv_evidence
-from validation.common.ro1 import load_population
+from validation.common.evidence import write_csv_evidence, write_evidence
+from validation.common.ro1 import load_population, registered_seed_book
 from validation.common.ro3 import (
     ViolationTuple,
     document_reductions,
@@ -157,6 +157,44 @@ def assert_pinned_engine() -> str:
     if installed != expected:
         raise RuntimeError(f"pyshacl {installed} is installed but {expected} is registered")
     return installed
+
+
+def shacl_verdict(rows: list[dict[str, Any]], primary_disagreements: int) -> tuple[str, dict[str, Any]]:
+    """The differential's own verdict and the counts behind it.
+
+    ``not_supported`` when SHACL could not run or a case shows the application
+    differing from two agreeing opinions; ``partially_supported`` while a
+    disagreement is open, unclassified or has no third verdict; ``supported``
+    otherwise. A table with no rows is ``pending``.
+    """
+    classes = [str(row.get("classification", "")) for row in rows]
+    failures = sum(value in {"engine_failure", "control_failure"} for value in classes)
+    defects = classes.count("production_defect")
+    open_questions = classes.count("unregistered_policy_question") + classes.count("oracle_defect")
+    unclassified = sum(
+        str(row.get("tuple_agreement", "")).lower() != "true" and not row.get("classification") for row in rows
+    )
+    triaged = [row for row in rows if "primary_disagreement" in str(row.get("sampled_for", ""))]
+    untriaged = max(0, primary_disagreements - len(triaged))
+    triage: dict[str, int] = {}
+    for row in triaged:
+        label = str(row.get("classification") or "agreed_on_review")
+        triage[label] = triage.get(label, 0) + 1
+    if failures or defects:
+        verdict = "not_supported"
+    elif not rows:
+        verdict = "pending"
+    elif open_questions or unclassified or untriaged:
+        verdict = "partially_supported"
+    else:
+        verdict = "supported"
+    return verdict, {
+        "cases": len(rows), "engine_or_control_failures": failures, "production_defects": defects,
+        "open_policy_questions_or_oracle_defects": open_questions, "unclassified_disagreements": unclassified,
+        "shacl_encoding_differences": classes.count("shacl_encoding_difference"),
+        "primary_disagreements": primary_disagreements, "primary_disagreements_triaged": len(triaged),
+        "primary_disagreement_triage": triage,
+    }
 
 
 def execute() -> list[dict[str, Any]]:
@@ -309,6 +347,18 @@ def execute() -> list[dict[str, Any]]:
 
     _log(f"writing {len(output)} rows to shacl_agreement.csv")
     write_csv_evidence(OUTPUT_ROOT / "shacl_agreement.csv", FIELDS, output)
+    primary = sum(
+        row["tier"] not in UNTRIAGED_TIERS and row["condition"] != "ALL"
+        and (row["missing_tuples"] != "[]" or row["unexpected_tuples"] != "[]")
+        for row in observations
+    )
+    verdict, metrics = shacl_verdict(output, primary)
+    write_evidence(
+        OUTPUT_ROOT / "shacl_differential.json", study_id="E-RO3",
+        observations={"cases": len(output)}, metrics=metrics, verdict_value=verdict,
+        seeds=registered_seed_book(PACKAGE_ROOT).for_group("ro3"),
+        limitations=[INDEPENDENCE_NOTE],
+    )
     return output
 
 
@@ -321,4 +371,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from validation.common.run_log import run_logged
+
+    raise SystemExit(run_logged("ro3_shacl_differential", main))

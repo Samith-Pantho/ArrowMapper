@@ -53,14 +53,14 @@ from validation.ro3_iri_differential import (
     generated_strings,
     shacl_pattern_verdicts,
 )
-from validation.ro3_layer_ablation import ablation_effect
+from validation.ro3_layer_ablation import ablation_effect, ablation_verdict
+from validation.ro3_shacl_differential import shacl_verdict
 from validation.ro3_metamorphic_relations import stratified_sample
 from validation.ro3_validation_effectiveness import (
     boundary_behaviour,
     catalogue_differences,
     localisation_accuracy,
 )
-from validation.ro3_verdict import assign
 
 
 CATALOGUE_PATH = PACKAGE_ROOT / "config" / "ro3_fault_catalogue.yaml"
@@ -409,59 +409,127 @@ class AvailabilityOracleTests(unittest.TestCase):
 
 
 class VerdictTests(unittest.TestCase):
-    provisional = {"C-RQ-VALIDATE": "supported", "C-RQ-SEVERITY": "supported"}
+    """Each supplemental study states its own verdict; claim_traceability combines them."""
+
     metrics = {"blind_spot_cases": 8, "blind_spot_silence_rate": 1.0}
 
     @staticmethod
-    def _ablation() -> list[dict]:
-        return [{"record_type": "ablation"} for _ in range(20)]
+    def _rows(*pairs) -> list[dict]:
+        return [{"tuple_agreement": "False" if c else "True", "classification": c, "sampled_for": r} for c, r in pairs]
 
-    @staticmethod
-    def _shacl(classification: str = "") -> list[dict]:
-        return [{"tuple_agreement": "True" if not classification else "False", "classification": classification}]
-
-    @staticmethod
-    def _metamorphic() -> dict:
-        return {
-            "verdict": "supported",
-            "metrics": {"determinism_differences": 0, "relation_violations": 0},
-        }
-
-    def test_all_three_claims_supported_gives_a_supported_objective(self) -> None:
-        claims, objective, _ = assign(
-            self.provisional, self.metrics, self._ablation(), self._shacl(),
-            {"verdict": "supported"}, self._metamorphic(),
-        )
-        self.assertEqual(objective, "supported")
-        self.assertEqual(set(claims), {"C-RQ-VALIDATE", "C-RQ-SEVERITY", "C-RO3-LAYERS"})
+    def test_an_agreeing_differential_is_supported(self) -> None:
+        verdict, detail = shacl_verdict(self._rows(("", "sample")), 0)
+        self.assertEqual(verdict, "supported")
+        self.assertEqual(detail["production_defects"], 0)
 
     def test_an_open_policy_question_is_partial_and_a_production_defect_is_not_supported(self) -> None:
-        _, objective, _ = assign(
-            self.provisional, self.metrics, self._ablation(),
-            self._shacl("unregistered_policy_question"), {"verdict": "supported"}, self._metamorphic(),
-        )
-        self.assertEqual(objective, "partially_supported")
-        _, objective, _ = assign(
-            self.provisional, self.metrics, self._ablation(), self._shacl(),
-            {"verdict": "not_supported"}, self._metamorphic(),
-        )
-        self.assertEqual(objective, "not_supported")
+        self.assertEqual(shacl_verdict(self._rows(("unregistered_policy_question", "sample")), 0)[0], "partially_supported")
+        self.assertEqual(shacl_verdict(self._rows(("production_defect", "sample")), 0)[0], "not_supported")
+        self.assertEqual(shacl_verdict(self._rows(("engine_failure", "sample")), 0)[0], "not_supported")
 
-    def test_a_missing_differential_keeps_the_objective_from_being_supported(self) -> None:
-        claims, objective, _ = assign(
-            self.provisional, self.metrics, self._ablation(), [],
-            {"verdict": "pending"}, self._metamorphic(),
-        )
-        self.assertEqual(claims["C-RQ-VALIDATE"], "partially_supported")
-        self.assertEqual(objective, "partially_supported")
+    def test_a_missing_differential_is_pending(self) -> None:
+        self.assertEqual(shacl_verdict([], 0)[0], "pending")
 
-    def test_incomplete_ablation_leaves_the_layers_claim_pending(self) -> None:
-        claims, objective, _ = assign(
-            self.provisional, self.metrics, [], self._shacl(),
-            {"verdict": "supported"}, self._metamorphic(),
-        )
-        self.assertEqual(claims["C-RO3-LAYERS"], "pending")
-        self.assertEqual(objective, "pending")
+    def test_every_primary_disagreement_needs_a_third_verdict(self) -> None:
+        verdict, detail = shacl_verdict(self._rows(("shacl_encoding_difference", "primary_disagreement")), 3)
+        self.assertEqual(detail["primary_disagreements_triaged"], 1)
+        self.assertEqual(verdict, "partially_supported")
+        verdict, _ = shacl_verdict(self._rows(("shacl_encoding_difference", "primary_disagreement")), 1)
+        self.assertEqual(verdict, "supported")
+
+    def test_a_triaged_oracle_defect_is_an_open_question_not_a_pass(self) -> None:
+        verdict, detail = shacl_verdict(self._rows(("oracle_defect", "primary_disagreement")), 1)
+        self.assertEqual(detail["primary_disagreement_triage"], {"oracle_defect": 1})
+        self.assertEqual(verdict, "partially_supported")
+
+    def test_a_confirmed_production_defect_in_the_primary_triage_is_not_supported(self) -> None:
+        self.assertEqual(shacl_verdict(self._rows(("production_defect", "primary_disagreement")), 1)[0], "not_supported")
+
+    def test_the_ablation_is_supported_only_when_complete_and_the_blind_spots_are_reported(self) -> None:
+        complete = [{"record_type": "ablation"} for _ in range(20)]
+        self.assertEqual(ablation_verdict(complete, self.metrics)[0], "supported")
+        self.assertEqual(ablation_verdict(complete[:19], self.metrics)[0], "pending")
+        self.assertEqual(ablation_verdict(complete, {})[0], "pending")
+        self.assertEqual(ablation_verdict([], self.metrics)[0], "pending")
+
+
+class ClaimTraceabilityVerdictTests(unittest.TestCase):
+    """The three RO3 claims take their verdicts from their evidence files, as RO1 and RO2 do."""
+
+    RO3_CLAIMS = {"C-RQ-VALIDATE", "C-RQ-SEVERITY", "C-RO3-LAYERS"}
+
+    def _verdicts(self, files: dict) -> dict:
+        import tempfile
+
+        from validation.claim_traceability import compute_verdicts
+
+        claims = json.loads((PACKAGE_ROOT / "config" / "claims.yaml").read_text(encoding="utf-8"))
+        claims["claims"] = [item for item in claims["claims"] if item["id"] in self.RO3_CLAIMS]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for item in claims["claims"]:
+                for relative in item["evidence_files"]:
+                    path = root / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("{}" if relative.endswith(".json") else "x\n", encoding="utf-8")
+            for relative, payload in files.items():
+                (root / relative).write_text(json.dumps(payload), encoding="utf-8")
+            compute_verdicts(claims, root)
+        return {item["id"]: item["verdict"] for item in claims["claims"]}
+
+    @staticmethod
+    def _all_supported() -> dict:
+        return {
+            "ro3/metrics.json": {"verdict": "supported", "metrics": {"claim_verdicts": {
+                "C-RQ-VALIDATE": "supported", "C-RQ-SEVERITY": "supported"}}},
+            "ro3/shacl_differential.json": {"verdict": "supported"},
+            "ro3/iri_differential.json": {"verdict": "supported"},
+            "ro3/metamorphic.json": {"verdict": "supported"},
+            "ro3/layer_ablation.json": {"verdict": "supported"},
+            "ro3/fault_catalogue.json": {"verdict": "supported"},
+        }
+
+    def test_every_study_supported_supports_all_three_claims(self) -> None:
+        self.assertEqual(self._verdicts(self._all_supported()), {
+            "C-RQ-VALIDATE": "supported", "C-RQ-SEVERITY": "supported", "C-RO3-LAYERS": "supported"})
+
+    def test_a_production_defect_in_the_differential_fails_only_the_validation_claim(self) -> None:
+        files = self._all_supported()
+        files["ro3/shacl_differential.json"] = {"verdict": "not_supported"}
+        result = self._verdicts(files)
+        self.assertEqual(result["C-RQ-VALIDATE"], "not_supported")
+        self.assertEqual(result["C-RQ-SEVERITY"], "supported")
+        self.assertEqual(result["C-RO3-LAYERS"], "supported")
+
+    def test_an_open_differential_makes_the_validation_claim_partial(self) -> None:
+        files = self._all_supported()
+        files["ro3/shacl_differential.json"] = {"verdict": "partially_supported"}
+        self.assertEqual(self._verdicts(files)["C-RQ-VALIDATE"], "partially_supported")
+
+    def test_severity_follows_the_core_study_alone(self) -> None:
+        files = self._all_supported()
+        files["ro3/metrics.json"]["metrics"]["claim_verdicts"]["C-RQ-SEVERITY"] = "not_supported"
+        result = self._verdicts(files)
+        self.assertEqual(result["C-RQ-SEVERITY"], "not_supported")
+        self.assertEqual(result["C-RQ-VALIDATE"], "supported")
+
+    def test_an_incomplete_ablation_leaves_only_the_layers_claim_pending(self) -> None:
+        files = self._all_supported()
+        files["ro3/layer_ablation.json"] = {"verdict": "pending"}
+        result = self._verdicts(files)
+        self.assertEqual(result["C-RO3-LAYERS"], "pending")
+        self.assertEqual(result["C-RQ-VALIDATE"], "supported")
+
+    def test_a_study_that_has_not_run_leaves_its_claims_pending(self) -> None:
+        import tempfile
+
+        from validation.claim_traceability import compute_verdicts
+
+        claims = json.loads((PACKAGE_ROOT / "config" / "claims.yaml").read_text(encoding="utf-8"))
+        claims["claims"] = [item for item in claims["claims"] if item["id"] == "C-RQ-VALIDATE"]
+        with tempfile.TemporaryDirectory() as directory:
+            compute_verdicts(claims, Path(directory))
+        self.assertEqual(claims["claims"][0]["verdict"], "pending")
 
 
 class RunnerWiringTests(unittest.TestCase):
@@ -471,14 +539,17 @@ class RunnerWiringTests(unittest.TestCase):
         for name in scripts:
             self.assertIn(name, SCRIPT_OUTPUTS, name)
 
-    def test_the_declared_order_ends_with_the_verdict_step(self) -> None:
+    def test_the_declared_order_has_no_separate_verdict_step(self) -> None:
         text = (EVALUATION_ROOT / "run_validations.sh").read_text(encoding="utf-8")
         block = text[text.index("RO3_ORDER=("):].split(")")[0]
         names = [line.strip() for line in block.splitlines()[1:] if line.strip()]
         self.assertEqual(names[0], "ro3_validation_effectiveness.py")
         self.assertEqual(names[1], "ro3_metamorphic_relations.py")
-        self.assertEqual(names[-1], "ro3_verdict.py")
-        self.assertIn("ro3_verdict.py", SCRIPT_REQUIRES)
+        self.assertNotIn("ro3_verdict.py", names)
+        self.assertFalse((PACKAGE_ROOT / "ro3_verdict.py").exists())
+        self.assertIn("metrics.json", SCRIPT_REQUIRES["ro3_layer_ablation.py"])
+        for study in ("ro3_layer_ablation.py", "ro3_shacl_differential.py"):
+            self.assertTrue([item for item in SCRIPT_OUTPUTS[study] if item.endswith(".json")], study)
 
 
 if __name__ == "__main__":
@@ -879,54 +950,6 @@ class StudyLogicTests(unittest.TestCase):
         )
 
 
-class PrimaryTriageTests(unittest.TestCase):
-    provisional = {"C-RQ-VALIDATE": "supported", "C-RQ-SEVERITY": "supported"}
-    metrics = {"blind_spot_cases": 8, "blind_spot_silence_rate": 1.0}
-    ablation = [{"record_type": "ablation"} for _ in range(20)]
-
-    @staticmethod
-    def _shacl(*pairs):
-        return [{"tuple_agreement": "False", "classification": c, "sampled_for": r} for c, r in pairs]
-
-    def test_every_primary_disagreement_needs_a_third_verdict(self) -> None:
-        claims, _, detail = assign(
-            self.provisional, self.metrics, self.ablation,
-            self._shacl(("shacl_encoding_difference", "primary_disagreement")),
-            {"verdict": "supported"}, {}, primary_disagreements=3,
-        )
-        self.assertEqual(detail["primary_disagreements_triaged"], 1)
-        self.assertEqual(claims["C-RQ-VALIDATE"], "partially_supported")
-
-    def test_a_triaged_oracle_defect_is_an_open_question_not_a_pass(self) -> None:
-        claims, _, detail = assign(
-            self.provisional, self.metrics, self.ablation,
-            self._shacl(("oracle_defect", "primary_disagreement")),
-            {"verdict": "supported"}, {}, primary_disagreements=1,
-        )
-        self.assertEqual(detail["primary_disagreement_triage"], {"oracle_defect": 1})
-        self.assertEqual(claims["C-RQ-VALIDATE"], "partially_supported")
-
-    def test_a_confirmed_production_defect_is_not_supported(self) -> None:
-        claims, objective, _ = assign(
-            self.provisional, self.metrics, self.ablation,
-            self._shacl(("production_defect", "primary_disagreement")),
-            {"verdict": "supported"}, {}, primary_disagreements=1,
-        )
-        self.assertEqual(claims["C-RQ-VALIDATE"], "not_supported")
-        self.assertEqual(objective, "not_supported")
-
-    def test_missing_metamorphic_evidence_is_not_interpreted_as_zero_differences(self) -> None:
-        claims, _, detail = assign(
-            self.provisional, self.metrics, self.ablation,
-            [{"tuple_agreement": "True", "classification": "", "sampled_for": "control"}],
-            {"verdict": "supported"}, {}, primary_disagreements=0,
-        )
-        self.assertEqual(claims["C-RQ-VALIDATE"], "partially_supported")
-        self.assertFalse(detail["metamorphic_complete"])
-        self.assertIsNone(detail["determinism_differences"])
-        self.assertFalse(detail["supplemental_complete"])
-
-
 class PlannedOutputTraceabilityTests(unittest.TestCase):
     def test_a_claim_reports_planned_outputs_its_studies_never_produced(self) -> None:
         from validation.claim_traceability import build_report
@@ -999,11 +1022,12 @@ class ProgressTests(unittest.TestCase):
             progress.record(2, {"actual_tuples": "[]"})
         self.assertTrue(printed.call_args.args[0].startswith("[2] RO3 validation effectiveness: 1/1:"))
 
-    def test_progress_reports_every_five_hundred_and_at_the_end(self) -> None:
+    def test_progress_reports_every_hundred_and_at_the_end(self) -> None:
         from validation.ro3_validation_effectiveness import should_report_progress
 
+        self.assertTrue(should_report_progress(100, 23985))
         self.assertTrue(should_report_progress(500, 23985))
-        self.assertFalse(should_report_progress(100, 23985))
+        self.assertFalse(should_report_progress(99, 23985))
         self.assertFalse(should_report_progress(501, 23985))
         self.assertTrue(should_report_progress(23985, 23985))
 
@@ -1222,8 +1246,8 @@ class LoginRetryAndDropBudgetTests(unittest.TestCase):
         self.assertEqual(seen, [900.0, 1500.0])
 
 
-class FillerGeneralisationTests(unittest.TestCase):
-    """A class licensed for a filler is licensed for every generalisation of it."""
+class ExactFillerApplicabilityTests(unittest.TestCase):
+    """Class restrictions are inherited, but their selected fillers stay exact."""
 
     CLASS = "http://example.test/Class"
     PARENT = "http://example.test/ParentClass"
@@ -1246,24 +1270,26 @@ class FillerGeneralisationTests(unittest.TestCase):
         graph.add((URIRef(self.UNRELATED), RDF.type, OWL.Class))
         return graph
 
-    def test_the_oracle_accepts_the_declared_filler_and_its_generalisations_only(self) -> None:
+    def test_the_oracle_inherits_an_exact_filler_from_a_named_superclass(self) -> None:
         context = OracleContext(self._graph())
-        for filler, expected in (
-            (self.SPECIFIC, True), (self.GENERAL, True), (self.UNRELATED, False),
-        ):
-            with self.subTest(filler=filler):
-                self.assertEqual(context.applicable(self.CLASS, filler, "activity"), expected)
+        self.assertTrue(context.applicable(self.CLASS, self.SPECIFIC, "activity"))
 
-    def test_a_filler_below_the_declared_one_is_not_licensed(self) -> None:
+    def test_broader_narrower_and_unrelated_fillers_are_not_licensed(self) -> None:
         graph = self._graph()
-        graph.add((URIRef("http://example.test/Narrower"), RDFS.subClassOf, URIRef(self.SPECIFIC)))
-        self.assertFalse(OracleContext(graph).applicable(self.CLASS, "http://example.test/Narrower", "activity"))
+        narrower = "http://example.test/Narrower"
+        graph.add((URIRef(narrower), RDFS.subClassOf, URIRef(self.SPECIFIC)))
+        context = OracleContext(graph)
+        for filler in (self.GENERAL, narrower, self.UNRELATED):
+            with self.subTest(filler=filler):
+                self.assertFalse(context.applicable(self.CLASS, filler, "activity"))
 
     def test_the_shacl_facts_agree_with_the_oracle(self) -> None:
         graph = self._graph()
         oracle = OracleContext(graph)
         facts = GraphFacts(graph)
-        for filler in (self.SPECIFIC, self.GENERAL, self.UNRELATED):
+        narrower = "http://example.test/Narrower"
+        graph.add((URIRef(narrower), RDFS.subClassOf, URIRef(self.SPECIFIC)))
+        for filler in (self.SPECIFIC, self.GENERAL, narrower, self.UNRELATED):
             with self.subTest(filler=filler):
                 self.assertEqual(
                     facts.applicable(self.CLASS, filler, "activity"),

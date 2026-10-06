@@ -13,6 +13,7 @@ import os
 import time
 from typing import Any
 
+import requests
 from rdflib import BNode, Graph
 
 RO3_GRAPHDB_OPERATION_TIMEOUT = 600.0
@@ -79,7 +80,7 @@ def condition_graph_batches(graph: "Graph", max_triples: int) -> list["Graph"]:
 
 
 def load_condition_graph(
-    client: Any, graph: "Graph", named_graph: str, *, batch_size: int
+    client: Any, graph: "Graph", named_graph: str, *, batch_size: int, timeout: float | None = None
 ) -> int:
     """Install one condition graph in bounded batches, as RO2 installs a template.
 
@@ -88,9 +89,11 @@ def load_condition_graph(
     reasoned repository can outlast the request budget. Bounded batches keep each
     request inside the budget, and every batch is in place before the caller
     measures anything, so nothing is ever compared against a half-installed
-    graph. A transient 5xx is retried the way `Ro1ApiClient.load_file` retries
-    one, because re-sending triples that are already present is harmless under
-    RDF set semantics.
+    graph. A transient 5xx, a read timeout or a dropped connection is retried the
+    way `Ro1ApiClient.load_file` retries a 5xx, because re-sending triples that
+    are already present is harmless under RDF set semantics. `timeout` replaces
+    the long default for a caller that only re-sends triples already installed,
+    so a stalled request is retried after minutes and not after ten.
     """
     attempts = int(os.environ.get("ARROWMAPPER_VALIDATION_LOAD_RETRIES", "4"))
     sent = 0
@@ -100,13 +103,19 @@ def load_condition_graph(
             payload = payload.encode("utf-8")
         response = None
         for attempt in range(attempts):
-            response = client.session.post(
-                f"{client.graphdb_url}/repositories/{client.repository}/statements",
-                params={"context": f"<{named_graph}>"},
-                data=payload,
-                headers={"Content-Type": "text/turtle"},
-                timeout=max(client.timeout, RO3_GRAPHDB_OPERATION_TIMEOUT),
-            )
+            try:
+                response = client.session.post(
+                    f"{client.graphdb_url}/repositories/{client.repository}/statements",
+                    params={"context": f"<{named_graph}>"},
+                    data=payload,
+                    headers={"Content-Type": "text/turtle"},
+                    timeout=timeout if timeout is not None else max(client.timeout, RO3_GRAPHDB_OPERATION_TIMEOUT),
+                )
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+                if attempt + 1 >= attempts:
+                    raise
+                time.sleep(min(1.0 * (2**attempt), 8.0))
+                continue
             if response.status_code >= 500 and attempt + 1 < attempts:
                 time.sleep(min(1.0 * (2**attempt), 8.0))
                 continue

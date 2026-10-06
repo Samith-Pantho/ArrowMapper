@@ -18,6 +18,7 @@ EVALUATION_ROOT = PACKAGE_ROOT.parent
 REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common.run_log import Progress, event
 from validation.common.evidence import write_evidence
 from validation.common.ro1 import build_registered_cases, load_population, registered_seed_book
 from validation.common.ro1_api import Ro1ApiClient
@@ -211,8 +212,10 @@ def execute() -> tuple[dict[str, Any], str]:
     for level in levels:
         values = list(generated_strings(level, count, seeds[(level - 1) % len(seeds)], grammar, corpus))
         production: dict[int, bool] = {}
+        sent = Progress(f"IRI level {level}: strings sent to the validation route", len(values))
         for start in range(0, len(values), 50):
             batch = values[start : start + 50]
+            sent.step(len(batch))
             serial = batch_serial
             batch_serial += 1
             response = client._api_request("POST", "/api/v1/validation/validate", json=_document(batch, serial))
@@ -237,6 +240,7 @@ def execute() -> tuple[dict[str, Any], str]:
             for offset, _ in enumerate(batch):
                 production[start + offset] = f"iri-{serial}-{offset}" not in invalid_ids
 
+        event(f"IRI level {level}: evaluating the SHACL pattern on {len(values)} strings")
         shacl_verdicts = shacl_pattern_verdicts(values, catalogue)
         agree = shacl_agree = exempt = 0
         reduced: dict[str, int] = {}
@@ -332,4 +336,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from validation.common.run_log import run_logged
+
+    raise SystemExit(run_logged("ro3_iri_differential", main))

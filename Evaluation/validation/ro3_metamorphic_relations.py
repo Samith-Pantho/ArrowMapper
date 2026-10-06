@@ -2,7 +2,7 @@
 """Run RO3 determinism and metamorphic controls over a stratified sample.
 
 This is a diagnostic control: it writes ``metamorphic.json`` only. The RO3 claim
-and objective verdicts belong to ``ro3_verdict.py``.
+and objective verdicts follow from the evidence through ``claim_traceability.py``.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ sys.path.insert(0, str(EVALUATION_ROOT))
 
 from rdflib import Graph
 
+from validation.common.run_log import event, track
 from validation.common.evidence import write_evidence
 from validation.common.graph_load import load_condition_graph
 from validation.common.ro1 import registered_seed_book
@@ -94,7 +95,7 @@ def execute() -> tuple[dict[str, Any], str]:
     results = []
     active_graph: tuple[str, str] | None = None
 
-    for row in samples:
+    for row in track(samples, "metamorphic and determinism cases"):
         graph_key = (row["seed"], row["condition"])
         if graph_key != active_graph:
             clear_custom_graphs(admin)
@@ -165,9 +166,10 @@ def execute() -> tuple[dict[str, Any], str]:
         item["relation"] == "determinism_resend" and not item["holds"] for item in results
     )
     complete = len(samples) == 100 and len(results) >= 200
-    # These relations are registered diagnostics: a violation is retained as
-    # a defect finding but does not itself change the RO3 claim verdict.
-    verdict = "supported" if complete else "pending"
+    # A relation violation is retained as a diagnostic finding. Two identical
+    # requests answered differently is a defect in the checked behaviour, so it
+    # keeps the evidence from being fully supported.
+    verdict = "pending" if not complete else "partially_supported" if determinism_differences else "supported"
     metrics = {
         "sampled_documents": len(samples), "executions": len(results),
         "relation_violations": violations,
@@ -209,4 +211,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from validation.common.run_log import run_logged
+
+    raise SystemExit(run_logged("ro3_metamorphic_relations", main))

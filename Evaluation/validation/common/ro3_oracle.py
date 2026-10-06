@@ -15,7 +15,7 @@ from validation.common.ro3 import LAYERS, ViolationTuple, recompute_status
 
 
 # Layer 1's required fields, written independently of production. The study
-# asserts that this table equals the one registered in the hash-pinned catalogue,
+# asserts that this table equals the one registered in the catalogue,
 # so editing either side alone fails before a request is sent.
 REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
     "quality": ("internalName", "internalUri", "internalUnit", "dataType"),
@@ -230,15 +230,32 @@ class OracleContext:
                     pending.append(parent)
         return visited
 
+    def restriction_fillers(self, predicate: URIRef) -> set[URIRef]:
+        """Every filler some ``someValuesFrom`` restriction on ``predicate`` names, whichever class holds it."""
+        cache = self.__dict__.setdefault("_restriction_fillers", {})
+        if predicate not in cache:
+            fillers: set[URIRef] = set()
+            for restriction in self.graph.subjects(OWL.onProperty, predicate):
+                if (restriction, RDF.type, OWL.Restriction) in self.graph:
+                    fillers.update(
+                        value for value in self.graph.objects(restriction, OWL.someValuesFrom)
+                        if isinstance(value, URIRef)
+                    )
+            cache[predicate] = fillers
+        return cache[predicate]
+
     def applicable(self, class_uri: str, filler_uri: str, row_type: str) -> bool:
         """Is ``filler_uri`` licensed for the class by a someValuesFrom restriction?
 
-        A class licensed for a filler F is also licensed for every generalisation
-        of F, because ``some P F`` entails ``some P G`` whenever F is a subclass
-        of G. The restriction may sit on the class or on any named superclass.
+        The reading is fixed from the installed graph before any request is sent. A
+        class declares a filler F on the property, on itself or on a named
+        superclass. The submitted filler G is licensed when G equals F, or when F
+        is a subclass of G and some class in the graph holds a restriction on the
+        same property whose filler is G.
         """
         predicate = URIRef(HAS_QUALITY if row_type == "quality" else PARTICIPANT_IN)
         filler = URIRef(filler_uri)
+        reached = False
         for subject in self.superclasses(class_uri):
             for restriction in self.graph.objects(subject, RDFS.subClassOf):
                 if (
@@ -246,10 +263,14 @@ class OracleContext:
                     or (restriction, OWL.onProperty, predicate) not in self.graph
                 ):
                     continue
-                for declared in self.graph.objects(restriction, OWL.someValuesFrom):
-                    if isinstance(declared, URIRef) and filler in self.generalisations(declared):
-                        return True
-        return False
+                if (restriction, OWL.someValuesFrom, filler) in self.graph:
+                    return True
+                if not reached:
+                    reached = any(
+                        isinstance(declared, URIRef) and filler in self.generalisations(declared)
+                        for declared in self.graph.objects(restriction, OWL.someValuesFrom)
+                    )
+        return reached and filler in self.restriction_fillers(predicate)
 
 
 def _append(

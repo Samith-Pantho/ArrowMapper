@@ -8,12 +8,15 @@ import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 EVALUATION_ROOT = PACKAGE_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
-from validation.common.evidence import write_csv_evidence
+from validation.common.run_log import event, track
+from validation.common.evidence import write_csv_evidence, write_evidence
+from validation.common.ro1 import registered_seed_book
 from validation.common.ro3 import CONDITIONS, LAYERS, ViolationTuple, recompute_status
 
 
@@ -65,6 +68,7 @@ def execute() -> list[dict[str, object]]:
 
     output: list[dict[str, object]] = []
     for condition in CONDITIONS:
+        event(f"ablating the four layers under condition {condition}")
         members = [row for row in observations if row["condition"] == condition]
         for removed in LAYERS:
             detection_loss = severity_downgrades = decision_changes = 0
@@ -123,12 +127,42 @@ def execute() -> list[dict[str, object]]:
     return output
 
 
+def ablation_verdict(rows: list[dict[str, Any]], effectiveness_metrics: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """``supported`` when every layer-condition ablation ran and the blind spots were reported."""
+    ablations = sum(row.get("record_type") == "ablation" for row in rows)
+    complete = ablations == len(LAYERS) * len(CONDITIONS)
+    blind_spots_reported = bool(effectiveness_metrics.get("blind_spot_cases")) and (
+        effectiveness_metrics.get("blind_spot_silence_rate") is not None
+    )
+    metrics = {
+        "ablation_records": ablations, "ablation_records_registered": len(LAYERS) * len(CONDITIONS),
+        "ablation_complete": complete, "blind_spots_reported": blind_spots_reported,
+        "blind_spot_cases": effectiveness_metrics.get("blind_spot_cases"),
+        "blind_spot_silence_rate": effectiveness_metrics.get("blind_spot_silence_rate"),
+    }
+    return ("supported" if complete and blind_spots_reported else "pending"), metrics
+
+
 def main() -> int:
     rows = execute()
+    effectiveness_path = OUTPUT_ROOT / "metrics.json"
+    effectiveness = (
+        json.loads(effectiveness_path.read_text(encoding="utf-8")).get("metrics", {})
+        if effectiveness_path.is_file() else {}
+    )
+    verdict, metrics = ablation_verdict(rows, effectiveness)
+    write_evidence(
+        OUTPUT_ROOT / "layer_ablation.json", study_id="E-RO3",
+        observations={"records": len(rows)}, metrics=metrics, verdict_value=verdict,
+        seeds=registered_seed_book(PACKAGE_ROOT).for_group("ro3"),
+        limitations=["The ablation re-evaluates the stored observations with one layer removed; it does not call the application."],
+    )
     ablations = [row for row in rows if row["record_type"] == "ablation"]
     print(f"RO3 ablation: {len(ablations)} layer-condition results written")
     return 0 if len(ablations) == len(LAYERS) * len(CONDITIONS) else 1
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from validation.common.run_log import run_logged
+
+    raise SystemExit(run_logged("ro3_layer_ablation", main))

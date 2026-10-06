@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "description": "The five company-ontology conditions of RO3 and the decisions frozen before the first run.",
+  "company_ontology_conditions": {
+    "C0": "No company ontology loaded; internal terms are absent from the knowledge graph.",
+    "C1": "Complete matching company ontology: every generated internal term exists and has the expected class-property restriction.",
+    "C2": "Declaration-only company ontology: internal terms exist, but their class-property applicability restrictions are absent.",
+    "C3": "Partial company ontology: a seeded subset of referenced internal terms and restrictions is present and the remainder is absent.",
+    "C4": "Conflicting company ontology: referenced internal terms exist but are restricted to the wrong equipment class or property category."
+  },
+  "frozen_decisions": {
+    "D1": "Detection is judged per operator x row-type x document-shape x condition cell at 0.95, with Wilson intervals reported.",
+    "D2": "A malformed section class IRI is a boundary diagnostic; a well-formed absent class remains in scope as EXI-CLASS.",
+    "D3": "Mention as RDF subject or object, with http/https and trailing-slash variants, decides term existence; declaration is reported separately.",
+    "D4": "SHACL is independent for layers 1-2 and checks constraint logic over oracle-materialised facts for layers 3-4.",
+    "D5": "A fault adding no condition-specific expected tuple is neutral and excluded from the detection denominator.",
+    "D6": "Layer interactions are exhaustive over the constrained four-factor model; shape parameters use a checked pairwise covering array.",
+    "D7": "RO3 has a declared runner order and --from support; pySHACL 0.25.0 is pinned with its wheel checksum while rdflib remains 6.3.2.",
+    "D8": "The oracle enforces the absolute RFC 3987 IRI production, not IRI-reference.",
+    "D9": "Applicability inherits stored selections through named equipment-class superclasses. A declared filler also licenses a broader filler that some restriction on the same property in the installed graph names; no other broader or narrower filler is licensed. The expectation is read from the condition graph before any request is sent."
+  }
+}

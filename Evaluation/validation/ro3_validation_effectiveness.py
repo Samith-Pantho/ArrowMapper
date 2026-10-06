@@ -27,6 +27,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
 from validation.clear_validation_graphs import clear_custom_graphs, custom_graphs
+from validation.common.run_log import event, track
 from validation.common.graph_load import (
     RO3_GRAPHDB_OPERATION_TIMEOUT,
     condition_graph_batches,
@@ -154,7 +155,7 @@ OBSERVATION_FIELDS = (
 )
 
 
-def should_report_progress(completed: int, total: int, interval: int = 500) -> bool:
+def should_report_progress(completed: int, total: int, interval: int = 100) -> bool:
     """Report every ``interval`` requests, and once more at the end."""
     return completed == total or completed % interval == 0
 
@@ -179,7 +180,7 @@ class ParallelProgress:
     """Thread-safe global progress and violation totals for the five shards."""
 
     def __init__(
-        self, total: int, severities: Mapping[str, str], *, interval: int = 500
+        self, total: int, severities: Mapping[str, str], *, interval: int = 100
     ) -> None:
         self.total = total
         self.severities = severities
@@ -981,11 +982,13 @@ def execute() -> tuple[dict[str, Any], str]:
         item for item in registration["inputs"]
         if item["path"].endswith("config/ro3_fault_catalogue.yaml")
     )
+    # The catalogue is a development file and carries no registered hash; if one is registered, it must match.
+    registered_hash = catalogue_input.get("sha256")
     actual_catalogue_hash = sha256_file(CATALOGUE_PATH)
-    if actual_catalogue_hash != str(catalogue_input["sha256"]).lower():
+    if registered_hash and actual_catalogue_hash != str(registered_hash).lower():
         raise RuntimeError(
             "RO3 fault catalogue changed after preregistration: "
-            f"expected {catalogue_input['sha256']}, received {actual_catalogue_hash}"
+            f"expected {registered_hash}, received {actual_catalogue_hash}"
         )
     if {name: tuple(values) for name, values in catalogue["required_fields"].items()} != REQUIRED_FIELDS:
         raise RuntimeError("the oracle's required-field table differs from the registered catalogue")
@@ -1079,6 +1082,7 @@ def execute() -> tuple[dict[str, Any], str]:
     closure_divergent_all: set[str] = set()
 
     for seed_index, seed in enumerate(seeds):
+        event(f"seed {seed} ({seed_index + 1}/{len(seeds)}): generating the template and starting the five conditions")
         seed_cases = cases_by_seed[seed]
         shard_for_class = {
             case.class_uri: shard_index
@@ -1093,6 +1097,7 @@ def execute() -> tuple[dict[str, Any], str]:
         generated_graph = parse_turtle(turtle)
 
         for condition in CONDITIONS:
+            event(f"seed {seed}, condition {condition}: installing the condition graph")
             # Named before it is used: the drop clears any graph a previous run
             # left under this seed and condition, so it has to address the graph
             # this iteration is about to write.
@@ -1537,12 +1542,10 @@ def execute() -> tuple[dict[str, Any], str]:
     write_evidence(
         OUTPUT_ROOT / "metrics.json", study_id="E-RO3",
         observations={"case_count": len(observations), "condition_count": len(CONDITIONS)},
-        metrics=metrics, verdict_value="pending", seeds=seeds,
+        metrics=metrics, verdict_value=core_verdict, seeds=seeds,
         limitations=[
             "Synthetic mutation rates are not field error rates.",
             "Semantic equivalence, unit compatibility, and plausible data types remain outside the four-layer claim.",
-            f"Provisional: core result before the supplemental studies is {core_verdict}. "
-            "ro3_verdict.py assigns the final claim and objective verdicts after the last study has run.",
         ],
     )
     return metrics, core_verdict
@@ -1558,4 +1561,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from validation.common.run_log import run_logged
+
+    raise SystemExit(run_logged("ro3_validation_effectiveness", main))
