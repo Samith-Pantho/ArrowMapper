@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "contract_version": "1.0",
+  "description": "The PCA-facing exchange contract of GET /api/v1/documents/{id}/export, written by hand from build_export_json with decisions D1 to D4 applied. A path that is not listed is unknown and fails the contract test.",
+  "paths": {
+    "required": [
+      "Title",
+      "Version",
+      "Ontologydata",
+      "Ontologydata[].PCA_RDL_Class",
+      "Ontologydata[].PCA_RDL_Class_URI",
+      "Ontologydata[].Mapped_Data",
+      "Ontologydata[].Mapped_Data.Quality",
+      "Ontologydata[].Mapped_Data.Quality[].pca_rdl_quality_name",
+      "Ontologydata[].Mapped_Data.Quality[].pca_rdl_quality_uri",
+      "Ontologydata[].Mapped_Data.Quality[].unit",
+      "Ontologydata[].Mapped_Data.Quality[].data_type",
+      "Ontologydata[].Mapped_Data.Potential",
+      "Ontologydata[].Mapped_Data.Potential[].pca_rdl_function_name",
+      "Ontologydata[].Mapped_Data.Potential[].pca_rdl_function_uri",
+      "Ontologydata[].Mapped_Data.Potential[].return_type",
+      "Metadata",
+      "Metadata.created_by",
+      "Metadata.created_date",
+      "Metadata.ontology_version",
+      "Metadata.previous_version"
+    ],
+    "conditionally_required": [
+      "Ontologydata[].Mapped_Data.Quality[].custom_mapped_data",
+      "Ontologydata[].Mapped_Data.Quality[].custom_mapped_data.company_mapping_quality_name",
+      "Ontologydata[].Mapped_Data.Quality[].custom_mapped_data.company_mapping_quality_uri",
+      "Ontologydata[].Mapped_Data.Quality[].custom_mapped_data.company_mapping_quality_data_type",
+      "Ontologydata[].Mapped_Data.Potential[].custom_mapped_data",
+      "Ontologydata[].Mapped_Data.Potential[].custom_mapped_data.company_mapping_potential_name",
+      "Ontologydata[].Mapped_Data.Potential[].custom_mapped_data.company_mapping_potential_uri",
+      "Ontologydata[].Mapped_Data.Potential[].custom_mapped_data.company_mapping_potential_return_type"
+    ],
+    "forbidden": [
+      "The company's internal name, internal URI and internal unit of a PCA-linked row, anywhere in the response",
+      "Any value belonging to another company: its name, id, document titles, users and mapping values",
+      "Database surrogate keys: company, user, document, version and mapping-row identifiers",
+      "content_json"
+    ]
+  },
+  "disclosures": {
+    "D1_custom_rows": "A row with no PCA URI and a saved internal name is exported with a custom_mapped_data block holding the company's own name, URI and data type, because there is no PCA identifier to carry instead.",
+    "D2_created_by": "Metadata.created_by holds the author's full name, or the email address when the full name is empty.",
+    "D3_title": "Title is the document name, company-chosen free text.",
+    "D4_types": "data_type and return_type are company-side attributes deliberately shared as exchange-relevant."
+  },
+  "decisions": {
+    "D1": "Custom rows in the export: shared and declared.",
+    "D2": "Metadata.created_by: shared and declared.",
+    "D3": "Title: allowed, not required.",
+    "D4": "data_type and return_type: allowed, required where present.",
+    "D5": "Equivalence for the relations: content keyed by (class URI, property URI, company); row order is tested only as determinism.",
+    "D6": "Mapped means a persisted company-mapping row, which needs a non-empty internal name.",
+    "D7": "Archived documents stay comparable.",
+    "D8": "Overlap realisation follows the rule registered in ro5_relations.yaml; realised overlap and the infeasible-cell count go in the evidence.",
+    "D9": "Browser check: a seeded sample of ten scenarios per seed; recorded as not performed when the browser step is not enabled.",
+    "D10": "SSSOM: no conformance claim.",
+    "D11": "Runner and reset: RO5_ORDER, the clear_ro_outputs entries and the evaluation-database reset.",
+    "D12": "Spreadsheet formula prefixes: out of scope; values are preserved verbatim."
+  },
+  "consumer_questions": [
+    "Which PCA RDL classes does this export contain?",
+    "For class C, which PCA quality URIs does it list?",
+    "For class C, which PCA activity URIs does it list?",
+    "What data type is recorded for quality Q?",
+    "Which document version and ontology version was it exported from?"
+  ]
+}

@@ -91,7 +91,7 @@
       "evaluations": ["E-RO3"],
       "independent_oracle": "Independent RFC 3987/source-file oracle and SHACL differential implementation.",
       "evidence_files": ["ro3/metrics.json", "ro3/shacl_agreement.csv", "ro3/iri_differential.json", "ro3/coverage_matrix.csv", "ro3/metamorphic.json"],
-      "verdict": "pending"
+      "verdict": "not_supported"
     },
     {
       "id": "C-RQ-SEVERITY",
@@ -104,7 +104,7 @@
       "evaluations": ["E-RO3"],
       "independent_oracle": "Pre-registered fault catalogue assigns expected severity and location before calling ArrowMapper.",
       "evidence_files": ["ro3/fault_catalogue.json", "ro3/observations.csv", "ro3/metrics.json"],
-      "verdict": "not_supported"
+      "verdict": "supported"
     },
     {
       "id": "C-RO3-LAYERS",
@@ -117,7 +117,7 @@
       "evaluations": ["E-RO3"],
       "independent_oracle": "Controlled ablation against the same pre-registered generated cases.",
       "evidence_files": ["ro3/ablation.csv", "ro3/metrics.json"],
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-RQ-SAVE-GATE",
@@ -162,40 +162,40 @@
     {
       "id": "C-RQ-COMPARE",
       "rq_clause_ids": ["RQ-E-COMPARE"],
-      "test_scale": "All 234 classes x 10 seeds x company counts 2-5 x overlap levels 0, 0.25, 0.5, and 1: 37,440 base comparison scenarios before metamorphic transformations.",
+      "test_scale": "All 234 classes x 10 seeds x company counts 2-5 x overlap levels 0, 0.25, 0.5, and 1: 37,440 comparison scenarios on two surfaces, plus the relations that need a new save, run on follow-up versions.",
       "rq_clause": "Two or more companies' mappings are aligned by shared PCA RDL identifiers and one-sided mappings remain visible.",
       "ro": ["RO5"],
       "requirements": ["FR4", "FR21"],
       "components": ["backend/app/services/comparison_service.py", "backend/app/api/routes/comparison.py", "frontend-react/src/pages/CrossCompanyComparison.jsx"],
       "evaluations": ["E-RO5"],
       "independent_oracle": "Set-algebra and metamorphic relations over generated company mapping sets.",
-      "evidence_files": ["ro5/comparison_metamorphic.json"],
+      "evidence_files": ["ro5/comparison_metamorphic.json", "ro5/verdict.json"],
       "verdict": "pending"
     },
     {
       "id": "C-RO5-EXPORT",
       "rq_clause_ids": ["RQ-E-COMPARE"],
-      "test_scale": "All 234 classes across 10 seeds: 2,340 exported contracts, each parsed by the independent consumer.",
+      "test_scale": "Every saved document version of the RO5 fixture (200 base and 200 follow-up versions, each holding all 234 classes) is exported, checked against the contract and parsed by the independent consumer.",
       "rq_clause": "The shared JSON preserves the required PCA-facing semantic-contract fields and can be consumed independently.",
       "ro": ["RO5"],
       "requirements": ["FR22"],
       "components": ["backend/app/services/document_service.py", "backend/app/api/routes/documents.py"],
       "evaluations": ["E-RO5"],
       "independent_oracle": "Documented export-field schema and an independently implemented consumer.",
-      "evidence_files": ["ro5/export_contract.json", "ro5/independent_consumer.json"],
+      "evidence_files": ["ro5/export_contract.json", "ro5/independent_consumer.json", "ro5/verdict.json"],
       "verdict": "pending"
     },
     {
       "id": "C-RO5-PRIVACY",
       "rq_clause_ids": ["RQ-E-COMPARE"],
-      "test_scale": "All 2,340 RO5 class/seed exports are recursively inspected for forbidden internal fields, values, and peer-company leakage.",
-      "rq_clause": "The shared export excludes confidential company-side mapping identifiers and peer-company data.",
+      "test_scale": "Every exported version is searched for planted canary values: the forbidden internal values of PCA-linked rows, peer-company values, and the declared disclosures that must appear.",
+      "rq_clause": "The shared export discloses selectively: a PCA-linked row never carries the company's internal name, URI or unit, and no other company's data appears.",
       "ro": ["RO5"],
       "requirements": ["FR22"],
       "components": ["backend/app/services/document_service.py", "backend/app/api/routes/documents.py"],
       "evaluations": ["E-RO5"],
-      "independent_oracle": "Deny-list inspection of recursively enumerated export fields and values, using database fixtures as the confidential ground truth.",
-      "evidence_files": ["ro5/export_privacy.json"],
+      "independent_oracle": "Canary values planted in the fixture and searched for recursively in the raw response, against a hand-written export contract.",
+      "evidence_files": ["ro5/export_privacy.json", "ro5/export_contract.json", "ro5/verdict.json"],
       "verdict": "pending"
     },
     {

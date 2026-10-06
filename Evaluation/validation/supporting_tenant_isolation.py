@@ -184,7 +184,7 @@ def main() -> int:
     else:
         verdict = "supported"
     limitations = [
-        "The comparison route resolves a version by its own company and was not reviewed for scoping; "
+        "The comparison routes are open to every standard user by design (RO5, fact 2); "
         "the carve-out is reported as the documented cross-company behaviour, not as isolation.",
         "Isolation after every RO4 operation is evidence of invariant 7 in ro4/invariants.csv.",
     ]

@@ -279,12 +279,12 @@
         "classification": "shacl_encoding_difference",
         "index": 1333,
         "level": 1,
-        "minimal_reproducer": "a:\n",
+        "minimal_reproducer": "a:\na",
         "oracle_valid": false,
         "production_valid": false,
         "reduction": {
           "accepted": 6,
-          "evaluations": 36,
+          "evaluations": 45,
           "fixpoint": true
         },
         "shacl_valid": true,
@@ -1079,12 +1079,12 @@
         "classification": "shacl_encoding_difference",
         "index": 5202,
         "level": 1,
-        "minimal_reproducer": "a:\n",
+        "minimal_reproducer": "a:\na",
         "oracle_valid": false,
         "production_valid": false,
         "reduction": {
           "accepted": 7,
-          "evaluations": 37,
+          "evaluations": 46,
           "fixpoint": true
         },
         "shacl_valid": true,
@@ -5430,12 +5430,12 @@
         "classification": "shacl_encoding_difference",
         "index": 1319,
         "level": 7,
-        "minimal_reproducer": "a:\n",
+        "minimal_reproducer": "a:\na",
         "oracle_valid": false,
         "production_valid": false,
         "reduction": {
-          "accepted": 8,
-          "evaluations": 38,
+          "accepted": 10,
+          "evaluations": 55,
           "fixpoint": true
         },
         "shacl_valid": true,
@@ -5475,12 +5475,12 @@
         "classification": "shacl_encoding_difference",
         "index": 1803,
         "level": 7,
-        "minimal_reproducer": "a:\n",
+        "minimal_reproducer": "a:\na",
         "oracle_valid": false,
         "production_valid": false,
         "reduction": {
-          "accepted": 9,
-          "evaluations": 43,
+          "accepted": 13,
+          "evaluations": 75,
           "fixpoint": true
         },
         "shacl_valid": true,
@@ -5850,7 +5850,7 @@
     "robustness_findings": []
   },
   "provenance": {
-    "created_at_utc": "2026-10-06T06:31:29.939654+00:00",
+    "created_at_utc": "2026-10-06T10:39:35.814489+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.22631-SP0",
       "python": "3.11.15"

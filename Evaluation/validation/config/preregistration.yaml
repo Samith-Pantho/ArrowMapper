@@ -747,7 +747,7 @@
         "Whether the audit trail would satisfy a regulator",
         "Byte-identical recovery of submitted content, which the application does not store",
         "Atomicity of a save and its audit record, which the code does not provide",
-        "Tenant scoping of the comparison route, which was not reviewed"
+        "Tenant scoping of the comparison routes, which are open to every standard user by design and are evaluated in RO5"
       ]
     },
     {
@@ -758,54 +758,89 @@
         "C-RO5-PRIVACY"
       ],
       "ro": "RO5",
-      "population_or_sampling_rule": "All 234 classes across 10 seeds, company counts 2-5, and overlap levels 0, 0.25, 0.5, and 1: 37,440 base comparison scenarios against the evaluation-only database before controlled metamorphic transformations.",
+      "population_or_sampling_rule": "All 234 classes across 10 seeds, company counts 2-5 and overlap levels 0, 0.25, 0.5 and 1: 37,440 comparison scenarios, each evaluated on two surfaces (the comparison data endpoints joined by the evaluation, and the server's CSV export). Per seed and overlap, each of the five fixture companies saves one document holding all 234 classes and one follow-up version, which is 200 base and 200 follow-up versions. Every saved version is exported through the JSON export endpoint.",
       "inputs": [
         {
-          "name": "Generated company mappings",
+          "name": "Seed book, group ro5",
           "version": "seeded",
           "path": "Evaluation/validation/config/seeds.yaml"
+        },
+        {
+          "name": "RO5 export contract",
+          "version": "1.0",
+          "path": "Evaluation/validation/config/ro5_export_contract.yaml",
+          "sha256": "adb3c73d27fec12162120e5855da191d2892cab97cc725ecb199b4f32401db46"
+        },
+        {
+          "name": "RO5 relation registry",
+          "version": "1.0",
+          "path": "Evaluation/validation/config/ro5_relations.yaml",
+          "sha256": "e79fbc20e6f507ef8d8dc923ddac6c3fe740629d1c2600fe4bdbdbb021a1e989"
+        },
+        {
+          "name": "Pinned ontology inputs",
+          "version": "PCA RDL 0.9.1 and IDO",
+          "path": "Evaluation/validation/inputs/manifest.sha256"
         }
       ],
-      "independent_oracle": "Set-algebra and metamorphic relations plus a separate consumer that parses only the documented PCA-facing export contract.",
+      "independent_oracle": "The expected alignment table computed from the generator's own plan, eight comparison and six export metamorphic relations, ten seeded comparator faults that measure what each relation can detect, a hand-written export contract, canary values planted in the fixture, and a separate consumer that parses only the export bytes and the contract.",
       "metrics": [
-        "metamorphic-relation violations",
+        "metamorphic-relation violations per relation and surface",
         "one-sided gap accuracy",
-        "required public-field recall",
-        "forbidden internal-field presence",
-        "peer-company leakage",
+        "alignment-key precision and recall",
+        "cell fidelity",
+        "surface agreement between the data endpoints and the CSV export",
+        "required-field recall",
+        "unknown-field count",
+        "forbidden internal-value count",
+        "peer-company leakage count",
+        "declared-disclosure presence",
         "deterministic-export agreement",
-        "independent-consumer success"
+        "independent-consumer success and agreement",
+        "relation sensitivity to seeded faults"
       ],
       "acceptance_criteria": [
-        "metamorphic-relation violations = 0",
-        "one-sided gap accuracy = 1.0",
-        "required public-field recall = 1.0",
-        "forbidden internal-field count = 0",
-        "peer-company leakage count = 0",
-        "independent-consumer parse success = 1.0"
+        "metamorphic-relation violations = 0 for MR1 to MR8 on both surfaces and for EX1 to EX5",
+        "one-sided gap accuracy = 1.0; alignment-key precision and recall = 1.0; cell fidelity = 1.0",
+        "the two surfaces agree on every scenario",
+        "every core relation kills at least one non-equivalent seeded fault",
+        "required-field recall = 1.0; unknown-field count = 0; deterministic-export agreement = 1.0",
+        "independent-consumer parse success = 1.0 and answer agreement = 1.0",
+        "forbidden internal-value count = 0 and peer-company leakage count = 0 over every export",
+        "every disclosure the contract declares (custom_mapped_data and Metadata.created_by) is present where the contract puts it",
+        "both detector controls behave before any privacy count is cited",
+        "C-RO5-PRIVACY is registered as selective disclosure: a PCA-linked row never carries the company's internal name, URI or unit; it is not a claim of anonymity"
       ],
       "expected_failures": [
-        "Comparison across incompatible template states may remain an explicit limitation if the application cannot detect it."
+        "Comparison across incompatible template states cannot be detected, because a version does not record the template state.",
+        "An archived document stays comparable by other companies.",
+        "A custom row never appears in comparison and is exported under the company's own name.",
+        "An export or comparison item with a mismatched company is silently dropped."
       ],
       "repetitions": 10,
-      "repetition_unit": "registered seeds per class/company-count/overlap combination",
+      "repetition_unit": "registered seeds per class, company-count and overlap combination",
       "seed_group": "ro5",
       "planned_outputs": [
         "ro5/comparison_metamorphic.json",
+        "ro5/observations.csv",
         "ro5/export_contract.json",
         "ro5/export_privacy.json",
-        "ro5/independent_consumer.json"
+        "ro5/independent_consumer.json",
+        "ro5/verdict.json"
       ],
       "planned_figures_and_tables": [
         "Metamorphic-relation results table",
+        "Relation sensitivity to seeded faults",
         "One-sided gap results by company count and overlap",
         "Required and forbidden export-field table",
         "Independent-consumer agreement table"
       ],
       "known_exclusions": [
         "Reconstruction of the originating company's internal mapping",
-        "Organisational interoperability outcomes",
-        "Custom-row sharing policy until explicitly frozen"
+        "Organisational interoperability outcomes and any claim that interoperability between companies has been achieved",
+        "Whether engineers find gaps faster, or whether the gaps matter",
+        "Spreadsheet formula prefixes in CSV cells (values are preserved verbatim)",
+        "SSSOM conformance"
       ]
     },
     {
@@ -865,7 +900,7 @@
         "General security certification",
         "Performance and scalability claims",
         "The ordinary application's own docker-compose.yml, which is never started by the evaluation",
-        "Tenant scoping of the comparison route, which was not reviewed"
+        "Tenant scoping of the comparison routes, which are open to every standard user by design and are evaluated in RO5"
       ]
     }
   ]

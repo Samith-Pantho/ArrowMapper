@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="566" viewBox="0 0 860 566" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold">RO3 detection rate per fault operator (criterion 0.95)</text>
+<text x="292" y="63" text-anchor="end">APP-KIND</text>
+<rect x="300" y="50" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="63">1</text>
+<text x="292" y="89" text-anchor="end">APP-PCA</text>
+<rect x="300" y="76" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="89">1</text>
+<text x="292" y="115" text-anchor="end">CMP-DTYPE</text>
+<rect x="300" y="102" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="115">1</text>
+<text x="292" y="141" text-anchor="end">CMP-NAME</text>
+<rect x="300" y="128" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="141">1</text>
+<text x="292" y="167" text-anchor="end">CMP-ROW</text>
+<rect x="300" y="154" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="167">1</text>
+<text x="292" y="193" text-anchor="end">CMP-RTYPE</text>
+<rect x="300" y="180" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="193">1</text>
+<text x="292" y="219" text-anchor="end">CMP-UNIT</text>
+<rect x="300" y="206" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="219">1</text>
+<text x="292" y="245" text-anchor="end">CMP-URI</text>
+<rect x="300" y="232" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="245">1</text>
+<text x="292" y="271" text-anchor="end">EXI-CLASS</text>
+<rect x="300" y="258" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="271">1</text>
+<text x="292" y="297" text-anchor="end">EXI-NEARMISS</text>
+<rect x="300" y="284" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="297">1</text>
+<text x="292" y="323" text-anchor="end">EXI-PCA</text>
+<rect x="300" y="310" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="323">1</text>
+<text x="292" y="349" text-anchor="end">EXI-UNIT</text>
+<rect x="300" y="336" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="349">1</text>
+<text x="292" y="375" text-anchor="end">IRI-CHAR</text>
+<rect x="300" y="362" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="375">1</text>
+<text x="292" y="401" text-anchor="end">IRI-IPRIVATE-FRAG</text>
+<rect x="300" y="388" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="401">1</text>
+<text x="292" y="427" text-anchor="end">IRI-IPV6</text>
+<rect x="300" y="414" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="427">1</text>
+<text x="292" y="453" text-anchor="end">IRI-NOSCHEME</text>
+<rect x="300" y="440" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="453">1</text>
+<text x="292" y="479" text-anchor="end">IRI-PCT</text>
+<rect x="300" y="466" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="479">1</text>
+<text x="292" y="505" text-anchor="end">IRI-PORT</text>
+<rect x="300" y="492" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="505">1</text>
+<text x="292" y="531" text-anchor="end">IRI-SCHEME</text>
+<rect x="300" y="518" width="470.0" height="18" fill="#1565c0"/>
+<text x="776.0" y="531">1</text>
+</svg>

@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import json
 import sys
+import time
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -43,6 +44,8 @@ CATALOGUE_PATH = PACKAGE_ROOT / "config" / "ro3_fault_catalogue.yaml"
 INDEPENDENCE_NOTE = "layers 1-2 independent; layers 3-4 constraint logic over graph-read facts (D4)"
 MAX_REDUCED_DISAGREEMENTS = 20
 REDUCTION_BUDGET = 150
+PROGRESS_INTERVAL = 100
+REDUCTION_PROGRESS_INTERVAL = 25
 FIELDS = (
     "case_id", "tier", "operator", "condition", "expected_count", "production_count",
     "shacl_count", "missing_count", "unexpected_count", "tuple_agreement",
@@ -53,6 +56,28 @@ FIELDS = (
 # every disagreement of the primary study has a third verdict. These tiers hold
 # registered boundary or control behaviour and are classified elsewhere.
 UNTRIAGED_TIERS = {"boundary", "availability_down"}
+
+
+def _log(message: str) -> None:
+    """Emit progress immediately, including when the runner redirects stdout."""
+    print(f"RO3 SHACL differential: {message}", flush=True)
+
+
+def should_report_progress(completed: int, total: int, interval: int = PROGRESS_INTERVAL) -> bool:
+    """Report promptly, periodically, and once more when the sample is complete."""
+    return completed == 1 or completed == total or completed % interval == 0
+
+
+def progress_line(
+    completed: int, total: int, agreements: int, disagreements: int, failures: int,
+    reductions: int, elapsed_seconds: float,
+) -> str:
+    rate = completed / elapsed_seconds if elapsed_seconds > 0 else 0.0
+    return (
+        f"{completed}/{total} cases processed; {agreements} exact, "
+        f"{disagreements} disagreements, {failures} failures, {reductions} reduced "
+        f"({rate:.1f} cases/s)"
+    )
 
 
 class CachedFacts(GraphFacts):
@@ -135,10 +160,13 @@ def assert_pinned_engine() -> str:
 
 
 def execute() -> list[dict[str, Any]]:
+    started = time.monotonic()
+    _log("starting; checking the pinned pySHACL engine")
     assert_pinned_engine()
     source = OUTPUT_ROOT / "observations.csv"
     if not source.is_file():
         raise RuntimeError("RO3 observations.csv is required before the SHACL differential")
+    _log("loading the fault catalogue, generated shapes, and observations")
     catalogue = load_catalogue(CATALOGUE_PATH)
     write_shapes(OUTPUT_ROOT / "artifacts" / "shapes.ttl", catalogue)
     shapes = generated_shapes(catalogue)
@@ -168,18 +196,30 @@ def execute() -> list[dict[str, Any]]:
             reasons[row["case_id"]].add("primary_disagreement")
     samples = sorted(chosen.values(), key=lambda row: (row["seed"], row["condition"], row["case_id"]))
 
+    _log(f"selected {len(samples)} study cases; loading the source ontology")
     _, source_oracle = load_population(REPO_ROOT)
+    controls = planted_controls(catalogue)
+    _log(f"running {len(controls)} planted controls")
     output = _run_controls(catalogue, shapes)
+    control_failures = sum(bool(row["classification"]) for row in output)
+    _log(f"planted controls complete; {control_failures} failures")
     shapes_checked = False
     active: tuple[str, str] | None = None
     facts: CachedFacts | None = None
     context: OracleContext | None = None
     reduced = 0
+    agreements = 0
+    disagreements = 0
+    failures = 0
 
-    for row in samples:
+    for completed, row in enumerate(samples, start=1):
         key = (row["seed"], row["condition"])
         if key != active:
             graph_path = OUTPUT_ROOT / "artifacts" / "conditions" / f"{row['seed']}-{row['condition']}.ttl"
+            _log(
+                f"loading condition graph {row['seed']}/{row['condition']} "
+                f"before case {completed}/{len(samples)}"
+            )
             condition_graph = Graph()
             condition_graph.parse(graph_path, format="turtle")
             union = Graph()
@@ -190,6 +230,10 @@ def execute() -> list[dict[str, Any]]:
             facts = CachedFacts(union)
             context = OracleContext(union)
             active = key
+            _log(
+                f"condition graph {row['seed']}/{row['condition']} ready "
+                f"({len(condition_graph)} condition triples; {len(union)} union triples)"
+            )
         assert facts is not None and context is not None
         document = json.loads(row["document_json"])
         expected = _tuples(row["expected_tuples"])
@@ -205,8 +249,13 @@ def execute() -> list[dict[str, Any]]:
             failure = f"{type(exc).__name__}: {exc}"
         if failure:
             classification = "engine_failure"
+            failures += 1
         else:
             classification = triage_disagreement(expected, production, actual)
+            if actual == expected:
+                agreements += 1
+            else:
+                disagreements += 1
         record = _row(
             row["case_id"], row["tier"], row["operator"], row["condition"], expected=expected,
             production=production, actual=actual, conforms=conforms, failure=failure, text=text,
@@ -214,7 +263,25 @@ def execute() -> list[dict[str, Any]]:
         )
         record["sampled_for"] = "+".join(sorted(reasons[row["case_id"]]))
         if not failure and actual != expected and reduced < MAX_REDUCED_DISAGREEMENTS:
+            reduction_number = reduced + 1
+            reduction_evaluations = 0
+            _log(
+                f"reducing disagreement {reduction_number}/{MAX_REDUCED_DISAGREEMENTS} "
+                f"for {row['case_id']} (budget {REDUCTION_BUDGET})"
+            )
+
             def still_disagrees(candidate: dict[str, Any]) -> bool:
+                nonlocal reduction_evaluations
+                reduction_evaluations += 1
+                if (
+                    reduction_evaluations == 1
+                    or reduction_evaluations % REDUCTION_PROGRESS_INTERVAL == 0
+                ):
+                    _log(
+                        f"reduction {reduction_number}/{MAX_REDUCED_DISAGREEMENTS} "
+                        f"for {row['case_id']}: evaluation "
+                        f"{reduction_evaluations}/{REDUCTION_BUDGET}"
+                    )
                 try:
                     found, _, _ = validate_document_shacl(
                         candidate, facts, catalogue, shapes=shapes, meta_shacl=False
@@ -229,8 +296,18 @@ def execute() -> list[dict[str, Any]]:
             record["minimal_reproducer"] = json.dumps(smallest, sort_keys=True, ensure_ascii=False)
             record["reduction"] = json.dumps(summary, sort_keys=True)
             reduced += 1
+            _log(
+                f"reduction {reduction_number}/{MAX_REDUCED_DISAGREEMENTS} "
+                f"for {row['case_id']} complete after {reduction_evaluations} evaluations"
+            )
         output.append(record)
+        if should_report_progress(completed, len(samples)):
+            _log(progress_line(
+                completed, len(samples), agreements, disagreements, failures, reduced,
+                time.monotonic() - started,
+            ))
 
+    _log(f"writing {len(output)} rows to shacl_agreement.csv")
     write_csv_evidence(OUTPUT_ROOT / "shacl_agreement.csv", FIELDS, output)
     return output
 

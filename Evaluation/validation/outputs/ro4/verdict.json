@@ -1,0 +1,68 @@
+{
+  "limitations": [
+    "Invariants 12 to 14 are registered consequences of the code, counted and not required to be zero.",
+    "Tenant isolation is reported for the document and version endpoints exercised; the comparison routes are open to every standard user by design and are evaluated in RO5.",
+    "A claim is pending until every RO4 study has run over its registered population."
+  ],
+  "metrics": {
+    "audit_completeness": null,
+    "audit_ordering_counts": {
+      "document_version_latest_divergences": 0,
+      "invariant_12_versions_without_audit_in_state_machine": 0,
+      "invariant_13_error_audit_rows": 0,
+      "invariant_14_empty_or_legacy_commits": 0
+    },
+    "claim_verdicts": {
+      "C-RO4-RECOVERY": "pending",
+      "C-RQ-SAVE-GATE": "pending",
+      "C-RQ-VERSION-AUDIT": "pending"
+    },
+    "control_failures": 0,
+    "evidence_verdicts": {
+      "concurrency": "pending",
+      "failures": "pending",
+      "gate": "pending",
+      "state_machine": "pending"
+    },
+    "invariant_totals": {},
+    "objective_verdict": "pending",
+    "registered_transitions": 100000,
+    "semantic_recovery_rate": null,
+    "transitions": 0
+  },
+  "observations": {
+    "claims": {
+      "C-RO4-RECOVERY": "pending",
+      "C-RQ-SAVE-GATE": "pending",
+      "C-RQ-VERSION-AUDIT": "pending"
+    },
+    "evidence": {
+      "concurrency": false,
+      "failures": false,
+      "gate": false,
+      "state_machine": false
+    }
+  },
+  "provenance": {
+    "created_at_utc": "2026-10-06T11:07:28.138152+00:00",
+    "runtime": {
+      "platform": "Windows-10-10.0.22631-SP0",
+      "python": "3.11.15"
+    },
+    "seeds": [
+      2026100201,
+      2026100202,
+      2026100203,
+      2026100204,
+      2026100205,
+      2026100206,
+      2026100207,
+      2026100208,
+      2026100209,
+      2026100210
+    ]
+  },
+  "schema_version": 1,
+  "study_id": "E-RO4",
+  "verdict": "pending"
+}

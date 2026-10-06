@@ -37,6 +37,20 @@
         "field": "internalName",
         "value": "Contradictory company label"
       }
+    },
+    {
+      "id": "INT-ABSENT",
+      "rule": {
+        "field": "internalUri",
+        "value": "https://absent.example.test/ro3/internal-absent"
+      }
+    },
+    {
+      "id": "INT-OTHER-CLASS",
+      "rule": {
+        "field": "internalUri",
+        "other_term_internal": true
+      }
     }
   ],
   "boundary_controls": [
@@ -82,11 +96,11 @@
     }
   ],
   "conditions": {
-    "C0": "template only; internal terms absent and unlicensed",
-    "C1": "all internal terms declared and licensed for the matching class/property",
-    "C2": "all internal terms declared but unlicensed",
-    "C3": "a seeded half of internal terms declared and licensed",
-    "C4": "all internal terms declared but licensed for the wrong class/property"
+    "C0": "no template module installed; PCA terms exist, none is licensed for any class",
+    "C1": "the complete template installed; every selected PCA term is licensed for its class and property",
+    "C2": "the module installed with no restriction; PCA terms are declared but none is licensed",
+    "C3": "a seeded half of the template restrictions installed; the other half is missing",
+    "C4": "every template restriction moved to the wrong class, the wrong property, or both"
   },
   "decision_table": {
     "error_layers": [
@@ -105,15 +119,15 @@
     ]
   },
   "interaction_model": {
-    "tier_b_constraint_exclusions": 76,
+    "tier_b_constraint_exclusions": 32,
     "tier_b_exclusions_by_constraint": {
-      "c1": 48,
+      "c1": 32,
       "c2": 0,
-      "c3": 68,
-      "c4": 60
+      "c3": 32,
+      "c4": 32
     },
-    "tier_b_raw_combinations_excluding_all_none": 1343,
-    "tier_b_valid_combinations": 1267,
+    "tier_b_raw_combinations_excluding_all_none": 839,
+    "tier_b_valid_combinations": 807,
     "tier_c_pairwise_rows": 13,
     "tier_c_required_pairs": 67
   },
@@ -316,7 +330,7 @@
   ],
   "metrics": {
     "condition_count": 5,
-    "operator_count": 21
+    "operator_count": 19
   },
   "operators": [
     {
@@ -563,23 +577,6 @@
     },
     {
       "fields": [
-        "internalUri"
-      ],
-      "id": "EXI-INTERNAL",
-      "layer": "term_existence",
-      "mutation": "absent_internal",
-      "rows": [
-        "quality",
-        "activity"
-      ],
-      "rule": {
-        "root": "https://absent.example.test/ro3/",
-        "segment": "exi-internal"
-      },
-      "severity": "error"
-    },
-    {
-      "fields": [
         "pcaUri"
       ],
       "id": "EXI-PCA",
@@ -676,23 +673,6 @@
       ],
       "rule": {
         "source": "term of the opposite kind, chosen by case index"
-      },
-      "severity": "warning"
-    },
-    {
-      "fields": [
-        "internalUri"
-      ],
-      "id": "APP-INTERNAL",
-      "layer": "applicability",
-      "mutation": "other_class_internal",
-      "rows": [
-        "quality",
-        "activity"
-      ],
-      "rule": {
-        "must_be_unlicensed_for_class": true,
-        "source": "internal IRI of another class term, chosen by case index"
       },
       "severity": "warning"
     }
@@ -832,7 +812,7 @@
     }
   ],
   "provenance": {
-    "created_at_utc": "2026-10-06T01:24:42.500467+00:00",
+    "created_at_utc": "2026-10-06T07:23:36.957648+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.22631-SP0",
       "python": "3.11.15"

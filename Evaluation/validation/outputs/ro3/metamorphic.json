@@ -1,0 +1,2479 @@
+{
+  "limitations": [
+    "Metamorphic relations are diagnostic and do not replace the independent tuple oracle."
+  ],
+  "metrics": {
+    "api_load_count": 0,
+    "api_load_retry_count": 0,
+    "by_relation": {
+      "add_clean_section": {
+        "executions": 100,
+        "violations": 0
+      },
+      "determinism_resend": {
+        "executions": 100,
+        "violations": 0
+      },
+      "permute_sections": {
+        "executions": 100,
+        "violations": 0
+      },
+      "remove_faulty_row": {
+        "executions": 100,
+        "violations": 0
+      }
+    },
+    "determinism_differences": 0,
+    "diagnostic_status": "no_violations_observed",
+    "executions": 400,
+    "relation_violations": 0,
+    "sample_conditions": [
+      "C0",
+      "C1",
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "sample_operators": 10,
+    "sample_seeds": [
+      "2026100101",
+      "2026100102",
+      "2026100103",
+      "2026100104",
+      "2026100105",
+      "2026100106",
+      "2026100107",
+      "2026100108",
+      "2026100109",
+      "2026100110"
+    ],
+    "sample_ten_section_documents": 50,
+    "sampled_documents": 100
+  },
+  "observations": {
+    "relations": [
+      {
+        "case_id": "fault-2026100101-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100101-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100101-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100101-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100101-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100101-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100101-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100101-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100101-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100101-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100101-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100101-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100101-C1-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100101-C1-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100101-C1-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100101-C1-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100101-C1-IRI-SCHEME-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100101-C1-IRI-SCHEME-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100101-C1-IRI-SCHEME-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100101-C1-IRI-SCHEME-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100101-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100101-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100101-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100101-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100101-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100101-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100101-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100101-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100101-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100101-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100101-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100101-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100101-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100101-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100101-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100101-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100101-C4-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100101-C4-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100101-C4-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100101-C4-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100102-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100102-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100102-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100102-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100102-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100102-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100102-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100102-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100102-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100102-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100102-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100102-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100102-C1-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100102-C1-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100102-C1-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100102-C1-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100102-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100102-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100102-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100102-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100102-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100102-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100102-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100102-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100102-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100102-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100102-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100102-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100102-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100102-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100102-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100102-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100102-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100102-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100102-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100102-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100102-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100102-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100102-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100102-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100103-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100103-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100103-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100103-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100103-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100103-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100103-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100103-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100103-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100103-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100103-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100103-C1-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100103-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100103-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100103-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100103-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100103-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100103-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100103-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100103-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100103-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100103-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100103-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100103-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100103-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100103-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100103-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100103-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100103-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100103-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100103-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100103-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100103-C3-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100103-C3-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100103-C3-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100103-C3-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100103-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100103-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100103-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100103-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C0-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C0-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C1-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C1-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C1-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C1-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C2-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C2-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C3-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C3-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C3-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C3-EXI-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C3-IRI-SCHEME-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C3-IRI-SCHEME-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C3-IRI-SCHEME-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C3-IRI-SCHEME-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C4-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C4-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C4-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C4-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100104-C4-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100104-C4-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100104-C4-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100104-C4-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100105-C0-EXI-UNIT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100105-C0-EXI-UNIT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100105-C0-EXI-UNIT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100105-C0-EXI-UNIT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100105-C1-APP-KIND-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100105-C1-APP-KIND-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100105-C1-APP-KIND-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100105-C1-APP-KIND-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100105-C1-EXI-NEARMISS-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100105-C1-EXI-NEARMISS-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100105-C1-EXI-NEARMISS-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100105-C1-EXI-NEARMISS-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100105-C1-IRI-PORT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100105-C1-IRI-PORT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100105-C1-IRI-PORT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100105-C1-IRI-PORT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100105-C2-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100105-C2-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100105-C2-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100105-C2-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100105-C2-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100105-C2-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100105-C2-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100105-C2-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100105-C3-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100105-C3-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100105-C3-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100105-C3-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100105-C3-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100105-C3-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100105-C3-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100105-C3-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100105-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100105-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100105-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100105-C4-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100106-C0-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100106-C0-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100106-C0-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100106-C0-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100106-C0-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100106-C0-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100106-C0-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100106-C0-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100106-C1-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100106-C1-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100106-C1-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100106-C1-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100106-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100106-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100106-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100106-C1-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100106-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100106-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100106-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100106-C1-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100106-C2-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100106-C2-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100106-C2-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100106-C2-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100106-C3-APP-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100106-C3-APP-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100106-C3-APP-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100106-C3-APP-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100106-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100106-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100106-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100106-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100106-C4-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100106-C4-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100106-C4-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100106-C4-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100106-C4-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100106-C4-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100106-C4-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100106-C4-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100107-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100107-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100107-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100107-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100107-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100107-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100107-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100107-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100107-C1-APP-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100107-C1-APP-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100107-C1-APP-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100107-C1-APP-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100107-C1-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100107-C1-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100107-C1-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100107-C1-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100107-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100107-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100107-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100107-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100107-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100107-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100107-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100107-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100107-C3-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100107-C3-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100107-C3-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100107-C3-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100107-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100107-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100107-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100107-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100107-C4-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100107-C4-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100107-C4-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100107-C4-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100107-C4-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100107-C4-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100107-C4-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100107-C4-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100108-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100108-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100108-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100108-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100108-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100108-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100108-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100108-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100108-C1-APP-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100108-C1-APP-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100108-C1-APP-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100108-C1-APP-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100108-C1-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100108-C1-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100108-C1-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100108-C1-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100108-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100108-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100108-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100108-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100108-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100108-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100108-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100108-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100108-C3-APP-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100108-C3-APP-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100108-C3-APP-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100108-C3-APP-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100108-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100108-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100108-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100108-C3-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100108-C4-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100108-C4-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100108-C4-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100108-C4-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100108-C4-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100108-C4-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100108-C4-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100108-C4-IRI-CHAR-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100109-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100109-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100109-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100109-C0-CMP-NAME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100109-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100109-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100109-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100109-C0-IRI-CHAR-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100109-C1-APP-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100109-C1-APP-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100109-C1-APP-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100109-C1-APP-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100109-C1-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100109-C1-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100109-C1-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100109-C1-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100109-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100109-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100109-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100109-C2-CMP-DTYPE-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100109-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100109-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100109-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100109-C2-IRI-CHAR-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100109-C3-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100109-C3-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100109-C3-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100109-C3-APP-KIND-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100109-C3-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100109-C3-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100109-C3-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100109-C3-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100109-C3-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100109-C3-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100109-C3-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100109-C3-IRI-SCHEME-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100109-C4-EXI-UNIT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100109-C4-EXI-UNIT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100109-C4-EXI-UNIT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100109-C4-EXI-UNIT-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100110-C0-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100110-C0-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100110-C0-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100110-C0-CMP-DTYPE-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100110-C0-IRI-CHAR-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100110-C0-IRI-CHAR-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100110-C0-IRI-CHAR-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100110-C0-IRI-CHAR-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100110-C1-APP-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100110-C1-APP-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100110-C1-APP-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100110-C1-APP-PCA-activity-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100110-C1-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100110-C1-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100110-C1-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100110-C1-EXI-PCA-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100110-C1-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100110-C1-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100110-C1-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100110-C1-IRI-SCHEME-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100110-C2-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100110-C2-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100110-C2-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100110-C2-EXI-UNIT-quality-s1-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100110-C3-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100110-C3-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100110-C3-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100110-C3-APP-KIND-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100110-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100110-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100110-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100110-C3-EXI-PCA-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100110-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100110-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100110-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100110-C3-IRI-SCHEME-activity-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      },
+      {
+        "case_id": "fault-2026100110-C4-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "determinism_resend"
+      },
+      {
+        "case_id": "fault-2026100110-C4-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "permute_sections"
+      },
+      {
+        "case_id": "fault-2026100110-C4-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "add_clean_section"
+      },
+      {
+        "case_id": "fault-2026100110-C4-EXI-PCA-quality-s10-00",
+        "holds": true,
+        "http_status": 200,
+        "relation": "remove_faulty_row"
+      }
+    ]
+  },
+  "provenance": {
+    "created_at_utc": "2026-10-06T09:32:33.460681+00:00",
+    "runtime": {
+      "platform": "Windows-10-10.0.22631-SP0",
+      "python": "3.11.15"
+    },
+    "seeds": [
+      2026100101,
+      2026100102,
+      2026100103,
+      2026100104,
+      2026100105,
+      2026100106,
+      2026100107,
+      2026100108,
+      2026100109,
+      2026100110
+    ]
+  },
+  "schema_version": 1,
+  "study_id": "E-RO3",
+  "verdict": "supported"
+}

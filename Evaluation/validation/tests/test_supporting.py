@@ -305,11 +305,11 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_orders_and_declared_scripts_exist(self) -> None:
-        for order in ("RO4_ORDER", "SUPPORTING_ORDER"):
+        for order in ("RO4_ORDER", "RO5_ORDER", "SUPPORTING_ORDER"):
             block = re.search(rf"{order}=\((.*?)\)", self.text, re.S).group(1).split()
             for name in block:
                 self.assertTrue((PACKAGE / name).is_file(), name)
-        self.assertIn("for declared_ro in RO1 RO2 RO3 RO4 SUPPORTING", self.text)
+        self.assertIn("for declared_ro in RO1 RO2 RO3 RO4 RO5 SUPPORTING", self.text)
         self.assertIn("for ro in ro1 ro2 ro3 ro4 ro5 supporting", self.text)
 
     def test_the_multi_worker_override_is_wired_in(self) -> None:

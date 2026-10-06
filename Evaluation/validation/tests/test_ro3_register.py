@@ -861,6 +861,23 @@ class StudyLogicTests(unittest.TestCase):
 
         self.assertEqual(assert_pinned_engine(), "0.25.0")
 
+    def test_shacl_progress_reports_start_intervals_and_completion(self) -> None:
+        from validation.ro3_shacl_differential import should_report_progress
+
+        self.assertTrue(should_report_progress(1, 250))
+        self.assertFalse(should_report_progress(99, 250))
+        self.assertTrue(should_report_progress(100, 250))
+        self.assertTrue(should_report_progress(250, 250))
+
+    def test_shacl_progress_line_exposes_work_and_rate(self) -> None:
+        from validation.ro3_shacl_differential import progress_line
+
+        self.assertEqual(
+            progress_line(100, 250, 96, 3, 1, 2, 20.0),
+            "100/250 cases processed; 96 exact, 3 disagreements, 1 failures, "
+            "2 reduced (5.0 cases/s)",
+        )
+
 
 class PrimaryTriageTests(unittest.TestCase):
     provisional = {"C-RQ-VALIDATE": "supported", "C-RQ-SEVERITY": "supported"}
@@ -1261,4 +1278,3 @@ class MetamorphicInstallTests(unittest.TestCase):
         self.assertIn("load_condition_graph(", text)
         self.assertNotIn(".load_file(", text)
         self.assertIn("ARROWMAPPER_RO3_CONDITION_BATCH_SIZE", text)
-

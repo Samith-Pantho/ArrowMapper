@@ -240,6 +240,16 @@ RO4_ORDER=(
   ro4_concurrent_save.py
   ro4_verdict.py
 )
+# RO5 builds its own fixture in the first study. The export, privacy and consumer
+# studies read what it saved, and ro5_export_contract.py is the last to need the
+# application, so it clears the documents before it ends.
+RO5_ORDER=(
+  ro5_comparison_metamorphic.py
+  ro5_export_contract.py
+  ro5_export_privacy.py
+  ro5_independent_consumer.py
+  ro5_verdict.py
+)
 # Tenant isolation runs on the shared stack. Single-command deployment runs last
 # and on its own, because it deliberately tears the stack down and rebuilds it.
 SUPPORTING_ORDER=(
@@ -250,7 +260,7 @@ SUPPORTING_ORDER=(
 # Declared orders are dependency contracts. A misspelled or missing step must
 # fail before evidence is cleared; silently skipping it could leave a plausible
 # but incomplete objective result.
-for declared_ro in RO1 RO2 RO3 RO4 SUPPORTING; do
+for declared_ro in RO1 RO2 RO3 RO4 RO5 SUPPORTING; do
   declare -n declared_order="${declared_ro}_ORDER"
   for declared_script in "${declared_order[@]}"; do
     if [[ ! -f "$PACKAGE_DIR/$declared_script" ]]; then

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "scenarios": {
+    "company_counts": [2, 3, 4, 5],
+    "overlap_levels": [0, 0.25, 0.5, 1],
+    "generation_company_count": 5,
+    "documents_per_seed_and_overlap": 5,
+    "overlap_rule": "Each company picks k = max(1, floor(n / 5)) licensed properties of a type, where n is the licensed count of the class. A shared core of round(o * k) properties is common to all five companies; the rest of each selection is taken from properties not yet taken, so selections are disjoint apart from the core when n allows it. A scenario with N companies takes the first N companies of a seed-shuffled order.",
+    "licensed_set_source": "Direct and inherited template selections, as the RO2 oracle defines them.",
+    "custom_row_classes_per_seed": 30,
+    "unmapped_one_in": 29,
+    "uri_only_one_in": 31,
+    "follow_up": {
+      "strata": ["addition", "rename", "unchanged"],
+      "stratum_size": 78,
+      "classes_sampled_per_stratum_company_and_overlap": 12,
+      "note": "Every company saves one follow-up version in which the 234 classes are split into three seeded strata of 78. The follow-up document is saved with its sections and rows in a seeded different order. The rename stratum changes internal names, internal URIs and internal units, and leaves data types alone, so the export of a PCA-linked row stays exactly equal (EX1) while the comparison cells change (MR5)."
+    }
+  },
+  "sampling": {
+    "determinism_every": 5,
+    "s2_classes_per_request": 26,
+    "class_additivity_pairs_per_cell": 5,
+    "fault_sensitivity_scenarios": 400,
+    "fault_sensitivity_follow_ups": 240,
+    "browser_scenarios_per_seed": 10
+  },
+  "relations": {
+    "comparison": [
+      {"id": "MR1", "name": "company_order_symmetry", "surfaces": ["S1", "S2"], "needs_new_save": false, "scope": "all scenarios"},
+      {"id": "MR2", "name": "content_order_invariance", "surfaces": ["S1", "S2"], "needs_new_save": true, "scope": "follow-up sample, unchanged stratum"},
+      {"id": "MR3", "name": "identity", "surfaces": ["S1", "S2"], "needs_new_save": true, "scope": "same version twice, and the re-saved version, follow-up sample"},
+      {"id": "MR4", "name": "addition", "surfaces": ["S1", "S2"], "needs_new_save": true, "scope": "follow-up sample, addition stratum"},
+      {"id": "MR5", "name": "internal_renaming", "surfaces": ["S1", "S2"], "needs_new_save": true, "scope": "follow-up sample, rename stratum"},
+      {"id": "MR6", "name": "union", "surfaces": ["S1", "S2"], "needs_new_save": false, "scope": "all scenarios"},
+      {"id": "MR7", "name": "projection", "surfaces": ["S1", "S2"], "needs_new_save": false, "scope": "all scenarios with three or more companies"},
+      {"id": "MR8", "name": "class_additivity", "surfaces": ["S1", "S2"], "needs_new_save": false, "scope": "adjacent class pairs, sampled per cell"},
+      {"id": "MR9", "name": "determinism", "surfaces": ["S1", "S2"], "needs_new_save": false, "scope": "every fifth scenario, sent as one request per company selection"}
+    ],
+    "export": [
+      {"id": "EX1", "name": "rename_invariance"},
+      {"id": "EX2", "name": "peer_invariance"},
+      {"id": "EX3", "name": "determinism"},
+      {"id": "EX4", "name": "addressing_equivalence"},
+      {"id": "EX5", "name": "re_save_idempotence"},
+      {"id": "EX6", "name": "custom_row_disclosure"}
+    ],
+    "core_comparison": ["MR1", "MR2", "MR3", "MR4", "MR5", "MR6", "MR7", "MR8"],
+    "core_export": ["EX1", "EX2", "EX3", "EX4", "EX5"]
+  },
+  "seeded_faults": [
+    {"id": "F1", "injection": "Align by PCA name instead of PCA URI"},
+    {"id": "F2", "injection": "Drop rows held by only one company"},
+    {"id": "F3", "injection": "Write absent cells as blank instead of N/A"},
+    {"id": "F4", "injection": "Swap the cell groups of the first two supplied companies"},
+    {"id": "F5", "injection": "Sort the companies alphabetically, ignoring the supplied order"},
+    {"id": "F6", "injection": "Carry the last row of the previous class block into the next block"},
+    {"id": "F7", "injection": "Keep only rows held by every company, the intersection of URI sets"},
+    {"id": "F8", "injection": "Copy the first company's value into the second company's cell of the first row of each section"},
+    {"id": "F9", "injection": "Fail to apply a saved change: serve the previous version of the company's data"},
+    {"id": "F10", "injection": "Keep only the first of several items that name the same class"}
+  ],
+  "equivalent_faults": [
+    {"id": "F5", "reason": "The comparison tables are keyed by company, so the order of the company groups is not part of the compared content (decision D5). Sorting the companies changes only an order the relations do not read."}
+  ],
+  "edge_cases": [
+    {"id": "EC01", "name": "archived_document_in_comparison", "expectation": "listed_and_comparable"},
+    {"id": "EC02", "name": "row_with_uri_and_no_name", "expectation": "unmapped_blank_uri_absent"},
+    {"id": "EC03", "name": "selected_but_unmapped_row", "expectation": "blank_in_csv_and_data_never_na"},
+    {"id": "EC04", "name": "internal_name_na", "expectation": "indistinguishable_from_sentinel_in_csv"},
+    {"id": "EC05", "name": "mismatched_company_id", "expectation": "dropped_with_200_and_no_column"},
+    {"id": "EC06", "name": "every_item_dropped", "expectation": "empty_body"},
+    {"id": "EC07", "name": "special_characters", "expectation": "preserved_verbatim"},
+    {"id": "EC08", "name": "narrowest_and_widest_class", "expectation": "alignment_correct"},
+    {"id": "EC09", "name": "different_ontology_versions", "expectation": "aligned_without_warning"},
+    {"id": "EC10", "name": "equal_pca_names", "expectation": "order_may_vary_content_equal"},
+    {"id": "EC11", "name": "custom_row_without_internal_name", "expectation": "no_custom_block_if_accepted"},
+    {"id": "EC12", "name": "custom_row_from_both_surfaces", "expectation": "absent_from_comparison_present_in_export"},
+    {"id": "EC13", "name": "two_custom_rows_in_one_class", "expectation": "distinguishable_by_blocks_only"}
+  ],
+  "canary": {
+    "name_prefix": "ro5n",
+    "uri_root": "https://ro5.example.test",
+    "unit_prefix": "ro5u",
+    "note": "Tokens are fixed width and carry the seed, overlap, version, company and a five-digit row number, so no token is a substring of another."
+  },
+  "special_characters": "Quote \" comma , semicolon ; and\nnew line, accents åäö, symbol №, and =SUM(A1)"
+}

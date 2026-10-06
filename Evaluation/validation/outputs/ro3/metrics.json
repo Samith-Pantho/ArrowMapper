@@ -2,10 +2,11 @@
   "limitations": [
     "Synthetic mutation rates are not field error rates.",
     "Semantic equivalence, unit compatibility, and plausible data types remain outside the four-layer claim.",
-    "Provisional: core result before the supplemental studies is not_supported. ro3_verdict.py assigns the final claim and objective verdicts after the last study has run."
+    "Final claim and objective verdicts assigned by ro3_verdict.py."
   ],
   "metrics": {
-    "all_detection_cells_met": false,
+    "ablation_complete": true,
+    "all_detection_cells_met": true,
     "authentication": {
       "administrator": {
         "logins": 1,
@@ -43,13 +44,15 @@
         "reauthentications": 0
       }
     },
-    "blind_spot_cases": 200,
+    "blind_spot_cases": 300,
     "blind_spot_silence_rate": 1.0,
+    "blind_spots_reported": true,
     "boundary_cases": 200,
     "cell_size_complete": true,
-    "cells_meeting_detection_and_size_criteria": 303,
+    "cells_meeting_detection_and_size_criteria": 330,
     "claim_verdicts": {
-      "C-RQ-SEVERITY": "not_supported",
+      "C-RO3-LAYERS": "supported",
+      "C-RQ-SEVERITY": "supported",
       "C-RQ-VALIDATE": "not_supported"
     },
     "class_shard_sizes": [
@@ -62,19 +65,19 @@
     "clean_documents": {
       "C0": {
         "actual_statuses": {
-          "error": 2340,
+          "error": 0,
           "incomplete": 0,
           "pass": 0,
           "unavailable": 0,
-          "warning": 0
+          "warning": 2340
         },
         "criterion_met": true,
         "documents": 2340,
         "expected_statuses": {
-          "error": 2340,
+          "error": 0,
           "incomplete": 0,
           "pass": 0,
-          "warning": 0
+          "warning": 2340
         },
         "false_positive_documents": 0,
         "false_positive_rate": 0.0,
@@ -131,19 +134,19 @@
       },
       "C3": {
         "actual_statuses": {
-          "error": 455,
+          "error": 0,
           "incomplete": 0,
-          "pass": 283,
+          "pass": 284,
           "unavailable": 0,
-          "warning": 1602
+          "warning": 2056
         },
         "criterion_met": true,
         "documents": 2340,
         "expected_statuses": {
-          "error": 455,
+          "error": 0,
           "incomplete": 0,
-          "pass": 283,
-          "warning": 1602
+          "pass": 284,
+          "warning": 2056
         },
         "false_positive_documents": 0,
         "false_positive_rate": 0.0,
@@ -168,25 +171,26 @@
           "pass": 0,
           "warning": 2340
         },
-        "false_positive_documents": 0,
-        "false_positive_rate": 0.0,
+        "false_positive_documents": 26,
+        "false_positive_rate": 0.011111111111111112,
         "wilson_95": [
-          0.0,
-          0.0016389584740202343
+          0.0075937756985067365,
+          0.016230983698313047
         ]
       }
     },
     "clean_tier_complete": true,
     "closure_divergent_iri_count": 0,
     "closure_divergent_iris": [],
-    "condition_batch_loads": 560,
+    "condition_batch_loads": 180,
     "condition_batch_size": 500,
-    "core_verdict": "not_supported",
+    "core_verdict": "supported",
     "coupling_misses": [],
-    "detected_expected_violation_count": 3414,
-    "detection_cells": 370,
+    "detected_expected_violation_count": 3218,
+    "detection_cells": 330,
+    "determinism_differences": 0,
     "executed_cases_per_cell": 10,
-    "expected_violation_count": 4530,
+    "expected_violation_count": 3218,
     "field_by_layer": [
       {
         "applicability": true,
@@ -217,11 +221,11 @@
         "term_existence": false
       },
       {
-        "applicability": true,
+        "applicability": false,
         "completeness": true,
         "field": "quality.internalUri",
         "iri_syntax": true,
-        "term_existence": true
+        "term_existence": false
       },
       {
         "applicability": true,
@@ -245,11 +249,11 @@
         "term_existence": false
       },
       {
-        "applicability": true,
+        "applicability": false,
         "completeness": true,
         "field": "activity.internalUri",
         "iri_syntax": true,
-        "term_existence": true
+        "term_existence": false
       },
       {
         "applicability": true,
@@ -266,13 +270,13 @@
         "term_existence": false
       }
     ],
-    "field_localisation_accuracy": 0.9988283538371412,
+    "field_localisation_accuracy": 1.0,
     "graphdb_ruleset": "owl2-rl",
     "graphdb_unavailability_control": {
       "applicability_status": "unavailable",
       "complete": true,
       "container": "arrow_mapper_validation_test_graphdb_ro3",
-      "elapsed_ms": 3344.837,
+      "elapsed_ms": 3331.529,
       "error": "",
       "four_layers_present": true,
       "http_status": 200,
@@ -282,156 +286,20 @@
       "term_status": "unavailable"
     },
     "http_5xx": 0,
-    "invalid_uri_warnings_suppressed": 764,
-    "localisation_deviations": [
-      {
-        "case_id": "fault-2026100101-C0-APP-PCA-activity-s1-00",
-        "expected": {
-          "field": "pcaUri",
-          "layer": "applicability",
-          "row_id": "section-s01-c199-000-a01",
-          "section_id": "section-s01-c199-000",
-          "severity": "warning"
-        },
-        "failed_at": "field",
-        "reported": [
-          {
-            "field": "internalUri",
-            "layer": "applicability",
-            "row_id": "section-s01-c199-000-a01",
-            "section_id": "section-s01-c199-000",
-            "severity": "warning"
-          },
-          {
-            "field": "internalUri",
-            "layer": "applicability",
-            "row_id": "section-s01-c199-000-q01",
-            "section_id": "section-s01-c199-000",
-            "severity": "warning"
-          }
-        ]
-      },
-      {
-        "case_id": "fault-2026100101-C2-APP-PCA-activity-s1-00",
-        "expected": {
-          "field": "pcaUri",
-          "layer": "applicability",
-          "row_id": "section-s01-c199-000-a01",
-          "section_id": "section-s01-c199-000",
-          "severity": "warning"
-        },
-        "failed_at": "field",
-        "reported": [
-          {
-            "field": "internalUri",
-            "layer": "applicability",
-            "row_id": "section-s01-c199-000-a01",
-            "section_id": "section-s01-c199-000",
-            "severity": "warning"
-          },
-          {
-            "field": "internalUri",
-            "layer": "applicability",
-            "row_id": "section-s01-c199-000-q01",
-            "section_id": "section-s01-c199-000",
-            "severity": "warning"
-          }
-        ]
-      },
-      {
-        "case_id": "fault-2026100101-C3-APP-PCA-activity-s1-00",
-        "expected": {
-          "field": "pcaUri",
-          "layer": "applicability",
-          "row_id": "section-s01-c199-000-a01",
-          "section_id": "section-s01-c199-000",
-          "severity": "warning"
-        },
-        "failed_at": "field",
-        "reported": [
-          {
-            "field": "internalUri",
-            "layer": "applicability",
-            "row_id": "section-s01-c199-000-a01",
-            "section_id": "section-s01-c199-000",
-            "severity": "warning"
-          }
-        ]
-      },
-      {
-        "case_id": "fault-2026100101-C4-APP-PCA-activity-s1-00",
-        "expected": {
-          "field": "pcaUri",
-          "layer": "applicability",
-          "row_id": "section-s01-c199-000-a01",
-          "section_id": "section-s01-c199-000",
-          "severity": "warning"
-        },
-        "failed_at": "field",
-        "reported": [
-          {
-            "field": "internalUri",
-            "layer": "applicability",
-            "row_id": "section-s01-c199-000-a01",
-            "section_id": "section-s01-c199-000",
-            "severity": "warning"
-          },
-          {
-            "field": "internalUri",
-            "layer": "applicability",
-            "row_id": "section-s01-c199-000-q01",
-            "section_id": "section-s01-c199-000",
-            "severity": "warning"
-          }
-        ]
-      }
-    ],
+    "invalid_uri_warnings_suppressed": 384,
+    "iri_differential_verdict": "supported",
+    "localisation_deviations": [],
     "localisation_stage_counts": {
-      "field": 3410,
-      "layer": 3414,
-      "row": 3414,
-      "section": 3414,
-      "severity": 3410
+      "field": 3218,
+      "layer": 3218,
+      "row": 3218,
+      "section": 3218,
+      "severity": 3218
     },
-    "macro_detection_rate": 0.8083333333333333,
+    "macro_detection_rate": 1.0,
     "mention_only_iri_count": 0,
     "mention_only_iris": [],
     "merged_detection_groups": [
-      {
-        "detection_set": [
-          [
-            "applicability",
-            "internalUri"
-          ],
-          [
-            "applicability",
-            "pcaUri"
-          ],
-          [
-            "term_existence",
-            "pcaUri"
-          ]
-        ],
-        "operators": [
-          "EXI-CLASS"
-        ]
-      },
-      {
-        "detection_set": [
-          [
-            "applicability",
-            "internalUri"
-          ],
-          [
-            "term_existence",
-            "internalUri"
-          ]
-        ],
-        "operators": [
-          "APP-INTERNAL",
-          "EXI-INTERNAL"
-        ]
-      },
       {
         "detection_set": [
           [
@@ -456,6 +324,7 @@
           ]
         ],
         "operators": [
+          "EXI-CLASS",
           "EXI-NEARMISS",
           "EXI-PCA"
         ]
@@ -559,29 +428,31 @@
         ]
       }
     ],
-    "merged_detection_rate": 0.790625,
+    "merged_detection_rate": 1.0,
+    "metamorphic_complete": true,
+    "metamorphic_relation_violations": 0,
     "mixed_iri_availability_cases": 50,
     "mixed_iri_availability_failures": 0,
     "neutral_by_condition": {
       "C0": {
         "neutral": 80,
-        "single_fault_cases": 740
+        "single_fault_cases": 660
       },
       "C1": {
         "neutral": 0,
-        "single_fault_cases": 740
+        "single_fault_cases": 660
       },
       "C2": {
-        "neutral": 40,
-        "single_fault_cases": 740
+        "neutral": 80,
+        "single_fault_cases": 660
       },
       "C3": {
-        "neutral": 16,
-        "single_fault_cases": 740
+        "neutral": 38,
+        "single_fault_cases": 660
       },
       "C4": {
-        "neutral": 40,
-        "single_fault_cases": 740
+        "neutral": 80,
+        "single_fault_cases": 660
       }
     },
     "neutral_by_tier": {
@@ -594,12 +465,12 @@
         "neutral": 0
       },
       "blind_spot": {
-        "cases": 200,
-        "neutral": 200
+        "cases": 300,
+        "neutral": 300
       },
       "boundary": {
         "cases": 200,
-        "neutral": 150
+        "neutral": 181
       },
       "clean": {
         "cases": 11700,
@@ -607,27 +478,27 @@
       },
       "positive_control": {
         "cases": 1150,
-        "neutral": 291
+        "neutral": 980
       },
       "single_fault": {
-        "cases": 3700,
-        "neutral": 176
+        "cases": 3300,
+        "neutral": 278
       },
       "tier_b": {
-        "cases": 6335,
-        "neutral": 5
+        "cases": 4035,
+        "neutral": 8
       },
       "tier_c": {
         "cases": 650,
-        "neutral": 35
+        "neutral": 0
       }
     },
-    "neutral_cases": 857,
-    "overall_status_accuracy": 0.9463503975699098,
+    "neutral_cases": 1747,
+    "overall_status_accuracy": 1.0,
     "overall_status_confusion_matrix": {
       "error": {
-        "error": 11447,
-        "incomplete": 695,
+        "error": 6435,
+        "incomplete": 0,
         "pass": 0,
         "unavailable": 0,
         "warning": 0
@@ -642,63 +513,46 @@
       "pass": {
         "error": 0,
         "incomplete": 0,
-        "pass": 2623,
+        "pass": 2624,
         "unavailable": 0,
         "warning": 0
       },
       "warning": {
         "error": 0,
-        "incomplete": 505,
-        "pass": 1,
+        "incomplete": 0,
+        "pass": 0,
         "unavailable": 0,
-        "warning": 7114
+        "warning": 10626
       }
     },
-    "parallel_requests_completed": 23985,
+    "parallel_requests_completed": 21385,
     "parallel_workers": 5,
     "per_operator_detection": {
-      "APP-INTERNAL": {
-        "detected": 32,
+      "APP-KIND": {
+        "detected": 58,
         "detection_set": [
           [
             "applicability",
-            "internalUri"
-          ],
+            "pcaUri"
+          ]
+        ],
+        "eligible": 58,
+        "neutral": 142,
+        "neutral_share": 0.71,
+        "rate": 1.0
+      },
+      "APP-PCA": {
+        "detected": 64,
+        "detection_set": [
           [
-            "term_existence",
-            "internalUri"
+            "applicability",
+            "pcaUri"
           ]
         ],
         "eligible": 64,
         "neutral": 136,
         "neutral_share": 0.68,
-        "rate": 0.5
-      },
-      "APP-KIND": {
-        "detected": 100,
-        "detection_set": [
-          [
-            "applicability",
-            "pcaUri"
-          ]
-        ],
-        "eligible": 200,
-        "neutral": 0,
-        "neutral_share": 0.0,
-        "rate": 0.5
-      },
-      "APP-PCA": {
-        "detected": 95,
-        "detection_set": [
-          [
-            "applicability",
-            "pcaUri"
-          ]
-        ],
-        "eligible": 200,
-        "neutral": 0,
-        "neutral_share": 0.0,
-        "rate": 0.475
+        "rate": 1.0
       },
       "CMP-DTYPE": {
         "detected": 100,
@@ -779,12 +633,8 @@
         "rate": 1.0
       },
       "EXI-CLASS": {
-        "detected": 50,
+        "detected": 100,
         "detection_set": [
-          [
-            "applicability",
-            "internalUri"
-          ],
           [
             "applicability",
             "pcaUri"
@@ -797,27 +647,10 @@
         "eligible": 100,
         "neutral": 0,
         "neutral_share": 0.0,
-        "rate": 0.5
-      },
-      "EXI-INTERNAL": {
-        "detected": 80,
-        "detection_set": [
-          [
-            "applicability",
-            "internalUri"
-          ],
-          [
-            "term_existence",
-            "internalUri"
-          ]
-        ],
-        "eligible": 160,
-        "neutral": 40,
-        "neutral_share": 0.2,
-        "rate": 0.5
+        "rate": 1.0
       },
       "EXI-NEARMISS": {
-        "detected": 100,
+        "detected": 200,
         "detection_set": [
           [
             "applicability",
@@ -831,10 +664,10 @@
         "eligible": 200,
         "neutral": 0,
         "neutral_share": 0.0,
-        "rate": 0.5
+        "rate": 1.0
       },
       "EXI-PCA": {
-        "detected": 100,
+        "detected": 200,
         "detection_set": [
           [
             "applicability",
@@ -848,10 +681,10 @@
         "eligible": 200,
         "neutral": 0,
         "neutral_share": 0.0,
-        "rate": 0.5
+        "rate": 1.0
       },
       "EXI-UNIT": {
-        "detected": 50,
+        "detected": 100,
         "detection_set": [
           [
             "term_existence",
@@ -861,7 +694,7 @@
         "eligible": 100,
         "neutral": 0,
         "neutral_share": 0.0,
-        "rate": 0.5
+        "rate": 1.0
       },
       "IRI-CHAR": {
         "detected": 200,
@@ -985,23 +818,33 @@
     },
     "positive_control_cases": 1150,
     "positive_control_failures": 0,
+    "primary_disagreement_triage": {
+      "production_defect": 48,
+      "unregistered_policy_question": 23
+    },
+    "primary_disagreements": 71,
+    "primary_disagreements_triaged": 71,
+    "provisional_claim_verdicts": {
+      "C-RQ-SEVERITY": "supported",
+      "C-RQ-VALIDATE": "supported"
+    },
     "registered_cases_per_cell": 10,
     "registered_iri_count": 420,
     "reported_violations_by_layer": {
       "applicability": {
         "error": 0,
-        "warning": 60522
+        "warning": 94112
       },
       "completeness": {
         "error": 0,
-        "warning": 6480
+        "warning": 4490
       },
       "iri_syntax": {
-        "error": 7280,
+        "error": 5385,
         "warning": 0
       },
       "term_existence": {
-        "error": 21195,
+        "error": 3900,
         "warning": 0
       }
     },
@@ -1011,16 +854,16 @@
       "C0": {
         "clean": {
           "accepted_should_reject": 0,
-          "actual_accepted": 0,
+          "actual_accepted": 2340,
           "documents": 2340,
-          "expected_accepted": 0,
+          "expected_accepted": 2340,
           "rejected_should_accept": 0
         },
         "faulty": {
           "accepted_should_reject": 0,
-          "actual_accepted": 0,
-          "documents": 740,
-          "expected_accepted": 0,
+          "actual_accepted": 260,
+          "documents": 660,
+          "expected_accepted": 260,
           "rejected_should_accept": 0
         }
       },
@@ -1034,10 +877,10 @@
         },
         "faulty": {
           "accepted_should_reject": 0,
-          "actual_accepted": 150,
-          "documents": 740,
-          "expected_accepted": 300,
-          "rejected_should_accept": 150
+          "actual_accepted": 260,
+          "documents": 660,
+          "expected_accepted": 260,
+          "rejected_should_accept": 0
         }
       },
       "C2": {
@@ -1050,26 +893,26 @@
         },
         "faulty": {
           "accepted_should_reject": 0,
-          "actual_accepted": 150,
-          "documents": 740,
-          "expected_accepted": 300,
-          "rejected_should_accept": 150
+          "actual_accepted": 260,
+          "documents": 660,
+          "expected_accepted": 260,
+          "rejected_should_accept": 0
         }
       },
       "C3": {
         "clean": {
           "accepted_should_reject": 0,
-          "actual_accepted": 1885,
+          "actual_accepted": 2340,
           "documents": 2340,
-          "expected_accepted": 1885,
+          "expected_accepted": 2340,
           "rejected_should_accept": 0
         },
         "faulty": {
           "accepted_should_reject": 0,
-          "actual_accepted": 120,
-          "documents": 740,
-          "expected_accepted": 143,
-          "rejected_should_accept": 23
+          "actual_accepted": 260,
+          "documents": 660,
+          "expected_accepted": 260,
+          "rejected_should_accept": 0
         }
       },
       "C4": {
@@ -1082,28 +925,33 @@
         },
         "faulty": {
           "accepted_should_reject": 0,
-          "actual_accepted": 150,
-          "documents": 740,
-          "expected_accepted": 300,
-          "rejected_should_accept": 150
+          "actual_accepted": 260,
+          "documents": 660,
+          "expected_accepted": 260,
+          "rejected_should_accept": 0
         }
       }
     },
     "section_localisation_accuracy": 1.0,
     "server_errors_and_timeouts": 0,
     "severity_accuracy": 1.0,
+    "shacl_cases": 15012,
+    "shacl_engine_or_control_failures": 0,
+    "shacl_open_policy_questions": 23,
+    "shacl_production_defects": 48,
+    "shacl_unclassified_disagreements": 0,
     "shortened_run": false,
-    "supplemental_complete": false,
+    "supplemental_complete": true,
     "tier_b_complete": true,
-    "tier_b_constraint_exclusions": 76,
+    "tier_b_constraint_exclusions": 32,
     "tier_b_exclusions_by_constraint": {
-      "c1": 48,
+      "c1": 32,
       "c2": 0,
-      "c3": 68,
-      "c4": 60
+      "c3": 32,
+      "c4": 32
     },
-    "tier_b_raw_combinations": 1343,
-    "tier_b_valid_combinations": 1267,
+    "tier_b_raw_combinations": 839,
+    "tier_b_valid_combinations": 807,
     "tier_c_pairwise_coverage": {
       "coverage": 1.0,
       "covered": 67,
@@ -1116,164 +964,164 @@
     "violation_level_precision": {
       "C0": {
         "applicability": {
-          "expected": 30541,
-          "matched": 16075,
+          "expected": 26424,
+          "matched": 26386,
           "precision": 1.0,
-          "reported": 16075,
+          "reported": 26386,
           "unexpected": 0
         },
         "completeness": {
-          "expected": 1296,
-          "matched": 1296,
+          "expected": 898,
+          "matched": 898,
           "precision": 1.0,
-          "reported": 1296,
+          "reported": 898,
           "unexpected": 0
         },
         "iri_syntax": {
-          "expected": 1456,
-          "matched": 1456,
+          "expected": 1077,
+          "matched": 1077,
           "precision": 1.0,
-          "reported": 1456,
+          "reported": 1077,
           "unexpected": 0
         },
         "term_existence": {
-          "expected": 29646,
-          "matched": 15324,
+          "expected": 780,
+          "matched": 780,
           "precision": 1.0,
-          "reported": 15324,
+          "reported": 780,
           "unexpected": 0
         }
       },
       "C1": {
         "applicability": {
-          "expected": 3362,
-          "matched": 3077,
+          "expected": 1583,
+          "matched": 1545,
           "precision": 1.0,
-          "reported": 3077,
+          "reported": 1545,
           "unexpected": 0
         },
         "completeness": {
-          "expected": 1296,
-          "matched": 1296,
+          "expected": 898,
+          "matched": 898,
           "precision": 1.0,
-          "reported": 1296,
+          "reported": 898,
           "unexpected": 0
         },
         "iri_syntax": {
-          "expected": 1456,
-          "matched": 1456,
+          "expected": 1077,
+          "matched": 1077,
           "precision": 1.0,
-          "reported": 1456,
+          "reported": 1077,
           "unexpected": 0
         },
         "term_existence": {
-          "expected": 1364,
-          "matched": 1284,
+          "expected": 780,
+          "matched": 780,
           "precision": 1.0,
-          "reported": 1284,
+          "reported": 780,
           "unexpected": 0
         }
       },
       "C2": {
         "applicability": {
-          "expected": 30541,
-          "matched": 16075,
+          "expected": 26424,
+          "matched": 26386,
           "precision": 1.0,
-          "reported": 16075,
+          "reported": 26386,
           "unexpected": 0
         },
         "completeness": {
-          "expected": 1296,
-          "matched": 1296,
+          "expected": 898,
+          "matched": 898,
           "precision": 1.0,
-          "reported": 1296,
+          "reported": 898,
           "unexpected": 0
         },
         "iri_syntax": {
-          "expected": 1456,
-          "matched": 1456,
+          "expected": 1077,
+          "matched": 1077,
           "precision": 1.0,
-          "reported": 1456,
+          "reported": 1077,
           "unexpected": 0
         },
         "term_existence": {
-          "expected": 1364,
-          "matched": 1284,
+          "expected": 780,
+          "matched": 780,
           "precision": 1.0,
-          "reported": 1284,
+          "reported": 780,
           "unexpected": 0
         }
       },
       "C3": {
         "applicability": {
-          "expected": 16405,
-          "matched": 9260,
+          "expected": 13583,
+          "matched": 13543,
           "precision": 1.0,
-          "reported": 9260,
+          "reported": 13543,
           "unexpected": 0
         },
         "completeness": {
-          "expected": 1296,
-          "matched": 1296,
+          "expected": 898,
+          "matched": 898,
           "precision": 1.0,
-          "reported": 1296,
+          "reported": 898,
           "unexpected": 0
         },
         "iri_syntax": {
-          "expected": 1456,
-          "matched": 1456,
+          "expected": 1077,
+          "matched": 1077,
           "precision": 1.0,
-          "reported": 1456,
+          "reported": 1077,
           "unexpected": 0
         },
         "term_existence": {
-          "expected": 2912,
-          "matched": 2019,
+          "expected": 780,
+          "matched": 780,
           "precision": 1.0,
-          "reported": 2019,
+          "reported": 780,
           "unexpected": 0
         }
       },
       "C4": {
         "applicability": {
-          "expected": 30470,
-          "matched": 16035,
-          "precision": 1.0,
-          "reported": 16035,
-          "unexpected": 0
+          "expected": 26219,
+          "matched": 26181,
+          "precision": 0.9972954441566357,
+          "reported": 26252,
+          "unexpected": 71
         },
         "completeness": {
-          "expected": 1296,
-          "matched": 1296,
+          "expected": 898,
+          "matched": 898,
           "precision": 1.0,
-          "reported": 1296,
+          "reported": 898,
           "unexpected": 0
         },
         "iri_syntax": {
-          "expected": 1456,
-          "matched": 1456,
+          "expected": 1077,
+          "matched": 1077,
           "precision": 1.0,
-          "reported": 1456,
+          "reported": 1077,
           "unexpected": 0
         },
         "term_existence": {
-          "expected": 1364,
-          "matched": 1284,
+          "expected": 780,
+          "matched": 780,
           "precision": 1.0,
-          "reported": 1284,
+          "reported": 780,
           "unexpected": 0
         }
       }
     },
-    "wrong_condition_oracle_checks": 100,
-    "wrong_condition_oracle_failures": 0
+    "wrong_graph_oracle_checks": 100,
+    "wrong_graph_oracle_failures": 0
   },
   "observations": {
-    "case_count": 23986,
+    "case_count": 21386,
     "condition_count": 5
   },
   "provenance": {
-    "created_at_utc": "2026-10-06T04:42:52.899524+00:00",
+    "created_at_utc": "2026-10-06T10:39:39.296206+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.22631-SP0",
       "python": "3.11.15"
@@ -1293,5 +1141,5 @@
   },
   "schema_version": 1,
   "study_id": "E-RO3",
-  "verdict": "pending"
+  "verdict": "not_supported"
 }

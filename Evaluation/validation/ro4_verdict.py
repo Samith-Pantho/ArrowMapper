@@ -173,8 +173,8 @@ def main() -> int:
     objective = metrics["objective_verdict"]
     limitations = [
         "Invariants 12 to 14 are registered consequences of the code, counted and not required to be zero.",
-        "Tenant isolation is reported for the document and version endpoints exercised; the comparison route "
-        "was not reviewed.",
+        "Tenant isolation is reported for the document and version endpoints exercised; the comparison routes "
+        "are open to every standard user by design and are evaluated in RO5.",
     ]
     if objective == "pending":
         limitations.append("A claim is pending until every RO4 study has run over its registered population.")

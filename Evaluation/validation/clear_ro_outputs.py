@@ -71,6 +71,13 @@ SCRIPT_OUTPUTS: dict[str, tuple[str, ...]] = {
         "artifacts/concurrent_multi.json",
     ),
     "ro4_verdict.py": ("verdict.json",),
+    "ro5_comparison_metamorphic.py": (
+        "comparison_metamorphic.json", "observations.csv", "artifacts/fixtures",
+    ),
+    "ro5_export_contract.py": ("export_contract.json", "artifacts/exports"),
+    "ro5_export_privacy.py": ("export_privacy.json",),
+    "ro5_independent_consumer.py": ("independent_consumer.json",),
+    "ro5_verdict.py": ("verdict.json",),
     # outputs/supporting/ is shared with the traceability matrix, the fixture
     # record and the toolchain record, none of which a supporting study owns, so
     # this objective is only ever cleared file by file, never wholesale.
@@ -114,6 +121,15 @@ SCRIPT_REQUIRES: dict[str, tuple[str, ...]] = {
         "validation_gate.json",
         "transaction_failures.json",
         "concurrent_saves.json",
+    ),
+    "ro5_export_contract.py": ("artifacts/fixtures",),
+    "ro5_export_privacy.py": ("artifacts/exports",),
+    "ro5_independent_consumer.py": ("artifacts/exports",),
+    "ro5_verdict.py": (
+        "comparison_metamorphic.json",
+        "export_contract.json",
+        "export_privacy.json",
+        "independent_consumer.json",
     ),
 }
 

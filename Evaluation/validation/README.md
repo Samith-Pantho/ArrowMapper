@@ -122,7 +122,28 @@ RO4 asks whether saving, versioning, auditing and the save gate stay correct ove
 
 ## 8: RO5 comparison and privacy-preserving exchange
 
-Not implemented yet. RO5 follows once RO4 has run successfully, and it follows the application's own handling of custom rows: a row with no PCA URI is not part of the cross-company comparison, so the export and comparison tests are written against that behaviour. `outputs/ro5/` and the RO5 claims stay empty and pending until then.
+RO5 asks whether two to five companies' mappings of the same PCA RDL class are aligned by PCA URI so that a property one company has mapped and another has not stays visible, and whether the shared JSON export discloses only what its contract declares. It is a black-box evaluation: it calls the existing comparison, document, export and authentication endpoints as the five fixture companies' standard users and changes nothing in `backend/` or `frontend-react/`. `planning/ArrowMapper_RO5_Evaluation_Logic.md` explains the design in plain language.
+
+**Studies.** The runner executes them in the order declared by `RO5_ORDER`:
+
+1. `ro5_comparison_metamorphic.py` builds the fixture and runs the comparison. For each of the ten RO5 seeds it installs that seed's template (RO3's condition C1, so a clean document validates to `pass`) and, for each of the four overlap levels (0, 0.25, 0.5, 1), has each of the five companies save one document that holds all 234 classes and then one follow-up version. A scenario is one class, two to five companies and one overlap level, which gives 37,440 in all, and each is evaluated on two surfaces: S1, the three comparison data endpoints joined by this evaluation's own code, and S2, the server's CSV export read back by its own parser. The expected table comes from the generator's plan and never from the application. It runs the eight comparison relations (company order, content order, identity, addition, internal renaming, union, projection and class additivity) and determinism, the differential check between S1 and S2, the thirteen edge cases of plan section 10.8, and a sensitivity run that injects ten seeded faults into the S1 reference comparator to show which relations can detect what. It writes `comparison_metamorphic.json`, `observations.csv` and the saved fixture records under `artifacts/fixtures/`.
+2. `ro5_export_contract.py` exports every saved version through `GET /api/v1/documents/{id}/export`, checks each response against `config/ro5_export_contract.yaml` (required paths present with the saved value, no path outside the contract, custom blocks only on custom rows) and runs the six export relations. It keeps the raw responses, an index and an oracle file under `artifacts/exports/`, writes `export_contract.json`, and clears the documents it read, because it is the last study that needs the application.
+3. `ro5_export_privacy.py` searches every kept export for the canary values the generator planted. A PCA-linked row's internal name, URI and unit must appear nowhere, a custom row's name and URI must appear exactly once inside its own block, the author's name must appear once in `Metadata.created_by`, and nothing belonging to another company may appear. Two detector controls run first. It writes `export_privacy.json`.
+4. `ro5_independent_consumer.py` runs a consumer in a separate process that imports nothing from the project, reads only the export bytes and the contract, and answers five questions per export; its answers are compared with the oracle. It writes `independent_consumer.json`.
+5. `ro5_verdict.py` assigns `C-RQ-COMPARE`, `C-RO5-EXPORT` and `C-RO5-PRIVACY` separately and derives the objective verdict.
+
+**What the export discloses.** The privacy claim is selective disclosure, not anonymity, and it attaches to the JSON export only. A custom row is exported under the company's own name and URI because there is no PCA identifier to carry instead, and `Metadata.created_by` carries the author's name or email address; both are declared in the contract. The comparison screen shows peer companies' internal names and URIs by design, and any standard user can read them for any version.
+
+**Scale and settings.**
+- A run saves 200 base and 200 follow-up versions of 234-section documents, so a save can take long; `ARROWMAPPER_RO5_SAVE_TIMEOUT` (900 seconds by default) bounds it, and `ARROWMAPPER_RO3_CONDITION_BATCH_SIZE` sets the size of each template load.
+- Request volume: the S2 comparison exports are sent for 26 classes per request (`sampling.s2_classes_per_request`), about 5,500 exports in all. MR8 and MR9 send their own requests, and MR9 sends each company selection's sampled classes twice as one request each. The S1 data endpoints take one version and one class per request, about 54,000 in all, and the JSON export study makes about 1,600. `metrics.requests` in `comparison_metamorphic.json` records the counts actually sent.
+- `--seed-limit`, `--overlap-limit`, `--class-limit` and `--follow-up-per-stratum` shorten the comparison study for a smoke run; a shortened run stays `pending`, and the export studies read whatever fixtures it saved.
+- The relation registry, the seeded faults, the edge-case expectations and the sampling are in `config/ro5_relations.yaml`, and the export contract in `config/ro5_export_contract.yaml`. Both are hash-pinned in `preregistration.yaml`.
+- The sampled browser check of the comparison screen (decision D9) is not part of this run, so the browser join is recorded as untested.
+
+**Evidence.** `outputs/ro5/`. The raw exports under `artifacts/exports/` are not version-controlled; each export's SHA-256 is recorded in `export_contract.json`.
+
+**Run.** `bash Evaluation/run_validations.sh RO5 --strict --rerun`.
 
 ## 9: Supporting properties
 
