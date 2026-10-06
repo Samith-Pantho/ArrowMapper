@@ -556,13 +556,20 @@ def evaluate_invariants(
     )
 
     # I07 -- tenant isolation: every probe refused, every row owned by the owner.
+    # The audit list is the one endpoint that answers 200 to the other tenant, so
+    # its isolation is an empty listing, not a refusal: whatever rows of this
+    # document the other tenant's user can list are a leak.
     probes = context.get("tenant_probe")
+    audit_probe = context.get("audit_probe")
     leaked = [status for status in (probes or []) if status not in (403, 404)]
+    audit_leak = int((audit_probe or {}).get("other_visible", 0))
     foreign = [row for row in history if row.get("company_id") not in (None, snapshot.get("owner_company_id"))] \
         if snapshot.get("owner_company_id") else []
     results["I07"] = _result(
-        "I07", probes is not None or bool(history), bool(leaked) or bool(foreign), len(leaked) + len(foreign),
-        f"probe statuses {leaked}, rows owned elsewhere {len(foreign)}" if leaked or foreign else "",
+        "I07", probes is not None or audit_probe is not None or bool(history),
+        bool(leaked) or bool(foreign) or audit_leak > 0, len(leaked) + len(foreign) + audit_leak,
+        f"probe statuses {leaked}, rows owned elsewhere {len(foreign)}, audit rows listed to the other tenant {audit_leak}"
+        if leaked or foreign or audit_leak else "",
     )
 
     # I08 -- no error or incomplete content is committed.
@@ -613,6 +620,83 @@ def evaluate_invariants(
     zero_rows = sum(1 for _, row in legacy_versions if int(row.get("ontology_rows", 0)) == 0)
     results["I14"] = _result("I14", bool(legacy_versions), False, zero_rows, "")
     return results
+
+
+def _listed_total(observed: Mapping[str, Any]) -> int | None:
+    """Rows an audit listing reported, 0 for a refusal, None when it did not answer."""
+    status = observed.get("status_code")
+    body = observed.get("body")
+    if status == 200 and isinstance(body, Mapping):
+        return int(body.get("total", len(body.get("logs") or [])))
+    if status in (401, 403, 404):
+        return 0
+    return None
+
+
+def audit_probe_result(
+    database_rows: Sequence[Mapping[str, Any]], admin: Mapping[str, Any], owner: Mapping[str, Any],
+    other: Mapping[str, Any],
+) -> dict[str, Any]:
+    """What the audit list endpoint showed three callers, against what the table holds.
+
+    The endpoint scopes a non-administrator by an inner join through the actor's
+    company, so a row with a NULL ``user_id`` matches no company and is invisible
+    to every standard user (fact 13). The administrator is not joined and sees
+    every row. The owner should therefore see the database count minus the NULL
+    rows, and the other tenant should see none.
+    """
+    held = len(database_rows)
+    null_user = sum(1 for row in database_rows if row.get("user_id") is None)
+    admin_seen, owner_seen, other_seen = _listed_total(admin), _listed_total(owner), _listed_total(other)
+    unreadable = [
+        name for name, seen in (("admin", admin_seen), ("owner", owner_seen), ("other", other_seen)) if seen is None
+    ]
+    owner_hidden = max(0, held - (owner_seen or 0)) if owner_seen is not None else None
+    return {
+        "database_rows": held,
+        "null_user_id_rows": null_user,
+        "admin_visible": admin_seen,
+        "owner_visible": owner_seen,
+        "other_visible": other_seen or 0,
+        "owner_hidden": owner_hidden,
+        "owner_hidden_beyond_null_user": (
+            max(0, owner_hidden - null_user) if owner_hidden is not None else None
+        ),
+        "admin_missing": max(0, held - admin_seen) if admin_seen is not None else None,
+        "unreadable": unreadable,
+        "statuses": {
+            "admin": admin.get("status_code"), "owner": owner.get("status_code"), "other": other.get("status_code"),
+        },
+    }
+
+
+# Invariants whose ``count`` is a *state* of one document at one step: how many
+# error audit rows it holds, how many zero-row legacy versions it holds. Summed
+# over steps, a document that holds three of them is counted three more times at
+# every later step. Their registered measure is the number of new events, which
+# is the increase of the state between two snapshots of the same document.
+STATE_COUNTED = frozenset({"I10", "I12", "I13", "I14"})
+
+
+class EventCounter:
+    """Turn the per-step state of an invariant into a count of new events.
+
+    One instance follows one run. For each ``(document, invariant)`` it remembers
+    the state last seen and reports only the increase, so a forced failure counts
+    once when it happens and not again at every later step of that document. A
+    decrease (which no registered operation causes) counts as nothing.
+    """
+
+    def __init__(self) -> None:
+        self._last: dict[tuple[str, str], int] = {}
+
+    def observe(self, document_id: str, invariant: str, count: int) -> int:
+        if invariant not in STATE_COUNTED:
+            return int(count)
+        key = (document_id, invariant)
+        previous = self._last.get(key, 0)
+        self._last[key] = int(count)
+        return max(0, int(count) - previous)
 
 
 def generator_weights(operations: Iterable[Mapping[str, Any]]) -> dict[str, float]:

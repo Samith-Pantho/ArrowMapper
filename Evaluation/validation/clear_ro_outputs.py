@@ -52,14 +52,11 @@ SCRIPT_OUTPUTS: dict[str, tuple[str, ...]] = {
         "artifacts/conditions",
     ),
     "ro3_metamorphic_relations.py": ("metamorphic.json",),
-    "ro3_layer_ablation.py": ("ablation.csv",),
-    "ro3_shacl_differential.py": ("shacl_agreement.csv", "artifacts/shapes.ttl"),
+    "ro3_layer_ablation.py": ("ablation.csv", "layer_ablation.json"),
+    "ro3_shacl_differential.py": ("shacl_agreement.csv", "shacl_differential.json", "artifacts/shapes.ttl"),
     "ro3_iri_differential.py": ("iri_differential.json",),
-    # The verdict step rewrites metrics.json, which the effectiveness study owns,
-    # and keeps the provisional verdicts in it, so it owns no output of its own.
-    "ro3_verdict.py": (),
     "ro4_state_machine.py": ("state_machine_runs.json", "artifacts/steps"),
-    "ro4_invariants.py": ("invariants.csv",),
+    "ro4_invariants.py": ("invariants.csv", "invariant_checks.json"),
     "ro4_validation_gate.py": ("validation_gate.json",),
     "ro4_transaction_failure.py": ("transaction_failures.json",),
     # One invocation per backend worker configuration. Each writes its own
@@ -70,18 +67,16 @@ SCRIPT_OUTPUTS: dict[str, tuple[str, ...]] = {
         "artifacts/concurrent_single.json",
         "artifacts/concurrent_multi.json",
     ),
-    "ro4_verdict.py": ("verdict.json",),
     "ro5_comparison_metamorphic.py": (
         "comparison_metamorphic.json", "observations.csv", "artifacts/fixtures",
     ),
     "ro5_export_contract.py": ("export_contract.json", "artifacts/exports"),
     "ro5_export_privacy.py": ("export_privacy.json",),
     "ro5_independent_consumer.py": ("independent_consumer.json",),
-    "ro5_verdict.py": ("verdict.json",),
     # outputs/supporting/ is shared with the traceability matrix, the fixture
     # record and the toolchain record, none of which a supporting study owns, so
     # this objective is only ever cleared file by file, never wholesale.
-    "supporting_tenant_isolation.py": ("tenant_isolation.json",),
+    "supporting_tenant_isolation.py": ("tenant_isolation.json", "observations.csv"),
     "supporting_single_command_deployment.py": ("single_command_deployment.json",),
 }
 
@@ -104,33 +99,13 @@ SCRIPT_REQUIRES: dict[str, tuple[str, ...]] = {
     "ro2_walkthrough_repeated.py": ("artifacts",),
     "ro2_klm_model.py": ("walkthrough_runs.csv",),
     "ro3_metamorphic_relations.py": ("observations.csv", "artifacts/conditions"),
-    "ro3_layer_ablation.py": ("observations.csv",),
+    "ro3_layer_ablation.py": ("observations.csv", "metrics.json"),
     "ro3_shacl_differential.py": ("observations.csv", "artifacts/conditions"),
-    "ro3_verdict.py": (
-        "observations.csv",
-        "metrics.json",
-        "metamorphic.json",
-        "ablation.csv",
-        "shacl_agreement.csv",
-        "iri_differential.json",
-    ),
     "ro4_invariants.py": ("state_machine_runs.json", "artifacts/steps"),
-    "ro4_verdict.py": (
-        "state_machine_runs.json",
-        "invariants.csv",
-        "validation_gate.json",
-        "transaction_failures.json",
-        "concurrent_saves.json",
-    ),
     "ro5_export_contract.py": ("artifacts/fixtures",),
-    "ro5_export_privacy.py": ("artifacts/exports",),
     "ro5_independent_consumer.py": ("artifacts/exports",),
-    "ro5_verdict.py": (
-        "comparison_metamorphic.json",
-        "export_contract.json",
-        "export_privacy.json",
-        "independent_consumer.json",
-    ),
+    # The privacy study folds the custom-row relation (EX6) of the contract study into its own verdict.
+    "ro5_export_privacy.py": ("artifacts/exports", "export_contract.json"),
 }
 
 

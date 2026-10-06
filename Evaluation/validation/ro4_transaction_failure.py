@@ -19,8 +19,9 @@ A crash probe then kills the backend container shortly after a save is sent and
 inspects what survived. The version commits first and the audit row is written
 afterwards in its own transaction, so a crash between the two leaves a committed
 version with no audit row (invariant 12). The window is milliseconds wide; the
-study reports how many probes landed in it, and that the probe could not reach it
-is itself a finding, not a pass.
+study reports how many probes landed in it. A probe that cannot reach the window
+is reported as a limit of the probe's resolution, not as a refutation of the
+registered reading of the code (fact 8) and not as a pass.
 """
 
 from __future__ import annotations
@@ -47,6 +48,7 @@ from validation.common.ro4_db import (
     assert_empty_evaluation_database, connection, document_snapshot, global_row_counts,
     orphan_rows, reset_ro4_documents,
 )
+from validation.common.ro4_log import current, event, run_logged
 from validation.common.ro4_fixture import (
     duplicate_class_payload, install_fixture, load_study_inputs, overlong_unit_payload,
     teardown_fixture,
@@ -100,6 +102,7 @@ def crash_probe(
         except Exception as exc:  # the connection is cut by the kill; that is the point
             outcome["error"] = type(exc).__name__
 
+    event("crash probe", seed=seed, probe=probe, delay_ms=round(delay * 1000, 1))
     sender = threading.Thread(target=send)
     sender.start()
     time.sleep(delay)
@@ -117,6 +120,7 @@ def crash_probe(
         kind = "committed_with_audit"
     else:
         kind = "committed_without_audit"
+    event("crash probe outcome", seed=seed, probe=probe, outcome=kind, restarted=restarted)
     partial = [
         row for row in after["history"][len(before["history"]):]
         if row["ontology_rows"] == 0 and row["status"] in {"pass", "warning"}
@@ -133,6 +137,8 @@ def crash_probe(
 def run_seed(seed: int, injections: int, overlong: int, probes: int, shared: Mapping[str, Any]) -> dict[str, Any]:
     config, api, admin, conn = shared["config"], shared["api"], shared["admin"], shared["conn"]
     spec = config["transaction_failure"]
+    log = current()
+    log.stage("install_fixture", seed=seed, seed_number=f"{shared['position']}/{shared['total_seeds']}")
     reset_ro4_documents(conn)
     fixture = install_fixture(
         admin, api, seed, config=config, population=shared["population"],
@@ -143,11 +149,18 @@ def run_seed(seed: int, injections: int, overlong: int, probes: int, shared: Map
     document_id = str(api.create_document(f"RO4 failure {seed}")["document_id"])
     cases: list[dict[str, Any]] = []
     duplicate = duplicate_class_payload(pools.pick("pass", 0))
+    log.stage("duplicate_uri_injections", seed=seed, injections=f"0/{injections}")
     for number in range(injections):
         cases.append({"seed": seed, "injection": number, **inject(api, conn, document_id, duplicate, "duplicate_uri")})
+        log.progress(injections=f"{number + 1}/{injections}", unclean=sum(not c["rolled_back_cleanly"] for c in cases))
+        if (number + 1) % 25 == 0:
+            event("injections", seed=seed, trigger="duplicate_uri", done=f"{number + 1}/{injections}",
+                  unclean=sum(not c["rolled_back_cleanly"] for c in cases))
     long_payload = overlong_unit_payload(pools.pick("pass", 1), int(spec["overlong_unit_length"]))
+    log.stage("overlong_unit_injections", seed=seed, injections=f"0/{overlong}")
     for number in range(overlong):
         cases.append({"seed": seed, "injection": number, **inject(api, conn, document_id, long_payload, "overlong_unit")})
+    log.stage("follow_up_save", seed=seed)
     follow = api.observe_save(document_id, pools.pick("pass", 2)["content"])
     snapshot = document_snapshot(conn, document_id)
     next_version = snapshot["history"][-1]["version"] if snapshot["history"] else None
@@ -155,10 +168,14 @@ def run_seed(seed: int, injections: int, overlong: int, probes: int, shared: Map
     rng = random.Random(seed)
     low, high = (int(value) for value in spec["crash_probe_delay_milliseconds"])
     crashes = []
+    log.stage("crash_probes", seed=seed, probes=f"0/{probes}")
     for number in range(probes):
         crashes.append(crash_probe(seed, number, api, conn, document_id, pools.pick("pass", 3 + number)["content"], (low, high), rng))
         await_store_ready(api, pools.pick("pass", 0)["content"])
+    log.stage("teardown_fixture", seed=seed)
     teardown_fixture(admin, fixture)
+    event("seed finished", seed=seed, injections=len(cases),
+          unclean=sum(not c["rolled_back_cleanly"] for c in cases), crash_probes=len(crashes))
     return {
         "cases": cases, "crash_probes": crashes,
         "follow_up_save": {"http": follow["status_code"], "version": next_version, "chain_defects": chain},
@@ -167,6 +184,10 @@ def run_seed(seed: int, injections: int, overlong: int, probes: int, shared: Map
 
 
 def main() -> int:
+    return run_logged("ro4_transaction_failure", _main)
+
+
+def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--injections", type=int, default=None, help="duplicate-URI injections per seed")
     parser.add_argument("--class-count", type=int, default=None)
@@ -179,10 +200,15 @@ def main() -> int:
     injections = args.injections or registered
     overlong = int(spec["overlong_unit_injections_per_seed"])
     probes = 0 if args.skip_crash_probe else int(spec["crash_probe_attempts_per_seed"])
+    log = current()
+    log.stage("loading_inputs")
+    event("configuration", duplicate_uri_injections_per_seed=injections, registered=registered,
+          overlong_unit_injections_per_seed=overlong, crash_probes_per_seed=probes)
 
     population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
     seeds = registered_seeds()
     cases_all = build_registered_cases(population, seeds)
+    log.stage("logging_in")
     admin = Ro4ApiClient.from_environment(); admin.login_fixture_admin()
     api = Ro4ApiClient.from_environment(); api.login_fixture_user()
     per_seed: dict[int, dict[str, Any]] = {}
@@ -193,8 +219,10 @@ def main() -> int:
             "source_oracle": source_oracle, "catalogue": catalogue, "cases": cases_all,
             "class_count": args.class_count,
         }
-        for seed in seeds:
+        for position, seed in enumerate(seeds, start=1):
+            shared["position"], shared["total_seeds"] = position, len(seeds)
             per_seed[seed] = run_seed(seed, injections, overlong, probes, shared)
+        log.stage("resetting_documents")
         reset_ro4_documents(conn)
 
     cases = [case for result in per_seed.values() for case in result["cases"]]
@@ -216,8 +244,15 @@ def main() -> int:
     observed_i12 = sum(c["outcome"] == "committed_without_audit" for c in crashes)
     limitations = [
         "The crash probe kills the backend a few tens of milliseconds into a save; the window between the "
-        "version commit and the audit write is far narrower, so landing in it is reported, not assumed."
+        "version commit and the audit write is far narrower, so landing in it is reported, not assumed. "
+        "A probe that never lands there measures the probe's resolution; it does not refute the registered "
+        "reading of the code (fact 8) and it is not evidence that the ordering is safe."
     ]
+    if probes and not observed_i12:
+        limitations.append(
+            f"None of {len(crashes)} crash probes landed between the version commit and the audit write "
+            "(invariant 12 observed 0 times)."
+        )
     if not probes:
         limitations.append("The crash probe was skipped.")
     if short:
@@ -240,7 +275,7 @@ def main() -> int:
         },
         verdict, limitations,
     )
-    print(f"RO4 transaction failure: {len(cases)} injections, {len(failures)} unclean, verdict {verdict}")
+    event("done", injections=len(cases), unclean=len(failures), verdict=verdict)
     return 1 if verdict == "not_supported" else 0
 
 

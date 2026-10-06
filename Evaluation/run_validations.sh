@@ -11,13 +11,23 @@ FROM_STEP=""
 
 usage() {
   cat <<EOF
-Usage: $0 [RO1|RO2|RO3|RO4|RO5|SUPPORTING] [--strict] [--rerun] [--from STEP]
+Usage: $0 [RO1|RO2|RO3|RO4|RO5|SUPPORTING|SUPPORTING-ISOLATION|SUPPORTING-DEPLOY] [--strict] [--rerun] [--from STEP]
        $0 --foundation-only [--strict]
 
 Without an RO argument, all implemented evaluations run when --rerun is
-given, RO1 to RO5 first, then the supporting properties: tenant isolation on the
-same stack, and single-command deployment last, because it tears the stack down
-and rebuilds it in a Compose project of its own.
+given, RO1 to RO5 first, then the supporting properties last, because each of
+them brings up and tears down a stack of its own.
+
+Each supporting study is isolated the way each objective is: tenant isolation
+runs in the Compose project arrowmapper-validation-isolation on ports
+8160/7360/55492/5160 with the container suffix _isolation, and single-command
+deployment in arrowmapper-validation-deploy on 8170/7370/55502/5170 with the
+suffix _deploy. Both bring their stack up from one docker compose up -d, seed the
+five fixture companies through the application API and remove the stack when they
+end, so neither shares a database, a store, a port or a container with the other
+or with any objective. SUPPORTING-ISOLATION and SUPPORTING-DEPLOY run one of them
+on its own, clearing only that study's evidence; with --strict they are judged on
+that study's own claim.
 
 With an RO argument, only that objective's previous evidence is
 cleared before its evaluation scripts run inside the isolated, freshly seeded
@@ -43,7 +53,8 @@ A run with an RO argument gets its own isolated stack, so objectives can run
 in parallel: its own Compose project (arrowmapper-validation-roN), its own
 container, volume and network names (..._backend_ro1, ..._graphdb_data_ro1,
 ..._network_ro1), and its own host ports, offset by ten times the objective
-number, so RO1 uses 8110/7310/55442/5110 and RO2 uses 8120/7320/55452/5120.
+number, so RO1 uses 8110/7310/55442/5110 and RO2 uses 8120/7320/55452/5120. The
+supporting studies need no stack from the runner, because each starts its own.
 Only the published host port changes; each container keeps its ordinary
 internal port on its own network. Nothing is shared between them, including evidence,
 since each clears only outputs/roN/. A run without an RO argument keeps the
@@ -58,10 +69,25 @@ study is measured under one uvicorn worker (the deployed behaviour) and under fo
 (the configuration that exercises the version-number race), and the deployed
 configuration is restored afterwards.
 
+Every study (RO1 to RO5 and supporting) logs lines of the form  time | RO | study | details,
+whenever it changes stage and at least once a minute while it works, and whatever it prints
+becomes a line in the same format, and refreshes validation/logs/<ro>/<study>.status.json
+every 15 seconds from a background thread, even while it waits inside a container
+restart. To see whether a study is running, from Evaluation/ run
+    python -m validation.common.ro4_log                      (every logged study)
+    python -m validation.common.ro4_log --ro 5               (one objective, 1 to 5)
+    python -m validation.common.ro4_log --ro supporting      (the supporting studies only)
+    python -m validation.common.ro4_log --watch              (until interrupted)
+It reports each study as RUNNING, STALLED (a live process whose heartbeat stopped),
+DEAD (the process is gone and left no final state), FINISHED or FAILED. The logs are
+not evidence and are ignored by version control.
+
 After every --rerun, and on a plain evidence check, finalize_outputs.py validates
 each evidence file against config/evidence_schema.json and its checksum sidecar,
 and writes the Markdown summaries, the evidence index, the figures and the final
-manifest with per-study verdicts to outputs/supporting/.
+manifest with per-study verdicts to outputs/supporting/. The traceability matrix is
+then generated once more, last, so the verdicts and checksums it records are the
+ones the frozen evidence supports.
 
 --from STEP resumes a partial run of a single RO starting at STEP instead of
 from the beginning, reusing the earlier steps' already-written evidence as-is
@@ -115,16 +141,28 @@ if [[ $# -gt 1 ]]; then
   exit 2
 fi
 
-case "${1:-}" in
+# One supporting study, selected on its own. Each owns a stack, so selecting one
+# means running one script and clearing only that script's evidence.
+SELECTED_SUPPORTING_STUDY=""
+SELECTOR="${1:-}"
+case "${SELECTOR,,}" in
   "") ;;
   --foundation-only) FOUNDATION_ONLY=true ;;
   --help|-h)
     usage
     exit 0
     ;;
-  [Rr][Oo][1-5]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt][Ii][Nn][Gg]) SELECTED_RO="${1,,}" ;;
+  ro[1-5]|supporting) SELECTED_RO="${SELECTOR,,}" ;;
+  supporting-isolation)
+    SELECTED_RO="supporting"
+    SELECTED_SUPPORTING_STUDY="supporting_tenant_isolation.py"
+    ;;
+  supporting-deploy|supporting-deployment)
+    SELECTED_RO="supporting"
+    SELECTED_SUPPORTING_STUDY="supporting_single_command_deployment.py"
+    ;;
   *)
-    echo "Unknown evaluation selector: ${1}" >&2
+    echo "Unknown evaluation selector: ${SELECTOR}" >&2
     usage >&2
     exit 2
     ;;
@@ -137,6 +175,10 @@ if [[ -n "$FROM_STEP" ]]; then
   fi
   if [[ "$RERUN" != true ]]; then
     echo "--from requires --rerun." >&2
+    exit 2
+  fi
+  if [[ -n "$SELECTED_SUPPORTING_STUDY" ]]; then
+    echo "--from has nothing to resume within: ${SELECTOR} already selects a single study." >&2
     exit 2
   fi
 fi
@@ -155,7 +197,10 @@ else
 fi
 
 echo "Verifying pinned evaluation inputs..."
-"$PYTHON" "$PACKAGE_DIR/verify_inputs.py"
+VERIFY_ARGS=()
+# Only the studies about to run have to match their registered hashes; with no selector, all of them.
+[[ -n "$SELECTED_RO" ]] && VERIFY_ARGS+=(--study "E-${SELECTED_RO^^}")
+"$PYTHON" "$PACKAGE_DIR/verify_inputs.py" "${VERIFY_ARGS[@]+"${VERIFY_ARGS[@]}"}"
 
 TRACEABILITY_ARGS=()
 if [[ "$STRICT" == true ]]; then
@@ -164,6 +209,12 @@ if [[ "$STRICT" == true ]]; then
   # this, `run_validations.sh RO1 --strict` would always fail on the pending
   # RO2-RO5 claims, which says nothing about RO1's evidence.
   [[ -n "$SELECTED_RO" ]] && TRACEABILITY_ARGS+=(--strict-scope "${SELECTED_RO^^}")
+  # One supporting study owns one claim, so a run of one of them is judged on
+  # that claim rather than on the other study's, which nobody ran.
+  case "$SELECTED_SUPPORTING_STUDY" in
+    supporting_tenant_isolation.py) TRACEABILITY_ARGS+=(--strict-claim C-TENANT-ISOLATION) ;;
+    supporting_single_command_deployment.py) TRACEABILITY_ARGS+=(--strict-claim C-SINGLE-COMMAND) ;;
+  esac
 fi
 
 if [[ "$FOUNDATION_ONLY" == true ]]; then
@@ -175,9 +226,11 @@ fi
 
 if [[ "$RERUN" != true ]]; then
   echo "No --rerun given: checking existing evidence only, nothing is cleared or re-executed."
-  "$PYTHON" "$PACKAGE_DIR/claim_traceability.py" "${TRACEABILITY_ARGS[@]+"${TRACEABILITY_ARGS[@]}"}"
+  "$PYTHON" "$PACKAGE_DIR/claim_traceability.py"
   echo "Validating evidence and writing the final manifest..."
   "$PYTHON" "$PACKAGE_DIR/finalize_outputs.py"
+  echo "Generating the claim traceability matrix over the frozen evidence..."
+  "$PYTHON" "$PACKAGE_DIR/claim_traceability.py" "${TRACEABILITY_ARGS[@]+"${TRACEABILITY_ARGS[@]}"}"
   exit 0
 fi
 
@@ -230,7 +283,6 @@ RO3_ORDER=(
   ro3_layer_ablation.py
   ro3_shacl_differential.py
   ro3_iri_differential.py
-  ro3_verdict.py
 )
 RO4_ORDER=(
   ro4_state_machine.py
@@ -238,7 +290,6 @@ RO4_ORDER=(
   ro4_validation_gate.py
   ro4_transaction_failure.py
   ro4_concurrent_save.py
-  ro4_verdict.py
 )
 # RO5 builds its own fixture in the first study. The export, privacy and consumer
 # studies read what it saved, and ro5_export_contract.py is the last to need the
@@ -248,11 +299,15 @@ RO5_ORDER=(
   ro5_export_contract.py
   ro5_export_privacy.py
   ro5_independent_consumer.py
-  ro5_verdict.py
 )
-# Tenant isolation runs on the shared stack. Single-command deployment runs last
-# and on its own, because it deliberately tears the stack down and rebuilds it.
+# Each supporting study brings up and tears down a stack of its own, so both run
+# after every objective, and neither needs the shared stack. Single-command
+# deployment goes last, because it rebuilds its stack twenty times.
 SUPPORTING_ORDER=(
+  supporting_tenant_isolation.py
+  supporting_single_command_deployment.py
+)
+SUPPORTING_OWN_STACK=(
   supporting_tenant_isolation.py
   supporting_single_command_deployment.py
 )
@@ -291,12 +346,26 @@ add_studies() {
   local index=0 name
   while read -r name; do
     index=$((index + 1))
+    # A single selected supporting study runs alone: it owns its stack and its
+    # evidence, so the other one is neither cleared nor re-executed.
+    if [[ -n "$SELECTED_SUPPORTING_STUDY" && "$ro" == "supporting" && "$name" != "$SELECTED_SUPPORTING_STUDY" ]]; then
+      continue
+    fi
     if (( index >= start )) && [[ -f "$PACKAGE_DIR/$name" ]]; then
       STUDIES+=("$PACKAGE_DIR/$name")
       [[ -n "$FROM_STEP" ]] && RESUME_SCRIPTS+=("$name")
     fi
   done < <(ro_order "$ro")
   return 0
+}
+
+# Whether a study brings up its own stack, so the runner must not start one for it.
+owns_its_stack() {
+  local name="$1" candidate
+  for candidate in "${SUPPORTING_OWN_STACK[@]}"; do
+    [[ "$name" == "$candidate" ]] && return 0
+  done
+  return 1
 }
 
 FROM_INDEX=1
@@ -340,6 +409,9 @@ if [[ -n "$SELECTED_RO" ]]; then
     echo "Resuming ${SELECTED_RO^^} from ${RESUME_SCRIPTS[0]} (step ${FROM_INDEX}/${#SELECTED_ORDER[@]}); reusing existing output from: ${reused[*]:-(none)}."
     echo "Clearing stale ${SELECTED_RO^^} evidence for: ${RESUME_SCRIPTS[*]}..."
     "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$SELECTED_RO" --only "${RESUME_SCRIPTS[@]}"
+  elif [[ -n "$SELECTED_SUPPORTING_STUDY" ]]; then
+    echo "Clearing stale evidence for ${SELECTED_SUPPORTING_STUDY}..."
+    "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$SELECTED_RO" --only "$SELECTED_SUPPORTING_STUDY"
   else
     echo "Clearing stale ${SELECTED_RO^^} evidence..."
     "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$SELECTED_RO"
@@ -383,6 +455,10 @@ COMPOSE_FILE="$SCRIPT_DIR/docker-compose.validation.yml"
 # and the unsuffixed names, which is why its behaviour is unchanged and why it
 # can also run beside a selected one. An explicitly exported port or URL still
 # wins, for a host that needs a different range.
+#
+# The supporting objective is the exception: each of its studies owns a stack and
+# sets its own project, suffix and ports (8160/7360/55492/5160 for isolation,
+# 8170/7370/55502/5170 for deployment), so the runner starts no stack for it.
 RO_PORT_OFFSET=0
 NAME_SUFFIX=""
 if [[ "$SELECTED_RO" == "supporting" ]]; then
@@ -436,11 +512,11 @@ fi
 "$PYTHON" -c \
   "from validation.common.test_database import require_test_database; require_test_database()"
 
-# Single-command deployment manages a Compose project of its own, so a run made of
-# nothing else must not start the shared stack first.
+# Both supporting studies manage a Compose project of their own, so a run made of
+# nothing but those must not start the shared stack at all.
 NEEDS_STACK=false
 for study in "${STUDIES[@]}"; do
-  [[ "$(basename "$study")" != "supporting_single_command_deployment.py" ]] && NEEDS_STACK=true
+  owns_its_stack "$(basename "$study")" || NEEDS_STACK=true
 done
 
 stop_validation_stack() {
@@ -497,7 +573,7 @@ for study in "${STUDIES[@]}"; do
   name="$(basename "$study")"
   study_ro=""
   [[ "$name" =~ ^(ro[1-5]|supporting)_ ]] && study_ro="${BASH_REMATCH[1]}"
-  if [[ "$name" == "supporting_single_command_deployment.py" ]]; then
+  if owns_its_stack "$name"; then
     DEFERRED+=("$study")
     continue
   fi
@@ -514,22 +590,28 @@ for study in "${STUDIES[@]}"; do
   fi
 done
 
-# Last, because it rebuilds the stack: the shared stack is removed first, and the
-# study then brings up and tears down a Compose project of its own, so nothing it
-# does can reach the ordinary application.
+# Last, because each of these studies brings up a stack of its own: the shared
+# stack is removed first so the host is not running two or three stacks at once,
+# and each study then creates and removes its own Compose project, on its own
+# ports, so nothing it does can reach the ordinary application.
 if [[ ${#DEFERRED[@]} -gt 0 ]]; then
   if [[ "$NEEDS_STACK" == true ]]; then
-    echo "Removing the shared validation stack before the deployment study..."
+    echo "Removing the shared validation stack before the supporting studies..."
     docker compose "${COMPOSE_ARGS[@]}" down --volumes --remove-orphans || true
   fi
   for study in "${DEFERRED[@]}"; do
-    echo "Running $(basename "$study")..."
+    echo "Running $(basename "$study") in a stack of its own..."
     "$PYTHON" "$study" || failed=1
   done
 fi
 
-echo "Regenerating claim traceability after study execution..."
-"$PYTHON" "$PACKAGE_DIR/claim_traceability.py" "${TRACEABILITY_ARGS[@]+"${TRACEABILITY_ARGS[@]}"}" || failed=1
+echo "Recomputing claim verdicts from the fresh evidence..."
+"$PYTHON" "$PACKAGE_DIR/claim_traceability.py" || failed=1
 echo "Validating evidence and writing the final manifest..."
 "$PYTHON" "$PACKAGE_DIR/finalize_outputs.py" || failed=1
+# The matrix is generated last, over the frozen evidence, so the verdicts and
+# checksums it records are the ones that evidence supports. A matrix generated
+# mid-run records a state that no longer exists.
+echo "Generating the claim traceability matrix over the frozen evidence..."
+"$PYTHON" "$PACKAGE_DIR/claim_traceability.py" "${TRACEABILITY_ARGS[@]+"${TRACEABILITY_ARGS[@]}"}" || failed=1
 exit "$failed"

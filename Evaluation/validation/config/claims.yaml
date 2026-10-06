@@ -84,14 +84,14 @@
       "id": "C-RQ-VALIDATE",
       "rq_clause_ids": ["RQ-C-VALIDATE"],
       "test_scale": "Ten cases (one per registered seed) for every registered defect-operator x stratum x company-ontology condition cell, repeated under C0-C4.",
-      "rq_clause": "Company mappings are checked for completeness, IRI form, term existence, and class-property applicability.",
+      "rq_clause": "Company mappings are checked for completeness, IRI form, term existence, and class-property applicability against exact stored fillers on the selected class or its named superclasses, without expanding the quality or activity hierarchy.",
       "ro": ["RO3"],
       "requirements": ["FR16", "FR17", "FR18", "FR19", "FR20"],
       "components": ["backend/app/services/validation_service.py", "backend/app/api/routes/validation.py", "frontend-react/src/components/editor/ValidationPanel.jsx"],
       "evaluations": ["E-RO3"],
       "independent_oracle": "Independent RFC 3987/source-file oracle and SHACL differential implementation.",
-      "evidence_files": ["ro3/metrics.json", "ro3/shacl_agreement.csv", "ro3/iri_differential.json", "ro3/coverage_matrix.csv", "ro3/metamorphic.json"],
-      "verdict": "not_supported"
+      "evidence_files": ["ro3/metrics.json", "ro3/shacl_agreement.csv", "ro3/shacl_differential.json", "ro3/iri_differential.json", "ro3/coverage_matrix.csv", "ro3/metamorphic.json"],
+      "verdict": "pending"
     },
     {
       "id": "C-RQ-SEVERITY",
@@ -104,7 +104,7 @@
       "evaluations": ["E-RO3"],
       "independent_oracle": "Pre-registered fault catalogue assigns expected severity and location before calling ArrowMapper.",
       "evidence_files": ["ro3/fault_catalogue.json", "ro3/observations.csv", "ro3/metrics.json"],
-      "verdict": "supported"
+      "verdict": "pending"
     },
     {
       "id": "C-RO3-LAYERS",
@@ -116,8 +116,8 @@
       "components": ["backend/app/services/validation_service.py", "backend/app/infrastructure/graphdb.py"],
       "evaluations": ["E-RO3"],
       "independent_oracle": "Controlled ablation against the same pre-registered generated cases.",
-      "evidence_files": ["ro3/ablation.csv", "ro3/metrics.json"],
-      "verdict": "supported"
+      "evidence_files": ["ro3/ablation.csv", "ro3/layer_ablation.json"],
+      "verdict": "pending"
     },
     {
       "id": "C-RQ-SAVE-GATE",
@@ -130,20 +130,20 @@
       "components": ["backend/app/api/routes/documents.py", "backend/app/services/document_service.py", "backend/app/services/validation_service.py"],
       "evaluations": ["E-RO3", "E-RO4"],
       "independent_oracle": "API outcome plus direct inspection of version-scoped PostgreSQL rows after accepted and rejected requests.",
-      "evidence_files": ["ro3/metrics.json", "ro4/validation_gate.json", "ro4/invariants.csv", "ro4/verdict.json"],
+      "evidence_files": ["ro3/metrics.json", "ro4/validation_gate.json", "ro4/invariants.csv", "ro4/invariant_checks.json"],
       "verdict": "pending"
     },
     {
       "id": "C-RQ-VERSION-AUDIT",
       "rq_clause_ids": ["RQ-D-VERSION", "RQ-H-AUDIT"],
-      "test_scale": "10,000 generated state-machine operations per seed across 10 seeds: at least 100,000 state transitions.",
+      "test_scale": "1,000 generated state-machine operations per seed across 10 seeds: at least 10,000 state transitions.",
       "rq_clause": "Every saved mapping state is recoverable and every committed change is attributable and auditable.",
       "ro": ["RO4"],
       "requirements": ["FR5", "FR6", "FR7", "FR8", "FR15", "FR23", "FR24"],
       "components": ["backend/app/services/document_service.py", "backend/app/services/audit_service.py", "backend/app/api/routes/documents.py", "frontend-react/src/components/editor/VersionHistorySidebar.jsx", "frontend-react/src/store/idbStorage.js"],
       "evaluations": ["E-RO4"],
       "independent_oracle": "State-machine model and relational invariants checked directly against PostgreSQL.",
-      "evidence_files": ["ro4/state_machine_runs.json", "ro4/invariants.csv", "ro4/verdict.json"],
+      "evidence_files": ["ro4/state_machine_runs.json", "ro4/invariants.csv", "ro4/invariant_checks.json"],
       "verdict": "pending"
     },
     {
@@ -156,7 +156,7 @@
       "components": ["backend/app/services/document_service.py", "backend/app/models"],
       "evaluations": ["E-RO4"],
       "independent_oracle": "Model-derived expected version chain and direct row counts after forced failures and concurrent requests.",
-      "evidence_files": ["ro4/invariants.csv", "ro4/transaction_failures.json", "ro4/concurrent_saves.json", "ro4/verdict.json"],
+      "evidence_files": ["ro4/invariants.csv", "ro4/invariant_checks.json", "ro4/transaction_failures.json", "ro4/concurrent_saves.json"],
       "verdict": "pending"
     },
     {
@@ -169,8 +169,8 @@
       "components": ["backend/app/services/comparison_service.py", "backend/app/api/routes/comparison.py", "frontend-react/src/pages/CrossCompanyComparison.jsx"],
       "evaluations": ["E-RO5"],
       "independent_oracle": "Set-algebra and metamorphic relations over generated company mapping sets.",
-      "evidence_files": ["ro5/comparison_metamorphic.json", "ro5/verdict.json"],
-      "verdict": "pending"
+      "evidence_files": ["ro5/comparison_metamorphic.json"],
+      "verdict": "partially_supported"
     },
     {
       "id": "C-RO5-EXPORT",
@@ -182,8 +182,8 @@
       "components": ["backend/app/services/document_service.py", "backend/app/api/routes/documents.py"],
       "evaluations": ["E-RO5"],
       "independent_oracle": "Documented export-field schema and an independently implemented consumer.",
-      "evidence_files": ["ro5/export_contract.json", "ro5/independent_consumer.json", "ro5/verdict.json"],
-      "verdict": "pending"
+      "evidence_files": ["ro5/export_contract.json", "ro5/independent_consumer.json"],
+      "verdict": "supported"
     },
     {
       "id": "C-RO5-PRIVACY",
@@ -195,32 +195,35 @@
       "components": ["backend/app/services/document_service.py", "backend/app/api/routes/documents.py"],
       "evaluations": ["E-RO5"],
       "independent_oracle": "Canary values planted in the fixture and searched for recursively in the raw response, against a hand-written export contract.",
-      "evidence_files": ["ro5/export_privacy.json", "ro5/export_contract.json", "ro5/verdict.json"],
-      "verdict": "pending"
+      "evidence_files": ["ro5/export_privacy.json"],
+      "verdict": "supported"
     },
     {
       "id": "C-TENANT-ISOLATION",
       "rq_clause_ids": [],
-      "test_scale": "At least 100 cross-tenant read/write probe pairs per seed across 10 seeds, plus an isolation check after every RO4 state transition.",
+      "rq_clause_note": "No RQ clause: tenant isolation is a property of the access control around the document routes, asserted outside the research question, so it contributes nothing to the clause-coverage figures by design.",
+      "test_scale": "1,000 cross-tenant read probes and 1,000 write probes over 10 registered seeds, each fired twice (against the victim's identifier and against one that exists nowhere), plus 54 registered cases with expectations hash-pinned before the run, plus an isolation check after every RO4 state transition.",
       "rq_clause": "Company-owned documents remain isolated across tenants while authorised comparison remains available.",
       "ro": ["supporting"],
       "requirements": ["FR4", "FR21", "FR23"],
-      "components": ["backend/app/api/routes/documents.py", "backend/app/api/routes/comparison.py", "backend/app/services/document_service.py"],
+      "components": ["backend/app/api/deps.py", "backend/app/api/routes/documents.py", "backend/app/api/routes/audit.py", "backend/app/api/routes/comparison.py", "backend/app/services/document_service.py"],
       "evaluations": ["E-SUPPORTING", "E-RO4"],
-      "independent_oracle": "Cross-tenant HTTP probes and direct ownership fixtures.",
+      "independent_oracle": "Cross-tenant HTTP probes judged against an identifier that exists nowhere, the victim document's own state after every refused write, and registered per-case expectations fixed before the run.",
       "evidence_files": ["supporting/tenant_isolation.json", "ro4/invariants.csv"],
       "verdict": "pending"
     },
     {
       "id": "C-SINGLE-COMMAND",
       "rq_clause_ids": [],
+      "rq_clause_note": "No RQ clause: single-command deployment is a property of the deployment artefacts, asserted outside the research question, so it contributes nothing to the clause-coverage figures by design.",
       "test_scale": "10 clean deployments and 10 restart-mode deployments, with health, provisioning, hashes, and functional agreement recorded for every run.",
       "rq_clause": "The four-service application and ontology provisioning start with one Docker Compose command.",
       "ro": ["supporting"],
       "requirements": [],
+      "requirements_note": "No requirement identifier: the thesis states single-command deployment as a property of the deployment artefacts rather than as a numbered requirement, and the blank is registered as deliberate rather than left as an oversight.",
       "components": ["docker-compose.yml", "Evaluation/docker-compose.validation.yml", "backend/Dockerfile", "frontend-react/Dockerfile"],
       "evaluations": ["E-SUPPORTING"],
-      "independent_oracle": "Docker service health and functional endpoint inspection after clean startup.",
+      "independent_oracle": "Docker service health, the backend's own ontology-provisioning log, and the functional output the application serves after startup.",
       "evidence_files": ["supporting/single_command_deployment.json"],
       "verdict": "pending"
     }

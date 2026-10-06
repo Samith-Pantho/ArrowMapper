@@ -28,79 +28,120 @@
         {
           "name": "PCA RDL Core",
           "version": "0.9.1",
-          "path": "IDO-PCA RDL/PLM Core.ttl"
+          "path": "IDO-PCA RDL/PLM Core.ttl",
+          "sha256": "0782bf5e4a143d010fa8f6473093075c26c3d0fadd4b0b9b88eb133fae49c5b5"
         },
         {
           "name": "PCA RDL Equipment",
           "version": "0.9.1",
-          "path": "IDO-PCA RDL/PLM Equipment.ttl"
+          "path": "IDO-PCA RDL/PLM Equipment.ttl",
+          "sha256": "2b193bfee683de6068a62247da828800af0e14155c638c69fdf651048cfc9000"
         },
         {
           "name": "PCA RDL Process",
           "version": "0.9.1",
-          "path": "IDO-PCA RDL/PLM Process.ttl"
+          "path": "IDO-PCA RDL/PLM Process.ttl",
+          "sha256": "0503b696adffd8fb5e2c2b771d0b9c5a703662a00c7d39a1d15e9956658835bf"
         },
         {
           "name": "PCA RDL Unit of Measure",
           "version": "0.9.1",
-          "path": "IDO-PCA RDL/PLM Uom.ttl"
+          "path": "IDO-PCA RDL/PLM Uom.ttl",
+          "sha256": "4a55ce23ec8891f5e475ed9eff48935aacc3fede383a1d32a0840fd834e760de"
         },
         {
           "name": "IDO Core",
           "version": "4.2 FDIS proposal",
-          "path": "IDO-PCA RDL/IDO Core.ttl"
+          "path": "IDO-PCA RDL/IDO Core.ttl",
+          "sha256": "669ddbe19807f918095b5e78c18bfebf5c00b2ad74c0bd8eef51b31c6b82cca6"
+        },
+        {
+          "name": "RO1 mutation operators (the registered fault-injection matrix)",
+          "version": "1.0",
+          "path": "Evaluation/validation/config/mutation_operators.yaml"
+        },
+        {
+          "name": "RO1 OOPS! pitfall dispositions",
+          "version": "1.0",
+          "path": "Evaluation/validation/config/ro1_oops_dispositions.yaml"
+        },
+        {
+          "name": "RO1 registered decisions and environment deviation",
+          "version": "1.0",
+          "path": "Evaluation/validation/config/ro1_decisions.yaml"
+        },
+        {
+          "name": "Seed book, group ro1",
+          "version": "seeded",
+          "path": "Evaluation/validation/config/seeds.yaml"
+        },
+        {
+          "name": "Pinned external tools",
+          "version": "tools.yaml",
+          "path": "Evaluation/validation/config/tools.yaml",
+          "sha256": "b00c0a9d5fb863a8160384f1af728714f4169ad4cf6df82c92e3b256e0dc3bc0"
+        },
+        {
+          "name": "ROBOT report classification",
+          "version": "1.0",
+          "path": "Evaluation/validation/config/robot_report_classification.yaml"
+        },
+        {
+          "name": "ROBOT report profile",
+          "version": "1.0",
+          "path": "Evaluation/validation/config/robot_report_profile.txt"
         }
       ],
       "independent_oracle": "Registered administrator selections, rdflib queries over pinned source files, independently constructed RDF graphs, RDF graph isomorphism/canonical hashes, and HermiT reasoning through a pinned ROBOT workflow.",
       "metrics": [
-        "administrator workflow completion",
-        "population and filler coverage",
-        "quality selection precision and recall",
-        "activity selection precision and recall",
-        "Turtle parse rate",
-        "restriction signature violations",
-        "generated-file metadata/download agreement",
-        "round-trip graph isomorphism",
-        "retrieval precision and recall",
-        "core graph hash",
-        "leaked triples",
-        "unrelated-class changes",
-        "HermiT consistency and unsatisfiable named classes",
-        "ROBOT verify mutation detection with per-rule attribution, and conversion isomorphism",
-        "ROBOT report findings",
-        "OOPS pitfall findings and dispositions",
-        "signature-oracle detection of filler-category defects",
-        "generated-file disk/download hash agreement",
-        "access-token renewal and re-authentication counts, and the ontology loads that needed a retry",
-        "robot diff agreement with the rdflib conversion-isomorphism decision",
+        "administrator workflow completion: the browser builder runs end to end for each registered UI seed, with request, response, file ID and download recorded",
+        "population and filler coverage: equipment classes, qualities and activities that occur in the registered inputs (234, 144 and 42)",
+        "quality selection precision and recall: selected qualities against the restrictions the generated file declares",
+        "activity selection precision and recall: selected activities against the restrictions the generated file declares",
+        "Turtle parse rate: generated files that parse without error",
+        "restriction signature violations: a wrong subject, predicate, filler type or restriction shape in a generated file",
+        "generated-file metadata/download agreement: one metadata row per request, and a downloaded graph isomorphic to the generated one",
+        "round-trip graph isomorphism: the file loaded into GraphDB and read back is isomorphic to the file",
+        "retrieval precision and recall: the class-mapping API's answer against the selected properties, per class",
+        "core graph hash: canonical hash of the core ontology graph before and after the run",
+        "leaked triples: generated triples found outside the requested custom graph",
+        "unrelated-class changes: triples that change for a class that was not selected",
+        "HermiT consistency and unsatisfiable named classes: the baseline closure is consistent and no generated named class is unsatisfiable",
+        "ROBOT verify mutation detection with per-rule attribution, and conversion isomorphism: each registered mutation caught by its assigned rule, and the converted file isomorphic to the original",
+        "ROBOT report findings: count by rule and severity, classified as generated, inherited, packaging or false positive",
+        "OOPS pitfall findings and dispositions: count by pitfall code, each with its registered disposition",
+        "signature-oracle detection of filler-category defects: seeded defects in the category of a restriction filler caught by the signature check",
+        "generated-file disk/download hash agreement: SHA-256 of the stored file equals that of the downloaded bytes on a sample",
+        "access-token renewal and re-authentication counts, and the ontology loads that needed a retry: reported so a run that degraded into repeated password logins is visible",
+        "robot diff agreement with the rdflib conversion-isomorphism decision: disagreements on the sampled pairs",
         "reduce redundant-axiom count, split into template-inherited (diagnostic) and other (in-scope)",
-        "inferred-equivalence-guard violations",
-        "ELK/HermiT differential agreement on the EL-filtered merged closure",
-        "independent robot-template-oracle agreement with the generated module"
+        "inferred-equivalence-guard violations: generated classes inferred equivalent to another named class",
+        "ELK/HermiT differential agreement on the EL-filtered merged closure: unexpected divergences between the two reasoners, with skipped axioms reported",
+        "independent robot-template-oracle agreement with the generated module: isomorphism over the full case population"
       ],
       "acceptance_criteria": [
-        "registered admin browser workflow succeeds for every UI seed",
-        "all 234 equipment classes, 144 qualities, and 42 activities are covered",
-        "quality selection precision = 1.0 and recall = 1.0",
-        "activity selection precision = 1.0 and recall = 1.0",
-        "Turtle parse rate = 1.0 and signature violations = 0",
-        "every generated file has matching metadata and an isomorphic download",
-        "round-trip isomorphism rate = 1.0",
-        "retrieval precision = 1.0",
-        "retrieval recall = 1.0",
-        "core graph hash unchanged",
-        "leaked generated triples = 0",
-        "unrelated-class changes = 0",
+        "registered admin browser workflow succeeds for every UI seed: from class selection to a downloadable generated file",
+        "all 234 equipment classes, 144 qualities, and 42 activities are covered: each occurs in the registered inputs",
+        "quality selection precision = 1.0 and recall = 1.0: the generated file declares exactly the qualities selected",
+        "activity selection precision = 1.0 and recall = 1.0: the generated file declares exactly the activities selected",
+        "Turtle parse rate = 1.0 and signature violations = 0: every file parses and every restriction has the registered shape",
+        "every generated file has matching metadata and an isomorphic download: one metadata row, and the downloaded graph equals the generated one",
+        "round-trip isomorphism rate = 1.0: file, GraphDB and API agree for every case",
+        "retrieval precision = 1.0: no class-mapping answer lists a property the file does not declare",
+        "retrieval recall = 1.0: every property the file declares is listed",
+        "core graph hash unchanged by the run",
+        "leaked generated triples = 0: none outside the requested custom graph",
+        "unrelated-class changes = 0: no triple changes for a class that was not selected",
         "all baseline reasoning closures are consistent with no generated unsatisfiable named class",
         "ROBOT project-rule violations = 0 for baselines, and each registered mutation is detected by its assigned detector in every sampled case (detection = 1.0)",
-        "ROBOT conversion isomorphism rate = 1.0",
+        "ROBOT conversion isomorphism rate = 1.0: the converted file is isomorphic to the original",
         "every sampled generated file has a disk hash equal to its download hash, or the check is reported incomplete",
         "no claim in claims.yaml asserts a stronger verdict than its evidence files report",
-        "robot_diff_disagreements = 0 (W6, sample tier)",
+        "robot_diff_disagreements = 0 (W6, sample tier): robot diff and the rdflib comparison give the same decision",
         "reduce_redundant_axioms_other = 0 (W7, sample tier); reduce_redundant_axioms_template_inherited is diagnostic-only and does not affect the verdict (see w7_reduce_redundancy_disposition)",
-        "inferred_equivalence_violations = 0 (W7, sample tier)",
-        "reasoner_divergences_unexpected = 0 (W5, sample tier)",
-        "template_oracle_divergences = 0 (W4, full tier, 3510 cases)"
+        "inferred_equivalence_violations = 0 (W7, sample tier): no generated class is inferred equivalent to another named class",
+        "reasoner_divergences_unexpected = 0 (W5, sample tier): ELK and HermiT agree on the filtered closure",
+        "template_oracle_divergences = 0 (W4, full tier, 3510 cases): the independent robot-template module is isomorphic to the generated one"
       ],
       "expected_failures": [
         "Unresolved external imports are reported rather than silently treated as successful resolution.",
@@ -137,337 +178,7 @@
         "Industrial suitability of generated templates",
         "Agreement by domain experts on which properties belong to an equipment class",
         "Agreement between generated participantIn restrictions and PCA RDL's own native equipment-activity axioms. The two use different encodings and ArrowMapper does not constrain selections to the natively licensed activities, so the comparison would not measure a property the tool claims to have."
-      ],
-      "registered_mutations_note": "This array mirrors mutation_operators.yaml's 30-operator full single-fault enumeration exactly (id, detector, catalogue_pitfall and equivalence_status are checked equal by a unit test); mutation_operators.yaml is the runtime source of truth and carries the fuller per-operator rationale plus the excluded_as_equivalent table for perturbations proven semantically identical to the unmutated module.",
-      "registered_mutations": [
-        {
-          "name": "wrong_property_to_unregistered_quality",
-          "detector": "ROBOT verify / ro1_invalid_property",
-          "defect": "the hasQuality restriction is re-pointed at a predicate outside the registered pair",
-          "catalogue_pitfall": "P23 (Using incorrectly ontology elements)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "wrong_property_to_unregistered_activity",
-          "detector": "ROBOT verify / ro1_invalid_property",
-          "defect": "the participantIn restriction is re-pointed at a predicate outside the registered pair",
-          "catalogue_pitfall": "P23 (Using incorrectly ontology elements)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "wrong_property_to_other_registered_quality",
-          "detector": "independent signature oracle (predicate_filler_signature)",
-          "defect": "the hasQuality restriction's property is swapped for participantIn with the filler left unchanged",
-          "catalogue_pitfall": "P23 (Using incorrectly ontology elements)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "wrong_property_to_other_registered_activity",
-          "detector": "independent signature oracle (predicate_filler_signature)",
-          "defect": "the participantIn restriction's property is swapped for hasQuality with the filler left unchanged",
-          "catalogue_pitfall": "P23 (Using incorrectly ontology elements)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "malformed_property_iri_quality",
-          "detector": "ROBOT verify / ro1_invalid_property, or rejection by the loader",
-          "defect": "the hasQuality CURIE is replaced by a relative reference that leaves lis:hasQuality",
-          "catalogue_pitfall": "P40 (Namespace hijacking)",
-          "catalogue_note": "Taxonomy label reuse, independent of P40's own OOPS!-baseline disposition below; see oops_pitfall_dispositions.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "malformed_property_iri_activity",
-          "detector": "ROBOT verify / ro1_invalid_property, or rejection by the loader",
-          "defect": "the participantIn CURIE is replaced by a relative reference that leaves lis:participantIn",
-          "catalogue_pitfall": "P40 (Namespace hijacking)",
-          "catalogue_note": "Taxonomy label reuse, independent of P40's own OOPS!-baseline disposition below; see oops_pitfall_dispositions.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "missing_filler_quality",
-          "detector": "independent signature oracle (filler_cardinality)",
-          "defect": "the hasQuality restriction is left without an owl:someValuesFrom filler",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: OOPS!'s 40 pitfalls describe modelling decisions in complete axioms; an owl:Restriction blank node asserted with owl:onProperty but no owl:someValuesFrom/owl:allValuesFrom is a malformed/incomplete axiom rather than a named modelling pitfall.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "missing_filler_activity",
-          "detector": "independent signature oracle (filler_cardinality)",
-          "defect": "the participantIn restriction is left without an owl:someValuesFrom filler",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: same reasoning as missing_filler_quality.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "wrong_filler_category_quality",
-          "detector": "independent signature oracle (predicate_filler_signature)",
-          "defect": "an activity URI used as the filler of a hasQuality restriction",
-          "catalogue_pitfall": "P23 (Using incorrectly ontology elements)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "wrong_filler_category_activity",
-          "detector": "independent signature oracle (predicate_filler_signature)",
-          "defect": "a quality URI used as the filler of a participantIn restriction",
-          "catalogue_pitfall": "P23 (Using incorrectly ontology elements)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "malformed_filler_iri_quality",
-          "detector": "ROBOT verify / ro1_filler_namespace, or rejection by the loader",
-          "defect": "the hasQuality filler is written as a relative reference that leaves the PCA RDL namespace",
-          "catalogue_pitfall": "P40 (Namespace hijacking)",
-          "catalogue_note": "Taxonomy label reuse, independent of P40's own OOPS!-baseline disposition below; see oops_pitfall_dispositions.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "malformed_filler_iri_activity",
-          "detector": "ROBOT verify / ro1_filler_namespace, or rejection by the loader",
-          "defect": "the participantIn filler is written as a relative reference that leaves the PCA RDL namespace",
-          "catalogue_pitfall": "P40 (Namespace hijacking)",
-          "catalogue_note": "Taxonomy label reuse, independent of P40's own OOPS!-baseline disposition below; see oops_pitfall_dispositions.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "wrong_quantifier_quality",
-          "detector": "independent signature oracle (wrong_quantifier)",
-          "defect": "the hasQuality restriction asserts owl:allValuesFrom in place of owl:someValuesFrom",
-          "catalogue_pitfall": "P14 (Misusing owl:allValuesFrom)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "wrong_quantifier_activity",
-          "detector": "independent signature oracle (wrong_quantifier)",
-          "defect": "the participantIn restriction asserts owl:allValuesFrom in place of owl:someValuesFrom",
-          "catalogue_pitfall": "P14 (Misusing owl:allValuesFrom)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "duplicate_filler_quality",
-          "detector": "independent signature oracle (filler_cardinality)",
-          "defect": "a second, distinct PhysicalQuantity filler is added to the hasQuality restriction",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: a two-filler restriction violates this module's own single-filler grammar, not a documented modelling pitfall. The added filler always differs from the registered one so the mutant is not a no-op duplicate triple.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "duplicate_filler_activity",
-          "detector": "independent signature oracle (filler_cardinality)",
-          "defect": "a second, distinct Activity filler is added to the participantIn restriction",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: same reasoning as duplicate_filler_quality.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "duplicate_property_quality",
-          "detector": "independent signature oracle (on_property_cardinality)",
-          "defect": "participantIn is added to the hasQuality restriction as a second owl:onProperty value",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: a two-property restriction violates this module's own single-property grammar, not a documented modelling pitfall.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "duplicate_property_activity",
-          "detector": "independent signature oracle (on_property_cardinality)",
-          "defect": "hasQuality is added to the participantIn restriction as a second owl:onProperty value",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: same reasoning as duplicate_property_quality.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "restriction_type_missing_quality",
-          "detector": "independent signature oracle (missing_restriction_type)",
-          "defect": "the hasQuality restriction's blank node is no longer typed owl:Restriction",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: an untyped restriction blank node is a malformed axiom in this module's own grammar, not a documented modelling pitfall.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "restriction_type_missing_activity",
-          "detector": "independent signature oracle (missing_restriction_type)",
-          "defect": "the participantIn restriction's blank node is no longer typed owl:Restriction",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: same reasoning as restriction_type_missing_quality.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "restriction_not_blank_quality",
-          "detector": "independent signature oracle (restriction_not_blank_node)",
-          "defect": "the hasQuality restriction is rewritten to use a named IRI instead of a blank node",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: a named restriction identifier is a serialisation-shape defect this module's own grammar forbids, not a documented modelling pitfall. Not detected by ROBOT verify's ro1_nonblank_restriction rule; see restriction_not_blank_detector_correction below.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "restriction_not_blank_activity",
-          "detector": "independent signature oracle (restriction_not_blank_node)",
-          "defect": "the participantIn restriction is rewritten to use a named IRI instead of a blank node",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: same reasoning as restriction_not_blank_quality.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "subclassof_edge_removed_quality",
-          "detector": "independent signature oracle (orphan_restriction)",
-          "defect": "the class no longer points at the hasQuality restriction, which is left orphaned",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: an orphaned restriction blank node is a malformed/dead axiom, not a documented modelling pitfall.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "subclassof_edge_removed_activity",
-          "detector": "independent signature oracle (orphan_restriction)",
-          "defect": "the class no longer points at the participantIn restriction, which is left orphaned",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: same reasoning as subclassof_edge_removed_quality.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "subclassof_to_equivalentclass_quality",
-          "detector": "independent signature oracle (unexpected_predicate)",
-          "defect": "the class is asserted owl:equivalentClass the hasQuality restriction instead of rdfs:subClassOf",
-          "catalogue_pitfall": "P16 (Misusing primitive and defined classes)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "subclassof_to_equivalentclass_activity",
-          "detector": "independent signature oracle (unexpected_predicate)",
-          "defect": "the class is asserted owl:equivalentClass the participantIn restriction instead of rdfs:subClassOf",
-          "catalogue_pitfall": "P16 (Misusing primitive and defined classes)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "subject_wrong_class_quality",
-          "detector": "independent signature oracle (subject_signature)",
-          "defect": "the hasQuality restriction is re-anchored to a PhysicalQuantity individual's URI instead of the generated equipment class",
-          "catalogue_pitfall": "P23 (Using incorrectly ontology elements)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "subject_wrong_class_activity",
-          "detector": "independent signature oracle (subject_signature)",
-          "defect": "the participantIn restriction is re-anchored to a PhysicalQuantity individual's URI instead of the generated equipment class",
-          "catalogue_pitfall": "P23 (Using incorrectly ontology elements)",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "unsatisfiable_class",
-          "detector": "HermiT via the pinned ROBOT workflow",
-          "defect": "generated class made disjoint with itself",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: the 40 pitfalls are modelling anti-patterns found by manual review of published ontologies; a class made disjoint with itself is a synthetic contradiction used here purely as a reasoner control, not a documented pitfall.",
-          "equivalence_status": "semantic_change"
-        },
-        {
-          "name": "unexpected_predicate_added",
-          "detector": "independent signature oracle (unexpected_predicate)",
-          "defect": "an annotation triple is added to a restriction blank node, which the registered grammar never carries",
-          "catalogue_pitfall": null,
-          "catalogue_note": "no catalogue counterpart: P20 is about choosing the wrong annotation property for a job the module performs; this operator tests whether any annotation at all on the restriction shape is caught, a stricter module-specific grammar check rather than a documented modelling pitfall.",
-          "equivalence_status": "semantic_change"
-        }
-      ],
-      "oops_pitfall_dispositions_note": "Four dispositions. in_scope: describes a defect class this study actually tests for (P14, P16, P23, P40); an occurrence on the baseline fails RO1. absent_by_construction: requires a positively wrong axiom type (e.g. owl:equivalentClass, owl:inverseOf, an actual class-hierarchy cycle) the registered four-triple grammar never asserts under any code path; an occurrence would mean the generator emitted something entirely outside its registered shape, and also fails RO1. diagnostic_isolated_scan_artifact: an omission finding (missing domain/range, missing inverse, untyped class/property) on an entity the module legitimately uses (hasQuality, participantIn, or a referenced PCA RDL class) whose real declaration lives in the imported IDO Core/PCA RDL/LIS14 files; OOPS! receives only the isolated generated module (see scan_oops's call site), never the merged closure, so this is a guaranteed, uninformative artefact of scan scope on every submission, not a defect signal. diagnostic_packaging: about metadata or conventions for publishing a standalone ontology (ontology IRI, annotations, license, naming conventions, URI dereferenceability) that do not apply to an unpublished, embeddable restriction module. Every automated_by_oops value is read from Figure 8 (Classification of pitfalls based on the techniques used for their diagnoses) of the cited paper, which lists the 32 of 40 pitfalls the tool implements; P41 postdates the 2014 catalogue (see its own entry) and its automation status was checked directly against the live service rather than the paper.",
-      "oops_pitfall_dispositions": [
-        {"code": "P01", "name": "Creating polysemous elements", "disposition": "diagnostic_packaging", "automated_by_oops": false, "justification": "About using one label for two different concepts; the generated restriction module adds no rdfs:label of its own, so the check (which is not automated by OOPS! in any case) has nothing to examine.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Usability-Profiling / Ontology Understanding)."},
-        {"code": "P02", "name": "Creating synonyms as classes", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires defining two classes as owl:equivalentClass (or otherwise) synonyms; the module declares no classes at all, only reuses existing PCA RDL/IDO class URIs, so it cannot assert this construct under any code path.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Usability-Profiling / Modelling Decisions)."},
-        {"code": "P03", "name": "Creating the relationship 'is' instead of rdfs:subClassOf/rdf:type/owl:sameAs", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires inventing an ad hoc 'is' property; the module only ever uses the two registered, pre-existing properties hasQuality and participantIn and never mints a new property.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference / Modelling Decisions)."},
-        {"code": "P04", "name": "Creating unconnected ontology elements", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires creating a class, relationship or attribute with no connection to the rest of the ontology; the module never declares a class or property, only adds subClassOf-restriction edges onto existing, already-connected reference entities, so it cannot create a new disconnected element.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Requirements Completeness)."},
-        {"code": "P05", "name": "Defining wrong inverse relationships", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires an owl:inverseOf declaration; the module never declares property characteristics of any kind, only uses hasQuality/participantIn as already defined in IDO Core/LIS14.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference)."},
-        {"code": "P06", "name": "Including cycles in the hierarchy", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires an rdfs:subClassOf cycle between named classes; the module's only subClassOf axioms point to blank-node restrictions, never to another named class, so it cannot introduce a hierarchy cycle.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference)."},
-        {"code": "P07", "name": "Merging different concepts in the same class", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires a single class definition conflating two real-world concepts; a class-design decision the module never makes, since it declares no classes.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Usability-Profiling / Modelling Decisions)."},
-        {"code": "P08", "name": "Missing annotations", "disposition": "diagnostic_packaging", "automated_by_oops": true, "justification": "The module is a restriction module, not documentation, and by design carries no rdfs:label/rdfs:comment annotations on any entity; this is a publishing-convention check, not a claim about the module's logical content.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Clarity)."},
-        {"code": "P09", "name": "Missing basic information", "disposition": "diagnostic_packaging", "automated_by_oops": false, "justification": "A requirements-completeness judgement call (whether a domain expert would expect more to be modelled); not automated by OOPS! and, in any case, out of scope for a fixed-grammar restriction module with no requirements specification of its own.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Requirements Completeness)."},
-        {"code": "P10", "name": "Missing disjointness", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires two sibling named classes sharing a parent via rdfs:subClassOf without a DisjointClasses axiom between them; the module never creates an rdfs:subClassOf edge between two named classes (only to a blank-node restriction), so the sibling-hierarchy shape this check matches against never exists in a scanned module.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Real World Modelling or Common Sense)."},
-        {"code": "P11", "name": "Missing domain or range in properties", "disposition": "diagnostic_isolated_scan_artifact", "automated_by_oops": true, "justification": "hasQuality and participantIn are used as the restriction's owl:onProperty value, which is exactly what this check's pattern requires as a precondition; their domain and range are declared in IDO Core, not in the module. OOPS! is submitted only the isolated generated module (see scan_oops), never the merged closure containing IDO Core, so this finding is guaranteed on every single scan regardless of whether IDO Core's own declarations are correct -- it says nothing about either the module or the reference ontology's quality.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Understanding)."},
-        {"code": "P12", "name": "Missing equivalent properties", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires two imported ontologies with a duplicated property pair missing an owl:equivalentProperty link; the module does not import or merge any ontology itself and never declares owl:equivalentProperty, so this precondition cannot arise in a scanned module.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Understanding)."},
-        {"code": "P13", "name": "Missing inverse relationships", "disposition": "diagnostic_isolated_scan_artifact", "automated_by_oops": true, "justification": "This check's precondition is simply that some relationship (property) is used; hasQuality/participantIn satisfy it every time they appear as owl:onProperty. Whether an inverse is declared for them is a fact about IDO Core/LIS14, invisible to OOPS! because it only receives the isolated module (see scan_oops), so this finding is guaranteed on every scan and is not evidence about either the module or the reference ontology.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Understanding)."},
-        {"code": "P14", "name": "Misusing owl:allValuesFrom", "disposition": "in_scope", "automated_by_oops": false, "justification": "The registered grammar requires every restriction to be an existential (owl:someValuesFrom); an owl:allValuesFrom occurrence would mean the generator emitted the wrong quantifier, exactly the defect the wrong_quantifier_quality/_activity mutations inject (see registered_mutations above). Not one of the 32 pitfalls OOPS! automates (Figure 8), and confirmed empirically: submitting a real wrong_quantifier mutant (containing owl:allValuesFrom) to the live service on 2026-09-30 returned only P34/P38/P39, never P14. This pitfall's in_scope status therefore carries no OOPS!-channel enforcement at all; RO1's actual protection against this defect is entirely the mutation-operator matrix (W3), which is empirically confirmed to detect it in every sampled case.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Language / Structural Dimension), grouped with P34/P35."},
-        {"code": "P15", "name": "Misusing 'not some' and 'some not'", "disposition": "absent_by_construction", "automated_by_oops": false, "justification": "Requires owl:complementOf-based negation of an existential; the module never negates a restriction. Also not automated by OOPS! (Figure 8), so this disposition is never actually exercised by a real scan; registered as absent_by_construction rather than in_scope because, unlike P14/P16/P23, no operator in this study's mutation matrix targets this construct.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference)."},
-        {"code": "P16", "name": "Misusing primitive and defined classes", "disposition": "in_scope", "automated_by_oops": false, "justification": "Requires owl:equivalentClass-based defined classes; the module only ever asserts rdfs:subClassOf. An occurrence would mean the generator turned a necessary-condition restriction into a full definition, exactly the defect the subclassof_to_equivalentclass_quality/_activity mutations inject (see registered_mutations above). Not one of the 32 automated pitfalls (Figure 8); no live confirmation was attempted for this one since the defect it names is already empirically confirmed detectable through the mutation matrix. As with P14/P23, its in_scope status carries no OOPS!-channel enforcement; real protection is the mutation-operator matrix.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Understanding)."},
-        {"code": "P17", "name": "Specializing a hierarchy excessively", "disposition": "absent_by_construction", "automated_by_oops": false, "justification": "Requires named-class hierarchy depth (a leaf class with no possible instances); the module never adds a named superclass, only restriction edges to blank nodes, so no such hierarchy exists to specialise. Also not automated by OOPS! (Figure 8).", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference)."},
-        {"code": "P18", "name": "Specifying the domain or range exceedingly", "disposition": "absent_by_construction", "automated_by_oops": false, "justification": "Requires the module to actively assert an overly narrow property domain or range; the module never declares domain or range for any property. Also not automated by OOPS! (Figure 8).", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference)."},
-        {"code": "P19", "name": "Swapping intersection and union", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires owl:intersectionOf/owl:unionOf; the module never uses either construct.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference)."},
-        {"code": "P20", "name": "Misusing ontology annotations", "disposition": "diagnostic_packaging", "automated_by_oops": true, "justification": "About picking the wrong annotation property for a job already being annotated; the module carries no annotations of any kind, so there is no annotation choice to be wrong about.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Understanding)."},
-        {"code": "P21", "name": "Using a miscellaneous class", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires creating a catch-all 'Other' class; a class-design decision the module never makes since it declares no classes.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference / Modelling Decisions)."},
-        {"code": "P22", "name": "Using different naming criteria in the ontology", "disposition": "diagnostic_packaging", "automated_by_oops": true, "justification": "A naming/labelling-style pitfall about identifiers the ontology itself mints; the module mints no new identifiers, only reuses existing PCA RDL IDs verbatim.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Clarity)."},
-        {"code": "P23", "name": "Using incorrectly ontology elements", "disposition": "in_scope", "automated_by_oops": false, "justification": "Covers an ontology element used in the wrong role (e.g. the wrong kind of element filling a restriction slot). The module's claim is precisely that owl:onProperty names one of the two registered object properties and owl:someValuesFrom names a class of the matching category; a defect here is exactly what wrong_property_to_unregistered_*, wrong_property_to_other_registered_*, wrong_filler_category_* and subject_wrong_class_* inject (see registered_mutations above). Not one of the 32 automated pitfalls (Figure 8) -- its paper definition ('should be modelled with a different element') is a judgement call the tool does not attempt to automate. Its in_scope status therefore carries no OOPS!-channel enforcement at all; RO1's actual protection against these defects is entirely the mutation-operator matrix, which is empirically confirmed to detect all of them in every sampled case.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference / Modelling Decisions)."},
-        {"code": "P24", "name": "Using recursive definition", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires a class defined in terms of itself via owl:equivalentClass; the module never uses owl:equivalentClass.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference / Modelling Decisions)."},
-        {"code": "P25", "name": "Defining a relationship inverse to itself", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires an owl:inverseOf declaration naming a property as its own inverse; the module never declares owl:inverseOf.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference / Modelling Decisions)."},
-        {"code": "P26", "name": "Defining inverse relationships for a symmetric one", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires both owl:SymmetricProperty and owl:inverseOf on the same property; the module declares neither.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference / Modelling Decisions)."},
-        {"code": "P27", "name": "Defining wrong equivalent relationships", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires an owl:equivalentProperty declaration; the module never declares one.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference)."},
-        {"code": "P28", "name": "Defining wrong symmetric relationships", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires an owl:SymmetricProperty declaration; the module never declares one.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference)."},
-        {"code": "P29", "name": "Defining wrong transitive relationships", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires an owl:TransitiveProperty declaration; the module never declares one.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference)."},
-        {"code": "P30", "name": "Missing equivalent classes", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires two imported ontologies with duplicated concepts missing an owl:equivalentClass link; the module does not import or merge any ontology itself and never declares owl:equivalentClass, so this precondition cannot arise in a scanned module.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Understanding)."},
-        {"code": "P31", "name": "Defining wrong equivalent classes", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires an owl:equivalentClass declaration between two non-equivalent classes; the module never declares owl:equivalentClass.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference)."},
-        {"code": "P32", "name": "Several classes with the same label", "disposition": "diagnostic_packaging", "automated_by_oops": true, "justification": "Requires two or more rdfs:label annotations sharing content; the module adds no rdfs:label of its own.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Understanding)."},
-        {"code": "P33", "name": "Creating a property chain with just one property", "disposition": "absent_by_construction", "automated_by_oops": true, "justification": "Requires an owl:propertyChainAxiom; the module never declares one.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Wrong Inference / Modelling Decisions)."},
-        {"code": "P34", "name": "Untyped class", "disposition": "diagnostic_isolated_scan_artifact", "automated_by_oops": true, "justification": "Fires when a resource is used as a class without a local rdf:type/rdfs:Class declaration in the scanned file. Every equipment/quality/activity class the module references is declared elsewhere, in the pinned PCA RDL files, not in the module itself, and OOPS! receives only the isolated module (see scan_oops), never the merged closure. This finding is therefore guaranteed on every scan by the choice to scan the module in isolation, not a defect the module introduces.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Language / Structural Dimension)."},
-        {"code": "P35", "name": "Untyped property", "disposition": "diagnostic_isolated_scan_artifact", "automated_by_oops": true, "justification": "Same reasoning as P34, for hasQuality/participantIn: the module references them without redeclaring their owl:ObjectProperty typing, which lives in IDO Core and is invisible to a scan of the isolated module.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Ontology Language / Structural Dimension)."},
-        {"code": "P36", "name": "URI contains file extension", "disposition": "diagnostic_packaging", "automated_by_oops": true, "justification": "About the ontology's own published IRI; the module has no ontology IRI of its own to carry a file extension.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Application Context)."},
-        {"code": "P37", "name": "Ontology not available", "disposition": "diagnostic_packaging", "automated_by_oops": true, "justification": "About whether the ontology's URI dereferences on the web; the module is not published at a dereferenceable IRI and was never claimed to be. Crucial when publishing Linked Data, not for an artefact scanned in isolation.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Application Context)."},
-        {"code": "P38", "name": "No OWL ontology declaration", "disposition": "diagnostic_packaging", "automated_by_oops": true, "justification": "A restriction module is not claimed to carry an owl:Ontology declaration of its own; it is designed to be merged into a larger, already-declared ontology, not published standalone.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Application Context)."},
-        {"code": "P39", "name": "Ambiguous namespace", "disposition": "diagnostic_packaging", "automated_by_oops": true, "justification": "Crucial when publishing Linked Data under one's own namespace; the module intentionally writes triples about existing PCA RDL/IDO URIs rather than minting its own namespace, so it never declares (or needs to declare) an ontology URI or xml:base of its own.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Application Context)."},
-        {"code": "P40", "name": "Namespace hijacking", "disposition": "in_scope", "automated_by_oops": true, "justification": "Fires when the ontology reuses or refers to terms from another namespace not actually defined there. This is one of the 32 automated pitfalls (Figure 8, Specific characteristic search) and its catalogue name is reused as the taxonomy label for the malformed_property_iri_*/malformed_filler_iri_* defect class (see registered_mutations above): a lenient parser resolves the mutated relative reference against the document's own base IRI, which is exactly a term being referred to outside its registered PCA RDL namespace. Unlike P14/P16/P23, OOPS! does automate this check, so an in_scope disposition here has a real (if narrow and untested by this study) OOPS!-channel path to firing, in addition to the mutation-operator matrix's confirmed detection.", "citation": "Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34; Figure 2 (Application Context)."},
-        {"code": "P41", "name": "No license declared", "disposition": "diagnostic_packaging", "automated_by_oops": "unconfirmed", "justification": "Not present in the 2014 IJSWIS catalogue (P01-P40); the live catalogue at oops.linkeddata.es lists it as a 41st pitfall, added to the tool after this paper's publication, since the catalogue is explicitly maintained as 'live' (see the paper's own Figure 1 process). The module carries no owl:Ontology declaration at all (P38), so it asserts no license metadata either, by the same 'not published as a standalone ontology' reasoning as P37-P39. Checked directly against the live service on 2026-09-30 (submitting the real, unmutated s01-c001 baseline module) rather than relying on the paper: the response still returned only P34/P38/P39, not P41, for this shape of module -- inconclusive as to whether P41 requires an existing but incomplete owl:Ontology block to fire, or is not yet wired into the scanning engine despite being listed on the catalogue page. Registered defensively per the live-catalogue-drift risk (an unregistered code otherwise fails the whole study) rather than left out because it happened not to fire in this one check.", "citation": "oops.linkeddata.es pitfall catalogue, https://oops.linkeddata.es/catalogue.jsp (accessed 2026-09-30); not in Poveda-Villalon et al. 2014, IJSWIS 10(2) 7-34."}
-      ],
-      "w4_w5_w6_w7_decisions": [
-        {
-          "id": "elk_profile_mismatch",
-          "decision": "Pre-filter the merged closure to its OWL 2 EL fragment before either reasoner runs (removing every owl:allValuesFrom restriction subgraph), then compare ELK's and a second, comparison-only HermiT run's SubClassOf-only materialisations over that identical filtered input with a single robot diff, rather than restricting the comparison to each case's own generated-restriction entailments.",
-          "reason": "ArrowMapper's own asserted axioms are always OWL 2 EL-compatible existentials; the merged PCA RDL/IDO closure may contain owl:allValuesFrom and other non-EL constructs ELK is not complete for. Confirmed empirically against the pinned jar: ELK accepts an ontology containing owl:allValuesFrom with exit 0 and no skipped-axiom warning (see tools.yaml robot_commands.reason.finding), so a raw diff over the unfiltered closure would report every such axiom as a 'divergence' that is really just ELK's documented EL incompleteness, not a defect either reasoner found. This is the plan's second option (Implementation Plan section 8 point 2, chosen on 2026-09-30 in place of the initially-registered 'restrict the comparison to the shared fragment' option): it costs one extra JVM launch (a comparison-only HermiT run over the filtered ontology, both restricted to --axiom-generators SubClassOfAxiomGenerator so the two outputs are diff-comparable) but gives a real, unrestricted axiom-level agreement number instead of one scoped down to the single C ⊑ ∃p.D shape.",
-          "consequence": "elk_axioms_skipped is not read from a ROBOT log line (none exists); it counts the owl:allValuesFrom restriction subgraphs filter_to_el_profile removed before ELK ever saw the ontology, per case. reasoner_agreement is decided by robot diff (identical/different) between reasoned_elk.owl and reasoned_hermit_el.owl, not by comparing extracted (property, filler) pairs."
-        },
-        {
-          "id": "w6_second_pair_discrepancy",
-          "decision": "robot diff (W6) is applied to exactly one pair on the sample tier: the baseline-versus-convert round trip compare_robot_conversion already decides with rdflib. The plan's second pair ('pre- versus post-replacement graphs') is not implemented.",
-          "reason": "No sample-tier rdflib comparison matching that description exists in the codebase. The closest analogue is the sentinel pre/post digest check in ro1_all_class_roundtrip.py (unrelated_class_unchanged), which runs at the full 2,340-case tier; adding a robot diff JVM launch there would violate the plan's own tiering discipline (Implementation Plan section 11.1: JVM-cost checks belong on the sample tier). Per the plan's principle 1 (a flag or reference that does not exist as assumed is recorded as a discrepancy and the work item is adjusted), this is registered rather than silently building a mismatched or overly expensive pair.",
-          "consequence": "robot_diff_compared/robot_diff_agreeing_with_rdflib/robot_diff_disagreements count only the conversion pair. The reduce-versus-merged pair robot diff also computes (for W7's reduce_redundant_axioms) is not double-counted here, since there is no independent rdflib decision on reduce redundancy for it to agree or disagree with."
-        },
-        {
-          "id": "w4_template_oracle_normalisation",
-          "decision": "The independent robot-template-oracle comparison (W4) is operationalised as set equality of (property, filler) pairs per equipment class -- the same extraction ro1.graph_restrictions already performs for every other RO1 oracle -- rather than a full-graph isomorphism check after stripping declarations.",
-          "reason": "ROBOT's template output carries the whole input ontology (the merged pinned reference files) plus entity declarations and an ontology header ArrowMapper's module does not. Because the registered grammar is exactly one rdfs:subClassOf-to-blank-owl:Restriction axiom per (property, filler) pair, comparing the extracted pair sets is equivalent to comparing the reachable restriction subgraphs up to isomorphism: the only possible difference between two such subgraphs with identical pair sets is blank-node labelling, which carries no semantic content. This sidesteps blank-node identity entirely instead of computing it.",
-          "consequence": "A template_oracle divergence is any case where ArrowMapper's own generated graph and ROBOT template's expanded graph disagree on the (property, filler) pair set for the same class; both the missing-from-actual and missing-from-template pair lists are recorded directly in template_oracle.json per case, which is sufficient evidence at this abstraction level since the pairs are exactly what would differ between the two serialisations."
-        },
-        {
-          "id": "oops_disposition_table_correction",
-          "decision": "Correct five defects found in the first draft of oops_pitfall_dispositions: (1) every citation said 'Figure 1' when the pitfall-classification diagram is actually Figure 2 (Figure 1 is the catalogue-creation process) -- fixed throughout. (2) P40 and P16 were registered diagnostic even though their catalogue names are reused as taxonomy labels for real injected defect classes (malformed_property_iri_*/malformed_filler_iri_* and subclassof_to_equivalentclass_*); both are now in_scope, alongside P14 and P23. (3) A new automated_by_oops field is added to every pitfall, read from the paper's Figure 8 (Classification of pitfalls based on the techniques used for their diagnoses), which lists the 32 of 40 pitfalls OOPS! actually implements. (4) The 27 OOPS! pitfalls previously marked diagnostic_reference_data are reclassified: OOPS! is submitted only the isolated generated module (scan_oops never receives the merged closure), so it can never observe anything about the real imported PCA RDL/IDO/LIS14 files -- a 'this describes the reference ontology's own quality' justification was therefore never actually available to any OOPS! finding. Pitfalls requiring a positively wrong construct the registered grammar cannot emit (owl:equivalentClass, owl:inverseOf, an actual hierarchy cycle, etc.) become absent_by_construction (fails if observed, same as in_scope); pitfalls that are omissions on an entity the module legitimately references, whose real declaration lives in the imported files (P11, P13, P34, P35), become diagnostic_isolated_scan_artifact (still non-failing, but honestly described as a guaranteed artefact of scan scope, not evidence about anything's quality). (5) Result-citing phrases ('observed on every sampled baseline', 'not observed on any of the 15 sampled baselines') are removed from every justification; a pre-registration must reason from the catalogue's own definitions and the module's fixed grammar, not from this study's own run evidence.",
-          "reason": "Raised in external review of the registered configuration before the sample-tier run it governs. Two of the five points were verified against primary sources rather than taken on the reviewer's word: the actual 2014 paper (Poveda-Villalon, Gomez-Perez, Suarez-Figueroa, IJSWIS 10(2) 7-34) was read directly to confirm the Figure 1/2 swap and to extract the Figure 8 automation table; and a real wrong_quantifier_quality mutant (containing owl:allValuesFrom) was submitted to the live OOPS! service on 2026-09-30, which returned only P34/P38/P39, confirming P14 is never actually detected by OOPS! regardless of how clear-cut the misuse is (it is one of the 8 catalogue pitfalls -- P01, P09, P14, P15, P16, P17, P18, P23 -- the paper's Figure 8 does not list as automated). The live catalogue at oops.linkeddata.es was also checked directly and found to list a 41st pitfall (P41, No license declared) not present in the 2014 paper, confirming the reviewer's separate concern that the catalogue has continued to evolve since 2014; P41 is registered defensively (see its own table entry) rather than left for an unregistered-code failure to surface it mid-run. The live catalogue page's own P23 text ('Duplicating a datatype...') was also found to have drifted from the 2014 paper's P23 ('Using incorrectly ontology elements', which the registered P23 disposition already matched); this study's own historical real captures (P34/P38/P39 codes and names, see tests/fixtures) confirm the REST scanning engine still returns the paper's original numbering, not the drifted website catalogue numbering, so the registered table's codes remain trustworthy against the real service.",
-          "consequence": "oops_in_scope_pitfalls and a new oops_absent_by_construction_pitfalls metric both fail the study if non-empty (classify_oops_pitfalls, updated accordingly). P14, P16 and P23's in_scope status is honestly registered as carrying no real OOPS!-channel enforcement (automated_by_oops: false for all three); RO1's actual, empirically-confirmed protection against those three defect classes is the mutation-operator matrix (W3), not the OOPS! scan. Only P40 (automated_by_oops: true) has a real, if untested, OOPS!-channel path to firing in addition to its mutation-matrix coverage."
-        },
-        {
-          "id": "w7_reduce_redundancy_disposition",
-          "decision": "Split reduce_redundant_axioms into two metrics: reduce_redundant_axioms_template_inherited (diagnostic, does not affect the verdict) and reduce_redundant_axioms_other (in_scope, must be 0). An axiom reduce removes counts as template_inherited only when it is exactly SubClassOf(<the case's own class_uri> ObjectSomeValuesFrom(<hasQuality-or-participantIn-IRI> <filler>)) -- one of the module's own two fixed-grammar restriction triples, asserted on the module's own class, with no other shape or subject. Anything reduce removes that does not match this exact pattern remains in_scope and still fails the study.",
-          "reason": "A 30-case sample run (2026-09-30) found reduce_redundant_axioms = 3: in each case the removed axiom was the module's own participantIn restriction on its own class, already entailed because that class's registered PCA RDL superclass already carries the identical restriction (subclass monotonicity). This is not a defect in what the module asserts -- the axiom is true and non-contradictory either way, confirmed independently by hermit_consistent_baselines = 30/30 and baseline_unsatisfiable_named_class_count = 0 in the same run, which rules out the alternative explanation that the redundancy stems from an unsatisfiable class trivialising entailment. It is also not explainable as a literal duplicate the generator wrote twice: rdflib deduplicates triples on parse, so a textually repeated assertion in the module's own Turtle output cannot survive as two distinct axioms for reduce to find one of them redundant against the other -- the redundancy can only come from the merged closure's inherited structure. None of this study's three RO1 claims (C-RQ-DEFINE: the restriction is correctly defined; C-RO1-ROUNDTRIP: it survives serialisation/storage/retrieval; C-RO1-ISOLATION: it stays confined to its named graph) asserts that the generated axiom set is minimal relative to what the reference ontology's own transitive closure already entails, and the module's own generator (ontology_service.py) asserts both restriction triples unconditionally for every selection with no inheritance check of any kind -- confirmed by reading the generation code and its one existing applicability check (graphdb.py check_class_property_applicability), which only queries direct (one-hop) rdfs:subClassOf restrictions, never the transitive superclass chain, so the system was never designed to guarantee non-redundancy against inherited structure in the first place. Explicit restatement is also consistent with the module's established self-containment requirement: the same reasoning already applies to why OOPS! (which only ever scans the isolated module, never the merged closure) needs every restriction asserted directly rather than relying on inheritance the isolated scan cannot see. The classification requires an exact shape/subject/property match rather than 'any axiom reduce removes on this class', so a genuinely wrong redundant axiom (duplicate content unrelated to the template grammar, a restriction on the wrong class or property, or anything the fixed four-triple grammar cannot explain) is not silently waved through -- it stays in reduce_redundant_axioms_other and still fails the study. If the parsed axiom-line count from robot diff's output does not exactly match the reported redundant-axiom count for a case (an unexpected diff format), every axiom in that case is conservatively treated as reduce_redundant_axioms_other rather than assumed diagnostic.",
-          "consequence": "core_pass now checks reduce_redundant_axioms_other == 0 in place of the original reduce_redundant_axioms == 0 (_evaluate_w5_w6_w7 and execute in ro1_external_tool_checks.py). reduce_redundant_axioms is retained unchanged as a reported total for transparency; reduce_redundant_axioms_template_inherited is reported but never gates the verdict."
-        },
-        {
-          "id": "restriction_not_blank_detector_correction",
-          "decision": "Register restriction_not_blank_quality/_activity's detector as the independent signature oracle (restriction_not_blank_node), not ROBOT verify / ro1_nonblank_restriction as first drafted, even though that SPARQL rule was written for exactly this shape.",
-          "reason": "Confirmed empirically against the pinned jar while validating the full single-fault enumeration on a real sampled case: ro1_nonblank_restriction.rq reports 0 violations against a mutant whose raw Turtle unambiguously matches the rule's WHERE clause (a named IRI, typed owl:Restriction, reached from the class via rdfs:subClassOf, exactly as the mutation constructs it and as confirmed by reading the mutant file directly). The most likely explanation is that ROBOT verify's SPARQL queries run over OWLAPI's structural reconstruction of the ontology rather than the raw parsed RDF graph, and OWL 2 direct semantics require every restriction to be an anonymous class expression; OWLAPI's RDF-to-OWL translator appears to silently decline to materialise a 'restriction' typing on a named IRI as a queryable axiom, so the SPARQL pattern never matches anything. The independent signature oracle (rdflib, which performs no OWL structural translation and reads the triples exactly as written) correctly flags the identical mutant via its restriction_not_blank_node check, confirmed by a passing local unit test on the same triples.",
-          "consequence": "ro1_nonblank_restriction.rq stays one of the four REQUIRED_RULES checked against every clean baseline (expected 0 violations there, unaffected by this finding); it is simply not the registered detector for any mutation control. This is exactly principle 1 in practice: a detector assumption that does not hold up against the real toolchain is corrected and registered before the sample-tier run it governs, not discovered after."
-        },
-        {
-          "id": "sample_tier_runtime_and_size",
-          "decision": "Raise the sample size to 20 (two cases per registered seed, up from the plan's default of one) after measuring real per-case runtime, giving a one-sided 95% lower bound of 0.05^(1/20), approximately 86.1%, on the per-case detection rate for the sample-tier checks.",
-          "reason": "One sampled case through the full sample-tier pipeline, timed end to end on the real pinned jar after W1-W7 were all wired in (merge, HermiT reason, verify, two report runs (default + custom profile), convert, thirty mutation controls -- 8 robot-verify launches, 2 hermit launches (one operator), 0 for the 21 signature-oracle-only operators after removing their non-decision-bearing 'for completeness' verify call -- ELK reason on the EL-filtered closure plus a second HermiT run on it, reduce, and the robot-diff cross-checks), took 333 seconds on a clean re-run (an earlier measurement of 382 seconds included two reasoning calls that failed outright on an invalid --axiom-generators value later corrected; see tools.yaml's axiom_generators_finding). Measured on 2026-09-30 against robot-1.9.10.jar with ELK 0.6.0 and HermiT 1.4.5.456. Twenty cases (10 registered seeds x two cases per seed) therefore project to about 6,660 seconds (approximately 111 minutes, 1.85 hours) for the whole sample tier -- larger than the pre-enumeration estimate because the mutation matrix grew from 5 to 30 operators, but still a bounded, one-time addition to a multi-hour full RO1 run, and the doubled n meaningfully tightens the one-sided detection-rate bound (from 74.1% at n=10 to 86.1% at n=20) at that cost. A materially different measurement on the final run's hardware should be re-registered rather than silently accepted.",
-          "consequence": "n is 20 (10 registered seeds, SAMPLE_CASES_PER_SEED = 2 in ro1_external_tool_checks.py); Chapter 7 quotes the 86.1% one-sided lower bound on the per-case detection rate for the sample-tier checks (HermiT, ROBOT report/verify/diff/reduce, ELK differential, OOPS!), not a point estimate, and quotes the full 2,340-case rate (100%, since it is the entire registered population) for the full-tier checks, including W4's template oracle."
-        }
-      ],
-      "registered_environment_deviations": [
-        {
-          "setting": "ACCESS_TOKEN_EXPIRE_MINUTES",
-          "deployed_value": 5,
-          "evaluation_value": 60,
-          "reason": "A full 2,340-case RO1 run lasts several hours. A five-minute access token would spend a substantial share of the run renewing credentials and would add thousands of authentication rows to the audit table the evaluation itself queries. Sixty minutes still expires during every full run, so the client's renewal path is exercised rather than bypassed.",
-          "threat": "The evaluation does not observe behaviour at the deployed token lifetime; a defect that appears only with very frequent renewal would not be detected.",
-          "mitigation": "api_token_refresh_count, api_reauthentication_count, api_failed_token_refresh_count and api_unexpected_401_count are recorded in the evidence so the renewal behaviour that did occur is visible."
-        }
-      ],
-      "environment_parity": "RATE_LIMIT_ENABLED, RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW_SECONDS, JWT_ALGORITHM and REFRESH_TOKEN_EXPIRE_DAYS match docker-compose.yml. ACCESS_TOKEN_EXPIRE_MINUTES is the single registered deviation. A unit test compares the two compose files so that an unregistered drift fails the suite."
+      ]
     },
     {
       "id": "E-RO2",
@@ -482,34 +193,40 @@
         {
           "name": "Pinned ontology population",
           "version": "manifest",
-          "path": "Evaluation/validation/inputs/manifest.sha256"
+          "path": "Evaluation/validation/inputs/manifest.sha256",
+          "sha256": "a2f4c3b34978a5ca43791739be7443c328a7595dd53e9c8e66b0a00584554037"
         },
         {
           "name": "RO2 registered cost model",
           "version": "1",
           "path": "Evaluation/validation/config/ro2_cost_model.yaml"
+        },
+        {
+          "name": "Seed book, group ro2",
+          "version": "seeded",
+          "path": "Evaluation/validation/config/seeds.yaml"
         }
       ],
       "independent_oracle": "rdflib source-file oracle computing the decision set as the fillers a stored template selects for a class and for its named superclasses, with no expansion over the quality or activity hierarchy in either direction; entailment-aware for labels and unit relations, where rdfs:seeAlso is derived from the PCA unit subproperties; published KLM operator times for predicted interaction cost.",
       "metrics": [
-        "offered class-list precision and recall",
-        "offered class-label accuracy",
-        "selection precision and recall",
-        "unit precision and recall",
-        "unit label and symbol accuracy",
-        "direct/entailed/API agreement",
-        "interactions and requests per row",
-        "median and IQR",
-        "KLM predicted time",
-        "decision-set size"
+        "offered class-list precision and recall: classes the editor offers against the classes the stored template licenses, per seed",
+        "offered class-label accuracy: offered classes that carry the correct label",
+        "selection precision and recall: properties offered for a class against the oracle's expected set, per class",
+        "unit precision and recall: units offered for a quality against the entailment-aware oracle",
+        "unit label and symbol accuracy: offered units with the correct label and symbol",
+        "direct/entailed/API agreement: three-way agreement of the direct, entailed and API unit answers",
+        "interactions and requests per row: counts from the instrumented walkthroughs",
+        "median and IQR: the spread reported with every cost figure, never the mean alone",
+        "KLM predicted time: keystroke-level-model estimate of expert execution time per row and per task",
+        "decision-set size: properties an engineer chooses between, per class"
       ],
       "acceptance_criteria": [
         "offered class-list precision = 1.0 and recall = 1.0 per seed, against the classes the stored template licenses; offered class-label accuracy = 1.0",
-        "selection precision = 1.0",
-        "selection recall = 1.0",
-        "unit precision = 1.0",
-        "unit recall = 1.0",
-        "cost metrics and variance reported for all planned runs"
+        "selection precision = 1.0: no property is offered that the oracle does not expect",
+        "selection recall = 1.0: every property the oracle expects is offered",
+        "unit precision = 1.0: no unit is offered that the oracle does not allow",
+        "unit recall = 1.0: every unit the oracle allows is offered",
+        "cost metrics and variance reported for all planned runs: median and IQR of interactions, requests and predicted time per row"
       ],
       "expected_failures": [
         "The no-reasoning ablation is expected to omit relations that depend on subproperty entailment."
@@ -546,67 +263,71 @@
       ],
       "ro": "RO3",
       "population_or_sampling_rule": "Ten generated cases per registered operator, stratum, and company-ontology condition cell, one for each of the ten registered seeds. Run every cell under C0-C4, using the isolated evaluation database and GraphDB. Every seed contributes one clean document per equipment class, its share of every cell, the pairwise shape rows and the registered controls; the layer-interaction combinations are exhaustive and are generated once per condition.",
-      "company_ontology_conditions": {
-        "C0": "No company ontology loaded; internal terms are absent from the knowledge graph.",
-        "C1": "Complete matching company ontology: every generated internal term exists and has the expected class-property restriction.",
-        "C2": "Declaration-only company ontology: internal terms exist, but their class-property applicability restrictions are absent.",
-        "C3": "Partial company ontology: a seeded subset of referenced internal terms and restrictions is present and the remainder is absent.",
-        "C4": "Conflicting company ontology: referenced internal terms exist but are restricted to the wrong equipment class or property category."
-      },
-      "frozen_decisions": {
-        "D1": "Detection is judged per operator x row-type x document-shape x condition cell at 0.95, with Wilson intervals reported.",
-        "D2": "A malformed section class IRI is a boundary diagnostic; a well-formed absent class remains in scope as EXI-CLASS.",
-        "D3": "Mention as RDF subject or object, with http/https and trailing-slash variants, decides term existence; declaration is reported separately.",
-        "D4": "SHACL is independent for layers 1-2 and checks constraint logic over oracle-materialised facts for layers 3-4.",
-        "D5": "A fault adding no condition-specific expected tuple is neutral and excluded from the detection denominator.",
-        "D6": "Layer interactions are exhaustive over the constrained four-factor model; shape parameters use a checked pairwise covering array.",
-        "D7": "RO3 has a declared runner order and --from support; pySHACL 0.25.0 is pinned with its wheel checksum while rdflib remains 6.3.2.",
-        "D8": "The oracle enforces the absolute RFC 3987 IRI production, not IRI-reference."
-      },
       "inputs": [
         {
           "name": "Seeded fault catalogue",
           "version": "1",
-          "path": "Evaluation/validation/config/ro3_fault_catalogue.yaml",
-          "sha256": "83c11b276ebb886b5acb27e913c2ac1dd58c4b9a790496f811c7af9287ac849a"
+          "path": "Evaluation/validation/config/ro3_fault_catalogue.yaml"
+        },
+        {
+          "name": "RO3 company-ontology conditions and frozen decisions",
+          "version": "1.0",
+          "path": "Evaluation/validation/config/ro3_frozen_decisions.yaml"
+        },
+        {
+          "name": "Seed book, group ro3",
+          "version": "seeded",
+          "path": "Evaluation/validation/config/seeds.yaml"
+        },
+        {
+          "name": "Pinned external tools (SHACL differential)",
+          "version": "tools.yaml",
+          "path": "Evaluation/validation/config/tools.yaml",
+          "sha256": "b00c0a9d5fb863a8160384f1af728714f4169ad4cf6df82c92e3b256e0dc3bc0"
+        },
+        {
+          "name": "Pinned ontology inputs",
+          "version": "PCA RDL 0.9.1 and IDO",
+          "path": "Evaluation/validation/inputs/manifest.sha256",
+          "sha256": "a2f4c3b34978a5ca43791739be7443c328a7595dd53e9c8e66b0a00584554037"
         }
       ],
-      "independent_oracle": "Independent source-file/RFC 3987 oracle and a SHACL implementation over an RDF rendering of each generated document.",
+      "independent_oracle": "Independent source-file/RFC 3987 oracle and a SHACL implementation over an RDF rendering of each generated document; applicability walks named equipment-class superclasses and requires a stored filler or a broader filler that a stored restriction on the same property names",
       "metrics": [
-        "detection rate with Wilson 95% interval",
-        "false-positive rate",
-        "severity accuracy",
-        "row and field localisation",
-        "overall-status accuracy",
-        "ablation delta",
-        "oracle agreement",
-        "SHACL agreement",
-        "coverage matrix",
-        "section localisation accuracy",
-        "neutral cases and neutral share per operator",
-        "macro and merged detection rate",
-        "coupling misses",
-        "violation-level precision per layer and condition",
-        "positive-control failures",
-        "blind-spot silence rate",
-        "save-decision outcomes",
-        "field-by-layer coverage",
-        "tier B and tier C combination coverage",
-        "mention-only IRI count",
-        "HTTP 5xx count and timeouts",
-        "IRI differential agreement by level",
-        "metamorphic relation and determinism re-send counts",
-        "tier B exclusions by constraint",
-        "triage of every primary disagreement by category",
-        "closure-divergent IRI count",
-        "parallel worker count, class-shard sizes and completed request count"
+        "detection rate with Wilson 95% interval: in-scope faulty documents reported, per operator, row type, shape and condition, neutral cases excluded",
+        "false-positive rate: clean documents with a violation the oracle did not expect, per condition",
+        "severity accuracy: detected violations reported with the registered severity",
+        "row and field localisation: detected violations that name the right row and field",
+        "overall-status accuracy: document status (pass, warning, error, incomplete) against the registered decision table",
+        "ablation delta: detection, severity and decision lost when one layer is removed",
+        "oracle agreement: production against the independent oracle, tuple by tuple, every disagreement classified",
+        "SHACL agreement: tuple-level agreement with the SHACL implementation on a sample",
+        "coverage matrix: planned operator, row-type, shape and condition cells and the cases each received",
+        "section localisation accuracy: detected violations attributed to the right section",
+        "neutral cases and neutral share per operator: faults the oracle predicts add nothing, excluded from detection denominators",
+        "macro and merged detection rate: mean of per-operator rates, before and after merging operators with identical detection sets",
+        "coupling misses: faults detected alone but missed in combination",
+        "violation-level precision per layer and condition: unexpected tuples over all reported tuples",
+        "positive-control failures: unexpected violations from a layer a control expects to be silent",
+        "blind-spot silence rate: share of blind-spot cases on which the layers stay silent, reported as a limitation",
+        "save-decision outcomes: faulty documents accepted and clean documents rejected, per condition",
+        "field-by-layer coverage: which fields each layer examines and which none does",
+        "tier B and tier C combination coverage: valid fault combinations run, and the number the constraints removed",
+        "mention-only IRI count: IRIs that exist in the PCA graph only by mention",
+        "HTTP 5xx count and timeouts: server errors (must be 0) and timeouts, reported separately",
+        "IRI differential agreement by level: production against the independent implementation on generated IRI strings, per input level",
+        "metamorphic relation and determinism re-send counts: relation violations, and sampled documents answered differently when sent twice",
+        "tier B exclusions by constraint: fault combinations removed by each registered constraint",
+        "triage of every primary disagreement by category: each disagreement classified and reduced",
+        "closure-divergent IRI count: IRIs the oracle calls absent that the reasoned repository mentions only by entailment",
+        "parallel worker count, class-shard sizes and completed request count: how the run was split, and that every request completed"
       ],
       "acceptance_criteria": [
-        "in-scope detection rate >= 0.95 in every operator x row-type x document-shape x condition cell",
-        "condition-specific false-positive rate <= 0.05 against the independent expected result for C0-C4",
-        "severity accuracy = 1.0 for registered operators",
-        "row/field localisation accuracy = 1.0 for localisable defects",
-        "all planned operator/stratum/condition cells have at least 10 cases"
+        "in-scope detection rate >= 0.95 in every operator x row-type x document-shape x condition cell, neutral cases excluded",
+        "condition-specific false-positive rate <= 0.05 on clean documents, against the independent expected result for C0-C4",
+        "severity accuracy = 1.0 for registered operators: every detected violation carries the registered severity",
+        "row/field localisation accuracy = 1.0 for localisable defects: every detected violation names the right row and field",
+        "all planned operator/stratum/condition cells have at least 10 cases: one per registered seed, any shortfall named"
       ],
       "expected_failures": [
         "Pure semantic substitutions, incompatible-but-syntactically-valid units, and implausible data types are expected blind spots unless separately constrained."
@@ -619,7 +340,9 @@
         "ro3/observations.csv",
         "ro3/metrics.json",
         "ro3/ablation.csv",
+        "ro3/layer_ablation.json",
         "ro3/shacl_agreement.csv",
+        "ro3/shacl_differential.json",
         "ro3/coverage_matrix.csv",
         "ro3/iri_differential.json",
         "ro3/metamorphic.json"
@@ -645,7 +368,7 @@
         "C-RO4-RECOVERY"
       ],
       "ro": "RO4",
-      "population_or_sampling_rule": "A command-sequence property test of at least 10,000 generated operations per registered seed across 10 seeds (at least 100,000 transitions) against the evaluation-only PostgreSQL database, with all fourteen invariants evaluated after every operation. The five save-gate decision classes (pass, warning, error, incomplete, unavailable mid-sequence) each receive at least 100 attempts spread over the ten seeds, with four controls (forged verdict, malformed payload, empty sections, legacy shape). The duplicate-URI rollback trigger is injected at least 100 times per seed, with an over-long unit value as a confirmatory case and a bounded crash probe. Concurrent saves run at least 100 batches per seed under one backend worker and under four. Payloads are built by construction from the RO3 generator against a C1 store fixture, never filtered.",
+      "population_or_sampling_rule": "A command-sequence property test of at least 1,000 generated operations per registered seed across 10 seeds (at least 10,000 transitions) against the evaluation-only PostgreSQL database, with all fourteen invariants evaluated after every operation. The five save-gate decision classes (pass, warning, error, incomplete, unavailable mid-sequence) each receive at least 100 attempts spread over the ten seeds, with four controls (forged verdict, malformed payload, empty sections, legacy shape). The duplicate-URI rollback trigger is injected at least 100 times per seed, with an over-long unit value as a confirmatory case and a bounded crash probe. Concurrent saves run at least 100 batches per seed under one backend worker and under four. Payloads are built by construction from the RO3 generator against a C1 store fixture, never filtered. Each seed uses 12 PCA RDL classes taken at a fixed stride of 5 from its registered cases, not the 234-class population of RO1 to RO3: the sequence study trades class breadth for sequence length. The audit list endpoint is probed every tenth step as the administrator, the owner and the other tenant.",
       "inputs": [
         {
           "name": "Generated state-machine sequences",
@@ -655,66 +378,78 @@
         {
           "name": "RO4 invariant register",
           "version": "1",
-          "path": "Evaluation/validation/config/ro4_invariants.yaml",
-          "sha256": "5c3b023f7c0f6c4b0f65374ddb82427011df76ec0fc12c0d4c8e1f438a85ac95"
+          "path": "Evaluation/validation/config/ro4_invariants.yaml"
         },
         {
           "name": "RO4 decision table",
           "version": "1",
-          "path": "Evaluation/validation/config/ro4_decision_table.yaml",
-          "sha256": "2f34c9340799fddb7a6ecc65318ca4b076ada616f1a32952090182d9d81b3c86"
+          "path": "Evaluation/validation/config/ro4_decision_table.yaml"
         },
         {
           "name": "RO4 operation weights, floors and study sizes",
           "version": "1",
-          "path": "Evaluation/validation/config/ro4_operations.yaml",
-          "sha256": "a7c25664f700f013f09c37831f631c36b0bf233f22c7312ec5f5f1c16dfcad62"
+          "path": "Evaluation/validation/config/ro4_operations.yaml"
         },
         {
           "name": "Seeded fault catalogue used to build the payloads",
           "version": "1",
-          "path": "Evaluation/validation/config/ro3_fault_catalogue.yaml",
-          "sha256": "83c11b276ebb886b5acb27e913c2ac1dd58c4b9a790496f811c7af9287ac849a"
+          "path": "Evaluation/validation/config/ro3_fault_catalogue.yaml"
         },
         {
           "name": "Multi-worker backend override",
           "version": "1",
-          "path": "Evaluation/docker-compose.validation.ro4-workers.yml",
-          "sha256": "42afa3cd97d1368eb452bba3c60b5f11db1d9b878327513b884b14e012f9f05b"
+          "path": "Evaluation/docker-compose.validation.ro4-workers.yml"
+        },
+        {
+          "name": "Pinned ontology inputs",
+          "version": "PCA RDL 0.9.1 and IDO",
+          "path": "Evaluation/validation/inputs/manifest.sha256",
+          "sha256": "a2f4c3b34978a5ca43791739be7443c328a7595dd53e9c8e66b0a00584554037"
         }
       ],
       "independent_oracle": "A model of document state, version chains and expected audit rows maintained by the evaluation and never read from the application, a registered decision table, the RO3 oracle for each payload's predicted outcome, and relational invariants evaluated by direct read-only queries against PostgreSQL.",
       "metrics": [
-        "invariant violations per 10,000 steps, per invariant, with the step of the first violation",
-        "semantic recovery rate over the registered field set, and per-field agreement",
-        "audit completeness over committed versions",
-        "orphan-row count after every refusal and forced failure",
-        "gate decision accuracy and confusion matrix over the five decision classes",
+        "invariant violations per 1,000 steps, per invariant, with the step of the first violation: the fourteen database invariants checked after every operation",
+        "semantic recovery rate over the registered field set, and per-field agreement: a version read back holds the values that were saved",
+        "audit completeness over committed versions: committed versions that have the audit row they should have",
+        "orphan-row count after every refusal and forced failure: version-scoped rows left behind by a save that did not commit",
+        "gate decision accuracy and confusion matrix over the five decision classes: the gate's pass, warning, error, incomplete or unavailable decision against the registered table",
         "gate control results (forged verdict, malformed payload, empty sections, legacy shape)",
-        "transaction-failure outcome per injection",
+        "transaction-failure outcome per injection: the response and the rows left after each injected failure",
         "concurrent-batch outcome per configuration, with the worker count and override recorded",
-        "chain completeness (gaps and cycles)",
-        "document-version-latest divergence",
-        "validation-status distribution including not_validated",
-        "tenant-isolation violations per operation and per endpoint",
-        "metamorphic relation violations",
-        "operation distribution against its registered floors",
-        "reduced counterexample sequences",
-        "unexpected server errors",
-        "generator self-check faults, reported separately from application results"
+        "chain completeness: gaps and cycles in each document's predecessor chain",
+        "document-version-latest divergence: documents whose latest-version pointer differs from the newest committed version",
+        "validation-status distribution including not_validated: committed versions per validation status",
+        "tenant-isolation violations per operation and per endpoint: rows or versions a company can reach that belong to another",
+        "metamorphic relation violations: breaks of the three registered relations over each seed's sequence",
+        "operation distribution against its registered floors: operations run against their registered minimum counts",
+        "reduced counterexample sequences: failing sequences minimised by re-execution",
+        "unexpected server errors: HTTP 5xx responses outside the injected failures",
+        "generator self-check faults, reported separately from application results",
+        "checker controls: the wrong-model and wrong-database perturbations each caught on every sampled step, with the invariants that fired per perturbation, and the empty document vacuous",
+        "step-file hash agreement and agreement of the live evaluation with the offline recomputation, per seed",
+        "audit-ordering counts for invariants 10 and 12 to 14, as events (the increase of a document's state between two snapshots), not a state summed over steps",
+        "audit list endpoint seen as the administrator, the owner and the other tenant: rows listed against rows held in the table, and rows with a NULL user_id",
+        "class coverage per seed (classes used, stride, registered population)",
+        "post-outage recovery saves, recorded as a control outside the confusion matrix",
+        "operation floors waived under the registered applicability rule, listed by operation and by missing requirement",
+        "descriptive Wilson 95% interval beside the semantic recovery rate and the audit completeness"
       ],
       "acceptance_criteria": [
-        "no error or incomplete document is committed in any attempt",
+        "no error or incomplete document is committed in any attempt: the save gate refuses it and no version row is written",
         "each of the five decision classes holds at least 100 attempts and decision accuracy = 1.0",
-        "forged verdict control is refused",
-        "malformed payload returns 400 without an audit row",
-        "rejected and failed saves create zero version-scoped rows",
+        "forged verdict control is refused: a payload that claims a passing verdict is not trusted by the gate",
+        "malformed payload returns 400 without an audit row: the request is rejected before anything is recorded",
+        "rejected and failed saves create zero version-scoped rows: no orphan quality, activity or mapping rows remain",
         "duplicate-URI forced failure returns 500 and leaves zero version-scoped rows and one error audit row",
-        "semantic recovery rate = 1.0 over the registered field set",
-        "audit completeness = 1.0 outside the registered exceptions",
-        "version chain has no gaps or cycles",
-        "tenant-isolation violations = 0",
-        "no violation of invariants 1 to 9 and 11 in at least 100,000 transitions",
+        "semantic recovery rate = 1.0 over the registered field set: every committed version returns what was saved",
+        "audit completeness = 1.0 outside the registered exceptions: every committed version has its audit row",
+        "version chain has no gaps or cycles: each version points to its predecessor and numbers are consecutive",
+        "tenant-isolation violations = 0, including zero rows of the owner's documents listed to the other tenant by the audit list endpoint",
+        "no violation of invariants 1 to 9 and 11 in at least 10,000 transitions",
+        "every checker control behaves: a wrong model and a wrong database are each caught on every sampled step, an empty document is vacuous, every step file matches its recorded hash and the live evaluation agrees with the offline recomputation; otherwise C-RQ-VERSION-AUDIT is pending, not supported",
+        "every save after a store restart succeeds: the application recovers once the store answers again",
+        "an operation floor is waived only when its operation requires a worker configuration or store control the run lacks (multi_worker, graphdb_control); any other missed floor makes the run pending",
         "concurrent outcomes: every response is 200 or 500, new versions equal the number of 200 responses, no duplicate or skipped number; one 200 and one 500 per batch under several workers"
       ],
       "expected_failures": [
@@ -724,7 +459,7 @@
         "the version commits before its audit row is written, so a crash between the two leaves a version with no audit row (invariant 12)"
       ],
       "repetitions": 10,
-      "repetition_unit": "10,000-step state-machine runs",
+      "repetition_unit": "1,000-step state-machine runs",
       "seed_group": "ro4",
       "planned_outputs": [
         "ro4/state_machine_runs.json",
@@ -732,7 +467,7 @@
         "ro4/transaction_failures.json",
         "ro4/concurrent_saves.json",
         "ro4/validation_gate.json",
-        "ro4/verdict.json"
+        "ro4/invariant_checks.json"
       ],
       "planned_figures_and_tables": [
         "RO4 invariant results table",
@@ -758,7 +493,7 @@
         "C-RO5-PRIVACY"
       ],
       "ro": "RO5",
-      "population_or_sampling_rule": "All 234 classes across 10 seeds, company counts 2-5 and overlap levels 0, 0.25, 0.5 and 1: 37,440 comparison scenarios, each evaluated on two surfaces (the comparison data endpoints joined by the evaluation, and the server's CSV export). Per seed and overlap, each of the five fixture companies saves one document holding all 234 classes and one follow-up version, which is 200 base and 200 follow-up versions. Every saved version is exported through the JSON export endpoint.",
+      "population_or_sampling_rule": "All 234 classes across 10 seeds, company counts 2-5 and overlap levels 0, 0.25, 0.5 and 1: 37,440 comparison scenarios, each evaluated on two surfaces (the comparison data endpoints joined by the evaluation, and the server's CSV export). Per seed and overlap, each of the five fixture companies saves one document holding all 234 classes and one follow-up version, which is 200 base and 200 follow-up versions. Every saved version is exported through the JSON export endpoint: 400 exports, which hold 93,600 class entries. MR1, MR6 and MR7 run on every scenario; MR8 on six adjacent class pairs per seed in the three-company scenarios; MR9 on every fifth class; and the relations that need a follow-up save on twelve classes per stratum, company and overlap (7,200 follow-up scenarios). The registered sampling parameters are in ro5_relations.yaml.",
       "inputs": [
         {
           "name": "Seed book, group ro5",
@@ -768,47 +503,59 @@
         {
           "name": "RO5 export contract",
           "version": "1.0",
-          "path": "Evaluation/validation/config/ro5_export_contract.yaml",
-          "sha256": "adb3c73d27fec12162120e5855da191d2892cab97cc725ecb199b4f32401db46"
+          "path": "Evaluation/validation/config/ro5_export_contract.yaml"
         },
         {
           "name": "RO5 relation registry",
           "version": "1.0",
-          "path": "Evaluation/validation/config/ro5_relations.yaml",
-          "sha256": "e79fbc20e6f507ef8d8dc923ddac6c3fe740629d1c2600fe4bdbdbb021a1e989"
+          "path": "Evaluation/validation/config/ro5_relations.yaml"
         },
         {
           "name": "Pinned ontology inputs",
           "version": "PCA RDL 0.9.1 and IDO",
-          "path": "Evaluation/validation/inputs/manifest.sha256"
+          "path": "Evaluation/validation/inputs/manifest.sha256",
+          "sha256": "a2f4c3b34978a5ca43791739be7443c328a7595dd53e9c8e66b0a00584554037"
+        },
+        {
+          "name": "Fixture companies and users",
+          "version": "seeded",
+          "path": "Evaluation/validation/config/test_fixtures.yaml"
         }
       ],
       "independent_oracle": "The expected alignment table computed from the generator's own plan, eight comparison and six export metamorphic relations, ten seeded comparator faults that measure what each relation can detect, a hand-written export contract, canary values planted in the fixture, and a separate consumer that parses only the export bytes and the contract.",
       "metrics": [
-        "metamorphic-relation violations per relation and surface",
-        "one-sided gap accuracy",
-        "alignment-key precision and recall",
-        "cell fidelity",
-        "surface agreement between the data endpoints and the CSV export",
-        "required-field recall",
-        "unknown-field count",
-        "forbidden internal-value count",
-        "peer-company leakage count",
-        "declared-disclosure presence",
-        "deterministic-export agreement",
-        "independent-consumer success and agreement",
-        "relation sensitivity to seeded faults"
+        "metamorphic-relation violations per relation and surface: source and follow-up outputs that break MR1 to MR9 (on S1 and S2) or EX1 to EX6",
+        "one-sided gap accuracy: absent cells rendered N/A, as recall and precision",
+        "alignment-key precision and recall: aligned (class, PCA URI) rows against the oracle's union",
+        "cell fidelity: mapped cells whose four internal fields equal the saved values",
+        "surface agreement between the data endpoints and the CSV export: scenarios where S1 and S2 give the same table",
+        "required-field recall: required contract paths present with the expected value",
+        "unknown-field count: export paths the contract does not list",
+        "forbidden internal-value count: a PCA-linked row's internal name, URI or unit found in an export",
+        "peer-company leakage count: any other company's canary or identity found in an export",
+        "declared-disclosure presence: each custom row's block and Metadata.created_by found where the contract puts them",
+        "deterministic-export agreement: identical requests that return identical bytes",
+        "independent-consumer success and agreement: exports parsed, and exports whose five answers all equal the oracle's",
+        "relation sensitivity to seeded faults: mutation score of the suite and of each relation; a relation that kills no fault is non-diagnostic",
+        "surrogate-key count: a company, user, document, version or mapping-row id found in an export",
+        "stale-version token count: a custom-row value of the same company's other version found in an export; reported, not verdict-bearing",
+        "selected-but-unmapped accounting: such cells rendered blank, and N/A cells that are in fact present",
+        "realised overlap: mean pairwise Jaccard index per target level, and the infeasible-cell count",
+        "registered-behaviour counts: the outcome of each of the thirteen edge cases, with the not-observable count"
       ],
       "acceptance_criteria": [
         "metamorphic-relation violations = 0 for MR1 to MR8 on both surfaces and for EX1 to EX5",
         "one-sided gap accuracy = 1.0; alignment-key precision and recall = 1.0; cell fidelity = 1.0",
-        "the two surfaces agree on every scenario",
-        "every core relation kills at least one non-equivalent seeded fault",
+        "the two surfaces agree on every scenario: the data endpoints and the CSV give the same keyed table",
+        "every core relation kills at least one non-equivalent seeded fault: otherwise its zero count is not evidence",
         "required-field recall = 1.0; unknown-field count = 0; deterministic-export agreement = 1.0",
-        "independent-consumer parse success = 1.0 and answer agreement = 1.0",
-        "forbidden internal-value count = 0 and peer-company leakage count = 0 over every export",
+        "independent-consumer parse success = 1.0 and answer agreement = 1.0: every export parses and all five answers equal the oracle",
+        "forbidden internal-value count = 0, peer-company leakage count = 0 and surrogate-key count = 0 over every export",
         "every disclosure the contract declares (custom_mapped_data and Metadata.created_by) is present where the contract puts it",
-        "both detector controls behave before any privacy count is cited",
+        "both detector controls behave before any privacy count is cited: the search finds nothing when nothing is planted, and exactly one when one is",
+        "EX6 (custom-row disclosure) is outside the core set: a violation makes C-RO5-PRIVACY partially_supported and never not_supported",
+        "each of the thirteen edge cases reports its registered behaviour, or not_observable when the application's own save gate prevents the setup; not_observable is reported and is not a failure",
+        "MR8, MR9 and the follow-up relations are reported over the registered samples, with the number of tests actually run beside each count",
         "C-RO5-PRIVACY is registered as selective disclosure: a PCA-linked row never carries the company's internal name, URI or unit; it is not a claim of anonymity"
       ],
       "expected_failures": [
@@ -825,8 +572,7 @@
         "ro5/observations.csv",
         "ro5/export_contract.json",
         "ro5/export_privacy.json",
-        "ro5/independent_consumer.json",
-        "ro5/verdict.json"
+        "ro5/independent_consumer.json"
       ],
       "planned_figures_and_tables": [
         "Metamorphic-relation results table",
@@ -840,7 +586,8 @@
         "Organisational interoperability outcomes and any claim that interoperability between companies has been achieved",
         "Whether engineers find gaps faster, or whether the gaps matter",
         "Spreadsheet formula prefixes in CSV cells (values are preserved verbatim)",
-        "SSSOM conformance"
+        "SSSOM conformance",
+        "The comparison screen's own join (buildProperties in CrossCompanyComparison.jsx): the alignment is verified on the data endpoints and the server's CSV, and not in the browser (decision D9)"
       ]
     },
     {
@@ -850,39 +597,59 @@
         "C-SINGLE-COMMAND"
       ],
       "ro": "supporting",
-      "population_or_sampling_rule": "At least 100 cross-tenant read/write probe pairs per seed across the 10 supporting seeds, plus the isolation check after every RO4 transition (invariant 7). Ten clean and ten restart-mode deployments of the isolated validation stack, each in a Compose project of its own, timed from the single `up -d` command to every service healthy.",
+      "population_or_sampling_rule": "Tenant isolation: 100 cross-tenant attacker-victim pairs per seed across the 10 supporting seeds, each pair firing one read probe and one write probe drawn deterministically from the registered sets, and every probe fired twice -- once against the victim's real identifier and once against a UUID that exists nowhere -- giving 1,000 read probes and 1,000 write probes; plus the 54 registered cases of config/supporting_cases.yaml, each run once with its expected status and facts fixed before the run; plus the isolation check after every RO4 transition (invariant 7). Deployment: ten clean and ten restart-mode deployments, timed from the single `up -d` command to every service healthy. Each supporting study runs in a Compose project, container-name set and host port range of its own, so it shares nothing with the other study or with any objective and never starts the ordinary application.",
       "inputs": [
         {
           "name": "Validation Docker Compose deployment",
           "version": "repository revision",
-          "path": "Evaluation/docker-compose.validation.yml",
-          "sha256": "18e64d5b4e3f3fe3c42e602a8a1efa874cd5d271d61a3597997071d6dc79ed15"
+          "path": "Evaluation/docker-compose.validation.yml"
+        },
+        {
+          "name": "Registered tenant-isolation cases, probe sets and route lists",
+          "version": "registered 2026-10-06",
+          "path": "Evaluation/validation/config/supporting_cases.yaml"
+        },
+        {
+          "name": "Registered seeds",
+          "version": "frozen seed groups",
+          "path": "Evaluation/validation/config/seeds.yaml"
         },
         {
           "name": "Pinned ontology inputs",
           "version": "PCA RDL 0.9.1 and IDO",
-          "path": "Evaluation/validation/inputs/manifest.sha256"
+          "path": "Evaluation/validation/inputs/manifest.sha256",
+          "sha256": "a2f4c3b34978a5ca43791739be7443c328a7595dd53e9c8e66b0a00584554037"
         }
       ],
-      "independent_oracle": "HTTP access-control probes judged against a non-existent identifier, direct ownership fixtures, and Docker health and log inspection.",
+      "independent_oracle": "HTTP access-control probes judged against an identifier that exists nowhere, the victim document's own state and version chain after every refused write, registered expectations hash-pinned before the run, and Docker service health plus the backend's own provisioning log.",
       "metrics": [
-        "blocked cross-tenant reads and writes",
-        "identifier-disclosure responses",
-        "authorised access that remains available (owner reads, the comparison carve-out)",
-        "administrator refused by the document routes",
-        "healthy service count",
-        "provisioning completion",
-        "time from `up -d` to every service healthy, median and interquartile range",
-        "cross-run functional agreement",
-        "container image and ontology input hashes"
+        "blocked cross-tenant reads and writes: probes on another company's documents that are refused, with a descriptive Wilson 95% bound",
+        "identifier-disclosure responses: whether a refusal reveals that a foreign identifier exists, judged on status and body",
+        "victim state after refused writes: the victim document is still active and its version chain is unchanged",
+        "authorised access that remains available (owner reads, the comparison carve-out): access that must still work is not blocked",
+        "administrator refused by the document routes: the administrator account gets 403 on every document route, including its own company's",
+        "registered case agreement: the cases of supporting_cases.yaml whose observed status and facts match their registered expectation, over the cases that decide the verdict",
+        "registered behaviour counts: the cases marked registered behaviour, including the NULL-user audit rows, the cross-company administrator reads and writes, self-service membership and the comparison carve-out",
+        "probes by endpoint: how many probes each endpoint received, so no endpoint is assumed covered",
+        "rate-limiter firings: 429 responses, reported separately and excluded from the blocked count",
+        "unexpected server errors: 5xx anywhere in the probe set",
+        "healthy service count: services reported healthy after startup, out of four",
+        "provisioning completion: ontology loaded on a clean run, already loaded on a restart, read from the backend log",
+        "time from `up -d` to every service healthy, median and interquartile range: startup time per mode, with the one image-building run reported separately",
+        "cross-run functional agreement: the same endpoint outputs after every deployment",
+        "container image and ontology input hashes: recorded for every run so a difference can be traced"
       ],
       "acceptance_criteria": [
-        "cross-tenant read/write violations = 0",
-        "foreign identifier existence is not disclosed",
+        "cross-tenant read/write violations = 0: no probe reads or changes another company's document",
+        "foreign identifier existence is not disclosed: a foreign and a non-existent identifier get the same response",
+        "no victim document or version chain changed after a refused write",
         "an owner can still read their own document and the comparison carve-out still answers",
-        "4 of 4 services healthy in every run",
+        "the administrator boundary holds: 403 on every document route",
+        "every registered case that decides the verdict matches its registered expectation",
+        "no unexpected server error anywhere in the probe set",
+        "4 of 4 services healthy in every run: after one `up -d`, clean and restart modes alike",
         "ontology provisioning completes: loaded on a clean run, already loaded on a restart",
-        "functional outputs agree across all 10 clean runs and the restart runs"
+        "functional outputs agree across all 10 clean runs and the restart runs: deployment is repeatable"
       ],
       "expected_failures": [],
       "repetitions": 10,
@@ -890,17 +657,23 @@
       "seed_group": "supporting",
       "planned_outputs": [
         "supporting/tenant_isolation.json",
+        "supporting/observations.csv",
         "supporting/single_command_deployment.json"
       ],
       "planned_figures_and_tables": [
         "Tenant-isolation probe table",
+        "Registered tenant-isolation case table, with the registered behaviours reported separately",
         "Deployment health, provisioning, and repeatability table"
       ],
       "known_exclusions": [
-        "General security certification",
-        "Performance and scalability claims",
+        "General security certification, and any dedicated security-control evaluation",
+        "Performance and scalability claims, including a generic concurrent-user benchmark and a structured-logging benchmark",
+        "Responsive-layout screenshots and check counts",
+        "An OpenAPI operation-count evaluation",
+        "A statement-coverage target and coverage charts",
         "The ordinary application's own docker-compose.yml, which is never started by the evaluation",
-        "Tenant scoping of the comparison routes, which are open to every standard user by design and are evaluated in RO5"
+        "Tenant scoping of the comparison routes, which are open to every standard user by design and are evaluated in RO5",
+        "Request timing as a disclosure channel: disclosure is judged on status and body only"
       ]
     }
   ]

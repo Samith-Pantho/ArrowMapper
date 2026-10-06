@@ -137,6 +137,13 @@ def validate_configs(
                 errors.append(f"{claim_id} verdict_owner must be a subset of ro")
         if not isinstance(claim["rq_clause_ids"], list):
             errors.append(f"{claim_id} rq_clause_ids must be a list")
+        # An empty cell reads as an omission. A claim that deliberately answers no
+        # RQ clause, or carries no requirement identifier, has to say so in its own
+        # entry, so a reader cannot mistake the blank for an oversight.
+        elif not claim["rq_clause_ids"] and not str(claim.get("rq_clause_note", "")).strip():
+            errors.append(f"{claim_id} has no rq_clause_ids and no rq_clause_note explaining why")
+        if not claim["requirements"] and not str(claim.get("requirements_note", "")).strip():
+            errors.append(f"{claim_id} has no requirements and no requirements_note explaining why")
         if not claim["independent_oracle"].strip():
             errors.append(f"{claim_id} has no independent oracle")
         for component in claim["components"]:
@@ -225,8 +232,11 @@ def evidence_details(
     """Describe each evidence file for one claim.
 
     A file that assigns separate verdicts to several claims (``metrics.claim_verdicts``)
-    contributes the verdict for ``claim_id``, and the file's own objective verdict
-    otherwise, so a claim is never held to a verdict that was written for another.
+    contributes the verdict for ``claim_id``. If it assigns verdicts but names no
+    verdict for this claim, it is context for the claim and contributes none, so a
+    claim is never held to a verdict that was written for another (RO3's
+    ``metrics.json`` speaks for its own claims, not for ``C-RQ-SAVE-GATE``). A file
+    with no per-claim verdicts contributes its own verdict.
     """
     details: list[dict[str, Any]] = []
     resolved_root = evidence_root.resolve()
@@ -247,8 +257,8 @@ def evidence_details(
                 payload = json.loads(path.read_text(encoding="utf-8"))
                 entry["verdict"] = payload.get("verdict")
                 per_claim = (payload.get("metrics") or {}).get("claim_verdicts")
-                if claim_id and isinstance(per_claim, dict) and claim_id in per_claim:
-                    entry["verdict"] = per_claim[claim_id]
+                if claim_id and isinstance(per_claim, dict):
+                    entry["verdict"] = per_claim.get(claim_id)
             except (json.JSONDecodeError, AttributeError):
                 entry["read_error"] = "JSON evidence is not a valid evidence object"
         details.append(entry)
@@ -317,24 +327,32 @@ def persist_verdicts(path: Path, updates: dict[str, str]) -> None:
         raise
 
 
-def scope_rows(rows: list[dict[str, Any]], scope: list[str] | None) -> list[dict[str, Any]]:
-    """Narrow the strict checks to the objectives that were actually run.
+def scope_rows(
+    rows: list[dict[str, Any]], scope: list[str] | None, claims: list[str] | None = None
+) -> list[dict[str, Any]]:
+    """Narrow the strict checks to the objectives, or claims, that were actually run.
 
     The matrix always covers every claim, because that is what makes it a
     traceability matrix. The pass/fail decision is a different question: after
     ``run_validations.sh RO1`` the RO2-RO5 claims are pending because nobody
-    ran them, which says nothing about whether RO1's evidence is citable.
+    ran them, which says nothing about whether RO1's evidence is citable. The
+    same holds one level down: the two supporting studies own one claim each and
+    run in stacks of their own, so a run of one of them is judged on its claim.
     """
-    if not scope:
-        return rows
-    wanted = {value.upper() for value in scope}
-    return [
-        row for row in rows
-        if wanted & {
-            str(value).upper()
-            for value in row.get("verdict_owner", row["ro"])
-        }
-    ]
+    selected = rows
+    if scope:
+        wanted = {value.upper() for value in scope}
+        selected = [
+            row for row in selected
+            if wanted & {
+                str(value).upper()
+                for value in row.get("verdict_owner", row["ro"])
+            }
+        ]
+    if claims:
+        named = {value.upper() for value in claims}
+        selected = [row for row in selected if str(row["claim_id"]).upper() in named]
+    return selected
 
 
 def strict_failures(rows: list[dict[str, Any]]) -> dict[str, int]:
@@ -359,6 +377,7 @@ def build_report(
     evidence_root: Path,
     strict_scope: list[str] | None = None,
     planned_outputs: dict[str, set[str]] | None = None,
+    strict_claims: list[str] | None = None,
 ) -> dict[str, Any]:
     """Build the traceability report.
 
@@ -387,6 +406,8 @@ def build_report(
             {
                 "claim_id": claim["id"],
                 "rq_clause_ids": claim["rq_clause_ids"],
+                "rq_clause_note": claim.get("rq_clause_note", ""),
+                "requirements_note": claim.get("requirements_note", ""),
                 "test_scale": claim["test_scale"],
                 "rq_clause": claim["rq_clause"],
                 "ro": claim["ro"],
@@ -433,7 +454,7 @@ def build_report(
     })
     overstated = [row for row in rows if row["verdict_agrees_with_evidence"] is False]
     unverified = [row for row in rows if row["verdict_agrees_with_evidence"] is None]
-    scoped = scope_rows(rows, strict_scope)
+    scoped = scope_rows(rows, strict_scope, strict_claims)
     return {
         "schema_version": 1,
         "research_question": claim_config["research_question"],
@@ -452,6 +473,7 @@ def build_report(
         },
         "strict_scope": {
             "objectives": [value.upper() for value in strict_scope] if strict_scope else None,
+            "claims": [value.upper() for value in strict_claims] if strict_claims else None,
             "scoped_claim_ids": [row["claim_id"] for row in scoped],
             "counts": strict_failures(scoped),
         },
@@ -472,7 +494,8 @@ def build_report(
 def write_csv(path: Path, report: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fields = [
-        "claim_id", "rq_clause_ids", "rq_clause", "test_scale", "ro", "requirements", "components", "evaluations",
+        "claim_id", "rq_clause_ids", "rq_clause_note", "rq_clause", "test_scale", "ro", "requirements",
+        "requirements_note", "components", "evaluations",
         "independent_oracle", "evidence_files", "evidence_checksums",
         "evidence_complete", "planned_outputs_not_produced", "verdict", "weakest_evidence_verdict",
         "verdict_agrees_with_evidence",
@@ -486,10 +509,12 @@ def write_csv(path: Path, report: dict[str, Any]) -> None:
                 {
                     "claim_id": row["claim_id"],
                     "rq_clause_ids": "; ".join(row["rq_clause_ids"]),
+                    "rq_clause_note": row["rq_clause_note"],
                     "rq_clause": row["rq_clause"],
                     "test_scale": row["test_scale"],
                     "ro": "; ".join(row["ro"]),
                     "requirements": "; ".join(row["requirements"]),
+                    "requirements_note": row["requirements_note"],
                     "components": "; ".join(row["components"]),
                     "evaluations": "; ".join(row["evaluations"]),
                     "independent_oracle": row["independent_oracle"],
@@ -523,19 +548,28 @@ def write_markdown(path: Path, report: dict[str, Any]) -> None:
         f"- Claims asserting more than their evidence: {metrics['claims_overstating_their_evidence']}",
         f"- Claims with no machine-readable evidence verdict: {metrics['claims_without_a_machine_readable_verdict']}",
         "",
-        "| Claim | RO | Test scale | Requirements | Evaluation | Evidence | Missing planned outputs | Verdict |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Claim | RO | RQ clause | Test scale | Requirements | Evaluation | Evidence | Missing planned outputs | Verdict |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
+
+    def registered_or_note(values: list[str], note: str) -> str:
+        """An empty cell reads as an omission, so print the registered reason instead."""
+        return ", ".join(values) if values else (note or "—")
+
     for row in report["claims"]:
         evidence = ", ".join(
             f"`{item['path']}` ({'present' if item['exists'] else 'missing'})" for item in row["evidence"]
         )
         lines.append(
-            "| {claim} | {ro} | {scale} | {requirements} | {evaluations} | {evidence} | {planned} | {verdict} |".format(
+            "| {claim} | {ro} | {clauses} | {scale} | {requirements} | {evaluations} | {evidence} | "
+            "{planned} | {verdict} |".format(
                 claim=row["claim_id"],
                 ro=", ".join(row["ro"]),
+                clauses=registered_or_note(row["rq_clause_ids"], row["rq_clause_note"]).replace("|", "\\|"),
                 scale=row["test_scale"].replace("|", "\\|"),
-                requirements=", ".join(row["requirements"]) or "—",
+                requirements=registered_or_note(
+                    row["requirements"], row["requirements_note"]
+                ).replace("|", "\\|"),
                 evaluations=", ".join(row["evaluations"]),
                 evidence=evidence.replace("|", "\\|"),
                 planned=(", ".join(row["planned_outputs_not_produced"]) or "—").replace("|", "\\|"),
@@ -564,6 +598,14 @@ def parse_args() -> argparse.Namespace:
         "(repeatable). The generated matrix still covers every claim. Use it after a "
         "single-objective run, where the other objectives are pending simply because "
         "they were not executed.",
+    )
+    parser.add_argument(
+        "--strict-claim",
+        action="append",
+        metavar="CLAIM",
+        help="limit the --strict pass/fail decision further, to this claim id "
+        "(repeatable). Use it after running one study of an objective that owns "
+        "several claims, such as one of the two supporting studies.",
     )
     return parser.parse_args()
 
@@ -596,11 +638,12 @@ def main() -> int:
                 for study in preregistration.get("studies", [])
                 if isinstance(study, dict) and "id" in study
             },
+            args.strict_claim,
         )
-        if args.strict_scope and not report["strict_scope"]["scoped_claim_ids"]:
+        if (args.strict_scope or args.strict_claim) and not report["strict_scope"]["scoped_claim_ids"]:
             print(
-                f"CONFIG ERROR: --strict-scope {args.strict_scope} matches no claim in "
-                "claims.yaml",
+                f"CONFIG ERROR: --strict-scope {args.strict_scope} --strict-claim "
+                f"{args.strict_claim} matches no claim in claims.yaml",
                 file=sys.stderr,
             )
             return 2
@@ -635,7 +678,9 @@ def main() -> int:
 
     scope = report["strict_scope"]
     counts = scope["counts"]
-    label = ", ".join(scope["objectives"]) if scope["objectives"] else "all objectives"
+    label = ", ".join(
+        [*(scope["objectives"] or []), *(scope["claims"] or [])]
+    ) or "all objectives"
     reasons = [
         (counts["unresolved"], "still pending"),
         (counts["incomplete_evidence"], "missing an evidence file"),

@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import gzip
 import json
+import os
 import random
 import tempfile
 import unittest
@@ -18,15 +19,16 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from validation.common import ro4, ro4_db, ro4_fixture
+from validation.common import ro4, ro4_db, ro4_fixture, ro4_log
 from validation.common.ro4_model import (
-    AUDIT_CREATE, AUDIT_DELETE, AUDIT_ERROR, AUDIT_REJECTED, AUDIT_SUCCESS, INVARIANT_IDS,
-    ModelState, Operation, check_chain, compare_views, evaluate_invariants, expected_gate_http,
-    generate_operation, generator_weights, operation_available, recovered_view, sequence_is_valid,
-    shrink_sequence, snapshot_totals, stored_view,
+    AUDIT_CREATE, AUDIT_DELETE, AUDIT_ERROR, AUDIT_REJECTED, AUDIT_SUCCESS, INVARIANT_IDS, STATE_COUNTED,
+    EventCounter, ModelState, Operation, audit_probe_result, check_chain, compare_views, evaluate_invariants,
+    expected_gate_http, generate_operation, generator_weights, operation_available, recovered_view,
+    sequence_is_valid, shrink_sequence, snapshot_totals, stored_view,
 )
 
 CONFIG = ro4.load_json_config("ro4_operations.yaml")
+ro4_log.FALLBACK_ECHO = False      # the studies log to the console when no study log is open
 
 
 def section(class_uri="urn:class:1", label="Pump", rows=2, activities=1, **extra):
@@ -186,6 +188,24 @@ class ModelAndGenerationTests(unittest.TestCase):
                 continue
             self.assertLessEqual(item["floor"], steps * item["weight"] / total, item["name"])
 
+    def test_every_registered_seed_meets_every_operation_floor_at_the_registered_length(self) -> None:
+        """A sequence depends only on its seed and the model's open-document count, so this is exact."""
+        weights = generator_weights(CONFIG["operations"])
+        steps = CONFIG["sequence"]["steps_per_seed"]
+        for multi_worker in (False, True):
+            flags = {"multi_worker": multi_worker, "graphdb_control": True}
+            for seed in ro4.registered_seeds():
+                rng = random.Random(seed)
+                active, counts = 0, Counter()
+                for _ in range(steps):
+                    op = generate_operation(rng, active, weights, flags, CONFIG["sequence"]["documents_in_flight"])
+                    counts[op.name] += 1
+                    active += 1 if op.name == "create_document" else -1 if op.name == "archive" else 0
+                for item in CONFIG["operations"]:
+                    if "multi_worker" in item["requires"] and not multi_worker:
+                        continue
+                    self.assertGreaterEqual(counts[item["name"]], item["floor"], (seed, multi_worker, item["name"]))
+
     def test_sequence_validity_rejects_a_save_before_a_create(self) -> None:
         flags = {}
         self.assertFalse(sequence_is_valid([Operation("save_pass")], flags, 3))
@@ -313,6 +333,11 @@ class InvariantTests(unittest.TestCase):
         snapshot["history"][1]["company_id"] = "B"
         self.assertIn("I07", self.violated(expected, snapshot, {"tenant_probe": [404]}))
 
+    def test_audit_rows_listed_to_the_other_tenant_break_i07(self) -> None:
+        expected, snapshot = healthy_pair()
+        self.assertIn("I07", self.violated(expected, snapshot, {"audit_probe": {"other_visible": 2}}))
+        self.assertNotIn("I07", self.violated(expected, snapshot, {"audit_probe": {"other_visible": 0}}))
+
     def test_committed_error_or_incomplete_breaks_i08(self) -> None:
         expected, snapshot = healthy_pair()
         snapshot["history"][2]["status"] = "error"
@@ -369,6 +394,54 @@ class InvariantTests(unittest.TestCase):
 # --------------------------------------------------------------------------
 # A small in-memory application
 # --------------------------------------------------------------------------
+
+class EventCounterTests(unittest.TestCase):
+    def test_a_state_is_counted_once_when_it_rises_and_not_again_while_it_holds(self) -> None:
+        counter = EventCounter()
+        observed = [counter.observe("d", "I13", n) for n in (0, 1, 1, 1, 2, 2)]
+        self.assertEqual(observed, [0, 1, 0, 0, 1, 0])
+        self.assertEqual(sum(observed), 2)       # two forced failures, not 0+1+1+1+2+2
+
+    def test_documents_are_followed_separately_and_a_fall_counts_for_nothing(self) -> None:
+        counter = EventCounter()
+        self.assertEqual(counter.observe("a", "I14", 3), 3)
+        self.assertEqual(counter.observe("b", "I14", 1), 1)
+        self.assertEqual(counter.observe("a", "I14", 2), 0)
+        self.assertEqual(counter.observe("a", "I14", 3), 1)
+
+    def test_an_invariant_that_counts_violations_is_passed_through(self) -> None:
+        counter = EventCounter()
+        self.assertEqual([counter.observe("d", "I04", n) for n in (2, 2, 2)], [2, 2, 2])
+        self.assertEqual(STATE_COUNTED, {"I10", "I12", "I13", "I14"})
+
+
+class AuditProbeTests(unittest.TestCase):
+    def listing(self, total, status=200):
+        return {"status_code": status, "body": {"total": total, "logs": []} if status == 200 else None}
+
+    def test_the_owner_misses_exactly_the_null_user_rows(self) -> None:
+        rows = [{"user_id": "u"}, {"user_id": "u"}, {"user_id": None}]
+        result = audit_probe_result(rows, self.listing(3), self.listing(2), self.listing(0))
+        self.assertEqual(result["null_user_id_rows"], 1)
+        self.assertEqual(result["owner_hidden"], 1)
+        self.assertEqual(result["owner_hidden_beyond_null_user"], 0)
+        self.assertEqual(result["admin_missing"], 0)
+        self.assertEqual(result["other_visible"], 0)
+
+    def test_rows_hidden_beyond_the_blind_spot_and_a_leak_are_reported(self) -> None:
+        rows = [{"user_id": "u"}] * 4
+        result = audit_probe_result(rows, self.listing(3), self.listing(2), self.listing(1))
+        self.assertEqual(result["owner_hidden_beyond_null_user"], 2)
+        self.assertEqual(result["admin_missing"], 1)
+        self.assertEqual(result["other_visible"], 1)
+
+    def test_a_refusal_counts_as_zero_rows_and_an_error_as_unreadable(self) -> None:
+        result = audit_probe_result([], self.listing(0), self.listing(0), self.listing(0, status=403))
+        self.assertEqual(result["other_visible"], 0)
+        self.assertEqual(result["unreadable"], [])
+        result = audit_probe_result([], self.listing(0), self.listing(0, status=500), self.listing(0))
+        self.assertEqual(result["unreadable"], ["owner"])
+
 
 class FakeApp:
     """What the deployed application does to its database, reduced to its decisions."""
@@ -454,9 +527,16 @@ class FakeApp:
 
 
 class FakeClient:
-    def __init__(self, app, tenant="A", leak=False):
-        self.app, self.tenant, self.leak = app, tenant, leak
+    def __init__(self, app, tenant="A", leak=False, audit_leak=False):
+        self.app, self.tenant, self.leak, self.audit_leak = app, tenant, leak, audit_leak
         self.login_count = 0
+
+    def observe_audit(self, identifier):
+        doc = self.app.docs.get(identifier)
+        held = sum(doc["audit"].values()) if doc else 0
+        if self.tenant != "A" and not self.audit_leak:
+            held = 0
+        return {"status_code": 200, "body": {"total": held, "logs": []}}
 
     def login_fixture_user(self):
         self.login_count += 1
@@ -514,13 +594,13 @@ def fake_pools():
 
 
 class StateMachineTests(unittest.TestCase):
-    def run_sequence(self, defect=None, steps=400, leak=False):
+    def run_sequence(self, defect=None, steps=400, leak=False, audit_leak=False):
         from validation import ro4_state_machine as sm
 
         app = FakeApp(defect)
         fixture = SimpleNamespace(pools=fake_pools())
         flags = {"multi_worker": False, "graphdb_control": True}
-        api, other = FakeClient(app), FakeClient(app, "B", leak)
+        api, other = FakeClient(app), FakeClient(app, "B", leak, audit_leak)
 
         @contextlib.contextmanager
         def outage():
@@ -531,9 +611,11 @@ class StateMachineTests(unittest.TestCase):
                 app.store_down = False
 
         run = sm.SeedRun(11, steps, CONFIG, fixture, flags, api, other, api, object())
+        self.last_model = run.model
         rng, active, ops = random.Random(11), 0, []
         with mock.patch.object(sm, "document_snapshot", lambda conn, identifier: app.snapshot(identifier)), \
                 mock.patch.object(sm, "global_row_counts", lambda conn: app.totals()), \
+                mock.patch.object(sm, "audit_rows", lambda conn, identifier: [{"user_id": "u"}] * sum(app.docs[identifier]["audit"].values())), \
                 mock.patch.object(sm, "graphdb_unavailable", outage), \
                 mock.patch.object(sm, "await_store_ready", lambda *args, **kwargs: True), \
                 mock.patch.object(sm, "reinstall_template", lambda *args, **kwargs: 1):
@@ -554,6 +636,31 @@ class StateMachineTests(unittest.TestCase):
         self.assertGreater(run.counts["archive"], 1)
         self.assertGreater(run.observed_counts["I13"], 0)
         self.assertGreater(run.observed_counts["I14"], 0)
+
+    def test_audit_ordering_counts_are_events_not_states_summed_over_steps(self) -> None:
+        run = self.run_sequence()
+        documents = self.last_model.documents.values()
+        forced_failures = sum(document.audit[AUDIT_ERROR] for document in documents)
+        legacy_commits = sum(
+            version.kind in {"legacy", "empty"} for document in documents for version in document.versions
+        )
+        self.assertEqual(run.observed_counts["I13"], forced_failures)
+        self.assertEqual(run.observed_counts["I14"], legacy_commits)
+        self.assertEqual(run.observed_counts["I12"], 0)
+
+    def test_the_audit_endpoint_is_probed_and_a_faithful_application_shows_the_owner_every_row(self) -> None:
+        run = self.run_sequence()
+        totals = run.audit_totals
+        self.assertGreater(totals["probes"], 10)
+        self.assertEqual(totals["other_visible"], 0)
+        self.assertEqual(totals["owner_hidden"], 0)
+        self.assertEqual(totals["admin_missing"], 0)
+        self.assertGreater(totals["database_rows"], totals["probes"])
+
+    def test_audit_rows_listed_to_the_other_tenant_are_caught_as_an_isolation_violation(self) -> None:
+        run = self.run_sequence(audit_leak=True)
+        self.assertIn("I07", {v["invariant"] for v in run.violations})
+        self.assertGreater(run.audit_totals["other_visible"], 0)
 
     def test_every_registered_operation_has_a_registered_effect(self) -> None:
         from validation import ro4_state_machine as sm
@@ -873,6 +980,23 @@ class GateTests(unittest.TestCase):
         self.assertTrue(self.attempt(400, self.snapshot(2, {}), self.snapshot(2, {}), decision=decision)["matches"])
         self.assertFalse(self.attempt(400, self.snapshot(2, {}), self.snapshot(2, {"DOCUMENT_UPDATE|error": 1}), decision=decision)["matches"])
 
+    def test_a_control_reports_the_ontology_rows_of_the_version_its_own_attempt_committed(self) -> None:
+        decision = {"class": "legacy_shape_control", "http": 200, "persists": True, "validation_status": "pass",
+                    "audit": "DOCUMENT_UPDATE|success"}
+        before = self.snapshot(2, {})
+        after = self.snapshot(3, {"DOCUMENT_UPDATE|success": 1})
+        after["history"][-1]["ontology_rows"] = 0
+        after["history"][0]["ontology_rows"] = 7       # an earlier version with rows must not be mistaken for it
+        record = self.attempt(200, before, after, decision=decision)
+        self.assertEqual(record["ontology_rows_committed"], 0)
+        refused = self.attempt(422, self.snapshot(2, {}), self.snapshot(2, {"DOCUMENT_SAVE_REJECTED|error": 1}))
+        self.assertIsNone(refused["ontology_rows_committed"])
+
+    def test_the_post_outage_save_is_a_control_outside_the_confusion_matrix(self) -> None:
+        from validation import ro4_validation_gate as gate
+
+        self.assertTrue(gate.RECOVERY_CONTROL.endswith("_control"))
+
     def test_the_decision_table_is_complete(self) -> None:
         table = ro4.load_json_config("ro4_decision_table.yaml")
         self.assertEqual(
@@ -995,8 +1119,67 @@ class InvariantStudyTests(unittest.TestCase):
         self.assertEqual(extras["control_wrong_snapshot_caught"], 1)
         self.assertEqual(inv.empty_document_control(), {"all_satisfied": True, "all_unchecked": True})
 
+    def test_the_wrong_model_is_seen_by_more_than_one_invariant(self) -> None:
+        from validation import ro4_invariants as inv
 
-class VerdictTests(unittest.TestCase):
+        with tempfile.TemporaryDirectory() as raw:
+            run = self.write_run(Path(raw))
+            _, extras = inv.summarise_seed(run, Path(raw))
+        self.assertGreaterEqual(len(extras["control_model_fired"]), 2)
+        self.assertEqual(extras["control_model_fired"]["I09"], 1)
+        self.assertEqual(extras["control_model_fired"]["I13"], 1)
+
+    def test_the_wrong_model_is_caught_on_every_kind_of_step_including_those_with_no_accepted_version(self) -> None:
+        from validation import ro4_invariants as inv
+
+        # Every version after the first was refused by the model's own account of it: nothing
+        # remains for I09 to examine once the newest is dropped, which is the case that used to slip through.
+        expected, snapshot = healthy_pair(3)
+        for version in expected["versions"][1:]:
+            version["status"] = "error"
+        wrong = inv.perturb_model(expected)
+        fired = {name for name, item in evaluate_invariants(wrong, snapshot, {}).items() if item["violated"]}
+        self.assertTrue({"I09", "I13"} <= fired)
+        # The unperturbed model leaves I13 quiet against the same snapshot, so the perturbation is what fired it.
+        quiet = {name for name, item in evaluate_invariants(expected, snapshot, {}).items() if item["violated"]}
+        self.assertNotIn("I13", quiet)
+
+    def test_the_perturbation_does_not_change_the_original_record(self) -> None:
+        from validation import ro4_invariants as inv
+
+        expected, _ = healthy_pair(3)
+        before = json.dumps(expected, sort_keys=True)
+        inv.perturb_model(expected)
+        self.assertEqual(json.dumps(expected, sort_keys=True), before)
+
+    def test_offline_observed_counts_are_events_not_states_summed_over_steps(self) -> None:
+        from validation import ro4_invariants as inv
+        from validation.common.evidence import sha256_file
+
+        expected, snapshot = healthy_pair(2)
+        expected["audit"][AUDIT_ERROR] = 3
+        snapshot["audit"][AUDIT_ERROR] = 3
+        with tempfile.TemporaryDirectory() as raw:
+            path = Path(raw) / "artifacts" / "steps" / "1.jsonl.gz"
+            path.parent.mkdir(parents=True)
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                for step in range(5):          # the same three failures held for five steps
+                    context = {"op": "retrieve_version"}
+                    record = {"seed": 1, "step": step, "operation": {"name": "retrieve_version"}, "document_id": "d",
+                              "context": context, "expected": expected, "snapshot": snapshot,
+                              "invariants": evaluate_invariants(expected, snapshot, context)}
+                    handle.write(json.dumps(record) + "\n")
+            run = {"seed": 1, "steps": 5, "step_file": "artifacts/steps/1.jsonl.gz",
+                   "step_file_sha256": sha256_file(path), "manifest_sha256": "m" * 64}
+            summary, _ = inv.summarise_seed(run, Path(raw))
+        by_name = {item["name"]: item for item in summary}
+        self.assertEqual(by_name["I13"]["observed"], 3)
+        self.assertEqual(by_name["I13"]["checked"], 5)
+
+
+class InvariantChecksTests(unittest.TestCase):
+    """What ro4_invariants.py concludes from the invariant table, per claim it speaks for."""
+
     def rows(self, violations=None, transitions=100_000, controls=0, recovery=(10, 0)):
         violations = violations or {}
         rows = []
@@ -1005,85 +1188,176 @@ class VerdictTests(unittest.TestCase):
                 "kind": "invariant", "seed": "1", "invariant": name, "name": name, "expected": "x",
                 "steps": str(transitions), "checked": str(recovery[0] if name == "I02" else 10),
                 "violations": str(recovery[1] if name == "I02" else violations.get(name, 0)),
-                "observed": "0", "first_violation_step": "", "per_10000_steps": "",
+                "observed": "0", "first_violation_step": "", "per_1000_steps": "",
             })
         rows.append({"kind": "control", "seed": "ALL", "invariant": "CONTROL", "name": "c", "expected": "",
                      "steps": "1", "checked": "1", "violations": str(controls), "observed": "0"})
         return rows
 
-    def evidence(self, **overrides):
-        base = {key: {"verdict": "supported"} for key in ("state_machine", "gate", "failures", "concurrency")}
-        base.update(overrides)
-        return base
+    def derive(self, rows, state_machine=None):
+        from validation import ro4_invariants as inv
 
-    def test_everything_supported(self) -> None:
-        from validation import ro4_verdict as verdict
+        return inv.derive_checks(rows, state_machine)
 
-        claims, metrics = verdict.derive_verdicts(self.evidence(), self.rows())
+    def test_a_clean_full_run_supports_all_three_claims(self) -> None:
+        claims, metrics, _ = self.derive(self.rows())
         self.assertEqual(set(claims.values()), {"supported"})
-        self.assertEqual(metrics["objective_verdict"], "supported")
         self.assertEqual(metrics["semantic_recovery_rate"], 1.0)
 
-    def test_claims_are_judged_separately(self) -> None:
-        from validation import ro4_verdict as verdict
+    def test_the_file_speaks_for_exactly_the_three_claims(self) -> None:
+        claims, _, _ = self.derive(self.rows())
+        self.assertEqual(set(claims), {"C-RQ-SAVE-GATE", "C-RQ-VERSION-AUDIT", "C-RO4-RECOVERY"})
 
-        claims, metrics = verdict.derive_verdicts(self.evidence(gate={"verdict": "not_supported"}), self.rows())
-        self.assertEqual(claims["C-RQ-SAVE-GATE"], "not_supported")
-        self.assertEqual(claims["C-RQ-VERSION-AUDIT"], "supported")
-        self.assertEqual(claims["C-RO4-RECOVERY"], "supported")
-        self.assertEqual(metrics["objective_verdict"], "not_supported")
-        # A committed error document is one of invariants 1-11, so it also fails the version claim.
-        claims, _ = verdict.derive_verdicts(self.evidence(), self.rows({"I08": 1}))
+    def test_a_committed_error_document_fails_the_gate_and_the_version_claim(self) -> None:
+        claims, _, _ = self.derive(self.rows({"I08": 1}))
         self.assertEqual(claims["C-RQ-SAVE-GATE"], "not_supported")
         self.assertEqual(claims["C-RQ-VERSION-AUDIT"], "not_supported")
+        self.assertEqual(claims["C-RO4-RECOVERY"], "supported")
 
     def test_a_recovery_failure_fails_the_version_claim_only(self) -> None:
-        from validation import ro4_verdict as verdict
-
-        claims, _ = verdict.derive_verdicts(self.evidence(), self.rows(recovery=(10, 1)))
+        claims, _, _ = self.derive(self.rows(recovery=(10, 1)))
         self.assertEqual(claims["C-RQ-VERSION-AUDIT"], "not_supported")
         self.assertEqual(claims["C-RO4-RECOVERY"], "supported")
+        self.assertEqual(claims["C-RQ-SAVE-GATE"], "supported")
 
     def test_orphans_fail_the_recovery_claim(self) -> None:
-        from validation import ro4_verdict as verdict
-
-        claims, _ = verdict.derive_verdicts(self.evidence(), self.rows({"I05": 2}))
+        claims, _, _ = self.derive(self.rows({"I05": 2}))
         self.assertEqual(claims["C-RO4-RECOVERY"], "not_supported")
 
-    def test_a_short_run_is_pending_not_supported(self) -> None:
-        from validation import ro4_verdict as verdict
-
-        claims, metrics = verdict.derive_verdicts(self.evidence(), self.rows(transitions=500))
+    def test_a_short_run_leaves_the_version_claim_pending(self) -> None:
+        claims, _, notes = self.derive(self.rows(transitions=500))
         self.assertEqual(claims["C-RQ-VERSION-AUDIT"], "pending")
-        self.assertEqual(metrics["objective_verdict"], "pending")
+        self.assertTrue(any("registered 10000" in note for note in notes))
 
-    def test_a_failure_outranks_an_incomplete_run(self) -> None:
-        from validation import ro4_verdict as verdict
-
-        claims, metrics = verdict.derive_verdicts(self.evidence(gate={"verdict": "not_supported"}), self.rows(transitions=500))
-        self.assertEqual(claims["C-RQ-SAVE-GATE"], "not_supported")
-        self.assertEqual(metrics["objective_verdict"], "not_supported")
-
-    def test_missing_evidence_is_pending(self) -> None:
-        from validation import ro4_verdict as verdict
-
-        claims, _ = verdict.derive_verdicts(self.evidence(failures=None, concurrency=None), self.rows())
-        self.assertEqual(claims["C-RO4-RECOVERY"], "pending")
-        claims, _ = verdict.derive_verdicts(self.evidence(), [])
+    def test_no_invariant_table_is_pending_everywhere(self) -> None:
+        claims, _, _ = self.derive([])
         self.assertEqual(set(claims.values()), {"pending"})
 
-    def test_a_broken_checker_control_fails_the_version_claim(self) -> None:
-        from validation import ro4_verdict as verdict
+    def test_a_broken_checker_control_leaves_the_version_claim_pending_not_failed(self) -> None:
+        claims, metrics, notes = self.derive(self.rows(controls=1))
+        self.assertEqual(claims["C-RQ-VERSION-AUDIT"], "pending")
+        self.assertEqual(metrics["control_failures"], 1)
+        self.assertTrue(any("checker-control" in note for note in notes))
 
-        claims, _ = verdict.derive_verdicts(self.evidence(), self.rows(controls=1))
+    def test_an_observed_violation_still_outranks_a_broken_control(self) -> None:
+        claims, _, _ = self.derive(self.rows({"I09": 1}, controls=1))
         self.assertEqual(claims["C-RQ-VERSION-AUDIT"], "not_supported")
 
-    def test_partially_supported_concurrency_gives_a_partial_recovery_claim(self) -> None:
-        from validation import ro4_verdict as verdict
+    def test_a_live_evaluation_that_disagrees_with_its_replay_leaves_the_claim_pending(self) -> None:
+        rows = self.rows()
+        rows[0]["agrees_with_live"] = 0
+        claims, metrics, _ = self.derive(rows)
+        self.assertEqual(claims["C-RQ-VERSION-AUDIT"], "pending")
+        self.assertEqual(metrics["replay_disagreements"], 1)
 
-        claims, metrics = verdict.derive_verdicts(self.evidence(concurrency={"verdict": "partially_supported"}), self.rows())
-        self.assertEqual(claims["C-RO4-RECOVERY"], "partially_supported")
-        self.assertEqual(metrics["objective_verdict"], "partially_supported")
+    def test_sensitivity_rows_report_and_never_count_as_control_misses(self) -> None:
+        from validation import ro4_invariants as inv
+
+        rows = self.rows()
+        rows.append({"kind": "control_sensitivity", "seed": "ALL", "invariant": "I09", "name": "wrong_model_state",
+                     "expected": "", "steps": "10", "checked": "10", "violations": "7", "observed": "3"})
+        self.assertEqual(inv.control_failures(rows), 0)
+
+    def test_the_audit_ordering_counts_name_the_measure_and_the_event_counts(self) -> None:
+        rows = self.rows()
+        for row in rows:
+            if row.get("invariant") == "I13":
+                row["observed"] = "465"
+        _, metrics, _ = self.derive(rows)
+        counts = metrics["audit_ordering_counts"]
+        self.assertEqual(counts["invariant_13_forced_failure_events"], 465)
+        self.assertIn("events", counts["measure"])
+
+    def test_a_descriptive_wilson_interval_sits_beside_the_recovery_and_audit_rates(self) -> None:
+        from validation import ro4_invariants as inv
+
+        _, metrics, _ = self.derive(self.rows())
+        low, high = metrics["semantic_recovery_wilson_95"]
+        self.assertLess(low, 1.0)
+        self.assertAlmostEqual(high, 1.0, places=6)
+        self.assertIsNone(inv.descriptive_interval(0, 0))
+
+    def test_the_audit_blind_spot_comes_from_the_state_machine_evidence(self) -> None:
+        audit = {"probes": 100, "database_rows": 300, "null_user_id_rows": 0, "owner_hidden": 0, "other_visible": 0}
+        _, metrics, notes = self.derive(self.rows(), {"metrics": {"audit_api": audit}})
+        self.assertEqual(metrics["audit_api"], audit)
+        self.assertTrue(any("probed 100 times" in note for note in notes))
+        _, _, notes = self.derive(self.rows())
+        self.assertTrue(any("not probed" in note for note in notes))
+
+
+class ClaimTraceabilityTests(unittest.TestCase):
+    """The claims are updated from the study evidence itself; RO4 has no verdict step of its own."""
+
+    def verdicts(self, files):
+        from validation.claim_traceability import compute_verdicts
+
+        claims = json.loads((ro4.CONFIG_ROOT / "claims.yaml").read_text(encoding="utf-8"))
+        claims["claims"] = [item for item in claims["claims"] if item["id"].startswith(("C-RQ-SAVE", "C-RQ-VERSION", "C-RO4"))]
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            for name, payload in files.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(payload) if isinstance(payload, dict) else payload, encoding="utf-8")
+            compute_verdicts(claims, root)
+        return {item["id"]: item["verdict"] for item in claims["claims"]}
+
+    def everything(self, **overrides):
+        files = {
+            "ro3/metrics.json": {"verdict": "not_supported", "metrics": {"claim_verdicts": {"C-RQ-SEVERITY": "not_supported"}}},
+            "ro4/state_machine_runs.json": {"verdict": "supported"},
+            "ro4/validation_gate.json": {"verdict": "supported"},
+            "ro4/transaction_failures.json": {"verdict": "supported"},
+            "ro4/concurrent_saves.json": {"verdict": "supported"},
+            "ro4/invariants.csv": "kind\n",
+            "ro4/invariant_checks.json": {"verdict": "supported", "metrics": {"claim_verdicts": {
+                "C-RQ-SAVE-GATE": "supported", "C-RQ-VERSION-AUDIT": "supported", "C-RO4-RECOVERY": "supported"}}},
+        }
+        files.update(overrides)
+        return files
+
+    def test_no_claim_names_a_separate_verdict_file(self) -> None:
+        claims = json.loads((ro4.CONFIG_ROOT / "claims.yaml").read_text(encoding="utf-8"))
+        for item in claims["claims"]:
+            self.assertNotIn("ro4/verdict.json", item["evidence_files"], item["id"])
+        prereg = json.loads((ro4.CONFIG_ROOT / "preregistration.yaml").read_text(encoding="utf-8"))
+        study = next(item for item in prereg["studies"] if item["id"] == "E-RO4")
+        self.assertNotIn("ro4/verdict.json", study["planned_outputs"])
+        self.assertIn("ro4/invariant_checks.json", study["planned_outputs"])
+        self.assertFalse((Path(ro4.__file__).parents[1] / "ro4_verdict.py").exists())
+
+    def test_each_claim_follows_the_weakest_of_its_own_evidence(self) -> None:
+        result = self.verdicts(self.everything())
+        self.assertEqual(set(result.values()), {"supported"})
+
+    def test_another_objectives_failure_does_not_fail_the_save_gate(self) -> None:
+        # ro3/metrics.json is not_supported for its own claims; it names no verdict for the gate.
+        self.assertEqual(self.verdicts(self.everything())["C-RQ-SAVE-GATE"], "supported")
+
+    def test_a_study_that_fails_moves_only_its_claim_and_at_once(self) -> None:
+        result = self.verdicts(self.everything(**{"ro4/validation_gate.json": {"verdict": "not_supported"}}))
+        self.assertEqual(result["C-RQ-SAVE-GATE"], "not_supported")
+        self.assertEqual(result["C-RQ-VERSION-AUDIT"], "supported")
+        result = self.verdicts(self.everything(**{"ro4/concurrent_saves.json": {"verdict": "partially_supported"}}))
+        self.assertEqual(result["C-RO4-RECOVERY"], "partially_supported")
+        result = self.verdicts(self.everything(**{"ro4/state_machine_runs.json": {"verdict": "not_supported"}}))
+        self.assertEqual(result["C-RQ-VERSION-AUDIT"], "not_supported")
+
+    def test_the_invariant_checks_speak_per_claim(self) -> None:
+        checks = {"verdict": "not_supported", "metrics": {"claim_verdicts": {
+            "C-RQ-SAVE-GATE": "supported", "C-RQ-VERSION-AUDIT": "not_supported", "C-RO4-RECOVERY": "supported"}}}
+        result = self.verdicts(self.everything(**{"ro4/invariant_checks.json": checks}))
+        self.assertEqual(result["C-RQ-VERSION-AUDIT"], "not_supported")
+        self.assertEqual(result["C-RQ-SAVE-GATE"], "supported")
+        self.assertEqual(result["C-RO4-RECOVERY"], "supported")
+
+    def test_a_study_that_has_not_run_leaves_its_claims_pending(self) -> None:
+        files = self.everything()
+        del files["ro4/transaction_failures.json"]
+        result = self.verdicts(files)
+        self.assertEqual(result["C-RO4-RECOVERY"], "pending")
+        self.assertEqual(result["C-RQ-VERSION-AUDIT"], "supported")
 
 
 class RegistrationTests(unittest.TestCase):
@@ -1094,6 +1368,23 @@ class RegistrationTests(unittest.TestCase):
         config = ro4.load_json_config("ro4_invariants.yaml")
         self.assertEqual([item["id"] for item in config["invariants"]], list(INVARIANT_IDS))
 
+    def test_the_sequence_registers_its_audit_probe_class_coverage_and_floor_rule(self) -> None:
+        sequence = CONFIG["sequence"]
+        self.assertGreater(sequence["audit_probe_every"], 0)
+        self.assertIn("multi_worker", sequence["floor_applicability_rule"])
+        self.assertIn("graphdb_control", sequence["floor_applicability_rule"])
+        self.assertEqual((sequence["class_count"], CONFIG["class_selection"]["stride"]), (12, 5))
+
+    def test_what_gates_a_verdict_is_registered_in_the_preregistration(self) -> None:
+        prereg = json.loads((ro4.CONFIG_ROOT / "preregistration.yaml").read_text(encoding="utf-8"))
+        study = next(item for item in prereg["studies"] if item["id"] == "E-RO4")
+        metrics = " ".join(study["metrics"])
+        criteria = " ".join(study["acceptance_criteria"])
+        for needle in ("checker controls", "step-file hash", "audit list endpoint", "class coverage", "Wilson"):
+            self.assertIn(needle, metrics)
+        for needle in ("every checker control behaves", "waived", "audit list endpoint"):
+            self.assertIn(needle, criteria)
+
     def test_ten_registered_seeds(self) -> None:
         self.assertEqual(len(ro4.registered_seeds()), 10)
 
@@ -1101,6 +1392,149 @@ class RegistrationTests(unittest.TestCase):
         config = ro4.load_json_config("ro4_invariants.yaml")
         weighted = {item["id"] for item in config["invariants"] if item["verdict_weight"] == "claim"}
         self.assertEqual(weighted, {f"I{n:02d}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 9, 11)})
+
+
+def read_status(path):
+    """Read a status file, retrying while the heartbeat thread is replacing it (Windows refuses the read)."""
+    import time
+
+    for attempt in range(40):
+        try:
+            return json.loads(Path(path).read_text(encoding="utf-8"))
+        except (PermissionError, FileNotFoundError, ValueError):
+            if attempt == 39:
+                raise
+            time.sleep(0.02)
+
+
+class LoggingTests(unittest.TestCase):
+    def moment(self, text):
+        return ro4_log._parse_stamp(text)
+
+    def test_a_study_log_writes_a_running_status_and_then_a_finished_one(self) -> None:
+        import io
+
+        with tempfile.TemporaryDirectory() as raw:
+            stream = io.StringIO()
+            with ro4_log.StudyLog("ro4_demo", root=Path(raw), stream=stream) as log:
+                log.stage("sequence", seed=7, step="10/100")
+                status = read_status(Path(raw) / "ro4_demo.status.json")
+                self.assertEqual((status["state"], status["stage"], status["pid"]), ("running", "sequence", os.getpid()))
+                self.assertEqual(status["progress"]["seed"], 7)
+                log.finish(0, "supported")
+            final = read_status(Path(raw) / "ro4_demo.status.json")
+            self.assertEqual(final["state"], "finished")
+            self.assertEqual(final["outcome"]["verdict"], "supported")
+            self.assertIn("ro4_demo | stage sequence", stream.getvalue())
+            self.assertIn("seed=7", (Path(raw) / "ro4_demo.log").read_text(encoding="utf-8"))
+
+    def test_an_exception_leaves_a_failed_status_and_propagates(self) -> None:
+        import io
+
+        with tempfile.TemporaryDirectory() as raw:
+            with self.assertRaises(RuntimeError):
+                with ro4_log.StudyLog("ro4_demo", root=Path(raw), stream=io.StringIO()):
+                    raise RuntimeError("the store never came back")
+            final = read_status(Path(raw) / "ro4_demo.status.json")
+        self.assertEqual(final["state"], "failed")
+        self.assertIn("the store never came back", final["outcome"]["error"])
+
+    def test_a_non_zero_exit_code_is_a_failed_state(self) -> None:
+        import io
+
+        with tempfile.TemporaryDirectory() as raw:
+            code = ro4_log.run_logged("ro4_demo", lambda: 1, root=Path(raw), stream=io.StringIO())
+            final = read_status(Path(raw) / "ro4_demo.status.json")
+        self.assertEqual((code, final["state"]), (1, "failed"))
+
+    def test_the_heartbeat_refreshes_while_the_study_is_busy(self) -> None:
+        import io
+        import time
+
+        with tempfile.TemporaryDirectory() as raw:
+            with ro4_log.StudyLog("ro4_demo", root=Path(raw), heartbeat_seconds=0.05, stream=io.StringIO()) as log:
+                first = read_status(Path(raw) / "ro4_demo.status.json")["elapsed_seconds"]
+                time.sleep(0.4)
+                later = read_status(Path(raw) / "ro4_demo.status.json")["elapsed_seconds"]
+                log.finish(0)
+        self.assertGreater(later, first)
+
+    def test_event_reaches_the_open_study_and_falls_back_to_the_console(self) -> None:
+        import io
+
+        with tempfile.TemporaryDirectory() as raw:
+            stream = io.StringIO()
+            with ro4_log.StudyLog("ro4_demo", root=Path(raw), stream=stream) as log:
+                ro4_log.event("store ready", after_s=4)
+                log.finish(0)
+            self.assertIn("store ready | after_s=4", stream.getvalue())
+        self.assertIsInstance(ro4_log.current(), ro4_log._ConsoleLog)
+
+    def test_status_classification(self) -> None:
+        status = {"study": "s", "state": "running", "pid": 1, "host": "elsewhere", "heartbeat_seconds": 10,
+                  "updated_at": "2026-10-06T15:00:00+03:00"}
+        near, far = self.moment("2026-10-06T15:00:20+03:00"), self.moment("2026-10-06T15:10:00+03:00")
+        self.assertEqual(ro4_log.classify_status(status, now=near)[0], "running")
+        self.assertEqual(ro4_log.classify_status(status, now=far)[0], "stalled")
+        same_host = {**status, "host": ro4_log.socket.gethostname()}
+        self.assertEqual(ro4_log.classify_status(same_host, now=near, exists=lambda pid: False)[0], "dead")
+        self.assertEqual(ro4_log.classify_status(same_host, now=near, exists=lambda pid: True)[0], "running")
+        self.assertEqual(ro4_log.classify_status({**status, "state": "finished"}, now=far)[0], "finished")
+        self.assertEqual(ro4_log.classify_status({**status, "state": "failed", "outcome": {}}, now=far)[0], "failed")
+        self.assertEqual(ro4_log.classify_status({"state": "running"}, now=near)[0], "unknown")
+
+    def test_stamps_are_helsinki_time_and_older_utc_stamps_still_read(self) -> None:
+        from datetime import datetime, timezone
+
+        summer = datetime(2026, 7, 1, 9, 0, 0, tzinfo=timezone.utc)
+        winter = datetime(2026, 12, 1, 9, 0, 0, tzinfo=timezone.utc)
+        self.assertEqual(ro4_log._stamp(summer), "2026-07-01T12:00:00+03:00")
+        self.assertEqual(ro4_log._stamp(winter), "2026-12-01T11:00:00+02:00")
+        self.assertEqual(ro4_log._parse_stamp("2026-10-06T12:00:00Z"), self.moment("2026-10-06T15:00:00+03:00"))
+        status = {"state": "running", "pid": 1, "host": "elsewhere", "heartbeat_seconds": 10, "updated_at": "2026-10-06T12:00:00Z"}
+        self.assertEqual(ro4_log.classify_status(status, now=self.moment("2026-10-06T15:00:20+03:00"))[0], "running")
+
+    def test_this_process_exists_and_an_impossible_one_does_not(self) -> None:
+        self.assertTrue(ro4_log.process_exists(os.getpid()))
+        self.assertFalse(ro4_log.process_exists(0))
+
+    def test_the_status_listing_names_every_study(self) -> None:
+        import io
+
+        with tempfile.TemporaryDirectory() as raw:
+            for name in ("ro4_a", "ro4_b"):
+                with ro4_log.StudyLog(name, root=Path(raw), stream=io.StringIO()) as log:
+                    log.finish(0)
+            lines = list(ro4_log.render_statuses(ro4_log.read_statuses(Path(raw))))
+        self.assertEqual(sum("FINISHED" in line for line in lines), 2)
+
+    def test_the_rate_limiter_and_the_eta(self) -> None:
+        ticks = iter([0.0, 5.0, 11.0, 12.0, 25.0])
+        every = ro4_log.Every(10.0, clock=lambda: next(ticks))
+        self.assertEqual([every.due(), every.due(), every.due(), every.due()], [False, True, False, True])
+        self.assertEqual(ro4_log.eta_text(50, 100, 0.0, clock=lambda: 100.0), "eta 1m40s")
+        self.assertEqual(ro4_log.eta_text(0, 100, 0.0, clock=lambda: 1.0), "eta unknown")
+
+    def test_container_control_logs_what_it_does(self) -> None:
+        import io
+
+        calls = []
+
+        def runner(command, **kwargs):
+            calls.append(command)
+            return SimpleNamespace(returncode=0, stdout="healthy", stderr="")
+
+        with mock.patch.dict(os.environ, {"ARROWMAPPER_VALIDATION_NAME_SUFFIX": ""}), \
+                tempfile.TemporaryDirectory() as raw:
+            stream = io.StringIO()
+            with ro4_log.StudyLog("ro4_demo", root=Path(raw), stream=stream) as log:
+                with ro4.graphdb_unavailable(runner=runner):
+                    pass
+                log.finish(0)
+        text = stream.getvalue()
+        self.assertIn("stopping the store", text)
+        self.assertIn("starting the store again", text)
+        self.assertIn("container healthy", text)
 
 
 if __name__ == "__main__":

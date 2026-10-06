@@ -19,10 +19,12 @@ document validates to ``pass``) into the isolated GraphDB.
 from __future__ import annotations
 
 import copy
+import os
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
 from validation.common.ro3 import apply_operator, clean_document, operators
+from validation.common.ro4_log import event
 from validation.common.ro3_oracle import OracleContext, evaluate_document
 
 # Registered fault operators per intended outcome, as (operator id, row type).
@@ -273,6 +275,7 @@ def install_fixture(
     if present:
         raise RuntimeError(f"RO4 requires an empty custom-graph boundary; found {present}")
     graph_name = f"urn:arrowmapper:validation:ro4:{seed}"
+    event("generating the template", seed=seed, classes=len(cases))
     generation = admin.generate(
         name=f"ro4-template-{seed}", mapped_classes=[case.as_api_mapping() for case in cases]
     )
@@ -281,12 +284,15 @@ def install_fixture(
         cases, "C1", seed, template=parse_turtle(turtle),
         superclasses=source_oracle.transitive_superclasses,
     )
+    event("loading the condition graph into the store", seed=seed, graph=graph_name)
     load_condition_graph(admin, condition_graph, graph_name, batch_size=batch_size)
     context = OracleContext.from_graphs(source_oracle.graph, condition_graph)
+    event("building payload pools", seed=seed, pool_size_per_kind=int(sequence["pool_size_per_kind"]))
     pools = build_pools(
         cases, source_oracle, population, context, catalogue,
         pool_size=int(sequence["pool_size_per_kind"]),
     )
+    event("self-checking payloads against the validation route", seed=seed, payloads=sum(pools.sizes().values()))
     faults = self_check(pools, api.validation_status)
     return Ro4Fixture(
         seed=seed, graph_name=graph_name, cases=cases, context=context, pools=pools,
@@ -299,7 +305,8 @@ def reinstall_template(admin: Any, fixture: Ro4Fixture) -> int:
     from validation.common.graph_load import load_condition_graph
 
     return load_condition_graph(
-        admin, fixture.condition_graph, fixture.graph_name, batch_size=fixture.batch_size
+        admin, fixture.condition_graph, fixture.graph_name, batch_size=fixture.batch_size,
+        timeout=float(os.environ.get("ARROWMAPPER_RO4_REINSTALL_TIMEOUT", "180")),
     )
 
 

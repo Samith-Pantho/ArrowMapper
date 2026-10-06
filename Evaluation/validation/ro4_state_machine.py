@@ -48,21 +48,24 @@ from validation.common.ro4 import (
     load_json_config, registered_seeds, require_ro4_environment, write_ro4,
 )
 from validation.common.ro4_db import (
-    assert_empty_evaluation_database, connection, document_snapshot, global_row_counts,
+    assert_empty_evaluation_database, audit_rows, connection, document_snapshot, global_row_counts,
     orphan_rows, reset_ro4_documents,
 )
+from validation.common.ro4_log import Every, current, eta_text, event, run_logged
 from validation.common.ro4_fixture import (
     duplicate_class_payload, install_fixture, legacy_shape, load_study_inputs,
     malformed_payload, reinstall_template, teardown_fixture,
 )
 from validation.common.ro4_model import (
-    INVARIANT_IDS, ModelState, Operation, compare_views, evaluate_invariants,
+    INVARIANT_IDS, EventCounter, ModelState, Operation, audit_probe_result, compare_views, evaluate_invariants,
     generate_operation, generator_weights, recovered_view, sequence_is_valid, shrink_sequence,
     stored_view,
 )
 
 STEP_DIRECTORY = OUTPUT_ROOT / "artifacts" / "steps"
 TENANT_PROBES = ("versions", "latest", "document", "export")
+SLOW_STEP_SECONDS = 30.0
+PROGRESS_SECONDS = 60.0
 CLAIM_INVARIANTS = tuple(f"I{n:02d}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 9, 11))
 
 
@@ -93,8 +96,9 @@ EXPECTED_EFFECTS: dict[str, dict[str, Any]] = {
     "concurrent_pair": {"http": [200, 500], "model": "versions appended equal the number of 200 responses"},
     "archive": {"http": [200], "model": "document archived; versions unreachable through the API"},
     "retrieve_version": {"http": [200], "model": "no change; content compared with the model"},
+    # No document-API call is made, so there is no status to register; the effect is judged by the invariants.
     "replace_template": {"http": [], "model": "template installed again; no document effect"},
-    "relogin": {"http": [], "model": "no change; chain and audit unaffected"},
+    "relogin": {"http": [200], "model": "no change; the version listing after the login answers 200; chain and audit unaffected"},
 }
 
 
@@ -115,6 +119,14 @@ class SeedRun:
         self.weights = generator_weights(config["operations"])
         self.cap = int(config["sequence"]["documents_in_flight"])
         self.write_probe_every = int(config["sequence"]["tenant_write_probe_every"])
+        self.audit_probe_every = int(config["sequence"].get("audit_probe_every", 0))
+        self.events = EventCounter()
+        self.audit_totals: dict[str, int] = {
+            "probes": 0, "database_rows": 0, "null_user_id_rows": 0, "admin_visible": 0, "owner_visible": 0,
+            "other_visible": 0, "owner_hidden": 0, "owner_hidden_beyond_null_user": 0, "admin_missing": 0,
+            "unreadable": 0,
+        }
+        self.slow_operations: list[dict[str, Any]] = []
         self.counts: dict[str, int] = {item["name"]: 0 for item in config["operations"]}
         self.unexpected: list[dict[str, Any]] = []
         self.violations: list[dict[str, Any]] = []
@@ -152,6 +164,27 @@ class SeedRun:
             statuses.append(self.other.observe_save(document_id, {"sections": []})["status_code"])
         return statuses
 
+    def _probe_audit(self, document_id: str) -> dict[str, Any]:
+        """List this document's audit rows as the administrator, the owner and the other tenant.
+
+        The audit rows themselves are read from the table; this asks what the
+        list endpoint shows each caller, so the inner-join scoping of fact 13 is
+        exercised rather than assumed, and the rows a standard user cannot see
+        (a NULL ``user_id`` matches no company) are counted.
+        """
+        result = audit_probe_result(
+            audit_rows(self.conn, document_id),
+            self.admin.observe_audit(document_id), self.api.observe_audit(document_id),
+            self.other.observe_audit(document_id),
+        )
+        self.audit_totals["probes"] += 1
+        for key in self.audit_totals:
+            if key in {"probes", "unreadable"}:
+                continue
+            self.audit_totals[key] += int(result.get(key) or 0)
+        self.audit_totals["unreadable"] += len(result["unreadable"])
+        return result
+
     def await_store_ready(self) -> bool:
         return await_store_ready(self.api, self.fixture.pools.pick("pass", 0)["content"])
 
@@ -186,7 +219,11 @@ class SeedRun:
             self.model.create_document(document_id, created.get("document_name", ""))
             http = [200]
         elif name == "replace_template":
+            started = time.monotonic()
+            event("template reinstall started", seed=self.seed, step=step)
             reinstall_template(self.admin, self.fixture)
+            event("template reinstall finished", seed=self.seed, step=step,
+                  seconds=round(time.monotonic() - started, 1))
             document_id = self.model.active_ids()[0] if self.model.active_ids() else ""
         elif name == "relogin":
             self.api.login_fixture_user()
@@ -300,6 +337,7 @@ class SeedRun:
     # ----- one step: execute, snapshot, evaluate ----------------------------
 
     def step(self, op: Operation, step: int) -> dict[str, Any]:
+        started = time.monotonic()
         outcome = self.execute(op, step)
         document_id = outcome["document_id"]
         context = outcome["context"]
@@ -309,6 +347,8 @@ class SeedRun:
         }
         if document_id and document_id in self.model.documents:
             context["tenant_probe"] = self._probe_tenant(document_id, step)
+            if self.audit_probe_every and step % self.audit_probe_every == 0:
+                context["audit_probe"] = self._probe_audit(document_id)
             snapshot = document_snapshot(self.conn, document_id)
             self.ties += int(snapshot.get("timestamp_ties", 0))
             expected = self.model.expected_record(document_id)
@@ -317,11 +357,15 @@ class SeedRun:
             for invariant, result in results.items():
                 self.checked[invariant] += int(result["checked"])
                 self.violated[invariant] += int(result["violated"])
-                self.observed_counts[invariant] += int(result["count"])
+                self.observed_counts[invariant] += self.events.observe(document_id, invariant, result["count"])
                 if result["violated"]:
                     self.first_violation.setdefault(invariant, step)
                     self.violations.append({"step": step, "invariant": invariant, "detail": result["detail"]})
         self.counts[op.name] += 1
+        took = time.monotonic() - started
+        if took > SLOW_STEP_SECONDS:
+            event("slow step", seed=self.seed, step=step, operation=op.name, seconds=round(took, 1))
+            self.slow_operations.append({"step": step, "operation": op.name, "seconds": round(took, 1)})
         return record
 
 
@@ -336,6 +380,7 @@ def reduce_failure(run: SeedRun, ops: list[Operation], invariant: str, config: M
 
     def replay(candidate: list[Operation]) -> bool:
         probe = SeedRun(run.seed, len(candidate), config, run.fixture, run.flags, run.api, run.other, run.admin, run.conn)
+        probe.audit_probe_every = 0
         for index, op in enumerate(candidate):
             record = probe.step(op, index)
             if record.get("invariants", {}).get(invariant, {}).get("violated"):
@@ -387,8 +432,11 @@ def replay_signature(run: SeedRun, steps: int, rng_seed: int) -> list[Any]:
         ops.append(op)
         model_active += 1 if op.name == "create_document" else -1 if op.name == "archive" else 0
     probe = SeedRun(run.seed, steps, run.config, run.fixture, run.flags, run.api, run.other, run.admin, run.conn)
+    probe.audit_probe_every = 0
     for index, op in enumerate(ops):
         probe.step(op, index)
+        if (index + 1) % 100 == 0:
+            event("replay progress", seed=run.seed, step=f"{index + 1}/{steps}")
     shape = []
     for document_id in probe.model.documents:
         snapshot = document_snapshot(run.conn, document_id)
@@ -415,8 +463,8 @@ def wrong_tenant_control(run: SeedRun) -> dict[str, Any]:
         "document_still_active": still_active,
         "isolated": all(code in (403, 404) for code in statuses.values()) and still_active,
         "scope_note": (
-            "The comparison route resolves a version by its own company and was not "
-            "reviewed; isolation is reported for the document and version endpoints exercised."
+            "Isolation is reported for the document and version endpoints exercised. The comparison "
+            "routes are open to every standard user by design and are evaluated in RO5."
         ),
     }
 
@@ -425,11 +473,18 @@ def run_seed(seed: int, steps: int, args: argparse.Namespace, shared: Mapping[st
     config = shared["config"]
     flags = shared["flags"]
     admin, api, other, conn = shared["admin"], shared["api"], shared["other"], shared["conn"]
+    log = current()
+    log.stage("install_fixture", seed=seed, seed_number=f"{shared['position']}/{shared['total_seeds']}")
     reset_ro4_documents(conn)
+    fixture_started = time.monotonic()
     fixture = install_fixture(
         admin, api, seed, config=config, population=shared["population"],
         source_oracle=shared["source_oracle"], catalogue=shared["catalogue"],
         all_cases=shared["cases"], class_count=args.class_count,
+    )
+    event(
+        "fixture installed", seed=seed, classes=len(fixture.cases), pools=fixture.pools.sizes(),
+        self_check_faults=len(fixture.self_check_faults), seconds=round(time.monotonic() - fixture_started, 1),
     )
     run = SeedRun(seed, steps, config, fixture, flags, api, other, admin, conn)
     rng = random.Random(seed)
@@ -441,6 +496,8 @@ def run_seed(seed: int, steps: int, args: argparse.Namespace, shared: Mapping[st
     reductions: list[dict[str, Any]] = []
     step_documents: list[str] = []
     started = time.monotonic()
+    log.stage("sequence", seed=seed, step=f"0/{steps}")
+    ticker = Every(PROGRESS_SECONDS)
     with gzip.open(step_file, "wt", encoding="utf-8") as handle:
         for step in range(steps):
             op = generate_operation(rng, active, run.weights, flags, run.cap)
@@ -454,21 +511,27 @@ def run_seed(seed: int, steps: int, args: argparse.Namespace, shared: Mapping[st
                         and not any(r["invariant"] == invariant for r in reductions) and len(reductions) < 3:
                     failing = [o for o, d in zip(ops, step_documents) if d == record["document_id"]]
                     reductions.append(reduce_failure(run, failing, invariant, config))
-            if (step + 1) % 500 == 0:
-                print(
-                    f"RO4 state machine: seed {seed}: {step + 1}/{steps} steps, "
-                    f"{len(run.violations)} violations, {len(run.unexpected)} unexpected outcomes",
-                    flush=True,
+            log.progress(seed=seed, step=f"{step + 1}/{steps}", violations=len(run.violations),
+                         unexpected=len(run.unexpected), last_operation=op.name)
+            if ticker.due() or (step + 1) % 100 == 0 or step + 1 == steps:
+                event(
+                    "progress", seed=seed, step=f"{step + 1}/{steps}", violations=len(run.violations),
+                    unexpected=len(run.unexpected), last_operation=op.name,
+                    eta=eta_text(step + 1, steps, started),
                 )
+    log.stage("metamorphic_relations", seed=seed)
     relations = metamorphic_relations(run)
     prefix = int(config["sequence"]["replay_prefix_steps"])
     if steps >= prefix:
+        log.stage("seed_replay", seed=seed, prefix_steps=prefix)
         first = replay_signature(run, prefix, seed)
         reset_ro4_documents(conn)
         second = replay_signature(run, prefix, seed)
         relations.append({"relation": "same_seed_replayed_gives_the_same_chain_shape", "holds": first == second})
+    log.stage("wrong_tenant_control", seed=seed)
     control = wrong_tenant_control(run)
     orphans = orphan_rows(conn)
+    log.stage("teardown_fixture", seed=seed)
     teardown_fixture(admin, fixture)
     scale = steps / int(config["sequence"]["steps_per_seed"])
     floors = {}
@@ -481,7 +544,15 @@ def run_seed(seed: int, steps: int, args: argparse.Namespace, shared: Mapping[st
         floors[item["name"]] = {
             "count": run.counts[item["name"]], "floor": floor, "applicable": applicable,
             "met": (run.counts[item["name"]] >= floor) if applicable else None,
+            "not_applicable_because": [] if applicable else [
+                need for need in ("multi_worker", "graphdb_control")
+                if need in item["requires"] and not flags.get(need)
+            ],
         }
+    event(
+        "seed finished", seed=seed, steps=steps, violations=len(run.violations),
+        unexpected=len(run.unexpected), seconds=round(time.monotonic() - started, 1),
+    )
     return {
         "seed": seed, "steps": steps, "manifest_sha256": manifest,
         "fixture": fixture.summary(), "operation_counts": run.counts, "floors": floors,
@@ -496,6 +567,8 @@ def run_seed(seed: int, steps: int, args: argparse.Namespace, shared: Mapping[st
         "reduced_counterexamples": reductions,
         "metamorphic": relations,
         "tenant_isolation_control": control,
+        "audit_api": dict(run.audit_totals),
+        "slow_operations": run.slow_operations[:50],
         "orphan_rows_at_end": orphans,
         "timestamp_ties": run.ties,
         "generator": {
@@ -509,6 +582,10 @@ def run_seed(seed: int, steps: int, args: argparse.Namespace, shared: Mapping[st
 
 
 def main() -> int:
+    return run_logged("ro4_state_machine", _main)
+
+
+def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--steps", type=int, default=None, help="shorten the run; the verdict stays pending")
     parser.add_argument("--class-count", type=int, default=None)
@@ -521,10 +598,15 @@ def main() -> int:
         parser.error("--steps must be positive")
     workers = int(os.environ.get("ARROWMAPPER_RO4_BACKEND_WORKERS", "1"))
     flags = {"multi_worker": workers > 1, "graphdb_control": True}
+    log = current()
+    log.stage("loading_inputs")
+    event("configuration", steps_per_seed=steps, registered_steps=registered_steps, workers=workers,
+          audit_probe_every=config["sequence"].get("audit_probe_every", 0))
 
     population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
     seeds = registered_seeds()
     cases = build_registered_cases(population, seeds)
+    log.stage("logging_in")
     admin = Ro4ApiClient.from_environment(); admin.login_fixture_admin()
     api = Ro4ApiClient.from_environment(); api.login_fixture_user()
     other = Ro4ApiClient.from_environment(); other.login_fixture_company("Company B", "user")
@@ -535,9 +617,17 @@ def main() -> int:
             "config": config, "flags": flags, "admin": admin, "api": api, "other": other, "conn": conn,
             "population": population, "source_oracle": source_oracle, "catalogue": catalogue, "cases": cases,
         }
-        for seed in seeds:
-            runs.append(run_seed(seed, steps, args, shared))
-        reset_ro4_documents(conn)
+        try:
+            for position, seed in enumerate(seeds, start=1):
+                shared["position"], shared["total_seeds"] = position, len(seeds)
+                runs.append(run_seed(seed, steps, args, shared))
+        finally:
+            # A crashed run must not leave its documents behind: the studies after it start from an empty store.
+            try:
+                conn.rollback()
+                reset_ro4_documents(conn)
+            except Exception as error:  # noqa: BLE001 - the original failure is the one to report
+                event("could not clear the documents after the run", error=error)
 
     transitions = sum(run["steps"] for run in runs)
     shortened = steps < registered_steps
@@ -548,20 +638,37 @@ def main() -> int:
     generator_faults = sum(len(run["generator"]["self_check_faults"]) for run in runs)
     metamorphic_failed = sum(not item["holds"] for run in runs for item in run["metamorphic"])
     isolation_failed = sum(not run["tenant_isolation_control"]["isolated"] for run in runs)
+    audit_api = {key: sum(run["audit_api"][key] for run in runs) for key in runs[0]["audit_api"]} if runs else {}
     if violations or metamorphic_failed or isolation_failed or any(run["orphan_rows_at_end"] for run in runs):
         verdict = "not_supported"
     elif shortened or floors_missed:
         verdict = "pending"
     else:
         verdict = "supported"
+    not_applicable = sorted({
+        name for run in runs for name, item in run["floors"].items() if not item["applicable"]
+    })
     limitations = []
     if shortened:
         limitations.append(f"Shortened run: {steps} steps per seed instead of {registered_steps}.")
     if floors_missed:
         limitations.append(f"Operation floors missed: {floors_missed[:10]}")
-    if not flags["multi_worker"]:
+    if not_applicable:
         limitations.append(
-            "Run against the single-worker backend: the concurrent pair is exercised by ro4_concurrent_save.py."
+            f"Floors not applicable to this run, so neither met nor missed: {not_applicable}. "
+            "The registered applicability rule waives a floor only when its operation needs a worker "
+            "configuration or store control the run does not have (multi_worker, graphdb_control); "
+            "the concurrent pair is exercised by ro4_concurrent_save.py."
+        )
+    limitations.append(
+        f"The sequence uses {len(runs[0]['fixture']['classes']) if runs else 0} PCA RDL classes per seed "
+        f"(a fixed stride of {config['class_selection']['stride']} through the seed's cases), not the "
+        "234-class population of RO1 to RO3: the study trades class breadth for sequence length."
+    )
+    if audit_api.get("owner_hidden_beyond_null_user") or audit_api.get("admin_missing") or audit_api.get("unreadable"):
+        limitations.append(
+            f"The audit list endpoint showed fewer rows than the table holds beyond the NULL-user_id blind "
+            f"spot: {audit_api}."
         )
     write_ro4(
         "state_machine_runs.json",
@@ -572,6 +679,13 @@ def main() -> int:
             "invariant_violations_1_to_11": violations, "unexpected_outcomes": sum(r["unexpected_outcome_count"] for r in runs),
             "generator_self_check_faults": generator_faults, "metamorphic_failures": metamorphic_failed,
             "tenant_isolation_control_failures": isolation_failed, "floors_missed": floors_missed,
+            "floors_not_applicable": not_applicable,
+            "class_coverage": {
+                "classes_per_seed": len(runs[0]["fixture"]["classes"]) if runs else 0,
+                "stride": int(config["class_selection"]["stride"]),
+                "registered_population": 234,
+            },
+            "audit_api": audit_api,
             "operation_counts": {
                 item["name"]: sum(run["operation_counts"][item["name"]] for run in runs)
                 for item in config["operations"]
@@ -579,7 +693,7 @@ def main() -> int:
         },
         verdict, limitations,
     )
-    print(f"RO4 state machine: {transitions} transitions, {violations} invariant violations, verdict {verdict}")
+    event("done", transitions=transitions, violations=violations, verdict=verdict)
     return 1 if verdict == "not_supported" else 0
 
 

@@ -21,6 +21,7 @@ from typing import Any, Callable, Iterator, Mapping
 
 from validation.common.evidence import write_evidence
 from validation.common.ro1_api import Ro1ApiClient
+from validation.common.ro4_log import event
 from validation.common.test_database import require_test_database
 from validation.seed_test_data import load_fixture_config
 
@@ -113,11 +114,20 @@ def wait_healthy(
 ) -> bool:
     """Wait until the named container reports healthy; False if it never does."""
     deadline = clock() + timeout
+    started = clock()
+    next_note = started + 20.0
+    event("waiting for container health", container=container, timeout_s=int(timeout))
     while clock() < deadline:
         health = runner(["docker", "inspect", "--format", "{{.State.Health.Status}}", container], timeout=15)
         if health.returncode == 0 and health.stdout.strip() == "healthy":
+            event("container healthy", container=container, after_s=int(clock() - started))
             return True
+        if clock() >= next_note:
+            event("still waiting for container health", container=container,
+                  status=health.stdout.strip() or f"exit {health.returncode}", waited_s=int(clock() - started))
+            next_note = clock() + 20.0
         sleep(2.0)
+    event("container never became healthy", container=container, waited_s=int(clock() - started))
     return False
 
 
@@ -125,12 +135,14 @@ def wait_healthy(
 def graphdb_unavailable(*, runner: CommandRunner = run_command) -> Iterator[str]:
     """Stop only the named validation GraphDB container, and confirm it healthy on exit."""
     container = graphdb_container()
+    event("stopping the store", container=container)
     stop = runner(["docker", "stop", container], timeout=90)
     if stop.returncode != 0:
         raise RuntimeError(f"could not stop {container}: {stop.stderr.strip()}")
     try:
         yield container
     finally:
+        event("starting the store again", container=container)
         started = runner(["docker", "start", container], timeout=90)
         if started.returncode != 0:
             raise RuntimeError(f"could not restart {container}: {started.stderr.strip()}")
@@ -149,19 +161,31 @@ def await_store_ready(
     unavailable. The save that follows an outage must not be judged until it is up.
     """
     deadline = clock() + timeout
+    started = clock()
+    next_note = started + 30.0
     while clock() < deadline:
-        if api.validation_status(content) == "pass":
+        observed = api.validation_status(content)
+        if observed == "pass":
+            event("store ready", after_s=int(clock() - started))
             return True
+        if clock() >= next_note:
+            event("store not ready yet", reported=observed, waited_s=int(clock() - started))
+            next_note = clock() + 30.0
         sleep(3.0)
+    event("store never became ready", waited_s=int(clock() - started))
     return False
 
 
 def kill_backend(*, runner: CommandRunner = run_command) -> bool:
-    return runner(["docker", "kill", backend_container()], timeout=60).returncode == 0
+    container = backend_container()
+    killed = runner(["docker", "kill", container], timeout=60).returncode == 0
+    event("backend killed" if killed else "backend kill failed", container=container)
+    return killed
 
 
 def restart_backend(*, runner: CommandRunner = run_command) -> bool:
     container = backend_container()
+    event("starting the backend again", container=container)
     started = runner(["docker", "start", container], timeout=90)
     return started.returncode == 0 and wait_healthy(container, runner=runner)
 

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="436" viewBox="0 0 860 436" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold">RO4 invariant violations over all seeds (invariants 12-14 are counts, not violations)</text>
+<text x="292" y="63" text-anchor="end">I01</text>
+<rect x="300" y="50" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="63">0</text>
+<text x="292" y="89" text-anchor="end">I02</text>
+<rect x="300" y="76" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="89">0</text>
+<text x="292" y="115" text-anchor="end">I03</text>
+<rect x="300" y="102" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="115">0</text>
+<text x="292" y="141" text-anchor="end">I04</text>
+<rect x="300" y="128" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="141">0</text>
+<text x="292" y="167" text-anchor="end">I05</text>
+<rect x="300" y="154" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="167">0</text>
+<text x="292" y="193" text-anchor="end">I06</text>
+<rect x="300" y="180" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="193">0</text>
+<text x="292" y="219" text-anchor="end">I07</text>
+<rect x="300" y="206" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="219">0</text>
+<text x="292" y="245" text-anchor="end">I08</text>
+<rect x="300" y="232" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="245">0</text>
+<text x="292" y="271" text-anchor="end">I09</text>
+<rect x="300" y="258" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="271">0</text>
+<text x="292" y="297" text-anchor="end">I10</text>
+<rect x="300" y="284" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="297">0</text>
+<text x="292" y="323" text-anchor="end">I11</text>
+<rect x="300" y="310" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="323">0</text>
+<text x="292" y="349" text-anchor="end">I12</text>
+<rect x="300" y="336" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="349">0</text>
+<text x="292" y="375" text-anchor="end">I13</text>
+<rect x="300" y="362" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="375">0</text>
+<text x="292" y="401" text-anchor="end">I14</text>
+<rect x="300" y="388" width="0.0" height="18" fill="#2e7d32"/>
+<text x="306.0" y="401">0</text>
+</svg>

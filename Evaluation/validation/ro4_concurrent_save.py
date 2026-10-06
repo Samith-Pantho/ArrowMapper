@@ -49,6 +49,7 @@ from validation.common.ro4_db import (
     assert_empty_evaluation_database, connection, document_snapshot, reset_ro4_documents,
 )
 from validation.common.ro4_fixture import install_fixture, load_study_inputs, teardown_fixture
+from validation.common.ro4_log import current, event, run_logged
 from validation.common.ro4_model import check_chain
 
 PARTIAL_ROOT = OUTPUT_ROOT / "artifacts"
@@ -70,6 +71,8 @@ def classify(codes: list[int], versions_added: int, chain: list[str]) -> str:
 
 def run_batches(seed: int, batches: int, width: int, shared: Mapping[str, Any]) -> list[dict[str, Any]]:
     config, admin, api, conn = shared["config"], shared["admin"], shared["api"], shared["conn"]
+    log = current()
+    log.stage("install_fixture", seed=seed, seed_number=f"{shared['position']}/{shared['total_seeds']}")
     reset_ro4_documents(conn)
     fixture = install_fixture(
         admin, api, seed, config=config, population=shared["population"],
@@ -84,6 +87,7 @@ def run_batches(seed: int, batches: int, width: int, shared: Mapping[str, Any]) 
         client.login_fixture_user()
         clients.append(client)
     results: list[dict[str, Any]] = []
+    log.stage("batches", seed=seed, batches=f"0/{batches}")
     for batch in range(batches):
         before = document_snapshot(conn, document_id)
         barrier = threading.Barrier(width)
@@ -102,6 +106,11 @@ def run_batches(seed: int, batches: int, width: int, shared: Mapping[str, Any]) 
             "chain_defects": chain, "outcome": classify(codes, added, chain),
             "version_latest": after["document"]["version_latest"],
         })
+        outcomes = {name: sum(r["outcome"] == name for r in results) for name in ("conflict", "serialised", "unregistered")}
+        log.progress(batches=f"{batch + 1}/{batches}", **outcomes)
+        if (batch + 1) % 25 == 0:
+            event("batches", seed=seed, done=f"{batch + 1}/{batches}", **outcomes)
+    log.stage("teardown_fixture", seed=seed)
     teardown_fixture(admin, fixture)
     return results
 
@@ -149,6 +158,14 @@ def merge(partials: dict[str, dict[str, Any]], config: Mapping[str, Any]) -> tup
 
 
 def main() -> int:
+    mode_only = argparse.ArgumentParser(add_help=False)
+    mode_only.add_argument("--mode", choices=sorted(MODES))
+    known, _ = mode_only.parse_known_args()
+    # One log and status file per configuration, so a single-worker and a multi-worker pass never overwrite each other.
+    return run_logged(f"ro4_concurrent_save_{known.mode or 'unspecified'}", _main)
+
+
+def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=sorted(MODES), required=True)
     parser.add_argument("--batches", type=int, default=None, help="batches per seed; fewer leaves the verdict pending")
@@ -166,6 +183,10 @@ def main() -> int:
         )
     batches = args.batches or int(spec["batches_per_seed_per_mode"])
     width = int(spec["batch_width"])
+    log = current()
+    log.stage("loading_inputs")
+    event("configuration", mode=args.mode, workers=configuration["declared_workers"], batches_per_seed=batches,
+          batch_width=width)
 
     population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
     seeds = registered_seeds()
@@ -180,8 +201,11 @@ def main() -> int:
             "source_oracle": source_oracle, "catalogue": catalogue, "cases": cases,
             "class_count": args.class_count,
         }
-        for seed in seeds:
+        for position, seed in enumerate(seeds, start=1):
+            shared["position"], shared["total_seeds"] = position, len(seeds)
             results.extend(run_batches(seed, batches, width, shared))
+            event("seed finished", seed=seed, seed_number=f"{position}/{len(seeds)}", batches_so_far=len(results))
+        log.stage("resetting_documents")
         reset_ro4_documents(conn)
 
     PARTIAL_ROOT.mkdir(parents=True, exist_ok=True)
@@ -195,7 +219,7 @@ def main() -> int:
     metrics, verdict, limitations = merge(partials, config)
     limitations.append(spec["registered_expectation"])
     write_ro4("concurrent_saves.json", {"partials": partials}, metrics, verdict, limitations)
-    print(f"RO4 concurrent saves ({args.mode}): {len(results)} batches, verdict {verdict}")
+    event("done", mode=args.mode, batches=len(results), verdict=verdict)
     return 1 if verdict == "not_supported" else 0
 
 

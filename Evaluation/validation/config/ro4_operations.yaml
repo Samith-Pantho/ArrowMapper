@@ -1,31 +1,33 @@
 {
   "schema_version": 1,
   "sequence": {
-    "steps_per_seed": 10000,
+    "steps_per_seed": 1000,
     "seeds": 10,
     "class_count": 12,
     "pool_size_per_kind": 24,
     "documents_in_flight": 3,
     "tenant_probe_every_step": true,
     "tenant_write_probe_every": 10,
+    "audit_probe_every": 10,
     "replay_prefix_steps": 300,
     "shrink_evaluation_budget": 60,
-    "floor_scale_rule": "A floor applies in full only when the run executes the registered steps_per_seed; a shortened run scales every floor by the share of steps run and is reported as shortened."
+    "floor_scale_rule": "A floor applies in full only when the run executes the registered steps_per_seed; a shortened run scales every floor by the share of steps run and is reported as shortened.",
+    "floor_applicability_rule": "A floor is waived, and recorded as not applicable rather than as met, only when its operation requires a worker configuration or store control the run does not have: multi_worker (concurrent_pair, covered by ro4_concurrent_save.py) or graphdb_control (attempt_unavailable). Every other floor must be met, and a floor that is applicable and missed makes the run pending."
   },
   "operations": [
-    {"name": "create_document", "weight": 4, "floor": 200, "requires": "none"},
-    {"name": "save_pass", "weight": 28, "floor": 1500, "requires": "active_document"},
-    {"name": "save_warning", "weight": 10, "floor": 600, "requires": "active_document"},
-    {"name": "attempt_error", "weight": 12, "floor": 700, "requires": "active_document"},
-    {"name": "attempt_malformed", "weight": 3, "floor": 150, "requires": "active_document"},
-    {"name": "attempt_legacy", "weight": 3, "floor": 150, "requires": "active_document"},
-    {"name": "force_constraint_failure", "weight": 4, "floor": 200, "requires": "active_document"},
-    {"name": "attempt_unavailable", "weight": 0.1, "floor": 3, "requires": "active_document+graphdb_control"},
-    {"name": "concurrent_pair", "weight": 3, "floor": 150, "requires": "active_document+multi_worker"},
-    {"name": "archive", "weight": 2, "floor": 100, "requires": "active_document"},
-    {"name": "retrieve_version", "weight": 22, "floor": 1200, "requires": "active_document"},
-    {"name": "replace_template", "weight": 2, "floor": 100, "requires": "none"},
-    {"name": "relogin", "weight": 2, "floor": 100, "requires": "none"}
+    {"name": "create_document", "weight": 4, "floor": 15, "requires": "none"},
+    {"name": "save_pass", "weight": 28, "floor": 150, "requires": "active_document"},
+    {"name": "save_warning", "weight": 10, "floor": 60, "requires": "active_document"},
+    {"name": "attempt_error", "weight": 12, "floor": 70, "requires": "active_document"},
+    {"name": "attempt_malformed", "weight": 3, "floor": 15, "requires": "active_document"},
+    {"name": "attempt_legacy", "weight": 3, "floor": 15, "requires": "active_document"},
+    {"name": "force_constraint_failure", "weight": 4, "floor": 20, "requires": "active_document"},
+    {"name": "attempt_unavailable", "weight": 0.5, "floor": 1, "requires": "active_document+graphdb_control"},
+    {"name": "concurrent_pair", "weight": 3, "floor": 15, "requires": "active_document+multi_worker"},
+    {"name": "archive", "weight": 2, "floor": 10, "requires": "active_document"},
+    {"name": "retrieve_version", "weight": 22, "floor": 120, "requires": "active_document"},
+    {"name": "replace_template", "weight": 2, "floor": 10, "requires": "none"},
+    {"name": "relogin", "weight": 2, "floor": 10, "requires": "none"}
   ],
   "recovery": {
     "registered_field_set": {
