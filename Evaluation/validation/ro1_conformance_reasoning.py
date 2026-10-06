@@ -21,6 +21,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common.run_log import event, track
 from validation.common.evidence import write_evidence
 from validation.common.ro1 import (
     Ro1Error,
@@ -45,7 +46,7 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
     all_cases = load_case_manifest(CASE_MANIFEST)
     cases = all_cases[:limit] if limit is not None else all_cases
     observations = []
-    for case in cases:
+    for case in track(cases, "conformance and reasoning cases"):
         artifact = GENERATED_ROOT / f"{case.case_id}.ttl"
         if not artifact.is_file():
             observations.append({"case_id": case.case_id, "status": "missing", "pass": False})
@@ -140,8 +141,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from validation.common.run_log import run_logged
+
     try:
-        raise SystemExit(main())
+        raise SystemExit(run_logged("ro1_conformance_reasoning", main))
     except (Ro1Error, FileNotFoundError) as error:
         print(f"RO1 conformance/reasoning failed: {error}", file=sys.stderr)
         raise SystemExit(2)

@@ -15,6 +15,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common.run_log import event, track
 from validation.common.evidence import write_evidence
 from validation.common.ro1 import (
     Ro1Error,
@@ -347,7 +348,7 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     quality_coverage: set[str] = set()
     activity_coverage: set[str] = set()
 
-    for index, case in enumerate(cases, 1):
+    for index, case in enumerate(track(cases, "generation and download cases"), 1):
         record: dict[str, Any] = {
             "case_id": case.case_id,
             "seed": case.seed,
@@ -379,8 +380,6 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         except Exception as exc:
             record["error"] = f"{type(exc).__name__}: {exc}"
         observations.append(record)
-        if index % 100 == 0 or index == len(cases):
-            print(f"RO1 generation/download: {index}/{len(cases)}")
 
     # Everything below this point is a separate study that reuses the same
     # session. None of it may discard the case observations already collected,
@@ -554,8 +553,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from validation.common.run_log import run_logged
+
     try:
-        raise SystemExit(main())
+        raise SystemExit(run_logged("ro1_builder_workflow", main))
     except Ro1Error as error:
         print(f"RO1 builder workflow failed: {error}", file=sys.stderr)
         raise SystemExit(2)

@@ -73,4 +73,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from validation.common.run_log import run_logged
+
+    raise SystemExit(run_logged("ro1_semantics", main))

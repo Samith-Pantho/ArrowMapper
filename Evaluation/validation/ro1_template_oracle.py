@@ -20,6 +20,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common.run_log import event, track
 from validation.common.evidence import write_evidence
 from validation.common.rdl_oracle import DEFAULT_SOURCE_PATHS
 from validation.common.ro1 import (
@@ -121,7 +122,7 @@ def execute(seed_limit: int | None = None) -> tuple[dict[str, Any], str]:
                 seed_observations.append(seed_record)
                 continue
             case_results = []
-            for case in seed_cases:
+            for case in track(seed_cases, f"template-oracle cases, seed {seed}", every=100):
                 generated = GENERATED_ROOT / f"{case.case_id}.ttl"
                 if not generated.is_file():
                     case_results.append(
@@ -206,7 +207,7 @@ def execute(seed_limit: int | None = None) -> tuple[dict[str, Any], str]:
         seeds=seeds,
         limitations=[
             "The independent generator reuses the same registered seed selection (qualities/activities per case) that expected_restrictions already encodes; what it adds is a second, independently implemented OWL-writing engine (ROBOT's template expander) applied to that same selection, not a second opinion on which fillers should have been selected.",
-            "The comparison is by (property, filler) pair-set equality per class (see preregistration.yaml's w4_template_oracle_normalisation), not a full-graph isomorphism after stripping declarations; this is registered as equivalent for the single-restriction-shape grammar this study evaluates.",
+            "The comparison is by (property, filler) pair-set equality per class (see ro1_decisions.yaml's w4_template_oracle_normalisation), not a full-graph isomorphism after stripping declarations; this is registered as equivalent for the single-restriction-shape grammar this study evaluates.",
             "Properties inside a ROBOT template Manchester expression must be referenced by rdfs:label, not CURIE or IRI (confirmed against the pinned jar); classes may use CURIEs. This is load-bearing for how the per-seed TSV is built.",
         ],
     )
@@ -226,8 +227,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from validation.common.run_log import run_logged
+
     try:
-        raise SystemExit(main())
+        raise SystemExit(run_logged("ro1_template_oracle", main))
     except (Ro1Error, FileNotFoundError) as error:
         print(f"RO1 template oracle evaluation failed: {error}", file=sys.stderr)
         raise SystemExit(2)

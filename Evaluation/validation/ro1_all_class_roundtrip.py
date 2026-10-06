@@ -13,6 +13,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common.run_log import event, track
 from validation.common.evidence import write_evidence
 from validation.common.ro1 import (
     HAS_QUALITY,
@@ -74,7 +75,7 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
     inferred_baseline_expected: dict[str, set[tuple[str, str]]] = {}
     asserted_source_expected: dict[str, set[tuple[str, str]]] = {}
     print(f"Capturing core-closure restrictions for {len(class_uris)} class(es)...")
-    for class_uri in class_uris:
+    for class_uri in track(class_uris, "core-closure restrictions captured"):
         core_values: set[tuple[str, str]] = set()
         for graph_uri in core_graphs:
             core_values.update(graph_restrictions(client.class_graph(graph_uri, class_uri), class_uri))
@@ -99,7 +100,7 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
     observations: list[dict[str, Any]] = []
     sentinels: dict[str, tuple[str, str]] = {}
 
-    for index, case in enumerate(cases, 1):
+    for index, case in enumerate(track(cases, "GraphDB/API round trip cases"), 1):
         artifact = ARTIFACT_ROOT / f"{case.case_id}.ttl"
         graph_uri = f"urn:arrowmapper:validation:ro1:seed:{case.seed}"
         record: dict[str, Any] = {
@@ -196,8 +197,6 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
         except Exception as exc:
             record["error"] = f"{type(exc).__name__}: {exc}"
         observations.append(record)
-        if index % 50 == 0 or index == len(cases):
-            print(f"RO1 GraphDB/API round trip: {index}/{len(cases)}")
 
     print("Capturing core graph digests after RO1 uploads...")
     core_after = {graph: client.named_graph_digest(graph) for graph in sorted(core_graphs)}
@@ -296,8 +295,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from validation.common.run_log import run_logged
+
     try:
-        raise SystemExit(main())
+        raise SystemExit(run_logged("ro1_all_class_roundtrip", main))
     except (Ro1Error, FileNotFoundError) as error:
         print(f"RO1 round-trip evaluation failed: {error}", file=sys.stderr)
         raise SystemExit(2)

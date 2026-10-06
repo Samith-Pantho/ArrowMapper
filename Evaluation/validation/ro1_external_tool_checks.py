@@ -64,7 +64,7 @@ CONFIG_ROOT = PACKAGE_ROOT / "config"
 MUTATION_OPERATORS_CONFIG = CONFIG_ROOT / "mutation_operators.yaml"
 REPORT_CLASSIFICATION_CONFIG = CONFIG_ROOT / "robot_report_classification.yaml"
 REPORT_CUSTOM_PROFILE = CONFIG_ROOT / "robot_report_profile.txt"
-PREREGISTRATION_CONFIG = CONFIG_ROOT / "preregistration.yaml"
+OOPS_DISPOSITIONS_CONFIG = CONFIG_ROOT / "ro1_oops_dispositions.yaml"
 
 REQUIRED_RULES = (
     "ro1_invalid_property",
@@ -73,7 +73,7 @@ REQUIRED_RULES = (
     "ro1_filler_namespace",
 )
 
-# W7 disposition (see preregistration.yaml's w7_reduce_redundancy_disposition):
+# W7 disposition (see ro1_decisions.yaml's w7_reduce_redundancy_disposition):
 # a reduce-removed axiom is diagnostic, not a defect, only when it is exactly
 # one of the module's own two fixed-grammar restriction triples (hasQuality or
 # participantIn) asserted on the case's own class -- the shape that is
@@ -157,9 +157,8 @@ def classify_report_findings(
 
 def load_oops_dispositions() -> dict[str, dict[str, Any]]:
     """W2: the registered {pitfall_code: {disposition, justification, citation}} table."""
-    config = load_json_config(PREREGISTRATION_CONFIG)
-    study = next(item for item in config["studies"] if item["id"] == "E-RO1")
-    return {entry["code"]: entry for entry in study["oops_pitfall_dispositions"]}
+    config = load_json_config(OOPS_DISPOSITIONS_CONFIG)
+    return {entry["code"]: entry for entry in config["oops_pitfall_dispositions"]}
 
 
 def classify_oops_pitfalls(
@@ -257,7 +256,7 @@ def write_mutation_coverage_csv(path: Path) -> dict[str, Any]:
     }
 
 
-# Registered in preregistration.yaml's sample_tier_runtime_and_size decision:
+# Registered in ro1_decisions.yaml's sample_tier_runtime_and_size decision:
 # n=30 (two cases per registered seed), raised from the plan's default of one
 # per seed after measuring real per-case runtime on the pinned jar.
 SAMPLE_CASES_PER_SEED = 2
@@ -344,7 +343,7 @@ def _evaluate_w5_w6_w7(
     # this codebase -- the closest analogue, the sentinel digest check in
     # ro1_all_class_roundtrip.py, runs at the full 2,340-case tier, where an
     # added JVM launch per case would violate the plan's own tiering
-    # discipline. That discrepancy is registered in preregistration.yaml
+    # discipline. That discrepancy is registered in ro1_decisions.yaml
     # rather than silently adding a mismatched or overly expensive pair.
     conversion_diff: dict[str, Any] = {"status": "not_run"}
     if converted.is_file():
@@ -456,7 +455,7 @@ def _evaluate_w5_w6_w7(
     # elk_axioms_skipped: retained under its registered name, but now counts
     # the owl:allValuesFrom restrictions filter_to_el_profile removed before
     # ELK ever saw the ontology, rather than axioms ELK silently carried
-    # through (see preregistration.yaml's elk_profile_mismatch decision).
+    # through (see ro1_decisions.yaml's elk_profile_mismatch decision).
     result["elk_axioms_skipped"] = el_filter.get("axioms_removed")
 
     return result
@@ -529,7 +528,7 @@ def _evaluate_mutation(
         # enumeration (28 of which use this detector), running verify "for
         # completeness" on every one would multiply the sample-tier's JVM
         # launches several times over for data that was never read; see
-        # preregistration.yaml's sample_tier_runtime_and_size decision, which
+        # ro1_decisions.yaml's sample_tier_runtime_and_size decision, which
         # is registered against the runtime this omission produces.
         oracle = record["signature_oracle"]
         if oracle["status"] == "parse_rejected":
@@ -923,7 +922,7 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
             "Mutation controls are a full single-fault enumeration over the registered four-triple restriction shape (14 fault kinds, each applied once to the hasQuality restriction and once to the participantIn restriction) plus 2 class-level operators, 30 operators in total; this establishes sensitivity to that registered set and its catalogue mapping, not an estimate of the defect rate in unseen implementations. The mapping only reaches 4 of the 40 published pitfalls (P14, P16, P23, P40) as expressible in this generator's single-restriction grammar (see mutation_coverage.csv); perturbations that are provably semantically identical to the unmutated module (blank-node relabelling, triple reordering, CURIE-vs-full-IRI choice, or duplicating an already-asserted restriction) are excluded from the operator set rather than run and treated as coincidental non-survivors (see mutation_operators.yaml's excluded_as_equivalent table).",
             "ROBOT `report` findings are classified against a registered per-check table (in_scope / packaging / reference_data / not_applicable) derived from the pinned jar's own report_queries and default profile; only in_scope findings are candidate RO1 defects, and an unclassified check name fails the study.",
             "`robot diff` cross-checks only the conversion round trip rdflib already compares on the sample tier; a second, registered pair was not available at this tier (see preregistration.yaml's W6 note), so `robot_diff_compared` counts that one pair per case.",
-            "`reduce` never reports what it removed, so `reduce_redundant_axioms` is read from a second `robot diff` between the pre- and post-reduce merged ontology. A redundant axiom is split into `reduce_redundant_axioms_template_inherited` (diagnostic: exactly one of the module's own hasQuality/participantIn restriction triples on its own class, redundant only because the class's registered PCA RDL ancestry already carries the identical restriction -- expected whenever the module explicitly restates something its superclass chain already entails, since the module is designed to remain self-contained even when scanned in isolation) and `reduce_redundant_axioms_other` (in_scope: anything else reduce removes, which the fixed four-triple grammar cannot explain and which still fails the study; see preregistration.yaml's w7_reduce_redundancy_disposition).",
+            "`reduce` never reports what it removed, so `reduce_redundant_axioms` is read from a second `robot diff` between the pre- and post-reduce merged ontology. A redundant axiom is split into `reduce_redundant_axioms_template_inherited` (diagnostic: exactly one of the module's own hasQuality/participantIn restriction triples on its own class, redundant only because the class's registered PCA RDL ancestry already carries the identical restriction -- expected whenever the module explicitly restates something its superclass chain already entails, since the module is designed to remain self-contained even when scanned in isolation) and `reduce_redundant_axioms_other` (in_scope: anything else reduce removes, which the fixed four-triple grammar cannot explain and which still fails the study; see ro1_decisions.yaml's w7_reduce_redundancy_disposition).",
             "The ELK/HermiT comparison pre-filters the merged closure to the OWL 2 EL fragment (removing owl:allValuesFrom restrictions, the only non-EL construct found in the pinned reference ontologies) before either reasoner runs, because ELK silently carries non-EL axioms through without a skipped-axiom warning; both reasoners then materialise only entailed subclass axioms over the identical filtered input, and a single robot diff decides agreement.",
         ],
     )
@@ -940,8 +939,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from validation.common.run_log import run_logged
+
     try:
-        raise SystemExit(main())
+        raise SystemExit(run_logged("ro1_external_tool_checks", main))
     except (Ro1Error, FileNotFoundError) as error:
         print(f"RO1 external-tool evaluation failed: {error}", file=sys.stderr)
         raise SystemExit(2)

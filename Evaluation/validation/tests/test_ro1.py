@@ -734,7 +734,7 @@ class Ro1EvaluationDesignTests(unittest.TestCase):
     def test_validation_stack_auth_configuration_is_the_registered_one(self) -> None:
         """Rate limiting and refresh lifetime match production; the access-token
         lifetime is the one registered deviation and must stay at 60 minutes so
-        the deviation recorded in preregistration.yaml stays true."""
+        the deviation recorded in ro1_decisions.yaml stays true."""
         text = (EVALUATION_ROOT / "docker-compose.validation.yml").read_text(encoding="utf-8")
         self.assertIn("ACCESS_TOKEN_EXPIRE_MINUTES: 60", text)
         self.assertIn("REFRESH_TOKEN_EXPIRE_DAYS: 7", text)

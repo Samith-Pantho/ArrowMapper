@@ -139,7 +139,7 @@ def compare_case_against_template(case: TemplateCase, actual_graph: Any, templat
     are equivalent: with identical pair sets the only possible difference
     between the reachable subgraphs is blank-node labelling, which carries no
     semantic content (this normalisation is registered in
-    preregistration.yaml under ``w4_template_oracle_normalisation``).
+    ro1_decisions.yaml under ``w4_template_oracle_normalisation``).
     """
     actual = graph_restrictions(actual_graph, case.class_uri)
     templated = graph_restrictions(template_graph, case.class_uri)

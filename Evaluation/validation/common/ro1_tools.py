@@ -445,7 +445,7 @@ _SLOT_PROPERTY = {"quality": HAS_QUALITY, "activity": PARTICIPANT_IN}
 _SLOT_CURIE = {"quality": "lis:hasQuality", "activity": "lis:participantIn"}
 _OTHER_SLOT = {"quality": "activity", "activity": "quality"}
 
-# W3 (full single-fault enumeration, per preregistration.yaml's exhaustive-operator
+# W3 (full single-fault enumeration, per the exhaustive-operator
 # decision): every kind below is applied once per restriction slot (the module's
 # grammar has exactly two: the hasQuality restriction and the participantIn
 # restriction), giving one mutant per (kind, slot) pair. Two kinds are applied to

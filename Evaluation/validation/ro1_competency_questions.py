@@ -13,6 +13,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common.run_log import event, track
 from validation.common.evidence import write_evidence
 from validation.common.ro1 import (
     HAS_QUALITY,
@@ -52,7 +53,7 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
     observations: list[dict[str, Any]] = []
     missing_artifacts: list[str] = []
     question_passes = {identifier: 0 for identifier in QUESTIONS}
-    for case in cases:
+    for case in track(cases, "competency-question cases"):
         path = ARTIFACT_ROOT / f"{case.case_id}.ttl"
         if not path.is_file():
             missing_artifacts.append(case.case_id)
@@ -127,8 +128,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from validation.common.run_log import run_logged
+
     try:
-        raise SystemExit(main())
+        raise SystemExit(run_logged("ro1_competency_questions", main))
     except (Ro1Error, FileNotFoundError) as error:
         print(f"RO1 competency-question evaluation failed: {error}", file=sys.stderr)
         raise SystemExit(2)
