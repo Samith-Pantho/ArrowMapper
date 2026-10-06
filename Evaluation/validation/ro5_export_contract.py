@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 from typing import Any, Mapping
@@ -38,6 +39,7 @@ from validation.common.ro5 import (
     EXPORT_DIRECTORY, Ro5ApiClient, company_directory, load_fixture_records, load_json_config,
     require_ro5_environment, sha256_bytes, write_ro5,
 )
+from validation.common.ro5_log import Progress, current, event, eta_text, run_logged
 from validation.common.ro5_model import ACTIVITY, COMPANIES, KINDS, QUALITY, build_fixture_plan
 from validation.common.ro5_privacy import check_required, export_expectation, unknown_paths
 from validation.common.ro5_relations import Ledger
@@ -269,14 +271,36 @@ def summarise(rows: list[dict[str, Any]], ledger: Ledger, shortened: bool) -> tu
 
 
 def main() -> int:
+    return run_logged("ro5_export_contract", _main)
+
+
+def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--keep-database", action="store_true", help="leave the saved documents in place")
     args = parser.parse_args()
-    require_ro5_environment()
+    log = current()
+    log.stage("checking_environment")
+    require_ro5_environment()  # before the try: a refused environment must never reach the cleanup below
+    try:
+        return _study(args, log)
+    finally:
+        # The documents are cleared even when the study stops early, so the next run's
+        # empty-database check does not trip over what this one left behind.
+        if not args.keep_database:
+            log.stage("clearing_documents")
+            try:
+                with connection() as conn:
+                    reset_ro4_documents(conn)
+            except Exception as error:  # a failed cleanup must not hide the study's own result
+                event(f"could not clear the evaluation documents: {type(error).__name__}: {error}")
+
+
+def _study(args: argparse.Namespace, log: Any) -> int:
     config = load_json_config("ro5_relations.yaml")
     contract = load_json_config("ro5_export_contract.yaml")
     records = load_fixture_records()
     seeds_present = sorted({record["seed"] for record in records})
+    log.stage("loading_population", fixtures=len(records))
     population, source_oracle = load_population(REPO_ROOT)
     population.assert_registered_counts()
     cases = build_registered_cases(population, seeds_present)
@@ -293,8 +317,11 @@ def main() -> int:
     index: list[dict[str, Any]] = []
     oracle: dict[str, Any] = {}
     universes: dict[int, dict[str, Any]] = {}
-    for record in records:
+    started = time.monotonic()
+    exported = Progress("exports checked", len(records) * len(COMPANIES) * 2)
+    for position, record in enumerate(records, 1):
         seed, overlap_index = record["seed"], record["overlap_index"]
+        log.stage("exporting_versions", seed=seed, overlap_index=overlap_index, fixture=f"{position}/{len(records)}")
         if seed not in universes:
             universes[seed] = universe_for_seed([case for case in cases if case.seed == seed], source_oracle, population)
         plan = build_fixture_plan(seed, overlap_index, record["overlap"], universes[seed], units, config,
@@ -308,10 +335,13 @@ def main() -> int:
                 seed, overlap_index, contract,
             )
             rows.extend(company_rows)
+            exported.step(len(company_rows))
             index.extend(entries)
             oracle.update(answers)
-        print(f"RO5 exports {seed} overlap {overlap_index}: {len(rows)} so far", flush=True)
+        log.progress(exports=len(rows), violations=sum(ledger.violation_count(name) for name in EXPORT_FIELD))
+        event(f"exports {seed} overlap {overlap_index}: {len(rows)} so far", eta=eta_text(position, len(records), started))
 
+    log.stage("writing_export_index", exports=len(rows))
     known_ids = sorted({
         value for record in records for company in COMPANIES
         for value in (record["documents"][company]["document_id"], record["documents"][company]["company_id"],
@@ -326,15 +356,13 @@ def main() -> int:
     shortened = len(records) < len(seeds_present) * len(config["scenarios"]["overlap_levels"]) or len(seeds_present) < 10
     metrics, verdict = summarise(rows, ledger, shortened)
     metrics["class_entries"] = sum(len(item["classes"]) for item in oracle.values())
+    log.stage("writing_evidence")
     write_ro5("export_contract.json", rows, metrics, verdict, [
         "The export is a PCA-facing exchange contract; it discloses selectively and is not anonymous.",
         "A custom property is shared under the company's own name, and created_by holds a person's name or email.",
         "The relations hold for the generated mappings only.",
     ])
-    if not args.keep_database:
-        with connection() as conn:
-            reset_ro4_documents(conn)
-    print(f"RO5 export contract: {len(rows)} exports, recall {metrics['required_field_recall']}, verdict {verdict}")
+    event(f"export contract: {len(rows)} exports, recall {metrics['required_field_recall']}, verdict {verdict}")
     return 1 if verdict == "not_supported" else 0
 
 

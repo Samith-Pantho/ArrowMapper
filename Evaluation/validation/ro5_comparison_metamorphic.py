@@ -24,8 +24,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import threading
+import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -47,6 +49,7 @@ from validation.common.ro5 import (
     COMPANY_NAMES, OUTPUT_ROOT, Ro5ApiClient, company_directory, load_json_config, registered_seeds,
     require_ro5_environment, sha256_bytes, write_fixture_record, write_ro5,
 )
+from validation.common.ro5_log import Every, Progress, current, event, eta_text, run_logged
 from validation.common.ro5_model import (
     ACTIVITY, COMPANIES, EDGE_OVERLAP_INDEX, KINDS, QUALITY, ClassTable, ClassUniverse, Member,
     build_fixture_plan, class_labels, edge_plans, parse_comparison_csv,
@@ -131,7 +134,10 @@ def _saved(outcome: Mapping[str, Any], what: str) -> Mapping[str, Any]:
 def save_version(
     client: Ro5ApiClient, document_id: str, content: Mapping[str, Any], what: str,
 ) -> dict[str, Any]:
+    started = time.monotonic()
+    event(f"saving {what} through the validation gate")
     body = _saved(client.observe_save(document_id, content), what)
+    event(f"saved {what} in {time.monotonic() - started:.0f}s")
     history_id = str(body["document_history_id"])
     fetched = client.observe_version(document_id, history_id)
     version = fetched["body"] if fetched["status_code"] == 200 and isinstance(fetched["body"], dict) else {}
@@ -396,17 +402,15 @@ def evaluate_edge_cases(
 # --------------------------------------------------------------------------
 
 def parallel(items: Sequence[Any], worker: Callable[[Any], Any], workers: int, label: str) -> list[Any]:
+    """Run ``worker`` over ``items`` on a thread pool, logging progress about once a minute."""
     results: list[Any] = [None] * len(items)
-    done = 0
-    lock = threading.Lock()
+    # One line at every 100 items, and once a minute while the items are slow.
+    progress = Progress(label, len(items))
+    event(f"{label}: {len(items)} item(s) on {workers} worker(s)")
 
     def run(index: int) -> None:
-        nonlocal done
         results[index] = worker(items[index])
-        with lock:
-            done += 1
-            if done % 2000 == 0 or done == len(items):
-                print(f"RO5 {label}: {done}/{len(items)}", flush=True)
+        progress.step()
 
     with ThreadPoolExecutor(max_workers=workers) as executor:
         list(executor.map(run, range(len(items))))
@@ -414,6 +418,10 @@ def parallel(items: Sequence[Any], worker: Callable[[Any], Any], workers: int, l
 
 
 def main() -> int:
+    return run_logged("ro5_comparison_metamorphic", _main)
+
+
+def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed-limit", type=int, default=None)
     parser.add_argument("--overlap-limit", type=int, default=None)
@@ -421,6 +429,8 @@ def main() -> int:
     parser.add_argument("--follow-up-per-stratum", type=int, default=None)
     parser.add_argument("--workers", type=int, default=5)
     args = parser.parse_args()
+    log = current()
+    log.stage("checking_environment")
     require_ro5_environment()
     config = load_json_config("ro5_relations.yaml")
     scenarios_config = config["scenarios"]
@@ -428,8 +438,9 @@ def main() -> int:
     counts = list(scenarios_config["company_counts"])
     per_stratum = args.follow_up_per_stratum or int(scenarios_config["follow_up"]["classes_sampled_per_stratum_company_and_overlap"])
     seeds = registered_seeds()[: args.seed_limit or None]
-    batch_size = int(__import__("os").environ.get("ARROWMAPPER_RO3_CONDITION_BATCH_SIZE", "500"))
+    batch_size = int(os.environ.get("ARROWMAPPER_RO3_CONDITION_BATCH_SIZE", "500"))
 
+    log.stage("loading_population")
     population, source_oracle = load_population(REPO_ROOT)
     population.assert_registered_counts()
     all_cases = build_registered_cases(population, registered_seeds())
@@ -448,17 +459,21 @@ def main() -> int:
     with connection() as conn:
         assert_empty_evaluation_database(conn)
     for seed_index, seed in enumerate(seeds):
+        log.stage("building_fixtures", seed=seed, seed_number=f"{seed_index + 1}/{len(seeds)}", overlaps=len(overlaps))
         seed_cases = [case for case in all_cases if case.seed == seed]
         universe = universe_for_seed(seed_cases, source_oracle, population)
+        event(f"installing the template graph of seed {seed}")
         install_template(admin, seed, seed_cases, source_oracle, batch_size)
         try:
             for overlap_index, overlap in enumerate(overlaps):
+                log.progress(overlap=overlap, overlap_number=f"{overlap_index + 1}/{len(overlaps)}")
                 plan, record = save_fixture(seed, overlap_index, overlap, universe, units, config, clients, directory)
                 write_fixture_record(seed, overlap_index, record)
                 book.add(plan, record, universe)
-                print(f"RO5 fixture {seed} overlap {overlap}: 5 documents, 10 versions saved", flush=True)
+                event(f"fixture {seed} overlap {overlap}: 5 documents, 10 versions saved")
             if seed_index == 0:
                 first_universe = universe
+                event("building the edge-case fixture")
                 edge_plan = edge_plans(universe, units, seed=seed, uri_root=config["canary"]["uri_root"],
                                        special=config["special_characters"])
                 edge_record = save_edge_fixture(edge_plan, universe, clients, directory, seed)
@@ -475,8 +490,13 @@ def main() -> int:
 
     s2 = S2Comparator(export, class_by_label)
 
+    sampling = config["sampling"]
     scenarios = list(base_scenarios(book, company_counts=counts, class_limit=args.class_limit))
-    pair_every = max(1, len(book.universes[seeds[0]]) // int(config["sampling"]["class_additivity_pairs_per_cell"]))
+    # MR8 is registered in ro5_relations.yaml (sampling) as: adjacent class pairs taken at a fixed stride so that
+    # each seed contributes class_additivity_pairs_per_cell pairs, run only on scenarios with
+    # class_additivity_company_count companies.
+    mr8_company_count = int(sampling["class_additivity_company_count"])
+    pair_every = max(1, len(book.universes[seeds[0]]) // int(sampling["class_additivity_pairs_per_cell"]))
     adjacent: dict[tuple[int, str], str] = {}
     for seed in book.universes:
         classes = list(book.universes[seed])
@@ -484,16 +504,17 @@ def main() -> int:
             adjacent[(seed, classes[index])] = classes[index + 1]
 
     follow_items = list(follow_up_sample(book, per_stratum=per_stratum, class_limit=args.class_limit))
-    sampling = config["sampling"]
+    log.stage("priming_csv_surface", scenarios=len(scenarios), follow_ups=len(follow_items))
     priming = prime_s2(s2, s2_priming_plan(book, scenarios, follow_items), int(sampling["s2_classes_per_request"]),
                        lambda chunks, worker: parallel(chunks, worker, args.workers, "S2 batches"))
-    print(f"RO5 S2 batches sent: {priming}", flush=True)
+    event(f"S2 batches sent: {priming}")
 
     def work(scenario: Scenario):
         return evaluate_base_scenario(s1, s2, book, scenario, config, determinism=False,
                                       adjacent_class=adjacent.get((scenario.seed, scenario.class_uri))
-                                      if scenario.company_count == 3 else None)
+                                      if scenario.company_count == mr8_company_count else None)
 
+    log.stage("evaluating_scenarios", scenarios=len(scenarios))
     evaluated = parallel(scenarios, work, args.workers, "scenarios")
     ledger = Ledger()
     rows, per_surface = [], []
@@ -502,18 +523,22 @@ def main() -> int:
         per_surface.append(results)
         ledger.merge(scenario_ledger)
 
+    log.stage("determinism_relation")
     groups = determinism_groups(book, scenarios, int(sampling["determinism_every"]))
     for item in parallel(groups, lambda group: evaluate_determinism([s1, s2], group), args.workers, "determinism"):
         ledger.merge(item)
+    log.stage("follow_up_relations", follow_ups=len(follow_items))
     follow_ledgers = parallel(follow_items, lambda item: evaluate_follow_up([s1, s2], book, item), args.workers, "follow-ups")
     for item in follow_ledgers:
         ledger.merge(item)
 
+    log.stage("seeded_fault_sensitivity")
     sample = stratified_sample(scenarios, int(sampling["fault_sensitivity_scenarios"]))
     follow_sample = stratified_sample(follow_items, int(sampling["fault_sensitivity_follow_ups"]))
     adjacent_by_class = {class_uri: other for (_seed, class_uri), other in adjacent.items()}
     sensitivity = fault_sensitivity(cache.fetch, book, config, sample, follow_sample, adjacent_by_class)
 
+    log.stage("edge_cases")
     per_class_equal: dict[str, bool] = {}
     for row in rows:
         per_class_equal[row["class_uri"]] = per_class_equal.get(row["class_uri"], True) and bool(row["s1_equal"] and row["s2_equal"])
@@ -522,14 +547,26 @@ def main() -> int:
         ledger.name_tie_variations, ledger.violation_count("MR9"),
     )
 
+    log.stage("writing_evidence")
     shortened = bool(args.seed_limit or args.overlap_limit or args.class_limit or args.follow_up_per_stratum)
     metrics = summarise(rows, per_surface, ledger, sensitivity, edge_results, book, config, shortened, len(follow_items), cache)
     metrics["requests"] = {"s1_data_requests": cache.calls, "s2_export_requests": s2.requests, "s2_priming_batches": priming}
+    metrics["sampling"] = {
+        "mr8": {"company_count": mr8_company_count, "class_pairs_per_seed": len(adjacent) // max(1, len(book.universes)),
+                "stride": pair_every, "tests_s1": ledger.test_count("MR8", "S1"), "tests_s2": ledger.test_count("MR8", "S2")},
+        "mr9": {"every": int(sampling["determinism_every"]), "tests_s1": ledger.test_count("MR9", "S1"),
+                "tests_s2": ledger.test_count("MR9", "S2")},
+        "follow_up_classes_per_stratum": per_stratum,
+        "s2_classes_per_request": int(sampling["s2_classes_per_request"]),
+    }
     verdict = compare_verdict(metrics)
     limitations = [
         "Generated company mappings over the pinned PCA RDL and seeded templates, not real company data.",
-        "The browser join of the comparison screen is covered only by a sampled browser check, which is not performed in this run.",
+        "The browser join of the comparison screen (buildProperties) is not checked: S1 is this evaluation's own join over the data endpoints and S2 is the server's CSV, so the alignment the screen shows has no evidence (decision D9, a registered known exclusion).",
         "A successful comparison shows a technical precondition for interoperability, not interoperability.",
+        f"MR8 ran on {metrics['sampling']['mr8']['tests_s1']} adjacent class pairs of {mr8_company_count}-company scenarios, MR9 on every "
+        f"{metrics['sampling']['mr9']['every']}th class, and the follow-up relations on {per_stratum} classes per stratum, company and overlap; "
+        "none ran on the whole population.",
     ]
     if shortened:
         limitations.append("Shortened run: the registered scale was reduced, so the verdict stays pending.")
@@ -537,7 +574,7 @@ def main() -> int:
     write_ro5("comparison_metamorphic.json", {"relations": relation_table(ledger, list(CORE) + ["MR9"], ["S1", "S2"]),
               "violations": ledger.violations[:200], "edge_cases": edge_results, "sensitivity": sensitivity},
               metrics, verdict, limitations)
-    print(f"RO5 comparison: {len(rows)} scenarios, {metrics['core_relation_violations']} relation violations, verdict {verdict}")
+    event(f"comparison: {len(rows)} scenarios, {metrics['core_relation_violations']} relation violations, verdict {verdict}")
     return 1 if verdict == "not_supported" else 0
 
 
@@ -591,7 +628,7 @@ def summarise(
         "edge_cases": [{k: v for k, v in item.items() if k != "observed"} for item in edge_results],
         "edge_expectation_failures": [item["id"] for item in edge_results if item["status"] == "observed" and item["holds"] is False],
         "edge_cases_not_observable": [item["id"] for item in edge_results if item["status"] == "not_observable"],
-        "browser_check": {"performed": False, "reason": "the sampled browser check of decision D9 is not part of this run"},
+        "browser_check": {"performed": False, "reason": "registered known exclusion (decision D9): the screen's own join is not checked"},
         "version_data_calls": cache.calls,
         "distinct_ontology_versions": sorted({str(r["documents"][c][v].get("ontology_version"))
                                               for r in book.records.values() for c in COMPANIES for v in ("v1", "v2")}),

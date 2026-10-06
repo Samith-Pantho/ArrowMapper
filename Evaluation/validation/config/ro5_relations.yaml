@@ -21,9 +21,10 @@
     "determinism_every": 5,
     "s2_classes_per_request": 26,
     "class_additivity_pairs_per_cell": 5,
+    "class_additivity_company_count": 3,
+    "class_additivity_pairing": "Each class of a seed's universe is paired with the next class in the registered case order. The pairs are taken at a fixed stride of floor(234 / class_additivity_pairs_per_cell) = 46 classes, which gives six adjacent pairs per seed. MR8 runs only on scenarios with class_additivity_company_count companies, so a cell of seed, overlap and three companies carries those six pairs: 240 pairs over the registered run. MR8 is a sample and not the population.",
     "fault_sensitivity_scenarios": 400,
-    "fault_sensitivity_follow_ups": 240,
-    "browser_scenarios_per_seed": 10
+    "fault_sensitivity_follow_ups": 240
   },
   "relations": {
     "comparison": [
@@ -34,7 +35,7 @@
       {"id": "MR5", "name": "internal_renaming", "surfaces": ["S1", "S2"], "needs_new_save": true, "scope": "follow-up sample, rename stratum"},
       {"id": "MR6", "name": "union", "surfaces": ["S1", "S2"], "needs_new_save": false, "scope": "all scenarios"},
       {"id": "MR7", "name": "projection", "surfaces": ["S1", "S2"], "needs_new_save": false, "scope": "all scenarios with three or more companies"},
-      {"id": "MR8", "name": "class_additivity", "surfaces": ["S1", "S2"], "needs_new_save": false, "scope": "adjacent class pairs, sampled per cell"},
+      {"id": "MR8", "name": "class_additivity", "surfaces": ["S1", "S2"], "needs_new_save": false, "scope": "adjacent class pairs at a fixed stride (class_additivity_pairing), three-company scenarios only"},
       {"id": "MR9", "name": "determinism", "surfaces": ["S1", "S2"], "needs_new_save": false, "scope": "every fifth scenario, sent as one request per company selection"}
     ],
     "export": [
@@ -46,7 +47,9 @@
       {"id": "EX6", "name": "custom_row_disclosure"}
     ],
     "core_comparison": ["MR1", "MR2", "MR3", "MR4", "MR5", "MR6", "MR7", "MR8"],
-    "core_export": ["EX1", "EX2", "EX3", "EX4", "EX5"]
+    "core_export": ["EX1", "EX2", "EX3", "EX4", "EX5"],
+    "export_partial_only": ["EX6"],
+    "export_partial_only_note": "EX6 observes the declared custom-row disclosure. It is outside core_export: a violation makes C-RO5-PRIVACY partially_supported, not not_supported, because the privacy property is about PCA-linked rows and EX6 concerns the one row kind the contract declares as shared."
   },
   "seeded_faults": [
     {"id": "F1", "injection": "Align by PCA name instead of PCA URI"},

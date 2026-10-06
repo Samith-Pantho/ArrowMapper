@@ -1,0 +1,205 @@
+{
+ "addition_infeasible": {
+  "Company A": 0,
+  "Company B": 0,
+  "Company C": 0,
+  "Company D": 0,
+  "Company E": 0
+ },
+ "company_order": [
+  "Company D",
+  "Company B",
+  "Company C",
+  "Company E",
+  "Company A"
+ ],
+ "custom_classes": [
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005894",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005953",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004119",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005904",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004082",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006000",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005872",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006012",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005885",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005915",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005870",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005934",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005963",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005906",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006009",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004086",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004057",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006002",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004125",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005958",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005926",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005869",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005874",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005955",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005913",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005908",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005878",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005930",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004123",
+  "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005952"
+ ],
+ "documents": {
+  "Company A": {
+   "company_id": "f6c4e4c3-950c-4da5-9391-dfc0d72fa2a8",
+   "document_id": "2b240eee-9def-49de-8f67-961b6aa5c03a",
+   "document_name": "ro5-doc-2026100309-o2-A",
+   "user_id": "e461f5b9-1560-40c5-be75-cf61f819d493",
+   "v1": {
+    "author_name": "User A",
+    "export_sha256": "0b99836004de147102563aa2cdbf4e2f542282833d3850703a44ba70ce818737",
+    "export_status": 200,
+    "history_id": "461f9f51-ca04-4e27-b11a-41de69d4a193",
+    "ontology_version": "core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1",
+    "previous_history_id": "fa017e61-5950-42eb-99f0-8ffe3689e0e3",
+    "validation_status": "warning",
+    "version": "2.0"
+   },
+   "v2": {
+    "author_name": "User A",
+    "export_sha256": "902d16365079e6bea9b243aa20de87d44fa2f32eafb45b29e464c44e10dfc7cf",
+    "export_status": 200,
+    "history_id": "7a1e19c5-c0d8-4d4b-967c-89373ff6b823",
+    "ontology_version": "core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1",
+    "previous_history_id": "461f9f51-ca04-4e27-b11a-41de69d4a193",
+    "validation_status": "warning",
+    "version": "3.0"
+   }
+  },
+  "Company B": {
+   "company_id": "ee31204a-e4d4-43c0-ad5b-a3856fcf4cf9",
+   "document_id": "abfa1df5-ac8c-431c-af30-a35d05621aba",
+   "document_name": "ro5-doc-2026100309-o2-B",
+   "user_id": "40957f05-14dc-49bd-8e5c-f863a7c45012",
+   "v1": {
+    "author_name": "User B",
+    "export_sha256": "2a07cbcd96e7cb5c010e5a182bf76dd29ed2e8d5026b36058ce21581b372762a",
+    "export_status": 200,
+    "history_id": "8b27640f-3f55-40ff-947e-a474ec98c018",
+    "ontology_version": "core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1",
+    "previous_history_id": "89106718-0e91-4364-9d01-d092dda390a1",
+    "validation_status": "warning",
+    "version": "2.0"
+   },
+   "v2": {
+    "author_name": "User B",
+    "export_sha256": "b340e3ce17ef47bc44bbc91a28a4b0358f119c2a9ca17f641ff2046336db16e6",
+    "export_status": 200,
+    "history_id": "eaeb090e-b82f-495b-8ba8-fb71256c13f6",
+    "ontology_version": "core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1",
+    "previous_history_id": "8b27640f-3f55-40ff-947e-a474ec98c018",
+    "validation_status": "warning",
+    "version": "3.0"
+   }
+  },
+  "Company C": {
+   "company_id": "528a197a-59ff-494a-8aa0-5eb3300a545f",
+   "document_id": "62292977-f03d-4fa5-b516-71bd54e18eda",
+   "document_name": "ro5-doc-2026100309-o2-C",
+   "user_id": "d067f067-23e9-458d-9268-7b9dd8a91c55",
+   "v1": {
+    "author_name": "User C",
+    "export_sha256": "53da1c3ace09aa4f718afd9c5a93eab9458b2ee8d6f61f90d5d178147e444d50",
+    "export_status": 200,
+    "history_id": "1870e981-02f9-4418-8260-8ab8989617c8",
+    "ontology_version": "core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1",
+    "previous_history_id": "be1d089f-b101-4a29-aefd-d7542b7bf1e4",
+    "validation_status": "warning",
+    "version": "2.0"
+   },
+   "v2": {
+    "author_name": "User C",
+    "export_sha256": "9f9ec1e77e2194d4878acf2cba6899fc09c4a8667ec724fa9aaefa261149b2d1",
+    "export_status": 200,
+    "history_id": "a68ecd60-8755-459f-88db-2b643963f0c9",
+    "ontology_version": "core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1",
+    "previous_history_id": "1870e981-02f9-4418-8260-8ab8989617c8",
+    "validation_status": "warning",
+    "version": "3.0"
+   }
+  },
+  "Company D": {
+   "company_id": "0abc9bc6-5f6e-4278-ab1d-eba8a41ae152",
+   "document_id": "cabe8a6c-7bb0-4698-aa6f-2f505a8fb529",
+   "document_name": "ro5-doc-2026100309-o2-D",
+   "user_id": "6afee68d-c776-45ac-84cd-d78c6c8fba0d",
+   "v1": {
+    "author_name": "User D",
+    "export_sha256": "32a38b59af4fdc529b2b558d13e6584e89b47424b2cf8441357e6a9d7d7a335e",
+    "export_status": 200,
+    "history_id": "982f565a-ce02-4d65-a41b-8123353a115c",
+    "ontology_version": "core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1",
+    "previous_history_id": "1466fdec-4b2e-4182-9ca8-8f9a27cc0d0f",
+    "validation_status": "warning",
+    "version": "2.0"
+   },
+   "v2": {
+    "author_name": "User D",
+    "export_sha256": "a286240a6ca3d35480956f8afb42d3e7de21b59aff2f7cbcc4184f98158a1d01",
+    "export_status": 200,
+    "history_id": "d4e134fc-5756-42b9-96fd-fd33833fe7f2",
+    "ontology_version": "core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1",
+    "previous_history_id": "982f565a-ce02-4d65-a41b-8123353a115c",
+    "validation_status": "warning",
+    "version": "3.0"
+   }
+  },
+  "Company E": {
+   "company_id": "afcac784-787b-41b5-b997-dcb414af7c11",
+   "document_id": "0058fb09-68cd-49b2-a9a7-31637692afb6",
+   "document_name": "ro5-doc-2026100309-o2-E",
+   "user_id": "1d8d7a93-4efd-485b-9083-e6702141e7dc",
+   "v1": {
+    "author_name": "User E",
+    "export_sha256": "0d5e79f215e675a9667f7d3b466ceeb4d274b5a81338e618c5b69ef904480305",
+    "export_status": 200,
+    "history_id": "17d09ada-dd21-4706-9608-7904ea3847e3",
+    "ontology_version": "core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1",
+    "previous_history_id": "c9ffd604-b212-4bde-93d7-3e651d6bc3ca",
+    "validation_status": "warning",
+    "version": "2.0"
+   },
+   "v2": {
+    "author_name": "User E",
+    "export_sha256": "6426da3bb37b4f174c4a36484b94d47e374a5bf4e677454382622da748186dcb",
+    "export_status": 200,
+    "history_id": "0bbb1284-5e5a-41fb-b274-6cb6ee9b7d34",
+    "ontology_version": "core:0.9.1, equipment:0.9.1, process:0.9.1, uom:0.9.1",
+    "previous_history_id": "17d09ada-dd21-4706-9608-7904ea3847e3",
+    "validation_status": "warning",
+    "version": "3.0"
+   }
+  }
+ },
+ "overlap": 0.5,
+ "overlap_index": 2,
+ "plan_fingerprints": {
+  "Company A": {
+   "v1": "cc1caa7da3dd621d7fef9cc231c8263dc5dae754bbec06603995419ed366b7da",
+   "v2": "17bc08a338737789fec3d1ea13c8cdd6fc256e158b009ffe63f082c0a5ff9dff"
+  },
+  "Company B": {
+   "v1": "a537d7b4cab201688f9b4b481d97105389d59815fd76ab6e56d976b929b48dc1",
+   "v2": "33ceb12b4fa5e30ab53ff4c1be9fdb1ad0ed092899212b704d8a421ac4c22bec"
+  },
+  "Company C": {
+   "v1": "cbc93ea0a9bba58ea42303f8173fdcad99d2d757aeec754eeedfe72f6cd10ea8",
+   "v2": "de65878cb34b27ea73c3cd9cf7426902f9b4b3fc50952880993bb4a39003585a"
+  },
+  "Company D": {
+   "v1": "af34e46850d7eb407faaa451715ce258868074a183cfc24d0ab5828e64ba9f75",
+   "v2": "3f68ee539589f6fe4c1cea20671c0f0ffccd9fb333010e463ad43fbd4b69afce"
+  },
+  "Company E": {
+   "v1": "a1389044c8345c6d7605dd5942e30b46cba7088ad9e4c8627cfb54d24296b128",
+   "v2": "02e510b39c7e0b868cbbbafa4e8adb665e541bb5e06d900198c53a6f3e8ca459"
+  }
+ },
+ "seed": 2026100309
+}

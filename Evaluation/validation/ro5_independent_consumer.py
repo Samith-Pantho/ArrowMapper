@@ -139,20 +139,33 @@ def agree(answer: dict[str, Any], expected: dict[str, Any]) -> dict[str, bool]:
 
 
 def study() -> int:
+    # The logging import is deferred: the consumer half of this file, which runs in its own
+    # process, must keep a standard-library-only import list.
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from validation.common.ro5_log import run_logged
+
+    return run_logged("ro5_independent_consumer", _study)
+
+
+def _study() -> int:
     import shutil
     import tempfile
 
-    package_root = Path(__file__).resolve().parent
-    sys.path.insert(0, str(package_root.parent))
     from validation.common.ro5 import CONFIG_ROOT, EXPORT_DIRECTORY, write_ro5
+    from validation.common.ro5_log import current, event
 
+    log = current()
+    log.stage("loading_oracle")
     oracle_path = EXPORT_DIRECTORY / "oracle.json"
     if not oracle_path.is_file():
         raise RuntimeError("RO5 consumer needs the exports kept by ro5_export_contract.py")
     oracle = json.loads(oracle_path.read_text(encoding="utf-8"))
     contract_file = CONFIG_ROOT / "ro5_export_contract.yaml"
+    log.stage("running_consumer", exports=len(oracle))
+    event("starting the consumer subprocess over every kept export")
     result = run_consumer(EXPORT_DIRECTORY, contract_file)
     answers = result["answers"]
+    event(f"the consumer answered for {len(answers)} export(s)")
 
     rows = []
     for name, expected in sorted(oracle.items()):
@@ -162,6 +175,7 @@ def study() -> int:
         rows.append({"export": name, "parsed": bool(answer.get("parsed")), **questions, "all_agree": all(questions.values())})
 
     # Controls: the consumer must be able to fail.
+    log.stage("consumer_controls")
     with tempfile.TemporaryDirectory() as folder:
         control_dir = Path(folder)
         sample_name = next(iter(sorted(oracle)))
@@ -200,11 +214,12 @@ def study() -> int:
         verdict = "not_supported"
     else:
         verdict = "supported"
+    log.stage("writing_evidence")
     write_ro5("independent_consumer.json", rows, metrics, verdict, [
         "The consumer is written by the author of the evaluation: it is independent code in a separate process, not a separate mind.",
         "The questions cover the contract's public content and do not ask whether a property was mapped.",
     ])
-    print(f"RO5 independent consumer: {parsed}/{len(rows)} parsed, {agreeing}/{len(rows)} agree, verdict {verdict}")
+    event(f"independent consumer: {parsed}/{len(rows)} parsed, {agreeing}/{len(rows)} agree, verdict {verdict}")
     return 1 if verdict == "not_supported" else 0
 
 

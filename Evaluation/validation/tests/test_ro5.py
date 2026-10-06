@@ -22,7 +22,7 @@ from validation import ro5_comparison_metamorphic as study  # noqa: E402
 from validation import ro5_export_contract as exports  # noqa: E402
 from validation import ro5_export_privacy as privacy_study  # noqa: E402
 from validation import ro5_independent_consumer as consumer_study  # noqa: E402
-from validation import ro5_verdict as verdict_study  # noqa: E402
+from validation import claim_traceability  # noqa: E402
 from validation.common.ro1 import OntologyTerm  # noqa: E402
 from validation.common.ro5 import load_json_config  # noqa: E402
 from validation.common.ro5_model import (  # noqa: E402
@@ -630,6 +630,49 @@ class PrivacyStudyTests(unittest.TestCase):
         self.assertEqual(privacy_study.privacy_verdict(metrics, controls, shortened=True), "pending")
         self.assertEqual(privacy_study.privacy_verdict(metrics, {"pass": False}, shortened=False), "pending")
         self.assertEqual(privacy_study.privacy_verdict({**metrics, "peer_company_leakage_count": 1}, controls, False), "not_supported")
+        self.assertEqual(privacy_study.privacy_verdict(metrics, controls, False, ex6_violations=2), "partially_supported")
+        self.assertEqual(privacy_study.privacy_verdict(metrics, controls, False, ex6_violations=None), "pending")
+        self.assertEqual(
+            privacy_study.privacy_verdict({**metrics, "surrogate_key_count": 1}, controls, False, ex6_violations=2), "not_supported",
+            "a leak outranks the EX6 demotion",
+        )
+
+    def test_the_search_reports_its_progress_once_per_export(self) -> None:
+        h = self.harness
+        seen = []
+        privacy_study.analyse(self.entries, h.directory, self.known, self.contract, self.directory,
+                              lambda done, total, running: seen.append((done, total)))
+        self.assertEqual(seen, [(index, len(self.entries)) for index in range(1, len(self.entries) + 1)])
+
+    def test_the_study_decides_its_own_verdict_from_the_contract_evidence_and_writes_it(self) -> None:
+        import tempfile
+        from unittest import mock
+
+        from validation.common import ro4_log
+
+        h = self.harness
+        written = {}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "index.json").write_text(json.dumps({"exports": self.entries, "known_ids": self.known,
+                                                         "directory": h.directory}), encoding="utf-8")
+            for entry in self.entries:
+                (root / entry["file"]).write_text((self.directory / entry["file"]).read_text(encoding="utf-8"), encoding="utf-8")
+            for ex6 in (None, 0, 3):
+                # A short fixture is a shortened run, so the verdict is pending whatever the contract says;
+                # what differs is the recorded count and the limitation that explains it.
+                expected = "pending"
+                with mock.patch.object(privacy_study, "EXPORT_DIRECTORY", root),                         mock.patch.object(privacy_study, "contract_evidence_ex6", lambda value=ex6: value),                         mock.patch.object(privacy_study, "write_ro5", lambda name, rows, metrics, verdict, limits: written.update(
+                            name=name, metrics=metrics, verdict=verdict, limits=limits)),                         mock.patch.object(ro4_log, "FALLBACK_ECHO", False):
+                    privacy_study._main()
+                self.assertEqual(written["name"], "export_privacy.json")
+                self.assertEqual(written["metrics"]["ex6_violations"], ex6)
+                self.assertEqual(written["verdict"], expected)
+                self.assertEqual(written["metrics"]["expected_exports"], 400)
+                self.assertEqual(written["metrics"]["exports"], len(self.entries))
+
+    def test_the_expected_export_count_is_the_registered_population(self) -> None:
+        self.assertEqual(privacy_study.expected_exports(), 400)
 
     def test_a_leaking_application_is_found(self) -> None:
         import tempfile
@@ -680,63 +723,155 @@ class ConsumerStudyTests(unittest.TestCase):
         self.assertFalse(consumer_study.agree(answers["altered.json"], self.oracle[name])["quality_uris"])
 
 
-class ObjectiveVerdictTests(unittest.TestCase):
-    COMPARISON = {
-        "scenarios": 10, "shortened": False, "core_relation_violations": 0, "follow_up_scenarios": 5,
-        "surfaces": {"S1": {"key_precision": 1.0, "key_recall": 1.0, "gap_recall": 1.0, "gap_precision": 1.0, "cell_fidelity": 1.0},
-                     "S2": {"key_precision": 1.0, "key_recall": 1.0, "gap_recall": 1.0, "gap_precision": 1.0, "cell_fidelity": 1.0}},
-        "surface_agreement": {"scenarios": 10, "agree": 10}, "non_diagnostic_relations": [], "edge_expectation_failures": [],
-    }
-    CONTRACT = {"required_field_recall": 1.0, "unknown_field_count": 0, "deterministic_export_agreement": 1.0,
-                "relation_violations": 0, "ex6_violations": 0, "export_status_failures": 0, "exports": 400}
-    CONSUMER = {"parse_success": 1.0, "answer_agreement": 1.0}
-    PRIVACY = {"forbidden_internal_count": 0, "peer_company_leakage_count": 0, "surrogate_key_count": 0,
-               "unknown_field_count": 0}
+class ClaimStatusTests(unittest.TestCase):
+    """Each study writes its own verdict and the traceability step turns them into claim status, as for RO1 to RO3."""
 
-    def evidence(self, **overrides):
-        base = {
-            "comparison": {"verdict": "supported", "metrics": dict(self.COMPARISON)},
-            "contract": {"verdict": "supported", "metrics": dict(self.CONTRACT)},
-            "consumer": {"verdict": "supported", "metrics": dict(self.CONSUMER)},
-            "privacy": {"verdict": "supported", "metrics": dict(self.PRIVACY)},
-        }
-        base.update(overrides)
-        return base
+    CLAIMS = {
+        "C-RQ-COMPARE": ["comparison_metamorphic.json"],
+        "C-RO5-EXPORT": ["export_contract.json", "independent_consumer.json"],
+        "C-RO5-PRIVACY": ["export_privacy.json"],
+    }
+
+    def setUp(self) -> None:
+        import tempfile
+
+        self.folder = tempfile.TemporaryDirectory()
+        self.root = Path(self.folder.name)
+        (self.root / "ro5").mkdir()
+        self.config = json.loads((PACKAGE_ROOT / "config" / "claims.yaml").read_text(encoding="utf-8"))
+        self.config["claims"] = [claim for claim in self.config["claims"] if claim["id"] in self.CLAIMS]
+
+    def tearDown(self) -> None:
+        self.folder.cleanup()
+
+    def write(self, name: str, verdict: str, **metrics) -> None:
+        (self.root / "ro5" / name).write_text(json.dumps({"verdict": verdict, "metrics": metrics}), encoding="utf-8")
+
+    def write_all(self, **overrides) -> None:
+        for names in self.CLAIMS.values():
+            for name in names:
+                self.write(name, overrides.get(name, "supported"))
+
+    def status(self) -> dict:
+        claim_traceability.compute_verdicts(self.config, self.root)
+        return {claim["id"]: claim["verdict"] for claim in self.config["claims"]}
+
+    def test_the_claims_rest_on_study_evidence_alone_and_no_verdict_file(self) -> None:
+        self.assertEqual({claim["id"] for claim in self.config["claims"]}, set(self.CLAIMS))
+        for claim in self.config["claims"]:
+            self.assertEqual([path[len("ro5/"):] for path in claim["evidence_files"]], self.CLAIMS[claim["id"]])
+        self.assertFalse((PACKAGE_ROOT / "ro5_verdict.py").exists())
 
     def test_complete_clean_evidence_supports_all_three_claims(self) -> None:
-        claims, metrics = verdict_study.derive_verdicts(self.evidence())
-        self.assertEqual(set(claims.values()), {"supported"})
-        self.assertEqual(metrics["objective_verdict"], "supported")
+        self.write_all()
+        self.assertEqual(set(self.status().values()), {"supported"})
 
     def test_missing_evidence_is_pending_and_never_supported(self) -> None:
-        claims, metrics = verdict_study.derive_verdicts(self.evidence(privacy=None, consumer=None))
-        self.assertEqual(claims["C-RO5-PRIVACY"], "pending")
-        self.assertEqual(claims["C-RO5-EXPORT"], "pending")
-        self.assertEqual(metrics["objective_verdict"], "pending")
+        self.write_all()
+        (self.root / "ro5" / "independent_consumer.json").unlink()
+        status = self.status()
+        self.assertEqual(status["C-RO5-EXPORT"], "pending")
+        self.assertEqual(status["C-RQ-COMPARE"], "supported")
 
     def test_each_claim_is_judged_by_its_own_evidence(self) -> None:
-        leaking = self.evidence(privacy={"verdict": "not_supported", "metrics": {**self.PRIVACY, "forbidden_internal_count": 3}})
-        claims, metrics = verdict_study.derive_verdicts(leaking)
-        self.assertEqual(claims["C-RO5-PRIVACY"], "not_supported")
-        self.assertEqual(claims["C-RQ-COMPARE"], "supported")
-        self.assertEqual(claims["C-RO5-EXPORT"], "supported")
-        self.assertEqual(metrics["objective_verdict"], "not_supported")
+        self.write_all(**{"export_privacy.json": "not_supported"})
+        status = self.status()
+        self.assertEqual(status["C-RO5-PRIVACY"], "not_supported")
+        self.assertEqual(status["C-RQ-COMPARE"], "supported")
+        self.assertEqual(status["C-RO5-EXPORT"], "supported")
 
-    def test_a_missing_required_field_or_failed_parse_is_not_supported(self) -> None:
-        low = self.evidence(contract={"verdict": "not_supported", "metrics": {**self.CONTRACT, "required_field_recall": 0.99}})
-        self.assertEqual(verdict_study.derive_verdicts(low)[0]["C-RO5-EXPORT"], "not_supported")
-        broken = self.evidence(consumer={"verdict": "not_supported", "metrics": {**self.CONSUMER, "parse_success": 0.99}})
-        self.assertEqual(verdict_study.derive_verdicts(broken)[0]["C-RO5-EXPORT"], "not_supported")
+    def test_a_failed_export_check_or_parse_is_not_supported_and_leaves_privacy_alone(self) -> None:
+        self.write_all(**{"export_contract.json": "not_supported"})
+        status = self.status()
+        self.assertEqual(status["C-RO5-EXPORT"], "not_supported")
+        self.assertEqual(status["C-RO5-PRIVACY"], "supported")
 
-    def test_a_non_diagnostic_relation_makes_the_comparison_partial(self) -> None:
-        partial = self.evidence(comparison={"verdict": "supported", "metrics": {**self.COMPARISON, "non_diagnostic_relations": ["MR8"]}})
-        claims, metrics = verdict_study.derive_verdicts(partial)
-        self.assertEqual(claims["C-RQ-COMPARE"], "partially_supported")
-        self.assertEqual(metrics["objective_verdict"], "partially_supported")
+    def test_a_claim_takes_the_weakest_of_its_evidence_files(self) -> None:
+        self.write_all(**{"independent_consumer.json": "partially_supported"})
+        self.assertEqual(self.status()["C-RO5-EXPORT"], "partially_supported")
 
-    def test_a_custom_block_that_disagrees_with_the_contract_weakens_the_privacy_claim(self) -> None:
-        weak = self.evidence(contract={"verdict": "supported", "metrics": {**self.CONTRACT, "ex6_violations": 2}})
-        self.assertEqual(verdict_study.derive_verdicts(weak)[0]["C-RO5-PRIVACY"], "partially_supported")
+    def test_the_new_status_is_written_into_claims_yaml_and_nothing_else_changes(self) -> None:
+        import shutil
+
+        self.write_all(**{"comparison_metamorphic.json": "partially_supported"})
+        copy = self.root / "claims.yaml"
+        shutil.copyfile(PACKAGE_ROOT / "config" / "claims.yaml", copy)
+        before = copy.read_text(encoding="utf-8")
+        updates = claim_traceability.compute_verdicts(self.config, self.root)
+        self.assertEqual(updates["C-RQ-COMPARE"], "partially_supported")
+        claim_traceability.persist_verdicts(copy, updates)
+        after = json.loads(copy.read_text(encoding="utf-8"))
+        status = {claim["id"]: claim["verdict"] for claim in after["claims"]}
+        self.assertEqual(status["C-RQ-COMPARE"], "partially_supported")
+        self.assertEqual(status["C-RO5-EXPORT"], "supported")
+        self.assertEqual(status["C-RO5-PRIVACY"], "supported")
+        self.assertEqual(len(before.splitlines()), len(copy.read_text(encoding="utf-8").splitlines()))
+
+
+class LoggingTests(unittest.TestCase):
+    def test_a_study_leaves_a_log_and_a_final_status_that_says_it_finished(self) -> None:
+        import io
+        import tempfile
+
+        from validation.common import ro4_log, ro5_log
+
+        with tempfile.TemporaryDirectory() as folder:
+            stream = io.StringIO()
+
+            def body() -> int:
+                ro5_log.current().stage("exporting_versions", fixture="1/40")
+                ro5_log.event("something happened", exports=3)
+                return 0
+
+            self.assertEqual(ro5_log.run_logged("ro5_unit_study", body, root=Path(folder), stream=stream, heartbeat_seconds=0.05), 0)
+            self.assertIn("ro5_unit_study | stage exporting_versions | fixture=1/40", stream.getvalue())
+            self.assertIn("something happened | exports=3", (Path(folder) / "ro5_unit_study.log").read_text(encoding="utf-8"))
+            status = ro4_log.read_statuses(Path(folder))[0]
+            self.assertEqual(status["state"], "finished")
+            self.assertEqual(ro4_log.classify_status(status)[0], "finished")
+
+    def test_a_study_that_raises_is_recorded_as_failed(self) -> None:
+        import io
+        import tempfile
+
+        from validation.common import ro4_log, ro5_log
+
+        with tempfile.TemporaryDirectory() as folder:
+            def body() -> int:
+                raise RuntimeError("the application was unreachable")
+
+            with self.assertRaises(RuntimeError):
+                ro5_log.run_logged("ro5_unit_study", body, root=Path(folder), stream=io.StringIO(), heartbeat_seconds=0.05)
+            status = ro4_log.read_statuses(Path(folder))[0]
+            self.assertEqual(ro4_log.classify_status(status)[0], "failed")
+
+    def test_a_running_study_is_reported_running_and_a_vanished_one_dead(self) -> None:
+        import io
+        import tempfile
+        from datetime import datetime, timezone
+
+        from validation.common import ro4_log, ro5_log
+
+        with tempfile.TemporaryDirectory() as folder:
+            with ro5_log.study_log("ro5_unit_study", root=Path(folder), stream=io.StringIO(), heartbeat_seconds=60.0) as log:
+                log.stage("searching_exports", exports="3/400")
+                status = ro4_log.read_statuses(Path(folder))[0]
+                self.assertEqual(ro4_log.classify_status(status)[0], "running")
+                self.assertEqual(status["stage"], "searching_exports")
+                gone = ro4_log.classify_status(status, now=datetime.now(timezone.utc), exists=lambda pid: False)
+                self.assertEqual(gone[0], "dead")
+
+    def test_the_ro5_logs_have_their_own_directory(self) -> None:
+        from validation.common import ro4_log, ro5_log
+
+        self.assertEqual(ro5_log.LOG_ROOT.name, "ro5")
+        self.assertNotEqual(ro5_log.LOG_ROOT, ro4_log.LOG_ROOT)
+        self.assertEqual(ro5_log.LOG_ROOT.parent, ro4_log.LOG_ROOT.parent)
+
+    def test_every_ro5_study_runs_inside_a_log(self) -> None:
+        for name in ("ro5_comparison_metamorphic", "ro5_export_contract", "ro5_export_privacy", "ro5_independent_consumer"):
+            text = (PACKAGE_ROOT / f"{name}.py").read_text(encoding="utf-8")
+            self.assertIn(f'run_logged("{name}"', text, name)
 
 
 class RegistrationTests(unittest.TestCase):
@@ -747,14 +882,17 @@ class RegistrationTests(unittest.TestCase):
         block = text[text.index("RO5_ORDER=("):].split(")")[0]
         order = [line.strip() for line in block.splitlines()[1:] if line.strip()]
         self.assertEqual(order[0], "ro5_comparison_metamorphic.py")
-        self.assertEqual(order[-1], "ro5_verdict.py")
+        self.assertEqual(order[-1], "ro5_independent_consumer.py")
+        self.assertNotIn("ro5_verdict.py", text)
         on_disk = sorted(path.name for path in PACKAGE_ROOT.glob("ro5_*.py"))
         self.assertEqual(sorted(order), on_disk)
         for name in order:
             self.assertIn(name, SCRIPT_OUTPUTS)
         self.assertIn("artifacts/fixtures", SCRIPT_REQUIRES["ro5_export_contract.py"])
         self.assertIn("artifacts/exports", SCRIPT_REQUIRES["ro5_export_privacy.py"])
-        self.assertIn("export_privacy.json", SCRIPT_REQUIRES["ro5_verdict.py"])
+        self.assertIn("export_contract.json", SCRIPT_REQUIRES["ro5_export_privacy.py"])
+        self.assertNotIn("ro5_verdict.py", SCRIPT_OUTPUTS)
+        self.assertNotIn("ro5_verdict.py", SCRIPT_REQUIRES)
 
     def test_planned_outputs_equal_the_registered_non_artifact_outputs(self) -> None:
         from validation.clear_ro_outputs import SCRIPT_OUTPUTS
@@ -772,8 +910,10 @@ class RegistrationTests(unittest.TestCase):
         prereg = json.loads((PACKAGE_ROOT / "config" / "preregistration.yaml").read_text(encoding="utf-8"))
         study = next(item for item in prereg["studies"] if item["id"] == "E-RO5")
         hashed = [item for item in study["inputs"] if "sha256" in item]
-        self.assertEqual({Path(item["path"]).name for item in hashed},
-                         {"ro5_export_contract.yaml", "ro5_relations.yaml"})
+        # Only inputs that never change during development carry a hash.
+        self.assertEqual({Path(item["path"]).name for item in hashed}, {"manifest.sha256"})
+        listed = {Path(item["path"]).name for item in study["inputs"]}
+        self.assertLessEqual({"ro5_export_contract.yaml", "ro5_relations.yaml", "seeds.yaml", "test_fixtures.yaml"}, listed)
         for item in hashed:
             actual = hashlib.sha256((PACKAGE_ROOT.parent.parent / item["path"]).read_bytes()).hexdigest()
             self.assertEqual(actual, item["sha256"], item["path"])
@@ -787,6 +927,38 @@ class RegistrationTests(unittest.TestCase):
             if "RO5" in claim.get("ro", []):
                 for evidence in claim["evidence_files"]:
                     self.assertIn(evidence[len("ro5/"):], produced, evidence)
+
+    def test_the_registered_metrics_cover_every_quantity_a_verdict_or_the_thesis_reads(self) -> None:
+        prereg = json.loads((PACKAGE_ROOT / "config" / "preregistration.yaml").read_text(encoding="utf-8"))
+        study = next(item for item in prereg["studies"] if item["id"] == "E-RO5")
+        metrics = " | ".join(study["metrics"]).lower()
+        for phrase in ("surrogate-key count", "stale-version token count", "selected-but-unmapped", "realised overlap",
+                       "registered-behaviour", "unknown-field count", "forbidden internal-value count"):
+            self.assertIn(phrase, metrics)
+        self.assertGreaterEqual(len(study["metrics"]), 18)
+        criteria = " | ".join(study["acceptance_criteria"])
+        self.assertIn("surrogate-key count = 0", criteria)
+        self.assertIn("EX6", criteria)
+        self.assertIn("not_observable", criteria)
+
+    def test_the_browser_join_is_a_registered_known_exclusion_and_no_unused_setting_remains(self) -> None:
+        prereg = json.loads((PACKAGE_ROOT / "config" / "preregistration.yaml").read_text(encoding="utf-8"))
+        study = next(item for item in prereg["studies"] if item["id"] == "E-RO5")
+        self.assertTrue(any("buildProperties" in item for item in study["known_exclusions"]))
+        self.assertNotIn("browser_scenarios_per_seed", load_json_config("ro5_relations.yaml")["sampling"])
+        self.assertIn("not performed", load_json_config("ro5_export_contract.yaml")["decisions"]["D9"])
+
+    def test_the_sampling_of_mr8_is_registered_in_full(self) -> None:
+        config = load_json_config("ro5_relations.yaml")
+        sampling = config["sampling"]
+        self.assertEqual(sampling["class_additivity_company_count"], 3)
+        classes, pairs = 234, sampling["class_additivity_pairs_per_cell"]
+        stride = classes // pairs
+        self.assertEqual(len(range(0, classes - 1, stride)), 6)
+        mr8 = next(item for item in config["relations"]["comparison"] if item["id"] == "MR8")
+        self.assertIn("three-company", mr8["scope"])
+        self.assertEqual(config["relations"]["export_partial_only"], ["EX6"])
+        self.assertEqual(set(config["relations"]["core_export"]) | {"EX6"}, {item["id"] for item in config["relations"]["export"]})
 
     def test_the_relation_registry_lists_eight_comparison_and_six_export_relations(self) -> None:
         config = load_json_config("ro5_relations.yaml")

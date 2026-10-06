@@ -20,33 +20,39 @@ detector that quietly stopped matching fails the run instead of reporting a clea
 result. Two synthetic controls run before any count is cited.
 
 The study reads the raw exports that ``ro5_export_contract.py`` kept, so it needs
-neither the database nor the application.
+neither the database nor the application. It also reads that study's evidence, because a
+custom row whose block changed wrongly (EX6) weakens the privacy claim, so the claim's
+verdict is decided here, from this file's own evidence, and by no separate verdict step.
 """
 
 from __future__ import annotations
 
 import json
 import sys
+import time
 from collections import Counter
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 EVALUATION_ROOT = PACKAGE_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
 from validation.common.metrics import wilson_interval
-from validation.common.ro5 import EXPORT_DIRECTORY, load_json_config, write_ro5
+from validation.common.ro5 import EXPORT_DIRECTORY, OUTPUT_ROOT, load_json_config, registered_seeds, write_ro5
+from validation.common.ro5_log import Progress, current, event, run_logged
 from validation.common.ro5_privacy import detector_controls, search_export, unknown_paths
+
+COMPANY_COUNT, VERSIONS_PER_DOCUMENT = 5, 2
 
 
 def analyse(
     entries: list[Mapping[str, Any]], directory: Mapping[str, Mapping[str, str]], known_ids: list[str],
-    contract: Mapping[str, Any], export_dir: Path,
+    contract: Mapping[str, Any], export_dir: Path, on_progress: Callable[[int, int, Counter], None] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     totals: Counter = Counter()
-    for entry in entries:
+    for position, entry in enumerate(entries, 1):
         text = (export_dir / entry["file"]).read_text(encoding="utf-8")
         export = json.loads(text)
         found = search_export(
@@ -69,10 +75,20 @@ def analyse(
         totals["must_appear_expected"] += found["must_appear_expected"]
         totals["must_appear_found_once"] += found["must_appear_found_once"]
         totals["created_by_once"] += int(found["created_by_once"])
+        if on_progress is not None:
+            on_progress(position, len(entries), totals)
     return rows, dict(totals)
 
 
-def privacy_verdict(metrics: Mapping[str, Any], controls: Mapping[str, Any], shortened: bool) -> str:
+def privacy_verdict(
+    metrics: Mapping[str, Any], controls: Mapping[str, Any], shortened: bool, ex6_violations: int | None = 0,
+) -> str:
+    """The verdict of ``C-RO5-PRIVACY``, from this study's own evidence.
+
+    ``ex6_violations`` is the custom-row disclosure count recorded in ``export_contract.json`` (``None`` when
+    that evidence is missing). A custom block that did not change to the new values weakens the claim to
+    ``partially_supported``, because a declared disclosure was not where the contract puts it.
+    """
     leaks = (
         metrics["forbidden_internal_count"] or metrics["peer_company_leakage_count"]
         or metrics["surrogate_key_count"] or metrics["unknown_field_count"]
@@ -83,12 +99,34 @@ def privacy_verdict(metrics: Mapping[str, Any], controls: Mapping[str, Any], sho
         metrics["must_appear_found_once"] == metrics["must_appear_expected"]
         and metrics["created_by_once"] == metrics["exports"]
     )
-    if not controls.get("pass") or not declared_present or not metrics["exports"]:
+    if not controls.get("pass") or not declared_present or not metrics["exports"] or ex6_violations is None:
         return "pending"
-    return "pending" if shortened else "supported"
+    if shortened:
+        return "pending"
+    return "partially_supported" if ex6_violations else "supported"
+
+
+def contract_evidence_ex6() -> int | None:
+    """The EX6 violation count that ``ro5_export_contract.py`` recorded, or ``None`` when it wrote nothing."""
+    path = OUTPUT_ROOT / "export_contract.json"
+    if not path.is_file():
+        return None
+    return int(((json.loads(path.read_text(encoding="utf-8")).get("metrics") or {}).get("ex6_violations")) or 0)
+
+
+def expected_exports() -> int:
+    """Every registered seed, overlap level, company and version: 10 x 4 x 5 x 2 = 400."""
+    overlaps = len(load_json_config("ro5_relations.yaml")["scenarios"]["overlap_levels"])
+    return len(registered_seeds()) * overlaps * COMPANY_COUNT * VERSIONS_PER_DOCUMENT
 
 
 def main() -> int:
+    return run_logged("ro5_export_privacy", _main)
+
+
+def _main() -> int:
+    log = current()
+    log.stage("loading_exports")
     contract = load_json_config("ro5_export_contract.yaml")
     index_path = EXPORT_DIRECTORY / "index.json"
     if not index_path.is_file():
@@ -96,13 +134,20 @@ def main() -> int:
     index = json.loads(index_path.read_text(encoding="utf-8"))
     entries, directory, known_ids = index["exports"], index["directory"], index["known_ids"]
 
+    log.stage("detector_controls", exports=len(entries))
     sample = next(item for item in entries if item["custom_tokens"] and item["label"] == "v1")
     sample_export = json.loads((EXPORT_DIRECTORY / sample["file"]).read_text(encoding="utf-8"))
     controls = detector_controls(
         sample_export, owner=sample["owner"], owner_letter=sample["letter"], version=sample["label"],
         directory=directory, author=sample["author"], expected_tokens=sample["custom_tokens"],
     )
-    rows, totals = analyse(entries, directory, known_ids, contract, EXPORT_DIRECTORY)
+    log.stage("searching_exports", exports=len(entries))
+    searched = Progress("exports searched", len(entries))
+
+    def report(done: int, total: int, running: Counter) -> None:
+        searched.step(forbidden=running["forbidden_internal"], peer=running["peer_tokens"])
+
+    rows, totals = analyse(entries, directory, known_ids, contract, EXPORT_DIRECTORY, report)
     zero_upper = wilson_interval(0, totals.get("exports", 0))[1] if totals.get("exports") else None
     metrics = {
         "exports": totals.get("exports", 0), "class_entries_searched": totals.get("class_entries", 0),
@@ -121,8 +166,11 @@ def main() -> int:
         "detector_controls": controls,
         "wilson_upper_bound_for_zero_leakage": zero_upper,
     }
-    shortened = len(entries) < 400
-    verdict = privacy_verdict(metrics, controls, shortened)
+    ex6 = contract_evidence_ex6()
+    metrics["ex6_violations"] = ex6
+    metrics["expected_exports"] = expected_exports()
+    shortened = len(entries) < metrics["expected_exports"]
+    verdict = privacy_verdict(metrics, controls, shortened, ex6)
     limitations = [
         "The privacy claim attaches to the JSON export only; the comparison screen shows peer companies' internal names and URIs by design.",
         "A custom property is exported under the company's own name and Metadata.created_by holds a person's name or email address.",
@@ -130,8 +178,13 @@ def main() -> int:
     ]
     if not controls.get("pass"):
         limitations.append("A detector control failed, so no privacy count is cited.")
+    if ex6 is None:
+        limitations.append("export_contract.json is missing, so the custom-row disclosure relation (EX6) was not read and the claim stays pending.")
+    elif ex6:
+        limitations.append(f"EX6 recorded {ex6} custom-row disclosure violation(s) in export_contract.json, so the claim is partially supported.")
+    log.stage("writing_evidence")
     write_ro5("export_privacy.json", rows, metrics, verdict, limitations)
-    print(f"RO5 export privacy: {metrics['exports']} exports, {metrics['forbidden_internal_count']} forbidden, "
+    event(f"export privacy: {metrics['exports']} exports, {metrics['forbidden_internal_count']} forbidden, "
           f"{metrics['peer_company_leakage_count']} peer, verdict {verdict}")
     return 1 if verdict == "not_supported" else 0
 

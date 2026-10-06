@@ -57,7 +57,7 @@
     "D6": "Mapped means a persisted company-mapping row, which needs a non-empty internal name.",
     "D7": "Archived documents stay comparable.",
     "D8": "Overlap realisation follows the rule registered in ro5_relations.yaml; realised overlap and the infeasible-cell count go in the evidence.",
-    "D9": "Browser check: a seeded sample of ten scenarios per seed; recorded as not performed when the browser step is not enabled.",
+    "D9": "Browser check: not performed. The comparison screen's own join (buildProperties) is a registered known exclusion of E-RO5; the evidence records browser_check.performed = false and the thesis says the screen's alignment is untested.",
     "D10": "SSSOM: no conformance claim.",
     "D11": "Runner and reset: RO5_ORDER, the clear_ro_outputs entries and the evaluation-database reset.",
     "D12": "Spreadsheet formula prefixes: out of scope; values are preserved verbatim."
