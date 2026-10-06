@@ -15,6 +15,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common.run_log import event, track
 from validation.common.evidence import write_evidence
 from validation.common.ro1 import build_registered_cases, load_population, registered_seed_book
 from validation.common.ro1_api import Ro1ApiClient
@@ -165,7 +166,7 @@ def execute(*, class_limit: int | None = None) -> tuple[dict[str, Any], str]:
     api_relation_count = 0
     label_matches = label_total = symbol_matches = symbol_total = 0
     tp = fp = fn = 0
-    for quality_uri in sorted(reachable):
+    for quality_uri in track(sorted(reachable), "unit entailment qualities"):
         direct = direct_pca_units(oracle, quality_uri)
         explicit = explicit_seealso_units(oracle, quality_uri)
         entailed = entailed_units(oracle, quality_uri)
@@ -268,4 +269,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from validation.common.run_log import run_logged
+
+    raise SystemExit(run_logged("ro2_unit_entailment", main))
