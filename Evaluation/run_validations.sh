@@ -12,6 +12,7 @@ FROM_STEP=""
 usage() {
   cat <<EOF
 Usage: $0 [RO1|RO2|RO3|RO4|RO5|SUPPORTING|SUPPORTING-ISOLATION|SUPPORTING-DEPLOY] [--strict] [--rerun] [--from STEP]
+       $0 --strict --rerun --from RO<n>[.STEP]
        $0 --foundation-only [--strict]
 
 Without an RO argument, all implemented evaluations run when --rerun is
@@ -105,6 +106,19 @@ registered config (seeds.yaml, mutation_operators.yaml, preregistration.yaml,
 ...) is unchanged since the step being resumed from last ran — editing config
 and then resuming mixes two registered configurations into one run's
 evidence; re-run from the start after a config change instead.
+
+--from RO<n> or --from RO<n>.STEP, with no RO argument, continues a full run. The
+objectives before the named one are only checked, as $0 RO1 --strict would
+check them, and nothing of theirs is cleared or re-executed. The named objective
+and every later one, supporting studies last, are cleared and re-run, so
+$0 --strict --rerun --from RO2 checks RO1 and re-runs RO2 to the end. With
+.STEP (a script basename, .py optional, or a 1-based position in that objective's
+order) the objective's earlier steps are only checked too: the existing evidence
+of those steps must exist, match its checksum and not be pending or not_supported.
+--from RO2.ro2_unit_entailment therefore checks RO1 and ro2_selection_correctness,
+then re-runs ro2_unit_entailment, the rest of RO2, and RO3 to the supporting
+studies. A failed check stops the run before anything is cleared. With --strict
+the final decision covers every claim, as a full run does.
 EOF
 }
 
@@ -168,9 +182,22 @@ case "${SELECTOR,,}" in
     ;;
 esac
 
+# Without an RO argument, --from names where a full run continues: RO<n> or RO<n>.STEP.
+FROM_RO=""
+FROM_RO_STEP=""
+if [[ -n "$FROM_STEP" && -z "$SELECTED_RO" && "$FOUNDATION_ONLY" != true ]]; then
+  if [[ "${FROM_STEP,,}" =~ ^(ro[1-5]|supporting)(\.(.+))?$ ]]; then
+    FROM_RO="${BASH_REMATCH[1]}"
+    FROM_RO_STEP="${BASH_REMATCH[3]}"
+  else
+    echo "--from without an RO argument takes RO<n> or RO<n>.STEP, for example RO2 or RO2.ro2_unit_entailment." >&2
+    exit 2
+  fi
+fi
+
 if [[ -n "$FROM_STEP" ]]; then
-  if [[ -z "$SELECTED_RO" ]]; then
-    echo "--from requires a single RO argument, so there is one step order to resume within." >&2
+  if [[ -z "$SELECTED_RO" && -z "$FROM_RO" ]]; then
+    echo "--from requires an RO argument, or RO<n>[.STEP] as its value to continue a full run." >&2
     exit 2
   fi
   if [[ "$RERUN" != true ]]; then
@@ -353,7 +380,7 @@ add_studies() {
     fi
     if (( index >= start )) && [[ -f "$PACKAGE_DIR/$name" ]]; then
       STUDIES+=("$PACKAGE_DIR/$name")
-      [[ -n "$FROM_STEP" ]] && RESUME_SCRIPTS+=("$name")
+      [[ -n "$FROM_STEP" && "$ro" == "$RESUME_RO" ]] && RESUME_SCRIPTS+=("$name")
     fi
   done < <(ro_order "$ro")
   return 0
@@ -369,14 +396,21 @@ owns_its_stack() {
 }
 
 FROM_INDEX=1
-if [[ -n "$FROM_STEP" ]]; then
-  mapfile -t SELECTED_ORDER < <(ro_order "$SELECTED_RO")
+# The objective being resumed, and the step within it: the selected one, or the one a
+# full run continues from.
+RESUME_RO="${SELECTED_RO:-$FROM_RO}"
+RESUME_STEP="$FROM_STEP"
+[[ -n "$FROM_RO" ]] && RESUME_STEP="$FROM_RO_STEP"
+if [[ -n "$RESUME_RO" && -n "$FROM_STEP" ]]; then
+  mapfile -t SELECTED_ORDER < <(ro_order "$RESUME_RO")
   if [[ ${#SELECTED_ORDER[@]} -eq 0 ]]; then
-    echo "No evaluation scripts are implemented for ${SELECTED_RO^^}, so there is nothing to resume." >&2
+    echo "No evaluation scripts are implemented for ${RESUME_RO^^}, so there is nothing to resume." >&2
     exit 2
   fi
-  if ! FROM_INDEX="$(resolve_from_index SELECTED_ORDER "$FROM_STEP")"; then
-    echo "Unknown --from step '$FROM_STEP' for ${SELECTED_RO^^}. Valid steps:" >&2
+fi
+if [[ -n "$RESUME_STEP" ]]; then
+  if ! FROM_INDEX="$(resolve_from_index SELECTED_ORDER "$RESUME_STEP")"; then
+    echo "Unknown --from step '$RESUME_STEP' for ${RESUME_RO^^}. Valid steps:" >&2
     index=0
     for name in "${SELECTED_ORDER[@]}"; do
       index=$((index + 1))
@@ -389,8 +423,16 @@ fi
 if [[ -n "$SELECTED_RO" ]]; then
   add_studies "$SELECTED_RO" "$FROM_INDEX"
 else
+  # A full run, or one continued from an objective: the earlier ones are not run.
+  started=false
+  [[ -z "$FROM_RO" ]] && started=true
   for ro in ro1 ro2 ro3 ro4 ro5 supporting; do
-    add_studies "$ro" 1
+    if [[ "$ro" == "$FROM_RO" ]]; then
+      started=true
+      add_studies "$ro" "$FROM_INDEX"
+    elif [[ "$started" == true ]]; then
+      add_studies "$ro" 1
+    fi
   done
 fi
 if [[ ${#STUDIES[@]} -eq 0 ]]; then
@@ -400,6 +442,29 @@ if [[ ${#STUDIES[@]} -eq 0 ]]; then
   fi
   echo "No RO-specific studies are implemented yet; foundation checks completed."
   exit 0
+fi
+
+# Continuing a full run: what comes before the starting point is only checked, the way
+# `run_validations.sh RO<n> --strict` checks it, and a failed check stops the run before
+# anything is cleared, because a later study would otherwise be judged on top of it.
+if [[ -n "$FROM_RO" ]]; then
+  checks_ok=true
+  echo "Checking the evidence before ${FROM_RO^^}${RESUME_STEP:+ step ${FROM_INDEX} (${RESUME_SCRIPTS[0]})}; nothing of it is cleared or re-executed."
+  "$PYTHON" "$PACKAGE_DIR/claim_traceability.py" || checks_ok=false
+  for earlier in ro1 ro2 ro3 ro4 ro5 supporting; do
+    [[ "$earlier" == "$FROM_RO" ]] && break
+    echo "Checking ${earlier^^} evidence (strict)..."
+    "$PYTHON" "$PACKAGE_DIR/claim_traceability.py" --strict --strict-scope "${earlier^^}" || checks_ok=false
+  done
+  if (( FROM_INDEX > 1 )); then
+    reused=("${SELECTED_ORDER[@]:0:$((FROM_INDEX - 1))}")
+    echo "Checking the existing ${FROM_RO^^} evidence of: ${reused[*]}..."
+    "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$FROM_RO" --verify "${reused[@]}" || checks_ok=false
+  fi
+  if [[ "$checks_ok" != true ]]; then
+    echo "The evidence before the starting point is not usable as it is, so nothing was cleared or re-run." >&2
+    exit 1
+  fi
 fi
 
 if [[ -n "$SELECTED_RO" ]]; then
@@ -418,6 +483,10 @@ if [[ -n "$SELECTED_RO" ]]; then
   fi
 else
   echo "Selected evaluation: all implemented ROs (${#STUDIES[@]} script(s))."
+  if [[ -n "$FROM_RO" ]]; then
+    reused=("${SELECTED_ORDER[@]:0:$((FROM_INDEX - 1))}")
+    echo "Continuing from ${FROM_RO^^}${RESUME_STEP:+ step ${FROM_INDEX} (${RESUME_SCRIPTS[0]})}; reusing existing ${FROM_RO^^} output from: ${reused[*]:-(none)}."
+  fi
   # Clear the evidence of every objective that is about to run, and only those.
   # Leaving it in place would let a study that crashes halfway keep the previous
   # run's JSON on disk, where traceability would read its old verdict as current.
@@ -428,8 +497,13 @@ else
     [[ "$name" =~ ^(ro[1-5]|supporting)_ ]] && RUNNING_ROS["${BASH_REMATCH[1]}"]=1
   done
   for ro in $(printf '%s\n' "${!RUNNING_ROS[@]}" | sort); do
-    echo "Clearing stale ${ro^^} evidence..."
-    "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$ro"
+    if [[ "$ro" == "$FROM_RO" ]] && (( FROM_INDEX > 1 )); then
+      echo "Clearing stale ${ro^^} evidence for: ${RESUME_SCRIPTS[*]}..."
+      "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$ro" --only "${RESUME_SCRIPTS[@]}"
+    else
+      echo "Clearing stale ${ro^^} evidence..."
+      "$PYTHON" "$PACKAGE_DIR/clear_ro_outputs.py" "$ro"
+    fi
   done
 fi
 

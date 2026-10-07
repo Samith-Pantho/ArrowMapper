@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
+import sys
 from pathlib import Path
 
 
@@ -125,6 +128,40 @@ def missing_prerequisites(
     )
 
 
+def verify_steps(names: list[str], *, ro: str, outputs_root: Path = OUTPUTS_ROOT) -> list[str]:
+    """Problems with the evidence the named scripts already wrote, empty when it can be reused.
+
+    A resumed run reuses these steps as they are, so each evidence file must exist,
+    match its checksum sidecar, and not report a verdict of pending or not_supported.
+    Directories of artefacts (a path with no suffix) are not inspected: the scripts
+    that read them have their own prerequisite check.
+    """
+    target = (outputs_root / ro.lower()).resolve()
+    problems: list[str] = []
+    for name in names:
+        for relative in SCRIPT_OUTPUTS[name]:
+            path = target / relative
+            if not Path(relative).suffix:
+                continue
+            if not path.is_file():
+                problems.append(f"{name}: {relative} is missing")
+                continue
+            sidecar = path.with_name(path.name + ".sha256")
+            if sidecar.is_file():
+                recorded = sidecar.read_text(encoding="utf-8").split()[0]
+                if hashlib.sha256(path.read_bytes()).hexdigest() != recorded:
+                    problems.append(f"{name}: {relative} does not match its checksum")
+            if path.suffix == ".json":
+                try:
+                    verdict = json.loads(path.read_text(encoding="utf-8")).get("verdict")
+                except (ValueError, AttributeError):
+                    problems.append(f"{name}: {relative} is not readable JSON")
+                    continue
+                if verdict in {"pending", "not_supported"}:
+                    problems.append(f"{name}: {relative} reports {verdict}")
+    return problems
+
+
 def clear_ro_output(
     selector: str, *, outputs_root: Path = OUTPUTS_ROOT, only: set[str] | None = None
 ) -> tuple[Path, int]:
@@ -219,7 +256,27 @@ def main() -> int:
         "ro1_external_tool_checks.py) instead of the whole RO; used when "
         "resuming a partial run from a specific step",
     )
+    parser.add_argument(
+        "--verify",
+        nargs="+",
+        metavar="SCRIPT",
+        help="clear nothing: check that the evidence these scripts already wrote exists, "
+        "matches its checksum and is not pending or not_supported, so a run resumed after "
+        "them can reuse it; exits 1 and lists the problems otherwise",
+    )
     args = parser.parse_args()
+    if args.verify:
+        unknown = sorted(name for name in args.verify if name not in SCRIPT_OUTPUTS)
+        if unknown:
+            parser.error(f"no registered outputs for {unknown}")
+        problems = verify_steps(args.verify, ro=args.ro)
+        for problem in problems:
+            print(f"  {problem}", file=sys.stderr)
+        if problems:
+            print(f"Existing {args.ro.upper()} evidence cannot be reused.", file=sys.stderr)
+            return 1
+        print(f"Existing {args.ro.upper()} evidence is complete for: {', '.join(args.verify)}.")
+        return 0
     try:
         if args.only:
             unknown = sorted(name for name in args.only if name not in SCRIPT_OUTPUTS)

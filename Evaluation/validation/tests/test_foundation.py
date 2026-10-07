@@ -21,7 +21,7 @@ from validation.claim_traceability import (
     validate_configs,
     validate_evidence_study_ids,
 )
-from validation.clear_ro_outputs import SCRIPT_OUTPUTS, clear_ro_output, missing_prerequisites
+from validation.clear_ro_outputs import SCRIPT_OUTPUTS, clear_ro_output, missing_prerequisites, verify_steps
 from validation.clear_validation_graphs import clear_custom_graphs, custom_graphs
 from validation.common.evidence import (
     evidence_write_retries,
@@ -324,6 +324,46 @@ class MissingPrerequisitesTests(unittest.TestCase):
                 outputs_root=root / "outputs",
             )
             self.assertEqual(missing, [])
+
+
+class VerifyStepsTests(unittest.TestCase):
+    """A run continued from a later step reuses the earlier steps' evidence only if it is usable."""
+
+    def write(self, directory: Path, name: str, verdict: str | None, *, sidecar: bool = True) -> None:
+        import hashlib
+
+        payload = json.dumps({"verdict": verdict} if verdict else {"cases": []}).encode("utf-8")
+        (directory / name).write_bytes(payload)
+        if sidecar:
+            (directory / f"{name}.sha256").write_text(f"{hashlib.sha256(payload).hexdigest()}  {name}\n", encoding="utf-8")
+
+    def test_supported_evidence_with_a_matching_checksum_can_be_reused(self) -> None:
+        with workspace("verify_steps_ok") as root:
+            directory = root / "outputs" / "ro2"
+            (directory / "artifacts").mkdir(parents=True)
+            self.write(directory, "selection_correctness.json", "supported")
+            self.assertEqual(verify_steps(["ro2_selection_correctness.py"], ro="ro2", outputs_root=root / "outputs"), [])
+
+    def test_missing_pending_not_supported_and_altered_evidence_are_reported(self) -> None:
+        with workspace("verify_steps_bad") as root:
+            outputs = root / "outputs"
+            directory = outputs / "ro3"
+            directory.mkdir(parents=True)
+            names = ["ro3_metamorphic_relations.py", "ro3_iri_differential.py", "ro3_layer_ablation.py"]
+            self.write(directory, "metamorphic.json", "not_supported")
+            self.write(directory, "iri_differential.json", "supported")
+            (directory / "iri_differential.json").write_text('{"verdict": "supported", "edited": true}', encoding="utf-8")
+            problems = verify_steps(names, ro="ro3", outputs_root=outputs)
+            self.assertIn("ro3_metamorphic_relations.py: metamorphic.json reports not_supported", problems)
+            self.assertIn("ro3_iri_differential.py: iri_differential.json does not match its checksum", problems)
+            self.assertIn("ro3_layer_ablation.py: layer_ablation.json is missing", problems)
+
+    def test_partially_supported_evidence_can_be_reused(self) -> None:
+        with workspace("verify_steps_partial") as root:
+            directory = root / "outputs" / "ro2"
+            directory.mkdir(parents=True)
+            self.write(directory, "selection_correctness.json", "partially_supported")
+            self.assertEqual(verify_steps(["ro2_selection_correctness.py"], ro="ro2", outputs_root=root / "outputs"), [])
 
 
 class ValidationGraphCleanupTests(unittest.TestCase):
