@@ -13,7 +13,7 @@
       "evaluations": ["E-RO1"],
       "independent_oracle": "Registered administrator selections, a pinned source-file graph, independently constructed RDF graphs, RDF isomorphism, HermiT/ELK reasoning through ROBOT, and a second, independently implemented OWL-writing engine (ROBOT's template expander) applied to the same registered selection.",
       "evidence_files": ["ro1/builder_workflow.json", "ro1/selection_fidelity.json", "ro1/competency_questions.json", "ro1/conformance_reasoning.json", "ro1/external_tools.json", "ro1/template_oracle.json", "ro1/semantics.csv"],
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-RO1-ROUNDTRIP",
@@ -26,7 +26,7 @@
       "evaluations": ["E-RO1"],
       "independent_oracle": "Canonical RDF graph comparison against a separately constructed expected graph.",
       "evidence_files": ["ro1/builder_workflow.json", "ro1/selection_fidelity.json", "ro1/all_class_roundtrip.json", "ro1/external_tools.json"],
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-RO1-ISOLATION",
@@ -39,7 +39,7 @@
       "evaluations": ["E-RO1"],
       "independent_oracle": "Named-graph inventory, triple comparison, and core-graph hashes captured outside production code.",
       "evidence_files": ["ro1/all_class_roundtrip.json", "ro1/external_tools.json"],
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-RQ-CREATE",
@@ -52,7 +52,7 @@
       "evaluations": ["E-RO2"],
       "independent_oracle": "Entailment-aware source-file oracle for licensed qualities, activities, labels, and units.",
       "evidence_files": ["ro2/selection_correctness.json", "ro2/unit_entailment.json"],
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-RO2-SELECTION",
@@ -65,7 +65,7 @@
       "evaluations": ["E-RO2"],
       "independent_oracle": "Direct PCA unit properties and their RDFS/OWL 2 RL entailments computed from pinned source files.",
       "evidence_files": ["ro2/selection_correctness.json", "ro2/unit_entailment.json"],
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-RO2-COST",
