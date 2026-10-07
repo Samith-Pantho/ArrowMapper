@@ -25,7 +25,12 @@ from validation.common.test_database import require_test_database
 
 
 CONFIG_PATH = Path(__file__).resolve().parent / "config" / "test_fixtures.yaml"
-RESULT_PATH = Path(__file__).resolve().parent / "outputs" / "supporting" / "test_fixtures.json"
+# A stack that runs beside others (the RO4 studies each have one) writes its record elsewhere, so the
+# record of the shared stack is not overwritten by accounts that belong to a stack that is then removed.
+RESULT_PATH = Path(
+    os.environ.get("ARROWMAPPER_VALIDATION_FIXTURE_RECORD")
+    or Path(__file__).resolve().parent / "outputs" / "supporting" / "test_fixtures.json"
+)
 DUPLICATE_EMAIL_DETAIL = "User with this email already exists"
 
 

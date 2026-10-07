@@ -326,6 +326,39 @@ class MissingPrerequisitesTests(unittest.TestCase):
             self.assertEqual(missing, [])
 
 
+class StackSlotsTests(unittest.TestCase):
+    """How many validation stacks run side by side comes from the machine, never from a constant."""
+
+    def test_the_smallest_of_cores_memory_and_units_decides(self) -> None:
+        from validation.parallel_slots import stack_slots
+
+        self.assertEqual(stack_slots(4, cores=20, memory_gib=15.5), 4)      # 12.4 GiB / 3 GiB = 4
+        self.assertEqual(stack_slots(4, cores=20, memory_gib=9.0), 2)       # memory limits
+        self.assertEqual(stack_slots(4, cores=4, memory_gib=64.0), 1)       # cores limit: 3.2 / 2
+        self.assertEqual(stack_slots(2, cores=64, memory_gib=64.0), 2)      # never more than the units
+        self.assertEqual(stack_slots(4, cores=1, memory_gib=1.0), 1)        # at least one
+
+    def test_a_larger_machine_gets_more_stacks_without_any_change(self) -> None:
+        from validation.parallel_slots import stack_slots
+
+        small = stack_slots(10, cores=8, memory_gib=16.0)
+        large = stack_slots(10, cores=32, memory_gib=64.0)
+        self.assertLess(small, large)
+
+    def test_unknown_memory_leaves_the_cores_and_units_to_decide(self) -> None:
+        from validation import parallel_slots
+
+        with mock.patch.object(parallel_slots, "available_memory_gib", return_value=None):
+            self.assertEqual(parallel_slots.stack_slots(4, cores=20), 4)
+
+    def test_the_cores_are_read_from_the_machine(self) -> None:
+        from validation import parallel_slots
+
+        with mock.patch.object(parallel_slots.os, "sched_getaffinity", create=True, return_value=set(range(12))):
+            self.assertEqual(parallel_slots.available_cores(), 12)
+            self.assertEqual(parallel_slots.stack_slots(10, memory_gib=1000.0), 4)   # 12 * 0.8 / 2
+
+
 class VerifyStepsTests(unittest.TestCase):
     """A run continued from a later step reuses the earlier steps' evidence only if it is usable."""
 

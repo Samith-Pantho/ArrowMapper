@@ -64,6 +64,14 @@ ARROWMAPPER_VALIDATION_BACKEND_PORT, ..._GRAPHDB_PORT, ..._POSTGRES_PORT or
 ..._FRONTEND_PORT to override a computed port. Every parallel stack runs its
 own 4 GB-heap GraphDB, so check the host has memory for all of them.
 
+RO4 runs its studies side by side, each on a stack of its own: the state machine (then the
+invariants, which read its output), the validation gate, the transaction-failure study and the
+concurrency study. How many stacks run at once is worked out from the machine: 80% of its cores
+and of the memory it has free, at most one stack per study (validation/parallel_slots.py), and
+a study that has to wait starts when a stack is free. ARROWMAPPER_RO4_PARALLEL=0 runs them one
+after another on the shared stack, as before; ARROWMAPPER_RO4_STACK_MEMORY_GIB changes the memory
+one stack is taken to need (default 3).
+
 RO4 runs its concurrency study twice. The backend is restarted with
 docker-compose.validation.ro4-workers.yml between the two passes, so the same
 study is measured under one uvicorn worker (the deployed behaviour) and under four
@@ -386,9 +394,17 @@ add_studies() {
   return 0
 }
 
+# Whether the RO4 studies run side by side, each on a stack of its own.
+ro4_runs_in_parallel() {
+  [[ "${ARROWMAPPER_RO4_PARALLEL:-1}" != "0" ]]
+}
+
 # Whether a study brings up its own stack, so the runner must not start one for it.
 owns_its_stack() {
   local name="$1" candidate
+  if [[ "$name" =~ ^ro4_ ]] && ro4_runs_in_parallel; then
+    return 0
+  fi
   for candidate in "${SUPPORTING_OWN_STACK[@]}"; do
     [[ "$name" == "$candidate" ]] && return 0
   done
@@ -635,6 +651,99 @@ run_ro4_concurrency() {
   return "$status"
 }
 export ARROWMAPPER_RO4_BACKEND_WORKERS=1
+# Installing the seed's template again must add nothing. With blank restrictions every install made
+# the store hold one more copy of each, which slowed each reinstall and the drop at the end of the seed.
+export ARROWMAPPER_RO4_STABLE_BLANK_NODES=1
+
+# One RO4 unit of work on a stack of its own: bring the stack up, seed it, run the unit's studies
+# one after another and remove the stack. Runs in a background job, so every export below stays here.
+run_ro4_unit() {
+  local index="$1"; shift
+  local -a unit_studies=("$@")
+  local offset=$((40 + index))
+  local suffix="_ro4_s${index}"
+  local project="arrowmapper-validation-ro4-s${index}"
+  local postgres_port=$((55432 + offset)) graphdb_port=$((7300 + offset))
+  local backend_port=$((8100 + offset)) frontend_port=$((5100 + offset))
+  export ARROWMAPPER_VALIDATION_NAME_SUFFIX="$suffix"
+  export ARROWMAPPER_VALIDATION_POSTGRES_PORT="$postgres_port"
+  export ARROWMAPPER_VALIDATION_GRAPHDB_PORT="$graphdb_port"
+  export ARROWMAPPER_VALIDATION_BACKEND_PORT="$backend_port"
+  export ARROWMAPPER_VALIDATION_FRONTEND_PORT="$frontend_port"
+  export ARROWMAPPER_VALIDATION_BACKEND_CONTAINER="arrow_mapper_validation_test_backend${suffix}"
+  export ARROWMAPPER_VALIDATION_DATABASE_URL="postgresql://arrow_mapper_test:arrow_mapper_test_pass@localhost:${postgres_port}/arrow_mapper_validation_test"
+  export ARROWMAPPER_VALIDATION_API_URL="http://localhost:${backend_port}"
+  export ARROWMAPPER_VALIDATION_FRONTEND_URL="http://localhost:${frontend_port}"
+  export ARROWMAPPER_VALIDATION_GRAPHDB_URL="http://localhost:${graphdb_port}"
+  # The accounts of this stack are not the shared stack's, so they are not written over its record.
+  export ARROWMAPPER_VALIDATION_FIXTURE_RECORD="${TMPDIR:-/tmp}/arrowmapper-ro4-s${index}-fixtures.json"
+  COMPOSE_ARGS=(-p "$project" -f "$COMPOSE_FILE" --profile validation)
+  COMPOSE_ARGS_MULTI=(-p "$project" -f "$COMPOSE_FILE" -f "$RO4_OVERRIDE_FILE" --profile validation)
+  local status=0 study name
+  echo "[RO4 stack ${index}] starting ${project} on API port ${backend_port}, GraphDB port ${graphdb_port}."
+  docker compose "${COMPOSE_ARGS[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true
+  # No RO4 study opens the front end, so only the database, GraphDB and the backend are started.
+  if docker compose "${COMPOSE_ARGS[@]}" up -d --build --wait --wait-timeout 300 backend \
+     && PYTHONPATH="$SCRIPT_DIR" "$PYTHON" "$PACKAGE_DIR/seed_test_data.py"; then
+    for study in "${unit_studies[@]}"; do
+      name="$(basename "$study")"
+      echo "[RO4 stack ${index}] running ${name}..."
+      if [[ "$name" == "ro4_concurrent_save.py" ]]; then
+        run_ro4_concurrency "$study" || status=1
+      else
+        "$PYTHON" "$study" || status=1
+      fi
+    done
+  else
+    echo "[RO4 stack ${index}] could not be brought up, so its studies were not run." >&2
+    status=1
+  fi
+  if [[ "${ARROWMAPPER_VALIDATION_KEEP_STACK:-0}" != "1" ]]; then
+    docker compose "${COMPOSE_ARGS[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true
+  fi
+  return "$status"
+}
+
+# Runs the deferred RO4 studies in groups, as many groups at once as the machine allows. The state
+# machine and the invariants form one group, because the invariants read what the state machine wrote.
+run_ro4_parallel() {
+  local -a groups=()
+  local state_machine="" invariants="" study name
+  for study in "${RO4_STUDIES[@]}"; do
+    name="$(basename "$study")"
+    case "$name" in
+      ro4_state_machine.py) state_machine="$study" ;;
+      ro4_invariants.py) invariants="$study" ;;
+      *) ;;
+    esac
+  done
+  if [[ -n "$state_machine" ]]; then
+    groups+=("$state_machine${invariants:+;$invariants}")
+  elif [[ -n "$invariants" ]]; then
+    groups+=("$invariants")
+  fi
+  for study in "${RO4_STUDIES[@]}"; do
+    name="$(basename "$study")"
+    [[ "$name" == "ro4_state_machine.py" || "$name" == "ro4_invariants.py" ]] || groups+=("$study")
+  done
+  local slots
+  slots="$("$PYTHON" "$PACKAGE_DIR/parallel_slots.py" --units "${#groups[@]}" --explain)"
+  echo "Running ${#groups[@]} RO4 group(s), ${slots} at a time, each on a stack of its own."
+  local ro4_failed=0 index=0 group
+  local -a members
+  for group in "${groups[@]}"; do
+    while (( $(jobs -rp | wc -l) >= slots )); do
+      wait -n || ro4_failed=1
+    done
+    IFS=';' read -ra members <<< "$group"
+    run_ro4_unit "$index" "${members[@]}" &
+    index=$((index + 1))
+  done
+  while (( $(jobs -rp | wc -l) > 0 )); do
+    wait -n || ro4_failed=1
+  done
+  return "$ro4_failed"
+}
 
 # A study that measures what the store offers must see only its own uploads, so
 # the evaluation's own graphs are dropped when the run moves from one objective
@@ -643,12 +752,17 @@ export ARROWMAPPER_RO4_BACKEND_WORKERS=1
 failed=0
 current_ro=""
 DEFERRED=()
+RO4_STUDIES=()
 for study in "${STUDIES[@]}"; do
   name="$(basename "$study")"
   study_ro=""
   [[ "$name" =~ ^(ro[1-5]|supporting)_ ]] && study_ro="${BASH_REMATCH[1]}"
   if owns_its_stack "$name"; then
-    DEFERRED+=("$study")
+    if [[ "$name" =~ ^ro4_ ]]; then
+      RO4_STUDIES+=("$study")
+    else
+      DEFERRED+=("$study")
+    fi
     continue
   fi
   if [[ -n "$current_ro" && "$study_ro" != "$current_ro" ]]; then
@@ -663,6 +777,17 @@ for study in "${STUDIES[@]}"; do
     "$PYTHON" "$study" || failed=1
   fi
 done
+
+# The RO4 studies come after the shared stack's last study, each on a stack of its own; the shared
+# stack is removed first so the host is not running more stacks than it has memory for.
+if [[ ${#RO4_STUDIES[@]} -gt 0 ]]; then
+  if [[ "$NEEDS_STACK" == true ]]; then
+    echo "Removing the shared validation stack before the RO4 studies..."
+    docker compose "${COMPOSE_ARGS[@]}" down --volumes --remove-orphans || true
+    NEEDS_STACK=false
+  fi
+  run_ro4_parallel || failed=1
+fi
 
 # Last, because each of these studies brings up a stack of its own: the shared
 # stack is removed first so the host is not running two or three stacks at once,
