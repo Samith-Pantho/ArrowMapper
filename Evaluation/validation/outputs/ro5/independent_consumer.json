@@ -1,0 +1,4056 @@
+{
+  "limitations": [
+    "The consumer is written by the author of the evaluation: it is independent code in a separate process, not a separate mind.",
+    "The questions cover the contract's public content and do not ask whether a property was mapped."
+  ],
+  "metrics": {
+    "answer_agreement": 1.0,
+    "controls": {
+      "altered_disagrees": true,
+      "pass": true,
+      "truncated_fails_to_parse": true,
+      "untouched_agrees": true
+    },
+    "exports": 400,
+    "parse_success": 1.0,
+    "per_question_agreement": {
+      "activity_uris": 1.0,
+      "classes": 1.0,
+      "data_types": 1.0,
+      "quality_uris": 1.0,
+      "versions": 1.0
+    },
+    "project_modules_loaded_by_consumer": [],
+    "questions": [
+      "classes",
+      "quality URIs of a class",
+      "activity URIs of a class",
+      "data type of a quality",
+      "document version and ontology version"
+    ]
+  },
+  "observations": [
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o0-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o0-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o0-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o0-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o0-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o0-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o0-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o0-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o0-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o0-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o1-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o1-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o1-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o1-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o1-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o1-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o1-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o1-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o1-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o1-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o2-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o2-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o2-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o2-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o2-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o2-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o2-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o2-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o2-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o2-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o3-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o3-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o3-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o3-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o3-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o3-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o3-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o3-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o3-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100301-o3-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o0-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o0-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o0-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o0-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o0-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o0-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o0-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o0-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o0-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o0-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o1-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o1-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o1-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o1-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o1-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o1-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o1-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o1-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o1-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o1-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o2-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o2-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o2-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o2-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o2-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o2-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o2-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o2-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o2-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o2-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o3-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o3-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o3-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o3-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o3-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o3-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o3-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o3-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o3-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100302-o3-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o0-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o0-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o0-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o0-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o0-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o0-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o0-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o0-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o0-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o0-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o1-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o1-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o1-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o1-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o1-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o1-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o1-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o1-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o1-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o1-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o2-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o2-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o2-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o2-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o2-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o2-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o2-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o2-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o2-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o2-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o3-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o3-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o3-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o3-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o3-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o3-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o3-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o3-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o3-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100303-o3-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o0-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o0-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o0-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o0-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o0-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o0-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o0-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o0-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o0-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o0-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o1-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o1-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o1-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o1-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o1-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o1-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o1-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o1-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o1-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o1-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o2-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o2-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o2-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o2-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o2-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o2-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o2-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o2-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o2-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o2-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o3-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o3-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o3-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o3-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o3-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o3-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o3-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o3-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o3-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100304-o3-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o0-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o0-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o0-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o0-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o0-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o0-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o0-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o0-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o0-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o0-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o1-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o1-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o1-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o1-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o1-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o1-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o1-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o1-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o1-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o1-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o2-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o2-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o2-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o2-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o2-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o2-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o2-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o2-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o2-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o2-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o3-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o3-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o3-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o3-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o3-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o3-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o3-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o3-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o3-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100305-o3-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o0-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o0-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o0-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o0-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o0-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o0-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o0-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o0-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o0-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o0-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o1-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o1-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o1-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o1-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o1-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o1-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o1-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o1-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o1-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o1-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o2-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o2-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o2-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o2-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o2-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o2-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o2-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o2-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o2-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o2-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o3-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o3-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o3-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o3-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o3-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o3-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o3-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o3-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o3-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100306-o3-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o0-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o0-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o0-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o0-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o0-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o0-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o0-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o0-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o0-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o0-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o1-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o1-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o1-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o1-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o1-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o1-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o1-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o1-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o1-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o1-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o2-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o2-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o2-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o2-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o2-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o2-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o2-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o2-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o2-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o2-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o3-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o3-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o3-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o3-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o3-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o3-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o3-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o3-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o3-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100307-o3-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o0-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o0-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o0-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o0-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o0-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o0-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o0-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o0-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o0-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o0-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o1-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o1-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o1-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o1-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o1-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o1-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o1-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o1-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o1-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o1-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o2-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o2-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o2-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o2-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o2-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o2-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o2-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o2-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o2-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o2-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o3-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o3-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o3-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o3-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o3-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o3-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o3-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o3-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o3-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100308-o3-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o0-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o0-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o0-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o0-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o0-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o0-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o0-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o0-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o0-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o0-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o1-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o1-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o1-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o1-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o1-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o1-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o1-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o1-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o1-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o1-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o2-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o2-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o2-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o2-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o2-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o2-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o2-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o2-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o2-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o2-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o3-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o3-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o3-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o3-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o3-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o3-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o3-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o3-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o3-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100309-o3-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o0-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o0-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o0-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o0-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o0-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o0-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o0-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o0-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o0-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o0-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o1-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o1-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o1-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o1-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o1-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o1-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o1-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o1-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o1-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o1-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o2-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o2-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o2-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o2-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o2-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o2-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o2-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o2-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o2-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o2-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o3-A-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o3-A-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o3-B-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o3-B-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o3-C-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o3-C-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o3-D-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o3-D-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o3-E-v1.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    },
+    {
+      "activity_uris": true,
+      "all_agree": true,
+      "classes": true,
+      "data_types": true,
+      "export": "2026100310-o3-E-v2.json",
+      "parsed": true,
+      "quality_uris": true,
+      "versions": true
+    }
+  ],
+  "provenance": {
+    "created_at_utc": "2026-10-07T20:44:17.828436+00:00",
+    "runtime": {
+      "platform": "Windows-10-10.0.26100-SP0",
+      "python": "3.11.15"
+    },
+    "seeds": [
+      2026100301,
+      2026100302,
+      2026100303,
+      2026100304,
+      2026100305,
+      2026100306,
+      2026100307,
+      2026100308,
+      2026100309,
+      2026100310
+    ]
+  },
+  "schema_version": 1,
+  "study_id": "E-RO5",
+  "verdict": "supported"
+}
