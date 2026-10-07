@@ -910,10 +910,10 @@
       ],
       "evidence": [
         {
-          "exists": false,
+          "exists": true,
           "path": "supporting/tenant_isolation.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "14ed1bb84ae65b3115b442156ec7663defb714a9dc6fb970621178d8446730a8",
+          "verdict": "supported"
         },
         {
           "exists": true,
@@ -922,14 +922,12 @@
           "verdict": null
         }
       ],
-      "evidence_complete": false,
-      "evidence_verdicts": [],
-      "independent_oracle": "Cross-tenant HTTP probes judged against an identifier that exists nowhere, the victim document's own state after every refused write, and registered per-case expectations fixed before the run.",
-      "planned_outputs_not_produced": [
-        "supporting/observations.csv",
-        "supporting/single_command_deployment.json",
-        "supporting/tenant_isolation.json"
+      "evidence_complete": true,
+      "evidence_verdicts": [
+        "supported"
       ],
+      "independent_oracle": "Cross-tenant HTTP probes judged against an identifier that exists nowhere, the victim document's own state after every refused write, and registered per-case expectations fixed before the run.",
+      "planned_outputs_not_produced": [],
       "requirements": [
         "FR4",
         "FR21",
@@ -943,12 +941,12 @@
       "rq_clause_ids": [],
       "rq_clause_note": "No RQ clause: tenant isolation is a property of the access control around the document routes, asserted outside the research question, so it contributes nothing to the clause-coverage figures by design.",
       "test_scale": "1,000 cross-tenant read probes and 1,000 write probes over 10 registered seeds, each fired twice (against the victim's identifier and against one that exists nowhere), plus 54 registered cases with expectations hash-pinned before the run, plus an isolation check after every RO4 state transition.",
-      "verdict": "pending",
-      "verdict_agrees_with_evidence": null,
+      "verdict": "supported",
+      "verdict_agrees_with_evidence": true,
       "verdict_owner": [
         "supporting"
       ],
-      "weakest_evidence_verdict": null
+      "weakest_evidence_verdict": "supported"
     },
     {
       "claim_id": "C-SINGLE-COMMAND",
@@ -963,20 +961,18 @@
       ],
       "evidence": [
         {
-          "exists": false,
+          "exists": true,
           "path": "supporting/single_command_deployment.json",
-          "sha256": null,
-          "verdict": null
+          "sha256": "40d25a8ce07675d8ed7bed7e465070bc8bbfe45dbf58b8f152634096b5e0362d",
+          "verdict": "supported"
         }
       ],
-      "evidence_complete": false,
-      "evidence_verdicts": [],
-      "independent_oracle": "Docker service health, the backend's own ontology-provisioning log, and the functional output the application serves after startup.",
-      "planned_outputs_not_produced": [
-        "supporting/observations.csv",
-        "supporting/single_command_deployment.json",
-        "supporting/tenant_isolation.json"
+      "evidence_complete": true,
+      "evidence_verdicts": [
+        "supported"
       ],
+      "independent_oracle": "Docker service health, the backend's own ontology-provisioning log, and the functional output the application serves after startup.",
+      "planned_outputs_not_produced": [],
       "requirements": [],
       "requirements_note": "No requirement identifier: the thesis states single-command deployment as a property of the deployment artefacts rather than as a numbered requirement, and the blank is registered as deliberate rather than left as an oversight.",
       "ro": [
@@ -986,60 +982,43 @@
       "rq_clause_ids": [],
       "rq_clause_note": "No RQ clause: single-command deployment is a property of the deployment artefacts, asserted outside the research question, so it contributes nothing to the clause-coverage figures by design.",
       "test_scale": "10 clean deployments and 10 restart-mode deployments, with health, provisioning, hashes, and functional agreement recorded for every run.",
-      "verdict": "pending",
-      "verdict_agrees_with_evidence": null,
+      "verdict": "supported",
+      "verdict_agrees_with_evidence": true,
       "verdict_owner": [
         "supporting"
       ],
-      "weakest_evidence_verdict": null
+      "weakest_evidence_verdict": "supported"
     }
   ],
   "metrics": {
     "claim_count": 17,
     "claims_overstating_their_evidence": 0,
-    "claims_with_complete_evidence": 15,
-    "claims_without_a_machine_readable_verdict": 2,
+    "claims_with_complete_evidence": 17,
+    "claims_without_a_machine_readable_verdict": 0,
     "clauses_with_evaluation": 8,
     "clauses_with_independent_oracle": 8,
     "evaluation_coverage": 1.0,
     "independent_oracle_coverage": 1.0,
-    "planned_outputs_not_produced": 3,
+    "planned_outputs_not_produced": 0,
     "rq_clause_count": 8,
-    "unresolved_claims": 2
+    "unresolved_claims": 0
   },
-  "missing_planned_outputs": [
-    "supporting/observations.csv",
-    "supporting/single_command_deployment.json",
-    "supporting/tenant_isolation.json"
-  ],
+  "missing_planned_outputs": [],
   "research_question": "How can a web-based application let an organisation define OWL restrictions between PCA RDL equipment classes and the qualities and activities those classes may carry, and let its engineers create, validate, version and compare company-specific property mappings against those restrictions, so that the server checks every submitted mapping against the ontology before persistence, violations are reported with their severity, and every change is auditable?",
   "schema_version": 1,
   "strict_scope": {
     "claims": null,
     "counts": {
-      "claims": 17,
-      "incomplete_evidence": 2,
-      "missing_planned_outputs": 3,
-      "unresolved": 2,
-      "without_machine_readable_verdict": 2
+      "claims": 2,
+      "incomplete_evidence": 0,
+      "missing_planned_outputs": 0,
+      "unresolved": 0,
+      "without_machine_readable_verdict": 0
     },
-    "objectives": null,
+    "objectives": [
+      "SUPPORTING"
+    ],
     "scoped_claim_ids": [
-      "C-RQ-DEFINE",
-      "C-RO1-ROUNDTRIP",
-      "C-RO1-ISOLATION",
-      "C-RQ-CREATE",
-      "C-RO2-SELECTION",
-      "C-RO2-COST",
-      "C-RQ-VALIDATE",
-      "C-RQ-SEVERITY",
-      "C-RO3-LAYERS",
-      "C-RQ-SAVE-GATE",
-      "C-RQ-VERSION-AUDIT",
-      "C-RO4-RECOVERY",
-      "C-RQ-COMPARE",
-      "C-RO5-EXPORT",
-      "C-RO5-PRIVACY",
       "C-TENANT-ISOLATION",
       "C-SINGLE-COMMAND"
     ]

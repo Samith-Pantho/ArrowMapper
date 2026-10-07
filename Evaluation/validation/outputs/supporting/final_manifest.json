@@ -69,14 +69,14 @@
     },
     {
       "id": "C-TENANT-ISOLATION",
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-SINGLE-COMMAND",
-      "verdict": "pending"
+      "verdict": "supported"
     }
   ],
-  "created_at_utc": "2026-10-07T20:53:27.827589+00:00",
+  "created_at_utc": "2026-10-07T21:21:08.154627+00:00",
   "criteria_fixed_before_run": false,
   "earliest_evidence_utc": "2026-10-07T04:23:58.749504+00:00",
   "environment": {
@@ -131,7 +131,20 @@
       ]
     },
     "cpu_count": 20,
-    "deployment_image_ids": null,
+    "deployment_image_ids": {
+      "FastAPI backend": [
+        "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb"
+      ],
+      "GraphDB": [
+        "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619"
+      ],
+      "PostgreSQL": [
+        "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81"
+      ],
+      "React frontend": [
+        "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+      ]
+    },
     "graphdb_ruleset": "owl2-rl",
     "memory_bytes": null,
     "platform": "Windows-10-10.0.26100-SP0",
@@ -181,7 +194,7 @@
         "executable": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\.venv\\Scripts\\python.exe",
         "version": "3.11.15 (main, Mar  3 2026, 14:55:34) [MSC v.1944 64 bit (AMD64)]"
       },
-      "recorded_at_utc": "2026-10-07T19:25:30.975363+00:00",
+      "recorded_at_utc": "2026-10-07T21:02:17.897118+00:00",
       "robot": {
         "path": "C:\\Users\\xsh897\\Samith\\Development\\ArrowMapper\\Evaluation\\.tools\\robot-1.9.10.jar",
         "sha256": "16a73c074f3df359a7338a84b4e0788785fe06117f931bb9796e9619ea776105",
@@ -3868,19 +3881,19 @@
       "sha256": "9d30a6012e1174b01f735d0028ec2da11e20377131babae97ee4a324b587f230"
     },
     {
-      "bytes": 15438,
+      "bytes": 15332,
       "path": "supporting/claim_traceability.csv",
-      "sha256": "c4babf0698595bbcde656816923021758a73613eadd7b48558692409fa20635b"
+      "sha256": "2d85f71c6938a5dd70913d1d7424f949ed77a013c60a6134c13c7e52fc70cb77"
     },
     {
-      "bytes": 35111,
+      "bytes": 34907,
       "path": "supporting/claim_traceability.json",
-      "sha256": "54ab3af487d41fb451989798f63c4d54a402992b39be94596d72270e64136cc1"
+      "sha256": "99d4c740aa556849d9061853d4e50a89550c09e0511264ae05a32d329e0cf135"
     },
     {
-      "bytes": 7126,
+      "bytes": 6928,
       "path": "supporting/claim_traceability.md",
-      "sha256": "83a711246b16f4f88c8fdc1c77e6552e1e72875433decf002c848dee773c4287"
+      "sha256": "0ca1a80ef9ba7a809065d13d7bd4e6ec58dd4df2c0a25b08fedc02820c53ecb6"
     },
     {
       "bytes": 3080,
@@ -3896,6 +3909,16 @@
       "bytes": 2402,
       "path": "supporting/figures/ro4_invariant_violations.svg",
       "sha256": "daba8ab901fb7843c7c74d3c5c88b8f46d484f2c750e661670b3a648ff50e99b"
+    },
+    {
+      "bytes": 175417,
+      "path": "supporting/observations.csv",
+      "sha256": "18025944a2cdbf3cb415a06993b4825f1541fda2b757b108404d888f87a0e7f3"
+    },
+    {
+      "bytes": 24603,
+      "path": "supporting/single_command_deployment.json",
+      "sha256": "40d25a8ce07675d8ed7bed7e465070bc8bbfe45dbf58b8f152634096b5e0362d"
     },
     {
       "bytes": 992,
@@ -3928,6 +3951,11 @@
       "sha256": "592c1430279e9ce9fd02c6d0556277e5199f728633ba608c84bb495fd036c0e9"
     },
     {
+      "bytes": 846125,
+      "path": "supporting/tenant_isolation.json",
+      "sha256": "14ed1bb84ae65b3115b442156ec7663defb714a9dc6fb970621178d8446730a8"
+    },
+    {
       "bytes": 2602,
       "path": "supporting/test_fixtures.json",
       "sha256": "07434c1a77628d2b4ef240edc2555761d95cf3974b357997f75288f13104544b"
@@ -3935,10 +3963,10 @@
     {
       "bytes": 2288,
       "path": "supporting/toolchain.json",
-      "sha256": "1e518b0ac9a99ad8bc0431ec94888e0ef0c0ea75125b407aa395d6f9ced2559d"
+      "sha256": "6442d38fa3124ff84b0184528d2ced198318babb074f9524f666ee0cc735d718"
     }
   ],
-  "latest_configuration_change_utc": "2026-10-07T20:44:19.977186+00:00",
+  "latest_configuration_change_utc": "2026-10-07T21:21:05.944578+00:00",
   "pinned_inputs": {
     "files": [
       {
@@ -3981,9 +4009,9 @@
   },
   "registered_configuration": [
     {
-      "modified_utc": "2026-10-07T20:44:19.977186+00:00",
+      "modified_utc": "2026-10-07T21:21:05.944578+00:00",
       "path": "config/claims.yaml",
-      "sha256": "9e4732e523819434d84bd0b741aa3c0708bafb33573131827d7b8d3168479e07"
+      "sha256": "e013190ec46619ed2b5d45e9d0cd2356000b177589c4b6aef08952c65989cf59"
     },
     {
       "modified_utc": "2026-09-29T01:56:33.061785+00:00",
@@ -4591,6 +4619,24 @@
       "sha256": "4def4b4524714a43b8bd2f735dabddc19aeb173d1c69a6e38c6010a556c819c5",
       "sidecar": "ok",
       "study_id": "E-RO5",
+      "verdict": "supported"
+    },
+    {
+      "created_at_utc": "2026-10-07T21:21:04.210460+00:00",
+      "file": "supporting/single_command_deployment.json",
+      "schema_valid": true,
+      "sha256": "40d25a8ce07675d8ed7bed7e465070bc8bbfe45dbf58b8f152634096b5e0362d",
+      "sidecar": "ok",
+      "study_id": "E-SUPPORTING",
+      "verdict": "supported"
+    },
+    {
+      "created_at_utc": "2026-10-07T21:03:54.041077+00:00",
+      "file": "supporting/tenant_isolation.json",
+      "schema_valid": true,
+      "sha256": "14ed1bb84ae65b3115b442156ec7663defb714a9dc6fb970621178d8446730a8",
+      "sidecar": "ok",
+      "study_id": "E-SUPPORTING",
       "verdict": "supported"
     }
   ]

@@ -210,7 +210,7 @@
       "evaluations": ["E-SUPPORTING", "E-RO4"],
       "independent_oracle": "Cross-tenant HTTP probes judged against an identifier that exists nowhere, the victim document's own state after every refused write, and registered per-case expectations fixed before the run.",
       "evidence_files": ["supporting/tenant_isolation.json", "ro4/invariants.csv"],
-      "verdict": "pending"
+      "verdict": "supported"
     },
     {
       "id": "C-SINGLE-COMMAND",
@@ -225,7 +225,7 @@
       "evaluations": ["E-SUPPORTING"],
       "independent_oracle": "Docker service health, the backend's own ontology-provisioning log, and the functional output the application serves after startup.",
       "evidence_files": ["supporting/single_command_deployment.json"],
-      "verdict": "pending"
+      "verdict": "supported"
     }
   ]
 }

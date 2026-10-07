@@ -4,11 +4,11 @@
 - Detailed claims registered: 17
 - Evaluation coverage: 8/8
 - Independent-oracle coverage: 8/8
-- Claims with complete evidence: 15/17
-- Planned outputs not produced: 3
-- Unresolved claims: 2
+- Claims with complete evidence: 17/17
+- Planned outputs not produced: 0
+- Unresolved claims: 0
 - Claims asserting more than their evidence: 0
-- Claims with no machine-readable evidence verdict: 2
+- Claims with no machine-readable evidence verdict: 0
 
 | Claim | RO | RQ clause | Test scale | Requirements | Evaluation | Evidence | Missing planned outputs | Verdict |
 |---|---|---|---|---|---|---|---|---|
@@ -27,5 +27,5 @@
 | C-RQ-COMPARE | RO5 | RQ-E-COMPARE | All 234 classes x 10 seeds x company counts 2-5 x overlap levels 0, 0.25, 0.5, and 1: 37,440 comparison scenarios on two surfaces, plus the relations that need a new save, run on follow-up versions. | FR4, FR21 | E-RO5 | `ro5/comparison_metamorphic.json` (present) | — | supported |
 | C-RO5-EXPORT | RO5 | RQ-E-COMPARE | Every saved document version of the RO5 fixture (200 base and 200 follow-up versions, each holding all 234 classes) is exported, checked against the contract and parsed by the independent consumer. | FR22 | E-RO5 | `ro5/export_contract.json` (present), `ro5/independent_consumer.json` (present) | — | supported |
 | C-RO5-PRIVACY | RO5 | RQ-E-COMPARE | Every exported version is searched for planted canary values: the forbidden internal values of PCA-linked rows, peer-company values, and the declared disclosures that must appear. | FR22 | E-RO5 | `ro5/export_privacy.json` (present) | — | supported |
-| C-TENANT-ISOLATION | supporting | No RQ clause: tenant isolation is a property of the access control around the document routes, asserted outside the research question, so it contributes nothing to the clause-coverage figures by design. | 1,000 cross-tenant read probes and 1,000 write probes over 10 registered seeds, each fired twice (against the victim's identifier and against one that exists nowhere), plus 54 registered cases with expectations hash-pinned before the run, plus an isolation check after every RO4 state transition. | FR4, FR21, FR23 | E-SUPPORTING, E-RO4 | `supporting/tenant_isolation.json` (missing), `ro4/invariants.csv` (present) | supporting/observations.csv, supporting/single_command_deployment.json, supporting/tenant_isolation.json | pending |
-| C-SINGLE-COMMAND | supporting | No RQ clause: single-command deployment is a property of the deployment artefacts, asserted outside the research question, so it contributes nothing to the clause-coverage figures by design. | 10 clean deployments and 10 restart-mode deployments, with health, provisioning, hashes, and functional agreement recorded for every run. | No requirement identifier: the thesis states single-command deployment as a property of the deployment artefacts rather than as a numbered requirement, and the blank is registered as deliberate rather than left as an oversight. | E-SUPPORTING | `supporting/single_command_deployment.json` (missing) | supporting/observations.csv, supporting/single_command_deployment.json, supporting/tenant_isolation.json | pending |
+| C-TENANT-ISOLATION | supporting | No RQ clause: tenant isolation is a property of the access control around the document routes, asserted outside the research question, so it contributes nothing to the clause-coverage figures by design. | 1,000 cross-tenant read probes and 1,000 write probes over 10 registered seeds, each fired twice (against the victim's identifier and against one that exists nowhere), plus 54 registered cases with expectations hash-pinned before the run, plus an isolation check after every RO4 state transition. | FR4, FR21, FR23 | E-SUPPORTING, E-RO4 | `supporting/tenant_isolation.json` (present), `ro4/invariants.csv` (present) | — | supported |
+| C-SINGLE-COMMAND | supporting | No RQ clause: single-command deployment is a property of the deployment artefacts, asserted outside the research question, so it contributes nothing to the clause-coverage figures by design. | 10 clean deployments and 10 restart-mode deployments, with health, provisioning, hashes, and functional agreement recorded for every run. | No requirement identifier: the thesis states single-command deployment as a property of the deployment artefacts rather than as a numbered requirement, and the blank is registered as deliberate rather than left as an oversight. | E-SUPPORTING | `supporting/single_command_deployment.json` (present) | — | supported |

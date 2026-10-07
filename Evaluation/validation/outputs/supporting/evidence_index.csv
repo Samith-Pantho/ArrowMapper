@@ -23,6 +23,8 @@ evidence,ro5/comparison_metamorphic.json,E-RO5,supported,7afdaf060f6d5d940fd8809
 evidence,ro5/export_contract.json,E-RO5,supported,8e81ff4c0904f18d351a6e7ef16f14c1b0d4ed0c1a40914cb805f05aac08f711,135280,ok,True
 evidence,ro5/export_privacy.json,E-RO5,supported,1343f5d413a9b6e4a56cc888ff21e2ddd2515f536abf1e3d2cee71a9de0bd623,186686,ok,True
 evidence,ro5/independent_consumer.json,E-RO5,supported,4def4b4524714a43b8bd2f735dabddc19aeb173d1c69a6e38c6010a556c819c5,94174,ok,True
+evidence,supporting/single_command_deployment.json,E-SUPPORTING,supported,40d25a8ce07675d8ed7bed7e465070bc8bbfe45dbf58b8f152634096b5e0362d,24603,ok,True
+evidence,supporting/tenant_isolation.json,E-SUPPORTING,supported,14ed1bb84ae65b3115b442156ec7663defb714a9dc6fb970621178d8446730a8,846125,ok,True
 table,ro1/mutation_coverage.csv,,,9579868fa2770795d97c5fc2080330291fe514527d9f0b01a300adad3f410585,9054,ok,
 table,ro1/semantics.csv,,,35e685269ef75b39186dd6f8fc814c244b4a94a1f31444cb20604c98b9561f83,2677,ok,
 table,ro2/klm_model.csv,,,35df0772f3521455ac5835299daa52f50d4bfb6c95cd7fb9edb48ada20b45ff1,1271847,ok,
@@ -33,4 +35,5 @@ table,ro3/observations.csv,,,d9efb5eca008da71f6cc3cdd6963ca96ea82d3abb07ab6263dc
 table,ro3/shacl_agreement.csv,,,2aa9ef1472c421ce73e419b9d30802890686a9d517f4000656cc23fc6ce39cc6,6253582,ok,
 table,ro4/invariants.csv,,,769b7c110bd03c1a97d574c912d0d49d0a13b700770963666efab65adbae0a82,67976,ok,
 table,ro5/observations.csv,,,9d30a6012e1174b01f735d0028ec2da11e20377131babae97ee4a324b587f230,4895609,ok,
-table,supporting/evidence_index.csv,,,19d714692d88eef6c91450c91017cc24e0c593433fc6161b096a083f3e68ea1c,4628,ok,
+table,supporting/evidence_index.csv,,,3b7bb03e301833b6253c0185811162a5cf23719836a86840be6898628926b828,4628,ok,
+table,supporting/observations.csv,,,18025944a2cdbf3cb415a06993b4825f1541fda2b757b108404d888f87a0e7f3,175417,ok,

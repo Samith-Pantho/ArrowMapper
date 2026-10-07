@@ -47,9 +47,9 @@
 <rect x="300" y="414" width="470.0" height="18" fill="#2e7d32"/>
 <text x="776.0" y="427">3</text>
 <text x="292" y="453" text-anchor="end">C-TENANT-ISOLATION</text>
-<rect x="300" y="440" width="156.7" height="18" fill="#757575"/>
-<text x="462.66666666666663" y="453">1</text>
+<rect x="300" y="440" width="470.0" height="18" fill="#2e7d32"/>
+<text x="776.0" y="453">3</text>
 <text x="292" y="479" text-anchor="end">C-SINGLE-COMMAND</text>
-<rect x="300" y="466" width="156.7" height="18" fill="#757575"/>
-<text x="462.66666666666663" y="479">1</text>
+<rect x="300" y="466" width="470.0" height="18" fill="#2e7d32"/>
+<text x="776.0" y="479">3</text>
 </svg>
