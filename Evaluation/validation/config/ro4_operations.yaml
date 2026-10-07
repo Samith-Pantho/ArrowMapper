@@ -62,10 +62,12 @@
   },
   "concurrency": {
     "batches_per_seed_per_mode": 100,
-    "batch_width": 2,
+    "batch_width": 4,
+    "race_class_count": 12,
+    "send_base_version": true,
     "single_worker_count": 1,
     "multi_worker_count": 4,
-    "registered_expectation": "Every response is 200 or 500; the number of new versions equals the number of 200 responses; no version number is duplicated or skipped; the chain stays linear. A batch with one 200 and one 500 is the registered conflict outcome."
+    "registered_expectation": "Every response is 200 or 500; the number of new versions equals the number of 200 responses; no version number is duplicated or skipped; the chain stays linear. A batch with one 200 and the rest 500 is the registered conflict outcome. With more than two saves a batch, a save that arrives after the first commit can also win: a batch with several 200s and at least one 500, in which each 200 explains one new version, is contended, and counts as a race like a conflict does. The race document holds one section for each of race_class_count classes, so that the window the saves race over stays open."
   },
   "class_selection": {
     "stride": 5,

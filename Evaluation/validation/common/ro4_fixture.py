@@ -285,7 +285,10 @@ def install_fixture(
         superclasses=source_oracle.transitive_superclasses,
     )
     event("loading the condition graph into the store", seed=seed, graph=graph_name)
-    load_condition_graph(admin, condition_graph, graph_name, batch_size=batch_size)
+    load_condition_graph(
+        admin, condition_graph, graph_name, batch_size=batch_size,
+        stable_blank_nodes_in_graph=stable_blank_nodes_enabled(),
+    )
     context = OracleContext.from_graphs(source_oracle.graph, condition_graph)
     event("building payload pools", seed=seed, pool_size_per_kind=int(sequence["pool_size_per_kind"]))
     pools = build_pools(
@@ -300,6 +303,16 @@ def install_fixture(
     )
 
 
+def stable_blank_nodes_enabled() -> bool:
+    """Whether the seed's graph is installed with named restrictions, so installing it again adds nothing.
+
+    With blank restrictions, every reinstall made the store hold one more copy of every restriction;
+    each copy slowed the next reinstall and made dropping the graph at the end of the seed take
+    minutes. The runner turns this on for the whole of RO4 so that every study runs the same way.
+    """
+    return os.environ.get("ARROWMAPPER_RO4_STABLE_BLANK_NODES", "0").strip().lower() in {"1", "true", "yes"}
+
+
 def reinstall_template(admin: Any, fixture: Ro4Fixture) -> int:
     """Install the same combined graph again; adding present triples changes nothing."""
     from validation.common.graph_load import load_condition_graph
@@ -307,6 +320,7 @@ def reinstall_template(admin: Any, fixture: Ro4Fixture) -> int:
     return load_condition_graph(
         admin, fixture.condition_graph, fixture.graph_name, batch_size=fixture.batch_size,
         timeout=float(os.environ.get("ARROWMAPPER_RO4_REINSTALL_TIMEOUT", "180")),
+        stable_blank_nodes_in_graph=stable_blank_nodes_enabled(),
     )
 
 

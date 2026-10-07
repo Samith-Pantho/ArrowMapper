@@ -30,8 +30,9 @@ OUTPUT_ROOT = PACKAGE_ROOT / "outputs" / "ro4"
 CONFIG_ROOT = PACKAGE_ROOT / "config"
 COMPOSE_OVERRIDE = PACKAGE_ROOT.parent / "docker-compose.validation.ro4-workers.yml"
 
-GRAPHDB_CONTAINER_PATTERN = re.compile(r"arrow_mapper_validation_test_graphdb(?:_ro[1-5])?")
-BACKEND_CONTAINER_PATTERN = re.compile(r"arrow_mapper_validation_test_backend(?:_ro[1-5])?")
+# A study that runs beside others on a stack of its own carries _s<n> after the objective suffix.
+GRAPHDB_CONTAINER_PATTERN = re.compile(r"arrow_mapper_validation_test_graphdb(?:_ro[1-5](?:_s[0-9]+)?)?")
+BACKEND_CONTAINER_PATTERN = re.compile(r"arrow_mapper_validation_test_backend(?:_ro[1-5](?:_s[0-9]+)?)?")
 
 # One seam for every docker call, so the container control can be tested.
 CommandRunner = Callable[..., "subprocess.CompletedProcess[str]"]

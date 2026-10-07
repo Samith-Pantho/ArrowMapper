@@ -854,6 +854,15 @@ class ContainerTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 ro4.graphdb_container()
 
+    def test_a_study_running_beside_others_has_a_stack_of_its_own(self) -> None:
+        with mock.patch.dict("os.environ", {"ARROWMAPPER_VALIDATION_NAME_SUFFIX": "_ro4_s3"}):
+            self.assertEqual(ro4.graphdb_container(), "arrow_mapper_validation_test_graphdb_ro4_s3")
+            self.assertEqual(ro4.backend_container(), "arrow_mapper_validation_test_backend_ro4_s3")
+        for refused in ("_ro4_s", "_ro4_sx", "_s3", "_ro4_s3_x"):
+            with mock.patch.dict("os.environ", {"ARROWMAPPER_VALIDATION_NAME_SUFFIX": refused}):
+                with self.assertRaises(RuntimeError):
+                    ro4.graphdb_container()
+
     def test_outage_stops_then_restarts_and_confirms_health(self) -> None:
         calls = []
 
@@ -1024,6 +1033,107 @@ class ConcurrencyTests(unittest.TestCase):
         self.assertEqual(cs.classify([500, 500], 0, []), "unregistered")      # nobody won
         self.assertEqual(cs.classify([200, 409], 1, []), "unregistered")
         self.assertEqual(cs.classify([200, 500], 1, ["gap_in_version_numbers"]), "unregistered")
+        # More than two saves a batch: a late save can win after the first commit.
+        self.assertEqual(cs.classify([200, 500, 500, 500], 1, []), "conflict")
+        self.assertEqual(cs.classify([200, 200, 500, 500], 2, []), "contended")
+        self.assertEqual(cs.classify([200, 200, 200, 500], 3, []), "contended")
+        self.assertEqual(cs.classify([200, 200, 200, 200], 4, []), "serialised")
+        self.assertEqual(cs.classify([200, 200, 500, 500], 3, []), "unregistered")    # a version no 200 explains
+        self.assertEqual(cs.classify([500, 500, 500, 500], 0, []), "unregistered")
+
+    def test_a_contended_batch_counts_as_a_race_in_the_verdict(self) -> None:
+        from validation import ro4_concurrent_save as cs
+
+        _, verdict, _ = cs.merge(
+            {"single": self.partial(1, ["serialised"]), "multi": self.partial(4, ["conflict", "contended"])}, CONFIG
+        )
+        self.assertEqual(verdict, "supported")
+        _, verdict, notes = cs.merge(
+            {"single": self.partial(1, ["serialised"]), "multi": self.partial(4, ["contended", "serialised"])}, CONFIG
+        )
+        self.assertEqual(verdict, "partially_supported")
+        _, _, notes = cs.merge({"single": self.partial(1, ["contended"]), "multi": self.partial(4, ["conflict"])}, CONFIG)
+        self.assertTrue(any("contradicts fact 4" in note for note in notes))
+
+    def pool(self, classes, rows=2):
+        sections = lambda name: {"id": f"s-{name}", "pcaClass": {"classUri": f"http://example.test/{name}"},
+                                 "qualities": [{"id": f"{name}-q{n}"} for n in range(rows)], "activities": []}
+        return SimpleNamespace(items={"pass": [{"content": {"document_id": "d", "sections": [sections(name)]}}
+                                                for name in classes]})
+
+    def test_the_race_document_has_one_section_for_each_class_and_validates(self) -> None:
+        from validation import ro4_concurrent_save as cs
+
+        content, summary = cs.race_content(self.pool(["A", "B", "C", "A", "B"]), lambda doc: "pass", 12)
+        self.assertEqual([s["id"] for s in content["sections"]], ["s-A", "s-B", "s-C"])   # a class only once
+        self.assertEqual(summary, {"sections": 3, "rows": 6, "validated_as": "pass", "merged": True})
+        capped, summary = cs.race_content(self.pool(["A", "B", "C"]), lambda doc: "pass", 2)
+        self.assertEqual(len(capped["sections"]), 2)
+
+    def test_a_merged_document_the_gate_does_not_pass_is_replaced_by_the_largest_single_payload(self) -> None:
+        from validation import ro4_concurrent_save as cs
+
+        content, summary = cs.race_content(self.pool(["A", "B", "C"]), lambda doc: "warning", 12)
+        self.assertEqual(len(content["sections"]), 1)
+        self.assertFalse(summary["merged"])
+
+    def test_the_registered_study_races_four_saves_over_twelve_classes(self) -> None:
+        spec = CONFIG["concurrency"]
+        self.assertEqual(spec["batch_width"], 4)
+        self.assertEqual(spec["race_class_count"], 12)
+        self.assertEqual(spec["multi_worker_count"], 4)
+
+    def test_with_a_base_version_exactly_one_save_of_a_batch_may_win(self) -> None:
+        from validation import ro4_concurrent_save as cs
+
+        sent = {"base_version_sent": True}
+        self.assertEqual(cs.classify([200, 500, 500, 500], 1, [], **sent), "conflict")
+        self.assertEqual(cs.classify([200, 200, 500, 500], 2, [], **sent), "unregistered")   # a stale save was accepted
+        self.assertEqual(cs.classify([200, 200, 200, 200], 4, [], **sent), "unregistered")
+        self.assertEqual(cs.classify([500, 500, 500, 500], 0, [], **sent), "unregistered")
+        self.assertEqual(cs.classify([200, 409, 500, 500], 1, [], **sent), "unregistered")
+        # Without one, the same codes keep their earlier names.
+        self.assertEqual(cs.classify([200, 200, 500, 500], 2, []), "contended")
+
+    def test_the_base_version_sits_beside_the_sections_as_the_editor_sends_it(self) -> None:
+        from validation import ro4_concurrent_save as cs
+
+        content = {"sections": [{"id": "s1"}]}
+        payload = cs.with_base_version(content, "5.0")
+        self.assertEqual(payload, {"sections": [{"id": "s1"}], "Version": "5.0"})
+        self.assertNotIn("Version", content)                      # the shared document is not changed
+        self.assertEqual(cs.with_base_version(content, None), content)
+
+    def test_a_second_winner_under_a_base_version_fails_the_claim_in_either_configuration(self) -> None:
+        from validation import ro4_concurrent_save as cs
+
+        def partial(workers, outcomes):
+            return {**self.partial(workers, outcomes), "base_version_sent": True}
+
+        _, verdict, notes = cs.merge({"single": partial(1, ["conflict"]), "multi": partial(4, ["conflict"])}, CONFIG)
+        self.assertEqual(verdict, "supported")
+        self.assertTrue(any("exactly one save of a batch can win" in note for note in notes))
+        self.assertFalse(any("contradicts fact 4" in note for note in notes))
+        _, verdict, _ = cs.merge({"single": partial(1, ["conflict"]), "multi": partial(4, ["conflict", "unregistered"])}, CONFIG)
+        self.assertEqual(verdict, "not_supported")
+        _, verdict, _ = cs.merge({"single": partial(1, ["conflict", "unregistered"]), "multi": partial(4, ["conflict"])}, CONFIG)
+        self.assertEqual(verdict, "not_supported")
+
+    def test_the_registered_study_sends_the_base_version(self) -> None:
+        self.assertTrue(CONFIG["concurrency"]["send_base_version"])
+        text = (Path(__file__).resolve().parents[1] / "ro4_concurrent_save.py").read_text(encoding="utf-8")
+        loop = text[text.index("for batch in range(batches):"):text.index("with ThreadPoolExecutor")]
+        self.assertIn('before["document"]["version_latest"]', loop)
+        self.assertIn("with_base_version(content, base_version)", loop)
+        # One version is read for the batch and every save in it sends that same one.
+        self.assertEqual(loop.count('["version_latest"]'), 1)
+        self.assertLess(loop.index('["version_latest"]'), loop.index("def send(index: int)"))
+
+    def test_every_save_follows_a_warm_up_request_and_the_barrier(self) -> None:
+        text = (Path(__file__).resolve().parents[1] / "ro4_concurrent_save.py").read_text(encoding="utf-8")
+        send = text[text.index("def send(index: int)"):text.index("with ThreadPoolExecutor")]
+        self.assertLess(send.index("observe_versions"), send.index("barrier.wait"))
+        self.assertLess(send.index("barrier.wait"), send.index("observe_save"))
 
     def partial(self, workers, outcomes, batches=1000):
         return {"configuration": {"declared_workers": workers},
@@ -1535,6 +1645,87 @@ class LoggingTests(unittest.TestCase):
         self.assertIn("stopping the store", text)
         self.assertIn("starting the store again", text)
         self.assertIn("container healthy", text)
+
+
+class StableBlankNodeTests(unittest.TestCase):
+    """Installing the seed's template again must leave the store as it was."""
+
+    @staticmethod
+    def graph():
+        from rdflib import BNode, Graph, URIRef
+        from rdflib.namespace import OWL, RDF, RDFS
+
+        graph = Graph()
+        for owner, filler in (("A", "Q1"), ("A", "Q2"), ("B", "Q1")):
+            node = BNode()
+            graph.add((URIRef(f"http://example.test/{owner}"), RDFS.subClassOf, node))
+            graph.add((node, RDF.type, OWL.Restriction))
+            graph.add((node, OWL.onProperty, URIRef("http://example.test/hasQuality")))
+            graph.add((node, OWL.someValuesFrom, URIRef(f"http://example.test/{filler}")))
+        return graph
+
+    def test_the_same_graph_always_gives_the_same_triples_and_no_blank_nodes(self) -> None:
+        from rdflib import BNode
+
+        from validation.common.graph_load import stable_blank_nodes
+
+        first, second = stable_blank_nodes(self.graph()), stable_blank_nodes(self.graph())
+        self.assertEqual(len(first), len(self.graph()))
+        self.assertEqual(set(first), set(second))
+        self.assertFalse(any(isinstance(term, BNode) for triple in first for term in triple))
+
+    def test_restrictions_with_the_same_content_on_different_classes_stay_separate(self) -> None:
+        from rdflib.namespace import OWL, RDF
+
+        from validation.common.graph_load import stable_blank_nodes
+
+        graph = stable_blank_nodes(self.graph())
+        self.assertEqual(len(set(graph.subjects(RDF.type, OWL.Restriction))), 3)
+
+    def test_sending_the_graph_twice_leaves_one_copy_in_a_store(self) -> None:
+        from rdflib import Graph
+
+        from validation.common.graph_load import condition_graph_batches, stable_blank_nodes
+
+        store = Graph()
+        for _ in range(3):
+            for batch in condition_graph_batches(stable_blank_nodes(self.graph()), 500):
+                for triple in batch:
+                    store.add(triple)
+        self.assertEqual(len(store), len(self.graph()))
+
+    def test_blank_restrictions_double_in_a_store_each_time_they_are_sent(self) -> None:
+        """The behaviour the stable names remove: every send of the same Turtle is a new set of nodes."""
+        from rdflib import Graph
+
+        from validation.common.graph_load import condition_graph_batches
+
+        store = Graph()
+        for _ in range(3):
+            for batch in condition_graph_batches(self.graph(), 500):
+                reparsed = Graph().parse(data=batch.serialize(format="turtle"), format="turtle")
+                for triple in reparsed:
+                    store.add(triple)
+        self.assertEqual(len(store), 3 * len(self.graph()))
+
+    def test_the_fixture_uses_them_only_when_the_runner_asks(self) -> None:
+        with mock.patch.dict("os.environ", {}, clear=False):
+            os.environ.pop("ARROWMAPPER_RO4_STABLE_BLANK_NODES", None)
+            self.assertFalse(ro4_fixture.stable_blank_nodes_enabled())
+        with mock.patch.dict("os.environ", {"ARROWMAPPER_RO4_STABLE_BLANK_NODES": "1"}):
+            self.assertTrue(ro4_fixture.stable_blank_nodes_enabled())
+
+    def test_the_reinstall_and_the_first_install_ask_for_the_same_nodes(self) -> None:
+        seen = []
+
+        def record(client, graph, name, **kwargs):
+            seen.append(kwargs.get("stable_blank_nodes_in_graph"))
+            return 0
+
+        fixture = SimpleNamespace(condition_graph=self.graph(), graph_name="urn:g", batch_size=500)
+        with mock.patch.dict("os.environ", {"ARROWMAPPER_RO4_STABLE_BLANK_NODES": "1"}),                 mock.patch("validation.common.graph_load.load_condition_graph", record):
+            ro4_fixture.reinstall_template(object(), fixture)
+        self.assertEqual(seen, [True])
 
 
 if __name__ == "__main__":

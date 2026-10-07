@@ -56,17 +56,78 @@ PARTIAL_ROOT = OUTPUT_ROOT / "artifacts"
 MODES = {"single": "concurrent_single.json", "multi": "concurrent_multi.json"}
 
 
-def classify(codes: list[int], versions_added: int, chain: list[str]) -> str:
-    """Name what one batch did, against the registered expectation of fact 3."""
+OUTCOMES = ("conflict", "contended", "serialised", "unregistered")
+
+
+def classify(codes: list[int], versions_added: int, chain: list[str], *, base_version_sent: bool = False) -> str:
+    """Name what one batch did, against the registered expectation of fact 3.
+
+    With two saves a batch is a conflict (one 200, one 500) or serialised (both won). With more, a save
+    that arrives after the first commit can win too, so a batch in which several won and some were
+    refused is contended: the race happened, and each 200 still explains one new version.
+    """
     if chain or any(code not in (200, 500) for code in codes):
         return "unregistered"
-    if versions_added != codes.count(200):
+    wins = codes.count(200)
+    if versions_added != wins or wins == 0:
         return "unregistered"
-    if codes.count(200) == 1 and codes.count(500) == len(codes) - 1:
-        return "conflict"            # one 200, the rest 500: the registered conflict outcome
-    if codes.count(500) == 0:
+    if base_version_sent:
+        # Every save names the version it edited, and only one of them can still be the latest: a second
+        # winner means a save made from an out-of-date version was accepted.
+        return "conflict" if wins == 1 else "unregistered"
+    if wins == len(codes):
         return "serialised"          # every save won: the requests did not overlap
-    return "unregistered"
+    if wins == 1:
+        return "conflict"            # one 200, the rest 500: the registered conflict outcome
+    return "contended"
+
+
+def with_base_version(content: Mapping[str, Any], base_version: str | None) -> dict[str, Any]:
+    """The document as the editor sends it: the version it was loaded from sits beside the sections."""
+    payload = dict(content)
+    if base_version:
+        payload["Version"] = str(base_version)
+    return payload
+
+
+def class_key(section: Mapping[str, Any]) -> str:
+    pca_class = section.get("pcaClass") or {}
+    return str(pca_class.get("classUri") or pca_class.get("pcaUri") or section.get("id", ""))
+
+
+def rows_in(content: Mapping[str, Any]) -> int:
+    return sum(len(s.get("qualities", [])) + len(s.get("activities", [])) for s in content.get("sections", []))
+
+
+def race_content(pools: Any, validate: Any, max_classes: int) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The largest document the gate passes: one section for each of up to ``max_classes`` classes.
+
+    What two saves race over is the time between reading the newest version number and committing the
+    new one, and that grows with the rows the save writes. A one-class document leaves a window of a few
+    milliseconds that two saves usually miss; a document of many classes keeps it open far longer. Each
+    class appears once, because two sections of one class are refused by a unique constraint (that is the
+    transaction-failure study's trigger, not this one's). The merged document must validate as ``pass``;
+    if it does not, the largest single payload is used and the summary says so.
+    """
+    import copy
+
+    items = list(pools.items["pass"])
+    sections: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in items:
+        for section in item["content"].get("sections", []):
+            key = class_key(section)
+            if key not in seen and len(seen) < max_classes:
+                seen.add(key)
+                sections.append(copy.deepcopy(section))
+    merged = copy.deepcopy(items[0]["content"])
+    merged["sections"] = sections
+    largest = max((item["content"] for item in items), key=rows_in)
+    if len(sections) > 1 and validate(merged) == "pass":
+        return merged, {"sections": len(sections), "rows": rows_in(merged), "validated_as": "pass", "merged": True}
+    return copy.deepcopy(largest), {
+        "sections": len(largest.get("sections", [])), "rows": rows_in(largest), "validated_as": "pass", "merged": False,
+    }
 
 
 def run_batches(seed: int, batches: int, width: int, shared: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -80,7 +141,12 @@ def run_batches(seed: int, batches: int, width: int, shared: Mapping[str, Any]) 
         all_cases=shared["cases"], class_count=shared["class_count"] or 3,
     )
     document_id = str(api.create_document(f"RO4 concurrency {seed}")["document_id"])
-    content = fixture.pools.pick("pass", seed)["content"]
+    content, race_document = race_content(
+        fixture.pools, api.validation_status, int(config["concurrency"].get("race_class_count", 1))
+    )
+    shared.setdefault("race_documents", []).append({"seed": seed, **race_document})
+    event("race document", seed=seed, **race_document)
+    send_base_version = bool(config["concurrency"].get("send_base_version", False))
     clients = []
     for _ in range(width):
         client = Ro4ApiClient.from_environment()
@@ -90,11 +156,16 @@ def run_batches(seed: int, batches: int, width: int, shared: Mapping[str, Any]) 
     log.stage("batches", seed=seed, batches=f"0/{batches}")
     for batch in range(batches):
         before = document_snapshot(conn, document_id)
+        base_version = before["document"]["version_latest"] if send_base_version else None
+        payload = with_base_version(content, base_version)
         barrier = threading.Barrier(width)
 
         def send(index: int) -> int:
+            # A cheap request first, so each connection is open and authenticated when the barrier
+            # releases the saves, and they reach the server together and not a connection set-up apart.
+            clients[index].observe_versions(document_id)
             barrier.wait(timeout=30)
-            return clients[index].observe_save(document_id, content)["status_code"]
+            return clients[index].observe_save(document_id, payload)["status_code"]
 
         with ThreadPoolExecutor(max_workers=width) as pool:
             codes = list(pool.map(send, range(width)))
@@ -103,10 +174,11 @@ def run_batches(seed: int, batches: int, width: int, shared: Mapping[str, Any]) 
         chain = check_chain(after["history"])
         results.append({
             "seed": seed, "batch": batch, "http_statuses": sorted(codes), "versions_added": added,
-            "chain_defects": chain, "outcome": classify(codes, added, chain),
-            "version_latest": after["document"]["version_latest"],
+            "chain_defects": chain,
+            "outcome": classify(codes, added, chain, base_version_sent=send_base_version),
+            "base_version": base_version, "version_latest": after["document"]["version_latest"],
         })
-        outcomes = {name: sum(r["outcome"] == name for r in results) for name in ("conflict", "serialised", "unregistered")}
+        outcomes = {name: sum(r["outcome"] == name for r in results) for name in OUTCOMES}
         log.progress(batches=f"{batch + 1}/{batches}", **outcomes)
         if (batch + 1) % 25 == 0:
             event("batches", seed=seed, done=f"{batch + 1}/{batches}", **outcomes)
@@ -123,12 +195,13 @@ def merge(partials: dict[str, dict[str, Any]], config: Mapping[str, Any]) -> tup
     unregistered = 0
     for mode, partial in partials.items():
         batches = partial["batches"]
-        counts = {name: sum(b["outcome"] == name for b in batches) for name in ("conflict", "serialised", "unregistered")}
+        counts = {name: sum(b["outcome"] == name for b in batches) for name in OUTCOMES}
         per_mode[mode] = {
             "workers": partial["configuration"]["declared_workers"], "batches": len(batches),
             "outcomes": counts, "configuration": partial["configuration"],
         }
         unregistered += counts["unregistered"]
+        per_mode[mode]["base_version_sent"] = bool(partial.get("base_version_sent", False))
         if len(batches) < expected_batches:
             limitations.append(f"{mode}: {len(batches)} of {expected_batches} registered batches ran.")
     missing = [mode for mode in MODES if mode not in partials]
@@ -139,17 +212,24 @@ def merge(partials: dict[str, dict[str, Any]], config: Mapping[str, Any]) -> tup
         verdict = "not_supported"
     elif missing or any(item["batches"] < expected_batches for item in per_mode.values()):
         verdict = "pending"
-    elif multi and multi["outcomes"]["conflict"] != multi["batches"]:
+    elif multi and multi["outcomes"]["conflict"] + multi["outcomes"]["contended"] != multi["batches"]:
         verdict = "partially_supported"
         limitations.append(
             f"{multi['outcomes']['serialised']} of {multi['batches']} multi-worker batches did not overlap, "
-            "so every save won; no duplicate number and no gap occurred. The registered expectation is one 200 "
-            "and one 500 per batch, so this is reported as a shortfall of the race, not as a defect."
+            "so every save won; no duplicate number and no gap occurred. The registered expectation is that "
+            "a batch races and at least one save is refused, so this is reported as a shortfall of the race, "
+            "not as a defect."
         )
     else:
         verdict = "supported"
     single = per_mode.get("single")
-    if single and single["outcomes"]["conflict"]:
+    if single and single["base_version_sent"]:
+        limitations.append(
+            "Every save carried the version it edited, so in both configurations exactly one save of a batch can "
+            "win and the others are refused as out of date; the number of workers decides only whether the "
+            "requests meet at the same moment. A batch with a second winner is counted as unregistered."
+        )
+    elif single and (single["outcomes"]["conflict"] or single["outcomes"]["contended"]):
         limitations.append(
             "The single-worker configuration produced a conflict, which contradicts fact 4; the reading of the "
             "save path is wrong or the stack was not single-worker."
@@ -183,6 +263,8 @@ def _main() -> int:
         )
     batches = args.batches or int(spec["batches_per_seed_per_mode"])
     width = int(spec["batch_width"])
+    if args.class_count is None:
+        args.class_count = int(spec.get("race_class_count", 3))
     log = current()
     log.stage("loading_inputs")
     event("configuration", mode=args.mode, workers=configuration["declared_workers"], batches_per_seed=batches,
@@ -199,7 +281,7 @@ def _main() -> int:
         shared = {
             "config": config, "admin": admin, "api": api, "conn": conn, "population": population,
             "source_oracle": source_oracle, "catalogue": catalogue, "cases": cases,
-            "class_count": args.class_count,
+            "class_count": args.class_count, "race_documents": [],
         }
         for position, seed in enumerate(seeds, start=1):
             shared["position"], shared["total_seeds"] = position, len(seeds)
@@ -211,6 +293,8 @@ def _main() -> int:
     PARTIAL_ROOT.mkdir(parents=True, exist_ok=True)
     write_json_atomic(PARTIAL_ROOT / MODES[args.mode], {
         "mode": args.mode, "configuration": configuration, "batch_width": width, "batches": results,
+        "race_documents": shared["race_documents"],
+        "base_version_sent": bool(spec.get("send_base_version", False)),
     })
     partials = {
         mode: json.loads((PARTIAL_ROOT / name).read_text(encoding="utf-8"))

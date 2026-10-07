@@ -1,0 +1,164 @@
+{
+  "limitations": [
+    "Invariants 12 to 14 are registered consequences of the code, counted as events and not required to be zero.",
+    "Tenant isolation is reported for the document, version and audit-list endpoints exercised; the comparison routes are open to every standard user by design and are evaluated in RO5.",
+    "This file speaks only for what the invariant table shows. The gate, the failure injections and the concurrent saves carry their own verdicts, and a claim takes the weakest of them (claim_traceability.py).",
+    "The audit list endpoint was probed 988 times as the administrator, the owner and the other tenant: 0 of 25607 audit rows had a NULL user_id (invisible to every standard user), the owner could not see 0 rows, and the other tenant saw 0."
+  ],
+  "metrics": {
+    "audit_api": {
+      "admin_missing": 0,
+      "admin_visible": 25607,
+      "database_rows": 25607,
+      "null_user_id_rows": 0,
+      "other_visible": 0,
+      "owner_hidden": 0,
+      "owner_hidden_beyond_null_user": 0,
+      "owner_visible": 25607,
+      "probes": 988,
+      "unreadable": 0
+    },
+    "audit_completeness": 1.0,
+    "audit_completeness_wilson_95": [
+      0.999614,
+      1.0
+    ],
+    "audit_ordering_counts": {
+      "document_version_latest_divergence_events": 0,
+      "invariant_12_versions_without_audit_events_in_state_machine": 0,
+      "invariant_13_forced_failure_events": 465,
+      "invariant_14_empty_or_legacy_commit_events": 318,
+      "measure": "new events: the increase of a document's state between two snapshots, not a state summed over steps"
+    },
+    "claim_verdicts": {
+      "C-RO4-RECOVERY": "supported",
+      "C-RQ-SAVE-GATE": "supported",
+      "C-RQ-VERSION-AUDIT": "supported"
+    },
+    "control_failures": 0,
+    "invariant_totals": {
+      "I01": {
+        "checked": 9948,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I02": {
+        "checked": 6413,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I03": {
+        "checked": 9948,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I04": {
+        "checked": 9948,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I05": {
+        "checked": 2259,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I06": {
+        "checked": 215,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I07": {
+        "checked": 9948,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I08": {
+        "checked": 9948,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I09": {
+        "checked": 9475,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I10": {
+        "checked": 9948,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I11": {
+        "checked": 9948,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I12": {
+        "checked": 9948,
+        "observed": 0,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I13": {
+        "checked": 9948,
+        "observed": 465,
+        "steps": 10000,
+        "violations": 0
+      },
+      "I14": {
+        "checked": 5572,
+        "observed": 318,
+        "steps": 10000,
+        "violations": 0
+      }
+    },
+    "registered_transitions": 10000,
+    "replay_disagreements": 0,
+    "semantic_recovery_rate": 1.0,
+    "semantic_recovery_wilson_95": [
+      0.999401,
+      1.0
+    ],
+    "transitions": 10000
+  },
+  "observations": {
+    "claims_spoken_for": [
+      "C-RO4-RECOVERY",
+      "C-RQ-SAVE-GATE",
+      "C-RQ-VERSION-AUDIT"
+    ],
+    "per_seed_rows": 321
+  },
+  "provenance": {
+    "created_at_utc": "2026-10-07T19:06:32.594667+00:00",
+    "runtime": {
+      "platform": "Windows-10-10.0.26100-SP0",
+      "python": "3.11.15"
+    },
+    "seeds": [
+      2026100201,
+      2026100202,
+      2026100203,
+      2026100204,
+      2026100205,
+      2026100206,
+      2026100207,
+      2026100208,
+      2026100209,
+      2026100210
+    ]
+  },
+  "schema_version": 1,
+  "study_id": "E-RO4",
+  "verdict": "supported"
+}

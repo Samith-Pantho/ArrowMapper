@@ -9,14 +9,61 @@ that are already present changes nothing under RDF set semantics.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import time
 from typing import Any
 
 import requests
-from rdflib import BNode, Graph
+from rdflib import BNode, Graph, URIRef
 
 RO3_GRAPHDB_OPERATION_TIMEOUT = 600.0
+SKOLEM_NAMESPACE = "urn:arrowmapper:validation:skolem:"
+
+
+def stable_blank_nodes(graph: "Graph") -> "Graph":
+    """A copy of ``graph`` whose blank nodes are named by what they contain and where they hang.
+
+    A blank node has no identity across requests: sending the same Turtle again makes the store
+    create a second, unrelated node, so re-sending a restriction is not the no-op that RDF set
+    semantics suggests, and the graph grows by one copy of every restriction per send. A node
+    named by a hash of its parent, the predicate that reaches it and its own content is the same
+    node every time, so the store holds one copy however often the graph is installed.
+    """
+
+    def content(node: BNode, seen: frozenset) -> str:
+        parts = []
+        for predicate, obj in graph.predicate_objects(node):
+            if isinstance(obj, BNode):
+                text = "[cycle]" if obj in seen else "[" + content(obj, seen | {obj}) + "]"
+            else:
+                text = obj.n3()
+            parts.append(f"{predicate.n3()} {text}")
+        return ";".join(sorted(parts))
+
+    assigned: dict[BNode, URIRef] = {}
+
+    def assign(parent: str, node: BNode) -> None:
+        if node in assigned:
+            return
+        digest = hashlib.sha256(f"{parent}\0{content(node, frozenset({node}))}".encode("utf-8")).hexdigest()[:32]
+        assigned[node] = URIRef(SKOLEM_NAMESPACE + digest)
+        for predicate, obj in graph.predicate_objects(node):
+            if isinstance(obj, BNode):
+                assign(f"{assigned[node].n3()} {predicate.n3()}", obj)
+
+    for subject, predicate, obj in sorted(graph, key=lambda t: (t[0].n3(), t[1].n3(), t[2].n3())):
+        if isinstance(obj, BNode) and not isinstance(subject, BNode):
+            assign(f"{subject.n3()} {predicate.n3()}", obj)
+    for node in sorted({t for triple in graph for t in triple if isinstance(t, BNode)}, key=str):
+        assign("", node)
+
+    result = Graph()
+    for prefix, namespace in graph.namespaces():
+        result.bind(prefix, namespace)
+    for subject, predicate, obj in graph:
+        result.add((assigned.get(subject, subject), predicate, assigned.get(obj, obj)))
+    return result
 
 
 def condition_graph_batches(graph: "Graph", max_triples: int) -> list["Graph"]:
@@ -80,7 +127,8 @@ def condition_graph_batches(graph: "Graph", max_triples: int) -> list["Graph"]:
 
 
 def load_condition_graph(
-    client: Any, graph: "Graph", named_graph: str, *, batch_size: int, timeout: float | None = None
+    client: Any, graph: "Graph", named_graph: str, *, batch_size: int, timeout: float | None = None,
+    stable_blank_nodes_in_graph: bool = False,
 ) -> int:
     """Install one condition graph in bounded batches, as RO2 installs a template.
 
@@ -97,6 +145,8 @@ def load_condition_graph(
     """
     attempts = int(os.environ.get("ARROWMAPPER_VALIDATION_LOAD_RETRIES", "4"))
     sent = 0
+    if stable_blank_nodes_in_graph:
+        graph = stable_blank_nodes(graph)
     for batch in condition_graph_batches(graph, batch_size):
         payload = batch.serialize(format="turtle")
         if isinstance(payload, str):
