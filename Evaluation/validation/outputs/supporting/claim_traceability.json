@@ -13,59 +13,62 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/builder_workflow.json",
-          "sha256": "7c166ea49ad382706450b98cfce4d98b55a544f8f8988b1f609a0984064b3ff5",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/selection_fidelity.json",
-          "sha256": "e6a704ebb186e3e5ab6e73a3058e7f4492021128f153fb667c11abc7c7b52f40",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/competency_questions.json",
-          "sha256": "0c345bf12db6112cd48bc8da69eb78e071c4a889d0fe0440a18030f4351b8c03",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/conformance_reasoning.json",
-          "sha256": "629aeff219b96c424a0541eb986ac96a6d78da484fc3c2c1d5b782f370177bda",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/external_tools.json",
-          "sha256": "3d1331ab5d0bca31a333c5b30ac902e097334fe4173ae15dc281c5488a3daa41",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/template_oracle.json",
-          "sha256": "087eccb8a5203ac7a88ee6f694ae52e7781b4cbf18113057cceec7b966db8566",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/semantics.csv",
-          "sha256": "35e685269ef75b39186dd6f8fc814c244b4a94a1f31444cb20604c98b9561f83",
+          "sha256": null,
           "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "supported",
-        "supported",
-        "supported",
-        "supported",
-        "supported",
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Registered administrator selections, a pinned source-file graph, independently constructed RDF graphs, RDF isomorphism, HermiT/ELK reasoning through ROBOT, and a second, independently implemented OWL-writing engine (ROBOT's template expander) applied to the same registered selection.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro1/all_class_roundtrip.json",
+        "ro1/builder_workflow.json",
+        "ro1/competency_questions.json",
+        "ro1/conformance_reasoning.json",
+        "ro1/external_tools.json",
+        "ro1/mutation_coverage.csv",
+        "ro1/selection_fidelity.json",
+        "ro1/semantics.csv",
+        "ro1/template_oracle.json"
+      ],
       "requirements": [
         "FR9",
         "FR10",
@@ -82,12 +85,12 @@
       ],
       "rq_clause_note": "",
       "test_scale": "All 234 equipment classes across 10 registered seeds (2,340 generated class/seed cases), with all 144 qualities and 42 activities covered across the generated inputs.",
-      "verdict": "supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO1"
       ],
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO1-ROUNDTRIP",
@@ -100,39 +103,44 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/builder_workflow.json",
-          "sha256": "7c166ea49ad382706450b98cfce4d98b55a544f8f8988b1f609a0984064b3ff5",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/selection_fidelity.json",
-          "sha256": "e6a704ebb186e3e5ab6e73a3058e7f4492021128f153fb667c11abc7c7b52f40",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/all_class_roundtrip.json",
-          "sha256": "03db6a28d578dbb1d13324c474a1d2f9b6cafb574eb07e4be51462d7118a91c7",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/external_tools.json",
-          "sha256": "3d1331ab5d0bca31a333c5b30ac902e097334fe4173ae15dc281c5488a3daa41",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "supported",
-        "supported",
-        "supported",
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Canonical RDF graph comparison against a separately constructed expected graph.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro1/all_class_roundtrip.json",
+        "ro1/builder_workflow.json",
+        "ro1/competency_questions.json",
+        "ro1/conformance_reasoning.json",
+        "ro1/external_tools.json",
+        "ro1/mutation_coverage.csv",
+        "ro1/selection_fidelity.json",
+        "ro1/semantics.csv",
+        "ro1/template_oracle.json"
+      ],
       "requirements": [
         "FR9",
         "FR11",
@@ -148,12 +156,12 @@
       ],
       "rq_clause_note": "",
       "test_scale": "All 234 equipment classes across 10 registered seeds: 2,340 file-to-GraphDB-to-API round trips.",
-      "verdict": "supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO1"
       ],
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO1-ISOLATION",
@@ -166,25 +174,32 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/all_class_roundtrip.json",
-          "sha256": "03db6a28d578dbb1d13324c474a1d2f9b6cafb574eb07e4be51462d7118a91c7",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro1/external_tools.json",
-          "sha256": "3d1331ab5d0bca31a333c5b30ac902e097334fe4173ae15dc281c5488a3daa41",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "supported",
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Named-graph inventory, triple comparison, and core-graph hashes captured outside production code.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro1/all_class_roundtrip.json",
+        "ro1/builder_workflow.json",
+        "ro1/competency_questions.json",
+        "ro1/conformance_reasoning.json",
+        "ro1/external_tools.json",
+        "ro1/mutation_coverage.csv",
+        "ro1/selection_fidelity.json",
+        "ro1/semantics.csv",
+        "ro1/template_oracle.json"
+      ],
       "requirements": [
         "FR9",
         "FR12"
@@ -199,12 +214,12 @@
       ],
       "rq_clause_note": "",
       "test_scale": "Named-graph and core-hash invariants checked for all 2,340 RO1 class/seed round trips.",
-      "verdict": "supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO1"
       ],
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-CREATE",
@@ -219,25 +234,28 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro2/selection_correctness.json",
-          "sha256": "eea7a11e502dfe9445729de284b3940a02b000055aaa04b4b71eb82da11ab2d7",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro2/unit_entailment.json",
-          "sha256": "fb6a390b87bb769e5a00bb102e3d9a23cd1ce571a97733252d6a35baab4bbdbc",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "supported",
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Entailment-aware source-file oracle for licensed qualities, activities, labels, and units.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro2/cost_summary.json",
+        "ro2/klm_model.csv",
+        "ro2/selection_correctness.json",
+        "ro2/unit_entailment.json",
+        "ro2/walkthrough_runs.csv"
+      ],
       "requirements": [
         "FR10",
         "FR11",
@@ -254,12 +272,12 @@
       ],
       "rq_clause_note": "",
       "test_scale": "All 234 equipment classes across 10 registered seeds: 2,340 guided mapping scenarios.",
-      "verdict": "supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO2"
       ],
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO2-SELECTION",
@@ -272,25 +290,28 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro2/selection_correctness.json",
-          "sha256": "eea7a11e502dfe9445729de284b3940a02b000055aaa04b4b71eb82da11ab2d7",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro2/unit_entailment.json",
-          "sha256": "fb6a390b87bb769e5a00bb102e3d9a23cd1ce571a97733252d6a35baab4bbdbc",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "supported",
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Direct PCA unit properties and their RDFS/OWL 2 RL entailments computed from pinned source files.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro2/cost_summary.json",
+        "ro2/klm_model.csv",
+        "ro2/selection_correctness.json",
+        "ro2/unit_entailment.json",
+        "ro2/walkthrough_runs.csv"
+      ],
       "requirements": [
         "FR10",
         "FR11",
@@ -307,12 +328,12 @@
       ],
       "rq_clause_note": "",
       "test_scale": "All 234 equipment classes across 10 registered seeds, evaluated with reasoning enabled and with the no-reasoning ablation.",
-      "verdict": "supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO2"
       ],
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO2-COST",
@@ -326,18 +347,22 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro2/cost_summary.json",
-          "sha256": "1df752bba1ca079cdcf17800ed79004a24e0c6a74a6e9a54fc901d7116f16712",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Instrumented browser traces and a KLM model using published operator times.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro2/cost_summary.json",
+        "ro2/klm_model.csv",
+        "ro2/selection_correctness.json",
+        "ro2/unit_entailment.json",
+        "ro2/walkthrough_runs.csv"
+      ],
       "requirements": [
         "FR10",
         "FR11",
@@ -354,12 +379,12 @@
       ],
       "rq_clause_note": "",
       "test_scale": "234 equipment classes x 10 registered seeds = 2,340 instrumented walkthroughs and KLM calculations.",
-      "verdict": "supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO2"
       ],
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RQ-VALIDATE",
@@ -813,18 +838,22 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro5/comparison_metamorphic.json",
-          "sha256": "3c1cd92540622308410e778c8a73aa71e3d0bc30ce45fa440e8dccd2ff9b38c9",
-          "verdict": "partially_supported"
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "partially_supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Set-algebra and metamorphic relations over generated company mapping sets.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro5/comparison_metamorphic.json",
+        "ro5/export_contract.json",
+        "ro5/export_privacy.json",
+        "ro5/independent_consumer.json",
+        "ro5/observations.csv"
+      ],
       "requirements": [
         "FR4",
         "FR21"
@@ -839,12 +868,12 @@
       ],
       "rq_clause_note": "",
       "test_scale": "All 234 classes x 10 seeds x company counts 2-5 x overlap levels 0, 0.25, 0.5, and 1: 37,440 comparison scenarios on two surfaces, plus the relations that need a new save, run on follow-up versions.",
-      "verdict": "partially_supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO5"
       ],
-      "weakest_evidence_verdict": "partially_supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO5-EXPORT",
@@ -857,25 +886,28 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro5/export_contract.json",
-          "sha256": "e0e0c22eecef22ad1a4fe56b0ca908052d83d598b9136f5a76fe9080e3644dc0",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         },
         {
-          "exists": true,
+          "exists": false,
           "path": "ro5/independent_consumer.json",
-          "sha256": "bbcaf0b18ab208d07293842e24a8071c95037a345706d94ec7f8cb0fa2ad2ecf",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "supported",
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Documented export-field schema and an independently implemented consumer.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro5/comparison_metamorphic.json",
+        "ro5/export_contract.json",
+        "ro5/export_privacy.json",
+        "ro5/independent_consumer.json",
+        "ro5/observations.csv"
+      ],
       "requirements": [
         "FR22"
       ],
@@ -889,12 +921,12 @@
       ],
       "rq_clause_note": "",
       "test_scale": "Every saved document version of the RO5 fixture (200 base and 200 follow-up versions, each holding all 234 classes) is exported, checked against the contract and parsed by the independent consumer.",
-      "verdict": "supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO5"
       ],
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-RO5-PRIVACY",
@@ -907,18 +939,22 @@
       ],
       "evidence": [
         {
-          "exists": true,
+          "exists": false,
           "path": "ro5/export_privacy.json",
-          "sha256": "b61fd6acbcb7f87e53a28e4063022b7c8fa3f883302cac338cc89aee67be29db",
-          "verdict": "supported"
+          "sha256": null,
+          "verdict": null
         }
       ],
-      "evidence_complete": true,
-      "evidence_verdicts": [
-        "supported"
-      ],
+      "evidence_complete": false,
+      "evidence_verdicts": [],
       "independent_oracle": "Canary values planted in the fixture and searched for recursively in the raw response, against a hand-written export contract.",
-      "planned_outputs_not_produced": [],
+      "planned_outputs_not_produced": [
+        "ro5/comparison_metamorphic.json",
+        "ro5/export_contract.json",
+        "ro5/export_privacy.json",
+        "ro5/independent_consumer.json",
+        "ro5/observations.csv"
+      ],
       "requirements": [
         "FR22"
       ],
@@ -932,12 +968,12 @@
       ],
       "rq_clause_note": "",
       "test_scale": "Every exported version is searched for planted canary values: the forbidden internal values of PCA-linked rows, peer-company values, and the declared disclosures that must appear.",
-      "verdict": "supported",
-      "verdict_agrees_with_evidence": true,
+      "verdict": "pending",
+      "verdict_agrees_with_evidence": null,
       "verdict_owner": [
         "RO5"
       ],
-      "weakest_evidence_verdict": "supported"
+      "weakest_evidence_verdict": null
     },
     {
       "claim_id": "C-TENANT-ISOLATION",
@@ -1047,17 +1083,31 @@
   "metrics": {
     "claim_count": 17,
     "claims_overstating_their_evidence": 0,
-    "claims_with_complete_evidence": 9,
-    "claims_without_a_machine_readable_verdict": 8,
+    "claims_with_complete_evidence": 0,
+    "claims_without_a_machine_readable_verdict": 17,
     "clauses_with_evaluation": 8,
     "clauses_with_independent_oracle": 8,
     "evaluation_coverage": 1.0,
     "independent_oracle_coverage": 1.0,
-    "planned_outputs_not_produced": 19,
+    "planned_outputs_not_produced": 38,
     "rq_clause_count": 8,
-    "unresolved_claims": 8
+    "unresolved_claims": 17
   },
   "missing_planned_outputs": [
+    "ro1/all_class_roundtrip.json",
+    "ro1/builder_workflow.json",
+    "ro1/competency_questions.json",
+    "ro1/conformance_reasoning.json",
+    "ro1/external_tools.json",
+    "ro1/mutation_coverage.csv",
+    "ro1/selection_fidelity.json",
+    "ro1/semantics.csv",
+    "ro1/template_oracle.json",
+    "ro2/cost_summary.json",
+    "ro2/klm_model.csv",
+    "ro2/selection_correctness.json",
+    "ro2/unit_entailment.json",
+    "ro2/walkthrough_runs.csv",
     "ro3/ablation.csv",
     "ro3/coverage_matrix.csv",
     "ro3/fault_catalogue.json",
@@ -1074,6 +1124,11 @@
     "ro4/state_machine_runs.json",
     "ro4/transaction_failures.json",
     "ro4/validation_gate.json",
+    "ro5/comparison_metamorphic.json",
+    "ro5/export_contract.json",
+    "ro5/export_privacy.json",
+    "ro5/independent_consumer.json",
+    "ro5/observations.csv",
     "supporting/observations.csv",
     "supporting/single_command_deployment.json",
     "supporting/tenant_isolation.json"
@@ -1084,10 +1139,10 @@
     "claims": null,
     "counts": {
       "claims": 17,
-      "incomplete_evidence": 8,
-      "missing_planned_outputs": 19,
-      "unresolved": 8,
-      "without_machine_readable_verdict": 8
+      "incomplete_evidence": 17,
+      "missing_planned_outputs": 38,
+      "unresolved": 17,
+      "without_machine_readable_verdict": 17
     },
     "objectives": null,
     "scoped_claim_ids": [

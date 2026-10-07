@@ -54,7 +54,7 @@ from validation.common.ro5_model import (
     ACTIVITY, COMPANIES, EDGE_OVERLAP_INDEX, KINDS, QUALITY, ClassTable, ClassUniverse, Member,
     build_fixture_plan, class_labels, edge_plans, parse_comparison_csv,
 )
-from validation.common.ro5_relations import Comparator, Ledger, S1Comparator, S2Comparator
+from validation.common.ro5_relations import Comparator, Ledger, S1Comparator, S2Comparator, non_diagnostic_relations
 from validation.common.ro5_runner import (
     PlanBook, Scenario, aggregate_alignment, base_scenarios, compare_verdict, determinism_groups, evaluate_base_scenario,
     evaluate_determinism, prime_s2, s2_priming_plan,
@@ -567,6 +567,7 @@ def _main() -> int:
         f"MR8 ran on {metrics['sampling']['mr8']['tests_s1']} adjacent class pairs of {mr8_company_count}-company scenarios, MR9 on every "
         f"{metrics['sampling']['mr9']['every']}th class, and the follow-up relations on {per_stratum} classes per stratum, company and overlap; "
         "none ran on the whole population.",
+        "MR2 observes whether the order a document is saved in changes a comparison table. The data endpoint reads the normalised tables without an order, so a seeded comparator fault cannot depend on that order and MR2 kills none of them; it is not required to.",
     ]
     if shortened:
         limitations.append("Shortened run: the registered scale was reduced, so the verdict stays pending.")
@@ -605,7 +606,8 @@ def summarise(
         for key, v in sorted(overlap_levels.items())
     }
     scores = sensitivity["scores"]
-    non_diagnostic = [name for name, item in scores["per_relation"].items() if not item["diagnostic"]]
+    invariance_only = list(config["relations"].get("invariance_only", []))
+    non_diagnostic = non_diagnostic_relations(scores["per_relation"], invariance_only)
     return {
         "scenarios": len(rows), "registered_scenarios": REGISTERED_SCENARIOS, "shortened": shortened,
         "surfaces": surfaces,
@@ -623,6 +625,7 @@ def summarise(
         "sensitivity_per_relation": {name: {"mutation_score": item["mutation_score"], "killed": item["killed"],
                                             "diagnostic": item["diagnostic"]} for name, item in scores["per_relation"].items()},
         "non_diagnostic_relations": non_diagnostic,
+        "invariance_only_relations": invariance_only,
         "equivalent_faults": scores["mutants_equivalent"],
         "reference_fault_violations": sensitivity["reference_violations"],
         "edge_cases": [{k: v for k, v in item.items() if k != "observed"} for item in edge_results],

@@ -359,6 +359,40 @@ class TestPostedQueriesAndSharedClient:
         assert first is not second
 
 
+class TestLoadTimeout:
+    """Uploads and deletes get the long load timeout; lookups keep the short one."""
+
+    def test_the_load_timeout_is_longer_than_the_lookup_timeout(self):
+        assert graphdb_client.load_timeout > graphdb_client.timeout
+
+    @pytest.mark.asyncio
+    async def test_upload_uses_the_load_timeout(self):
+        client = MagicMock()
+        client.post = AsyncMock(return_value=_mock_response())
+        with patch.object(graphdb_client, "_get_http", return_value=client):
+            await graphdb_client.upload_ontology_file(b"data", "pump.ttl", "pca_rdl")
+
+        assert client.post.call_args.kwargs["timeout"] == graphdb_client.load_timeout
+
+    @pytest.mark.asyncio
+    async def test_update_uses_the_load_timeout(self):
+        client = MagicMock()
+        client.post = AsyncMock(return_value=_mock_response())
+        with patch.object(graphdb_client, "_get_http", return_value=client):
+            await graphdb_client.update_sparql("DELETE WHERE { ?s ?p ?o }")
+
+        assert client.post.call_args.kwargs["timeout"] == graphdb_client.load_timeout
+
+    @pytest.mark.asyncio
+    async def test_a_query_keeps_the_client_default_timeout(self):
+        client = MagicMock()
+        client.post = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": []}}))
+        with patch.object(graphdb_client, "_get_http", return_value=client):
+            await graphdb_client.query_sparql("ASK {}")
+
+        assert "timeout" not in client.post.call_args.kwargs
+
+
 class TestContentTypeForFilename:
     """GraphDBClient._content_type_for_filename"""
 

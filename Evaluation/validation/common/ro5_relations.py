@@ -396,6 +396,11 @@ def check_follow_up(
 # Sensitivity of the relations to seeded faults
 # --------------------------------------------------------------------------
 
+def non_diagnostic_relations(per_relation: Mapping[str, Mapping[str, Any]], invariance_only: Sequence[str]) -> list[str]:
+    """Relations that killed no fault, leaving out the invariance-only ones, which are not asked to."""
+    return [name for name, item in per_relation.items() if not item["diagnostic"] and name not in set(invariance_only)]
+
+
 def mutation_scores(
     kills: Mapping[str, Mapping[str, int]], tests: Mapping[str, Mapping[str, int]],
     faults: Sequence[str], equivalent: Sequence[str], relations: Sequence[str],

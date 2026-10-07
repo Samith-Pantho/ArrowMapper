@@ -10,9 +10,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
+import zipfile
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Iterator
 
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
@@ -21,6 +25,9 @@ CONFIG_PATH = PACKAGE_ROOT / "config" / "tools.yaml"
 TOOLS_ROOT = EVALUATION_ROOT / ".tools"
 PYTHON_ARTIFACT_ROOT = TOOLS_ROOT / "python-packages"
 EVIDENCE_PATH = PACKAGE_ROOT / "outputs" / "supporting" / "toolchain.json"
+LOCK_PATH = TOOLS_ROOT / "bootstrap.lock"
+# What the last bootstrap did for each artifact-backed package, recorded in the toolchain evidence.
+INSTALL_ACTIONS: dict[str, str] = {}
 
 
 def run(command: list[str], *, timeout: float = 600.0) -> dict[str, object]:
@@ -44,6 +51,93 @@ def file_sha256(path: Path) -> str:
         for block in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def _try_lock(handle) -> None:
+    handle.seek(0)
+    if sys.platform == "win32":
+        import msvcrt
+
+        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def _unlock(handle) -> None:
+    handle.seek(0)
+    if sys.platform == "win32":
+        import msvcrt
+
+        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+
+        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+@contextmanager
+def exclusive_lock(path: Path, timeout: float = 1800.0) -> Iterator[None]:
+    """Hold an exclusive lock across processes.
+
+    Two validation runs started at once share one virtual environment. A package
+    reinstall removes and rewrites the files the other run is reading or writing,
+    so the install step is taken by one process at a time.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(path, "a+b")
+    try:
+        if handle.seek(0, 2) == 0:
+            handle.write(b"0")
+            handle.flush()
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                _try_lock(handle)
+                break
+            except OSError:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(f"another run holds {path}; waited {timeout:.0f} seconds") from None
+                time.sleep(0.5)
+        try:
+            yield
+        finally:
+            try:
+                _unlock(handle)
+            except OSError:
+                pass
+    finally:
+        handle.close()
+
+
+def installed_matches_wheel(name: str, wheel: Path) -> bool:
+    """True when every file the verified wheel carries is installed, byte for byte.
+
+    The wheel's own checksum was verified when it was cached, so identical
+    installed files carry the same provenance as a fresh install from it. Console
+    scripts and other ``.data`` entries are placed outside the package directory
+    and are not compared, and the ``.dist-info`` records pip writes at install time
+    (``RECORD``, ``INSTALLER``, ``direct_url.json``) differ by design.
+    """
+    try:
+        distribution = importlib.metadata.distribution(name)
+        archive = zipfile.ZipFile(wheel)
+    except (importlib.metadata.PackageNotFoundError, OSError, zipfile.BadZipFile):
+        return False
+    with archive:
+        for entry in archive.infolist():
+            filename = entry.filename
+            if entry.is_dir() or ".data/" in filename:
+                continue
+            if ".dist-info/" in filename and not filename.endswith(".dist-info/METADATA"):
+                continue
+            installed = Path(str(distribution.locate_file(filename)))
+            if not installed.is_file():
+                return False
+            if hashlib.sha256(archive.read(entry)).hexdigest() != file_sha256(installed):
+                return False
+    return True
 
 
 def ensure_pip() -> None:
@@ -86,6 +180,13 @@ def ensure_python_artifact(name: str, requirement: str, artifact: dict[str, str]
 def ensure_packages(
     packages: dict[str, str], artifacts: dict[str, dict[str, str]] | None = None
 ) -> dict[str, str]:
+    with exclusive_lock(LOCK_PATH):
+        return _ensure_packages(packages, artifacts)
+
+
+def _ensure_packages(
+    packages: dict[str, str], artifacts: dict[str, dict[str, str]] | None = None
+) -> dict[str, str]:
     artifacts = artifacts or {}
     missing = []
     for name, expected in packages.items():
@@ -96,10 +197,11 @@ def ensure_packages(
         if actual != expected:
             missing.append(f"{name}=={expected}")
     # An exact version string does not prove that the installed files came from
-    # the registered distribution artifact. Artifact-backed packages are always
-    # reinstalled, without dependencies, from the hash-verified cached wheel.
-    # This gives a pre-provisioned environment the same provenance guarantee as
-    # a clean environment and repairs any locally modified package files.
+    # the registered distribution artifact. Artifact-backed packages are compared
+    # file by file with the hash-verified cached wheel, and reinstalled from it,
+    # without dependencies, unless every file is identical. A pre-provisioned
+    # environment therefore gets the same provenance guarantee as a clean one,
+    # and any locally modified package file is repaired.
     if missing or artifacts:
         ensure_pip()
         for name, artifact in artifacts.items():
@@ -107,10 +209,14 @@ def ensure_packages(
                 raise RuntimeError(f"artifact registered for unknown Python package {name}")
             requirement = f"{name}=={packages[name]}"
             wheel = ensure_python_artifact(name, requirement, artifact)
+            if requirement not in missing and installed_matches_wheel(name, wheel):
+                INSTALL_ACTIONS[name] = "installed files verified identical to the cached wheel; not reinstalled"
+                continue
             run(
                 [sys.executable, "-m", "pip", "install", "--force-reinstall", "--no-deps", str(wheel)],
                 timeout=900,
             )
+            INSTALL_ACTIONS[name] = "reinstalled from the verified wheel with --no-deps"
             if requirement in missing:
                 missing.remove(requirement)
         # Packages without a registered distribution artifact retain the
@@ -176,7 +282,9 @@ def main() -> int:
                 **artifact,
                 "path": str((PYTHON_ARTIFACT_ROOT / artifact["filename"]).resolve()),
                 "verified_sha256": file_sha256(PYTHON_ARTIFACT_ROOT / artifact["filename"]),
-                "installation": "forced reinstall from verified wheel with --no-deps",
+                "installation": INSTALL_ACTIONS.get(
+                    name, "reinstalled from the verified wheel with --no-deps when the installed files differed"
+                ),
             }
             for name, artifact in artifact_config.items()
         },

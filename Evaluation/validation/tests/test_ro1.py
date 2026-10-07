@@ -636,6 +636,20 @@ class Ro1GuardTests(unittest.TestCase):
         self.assertEqual(session.calls, 2)
 
 
+class LoadTimeoutTests(unittest.TestCase):
+    def test_the_client_waits_longer_than_a_delete_and_an_upload_together(self) -> None:
+        import re
+
+        from validation.common import ro1_api
+
+        compose = (EVALUATION_ROOT / "docker-compose.validation.yml").read_text(encoding="utf-8")
+        backend_limit = int(re.search(r"GRAPHDB_LOAD_TIMEOUT: \$\{[A-Z_]+:-(\d+)\}", compose).group(1))
+        self.assertGreater(backend_limit, 30)
+        self.assertGreater(ro1_api.LOAD_REQUEST_TIMEOUT, 2 * backend_limit)
+        source = (PACKAGE_ROOT / "common" / "ro1_api.py").read_text(encoding="utf-8")
+        self.assertIn("max(self.timeout, LOAD_REQUEST_TIMEOUT)", source)
+
+
 if __name__ == "__main__":
     unittest.main()
 

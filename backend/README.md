@@ -474,6 +474,7 @@ bash dev.sh
 - `GRAPHDB_URL` - GraphDB server URL (default: `http://graphdb:7200`)
 - `PCA_RDL_REPOSITORY` - PCA RDL repository name (default: `pca_rdl`)
 - `GRAPHDB_TIMEOUT` - Query timeout in seconds (default: `30`)
+- `GRAPHDB_LOAD_TIMEOUT` - Timeout in seconds for ontology uploads and class-mapping deletes, which run the repository's reasoner over what they change (default: `300`)
 - `GRAPHDB_USERNAME` / `GRAPHDB_PASSWORD` - HTTP Basic credentials sent on every GraphDB request when both are set (default: unset — GraphDB with security disabled)
 
 **Security**

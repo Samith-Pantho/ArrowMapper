@@ -990,6 +990,96 @@ class PinnedPythonArtifactTests(unittest.TestCase):
         )
 
 
+class BootstrapReinstallTests(unittest.TestCase):
+    """The bootstrap reinstalls a pinned wheel only when the installed files differ, and one run at a time."""
+
+    @staticmethod
+    def _wheel(directory: Path, files: dict) -> Path:
+        import zipfile
+
+        wheel = directory / "demo-1.0-py3-none-any.whl"
+        with zipfile.ZipFile(wheel, "w") as archive:
+            for name, content in files.items():
+                archive.writestr(name, content)
+        return wheel
+
+    @staticmethod
+    def _distribution(site: Path):
+        return mock.Mock(locate_file=lambda name: site / name)
+
+    def _check(self, installed_files: dict, wheel_files: dict) -> bool:
+        import tempfile
+
+        from validation import bootstrap_tools
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            site = root / "site"
+            for name, content in installed_files.items():
+                target = site / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(content.encode("utf-8"))
+            wheel = self._wheel(root, wheel_files)
+            with mock.patch.object(bootstrap_tools.importlib.metadata, "distribution", return_value=self._distribution(site)):
+                return bootstrap_tools.installed_matches_wheel("demo", wheel)
+
+    def test_identical_files_need_no_reinstall(self) -> None:
+        files = {"demo/__init__.py": "x = 1\n", "demo-1.0.dist-info/METADATA": "Name: demo\n"}
+        wheel = dict(files)
+        wheel["demo-1.0.dist-info/RECORD"] = "recorded elsewhere\n"
+        wheel["demo-1.0.data/scripts/demo"] = "script\n"
+        self.assertTrue(self._check(files, wheel))
+
+    def test_a_modified_or_missing_file_forces_the_reinstall(self) -> None:
+        wheel = {"demo/__init__.py": "x = 1\n", "demo/core.py": "y = 2\n"}
+        self.assertFalse(self._check({"demo/__init__.py": "x = 1\n"}, wheel))
+        self.assertFalse(self._check({"demo/__init__.py": "x = 99\n", "demo/core.py": "y = 2\n"}, wheel))
+
+    def test_a_package_that_is_not_installed_forces_the_reinstall(self) -> None:
+        import tempfile
+
+        from validation import bootstrap_tools
+
+        with tempfile.TemporaryDirectory() as directory:
+            wheel = self._wheel(Path(directory), {"demo/__init__.py": "x\n"})
+            with mock.patch.object(
+                bootstrap_tools.importlib.metadata, "distribution",
+                side_effect=bootstrap_tools.importlib.metadata.PackageNotFoundError("demo"),
+            ):
+                self.assertFalse(bootstrap_tools.installed_matches_wheel("demo", wheel))
+
+    def test_a_matching_installation_is_not_reinstalled(self) -> None:
+        from validation import bootstrap_tools
+
+        wheel = Path("verified-pyshacl.whl").resolve()
+        artifact = {"filename": wheel.name, "sha256": "0" * 64}
+        with (
+            mock.patch.object(bootstrap_tools.importlib.metadata, "version", return_value="0.25.0"),
+            mock.patch.object(bootstrap_tools, "ensure_pip"),
+            mock.patch.object(bootstrap_tools, "ensure_python_artifact", return_value=wheel),
+            mock.patch.object(bootstrap_tools, "installed_matches_wheel", return_value=True),
+            mock.patch.object(bootstrap_tools, "run") as run,
+        ):
+            installed = bootstrap_tools.ensure_packages({"pyshacl": "0.25.0"}, {"pyshacl": artifact})
+        self.assertEqual(installed, {"pyshacl": "0.25.0"})
+        run.assert_not_called()
+        self.assertIn("not reinstalled", bootstrap_tools.INSTALL_ACTIONS["pyshacl"])
+
+    def test_only_one_run_holds_the_install_lock_at_a_time(self) -> None:
+        import tempfile
+
+        from validation import bootstrap_tools
+
+        with tempfile.TemporaryDirectory() as directory:
+            lock = Path(directory) / "bootstrap.lock"
+            with bootstrap_tools.exclusive_lock(lock, timeout=5):
+                with self.assertRaises(TimeoutError):
+                    with bootstrap_tools.exclusive_lock(lock, timeout=1):
+                        pass
+            with bootstrap_tools.exclusive_lock(lock, timeout=5):
+                pass
+
+
 class ProgressTests(unittest.TestCase):
     def test_234_classes_split_into_four_47s_and_one_46(self) -> None:
         from validation.ro3_validation_effectiveness import split_class_shards

@@ -58,6 +58,9 @@ services:
       GRAPHDB_URL: "http://test-graphdb:7200"
       GRAPHDB_USERNAME: ${ARROWMAPPER_VALIDATION_GRAPHDB_USERNAME:-admin}
       GRAPHDB_PASSWORD: ${ARROWMAPPER_VALIDATION_GRAPHDB_PASSWORD:-admin}
+      # Template loads run the repository's reasoner over what they add, so the later batches of a
+      # 234-class template take longer than the 30 s lookup timeout. Lookups keep the default.
+      GRAPHDB_LOAD_TIMEOUT: ${ARROWMAPPER_VALIDATION_GRAPHDB_LOAD_TIMEOUT:-600}
       PCA_RDL_REPOSITORY: ${ARROWMAPPER_VALIDATION_PCA_RDL_REPOSITORY:-pca_rdl_validation_test}
       SECRET_KEY: ${ARROWMAPPER_VALIDATION_SECRET_KEY:-validation-only-secret}
       JWT_ALGORITHM: HS256

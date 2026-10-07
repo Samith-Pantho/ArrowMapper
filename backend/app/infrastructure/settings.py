@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     graphdb_url: str = "http://graphdb:7200"
     pca_rdl_repository: str = "pca_rdl"
     graphdb_timeout: int = 30
+    # Uploads and class-mapping deletes make the repository's reasoner process what they change,
+    # so they can run far longer than a lookup. Queries keep graphdb_timeout.
+    graphdb_load_timeout: int = 300
     # Sent as HTTP Basic auth on every GraphDB request when both are set.
     # Leave unset for a GraphDB instance running with security disabled.
     graphdb_username: Optional[str] = None

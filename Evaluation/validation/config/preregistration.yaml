@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "planned",
-  "frozen_on": null,
+  "status": "frozen",
+  "frozen_on": "2026-10-07",
   "scope_statement": "Artificial, summative evaluation of ArrowMapper's technical behaviour for the pinned PCA RDL 0.9.1 and IDO Core 4.2 inputs. It does not measure real engineer behaviour, field error rates, organisational adoption, or achieved interoperability between companies.",
   "verdicts": [
     "supported",

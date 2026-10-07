@@ -47,6 +47,7 @@
       {"id": "EX6", "name": "custom_row_disclosure"}
     ],
     "core_comparison": ["MR1", "MR2", "MR3", "MR4", "MR5", "MR6", "MR7", "MR8"],
+    "invariance_only": ["MR2"],
     "core_export": ["EX1", "EX2", "EX3", "EX4", "EX5"],
     "export_partial_only": ["EX6"],
     "export_partial_only_note": "EX6 observes the declared custom-row disclosure. It is outside core_export: a violation makes C-RO5-PRIVACY partially_supported, not not_supported, because the privacy property is about PCA-linked rows and EX6 concerns the one row kind the contract declares as shared."

@@ -23,6 +23,7 @@ class GraphDBClient:
         self.repository = repository
         self.pca_rdl_repository = settings.PCA_RDL_REPOSITORY
         self.timeout = settings.GRAPHDB_TIMEOUT
+        self.load_timeout = settings.GRAPHDB_LOAD_TIMEOUT
         self.auth = settings.graphdb_auth
         self._http: Optional[httpx.AsyncClient] = None
         self._http_loop: Optional[asyncio.AbstractEventLoop] = None
@@ -105,7 +106,8 @@ class GraphDBClient:
                 response = await client.post(
                     endpoint,
                     data={"update": query},
-                    headers={"Content-Type": "application/x-www-form-urlencoded"}
+                    headers={"Content-Type": "application/x-www-form-urlencoded"},
+                    timeout=self.load_timeout,
                 )
                 response.raise_for_status()
                 return True
@@ -171,6 +173,7 @@ class GraphDBClient:
                     content=file_content,
                     headers={"Content-Type": content_type},
                     params=params,
+                    timeout=self.load_timeout,
                 )
                 response.raise_for_status()
                 return True

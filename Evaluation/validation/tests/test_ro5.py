@@ -797,6 +797,8 @@ class ClaimStatusTests(unittest.TestCase):
         copy = self.root / "claims.yaml"
         shutil.copyfile(PACKAGE_ROOT / "config" / "claims.yaml", copy)
         before = copy.read_text(encoding="utf-8")
+        for claim in self.config["claims"]:
+            claim["verdict"] = "pending"        # start from pending, whatever the last run recorded
         updates = claim_traceability.compute_verdicts(self.config, self.root)
         self.assertEqual(updates["C-RQ-COMPARE"], "partially_supported")
         claim_traceability.persist_verdicts(copy, updates)
@@ -1016,6 +1018,26 @@ class VerdictTests(unittest.TestCase):
 
     def test_a_shortened_run_stays_pending(self) -> None:
         self.assertEqual(compare_verdict({**self.BASE, "shortened": True}), "pending")
+
+
+class InvarianceOnlyTests(unittest.TestCase):
+    PER_RELATION = {"MR1": {"diagnostic": True}, "MR2": {"diagnostic": False}, "MR8": {"diagnostic": False}}
+
+    def test_the_registered_invariance_only_relation_is_core(self) -> None:
+        config = load_json_config("ro5_relations.yaml")
+        self.assertEqual(config["relations"]["invariance_only"], ["MR2"])
+        self.assertTrue(set(config["relations"]["invariance_only"]) <= set(config["relations"]["core_comparison"]))
+
+    def test_an_invariance_only_relation_is_not_asked_to_kill_a_fault(self) -> None:
+        from validation.common.ro5_relations import non_diagnostic_relations
+
+        self.assertEqual(non_diagnostic_relations(self.PER_RELATION, ["MR2"]), ["MR8"])
+        self.assertEqual(non_diagnostic_relations(self.PER_RELATION, []), ["MR2", "MR8"])
+
+    def test_a_violation_of_an_invariance_only_relation_still_fails_the_claim(self) -> None:
+        base = VerdictTests.BASE
+        self.assertEqual(compare_verdict({**base, "non_diagnostic_relations": []}), "supported")
+        self.assertEqual(compare_verdict({**base, "core_relation_violations": 1}), "not_supported")
 
 
 if __name__ == "__main__":

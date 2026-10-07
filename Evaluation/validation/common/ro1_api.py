@@ -25,6 +25,10 @@ from validation.common.ro1 import Graph, Ro1Error, parse_turtle
 from validation.common.test_database import require_test_database
 from validation.seed_test_data import load_fixture_config, validate_validation_api_url
 
+# One ontology load can make the backend delete a class's earlier mappings and then upload the file,
+# each allowed GRAPHDB_LOAD_TIMEOUT seconds (600 in the validation stack). The client waits longer than both.
+LOAD_REQUEST_TIMEOUT = float(os.environ.get("ARROWMAPPER_VALIDATION_LOAD_TIMEOUT", "1500"))
+
 
 def _require_requests() -> None:
     if _REQUESTS_IMPORT_ERROR is not None:
@@ -340,7 +344,7 @@ class Ro1ApiClient:
                     headers=self._headers(),
                     files={"pca_file": (source_path.name, handle, "text/turtle")},
                     data={"source": source, "named_graph": named_graph},
-                    timeout=max(self.timeout, 180.0),
+                    timeout=max(self.timeout, LOAD_REQUEST_TIMEOUT),
                 )
             if response.status_code == 401 and attempt + 1 < attempts:
                 self.unexpected_401_count += 1
