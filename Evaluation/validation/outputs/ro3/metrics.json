@@ -1,0 +1,1122 @@
+{
+  "limitations": [
+    "Synthetic mutation rates are not field error rates.",
+    "Semantic equivalence, unit compatibility, and plausible data types remain outside the four-layer claim."
+  ],
+  "metrics": {
+    "all_detection_cells_met": true,
+    "authentication": {
+      "administrator": {
+        "logins": 1,
+        "reauthentications": 0
+      },
+      "parallel_users": [
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 1
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 2
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 3
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 4
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 5
+        }
+      ],
+      "standard_user": {
+        "logins": 5,
+        "reauthentications": 0
+      }
+    },
+    "blind_spot_cases": 300,
+    "blind_spot_silence_rate": 1.0,
+    "boundary_cases": 200,
+    "cell_size_complete": true,
+    "cells_meeting_detection_and_size_criteria": 330,
+    "claim_verdicts": {
+      "C-RQ-SEVERITY": "supported",
+      "C-RQ-VALIDATE": "supported"
+    },
+    "class_shard_sizes": [
+      47,
+      47,
+      47,
+      47,
+      46
+    ],
+    "clean_documents": {
+      "C0": {
+        "actual_statuses": {
+          "error": 0,
+          "incomplete": 0,
+          "pass": 0,
+          "unavailable": 0,
+          "warning": 2340
+        },
+        "criterion_met": true,
+        "documents": 2340,
+        "expected_statuses": {
+          "error": 0,
+          "incomplete": 0,
+          "pass": 0,
+          "warning": 2340
+        },
+        "false_positive_documents": 0,
+        "false_positive_rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.0016389584740202343
+        ]
+      },
+      "C1": {
+        "actual_statuses": {
+          "error": 0,
+          "incomplete": 0,
+          "pass": 2340,
+          "unavailable": 0,
+          "warning": 0
+        },
+        "criterion_met": true,
+        "documents": 2340,
+        "expected_statuses": {
+          "error": 0,
+          "incomplete": 0,
+          "pass": 2340,
+          "warning": 0
+        },
+        "false_positive_documents": 0,
+        "false_positive_rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.0016389584740202343
+        ]
+      },
+      "C2": {
+        "actual_statuses": {
+          "error": 0,
+          "incomplete": 0,
+          "pass": 0,
+          "unavailable": 0,
+          "warning": 2340
+        },
+        "criterion_met": true,
+        "documents": 2340,
+        "expected_statuses": {
+          "error": 0,
+          "incomplete": 0,
+          "pass": 0,
+          "warning": 2340
+        },
+        "false_positive_documents": 0,
+        "false_positive_rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.0016389584740202343
+        ]
+      },
+      "C3": {
+        "actual_statuses": {
+          "error": 0,
+          "incomplete": 0,
+          "pass": 284,
+          "unavailable": 0,
+          "warning": 2056
+        },
+        "criterion_met": true,
+        "documents": 2340,
+        "expected_statuses": {
+          "error": 0,
+          "incomplete": 0,
+          "pass": 284,
+          "warning": 2056
+        },
+        "false_positive_documents": 0,
+        "false_positive_rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.0016389584740202343
+        ]
+      },
+      "C4": {
+        "actual_statuses": {
+          "error": 0,
+          "incomplete": 0,
+          "pass": 0,
+          "unavailable": 0,
+          "warning": 2340
+        },
+        "criterion_met": true,
+        "documents": 2340,
+        "expected_statuses": {
+          "error": 0,
+          "incomplete": 0,
+          "pass": 0,
+          "warning": 2340
+        },
+        "false_positive_documents": 0,
+        "false_positive_rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.0016389584740202343
+        ]
+      }
+    },
+    "clean_tier_complete": true,
+    "closure_divergent_iri_count": 0,
+    "closure_divergent_iris": [],
+    "condition_batch_loads": 180,
+    "condition_batch_size": 500,
+    "core_verdict": "supported",
+    "coupling_misses": [],
+    "detected_expected_violation_count": 3218,
+    "detection_cells": 330,
+    "executed_cases_per_cell": 10,
+    "expected_violation_count": 3218,
+    "field_by_layer": [
+      {
+        "applicability": true,
+        "completeness": false,
+        "field": "section.pcaClass.pcaUri",
+        "iri_syntax": false,
+        "term_existence": true
+      },
+      {
+        "applicability": false,
+        "completeness": true,
+        "field": "quality.dataType",
+        "iri_syntax": false,
+        "term_existence": false
+      },
+      {
+        "applicability": false,
+        "completeness": true,
+        "field": "quality.internalName",
+        "iri_syntax": false,
+        "term_existence": false
+      },
+      {
+        "applicability": false,
+        "completeness": true,
+        "field": "quality.internalUnit",
+        "iri_syntax": false,
+        "term_existence": false
+      },
+      {
+        "applicability": false,
+        "completeness": true,
+        "field": "quality.internalUri",
+        "iri_syntax": true,
+        "term_existence": false
+      },
+      {
+        "applicability": true,
+        "completeness": false,
+        "field": "quality.pcaUri",
+        "iri_syntax": true,
+        "term_existence": true
+      },
+      {
+        "applicability": false,
+        "completeness": false,
+        "field": "quality.uom",
+        "iri_syntax": true,
+        "term_existence": true
+      },
+      {
+        "applicability": false,
+        "completeness": true,
+        "field": "activity.internalName",
+        "iri_syntax": false,
+        "term_existence": false
+      },
+      {
+        "applicability": false,
+        "completeness": true,
+        "field": "activity.internalUri",
+        "iri_syntax": true,
+        "term_existence": false
+      },
+      {
+        "applicability": true,
+        "completeness": false,
+        "field": "activity.pcaUri",
+        "iri_syntax": true,
+        "term_existence": true
+      },
+      {
+        "applicability": false,
+        "completeness": true,
+        "field": "activity.returnType",
+        "iri_syntax": false,
+        "term_existence": false
+      }
+    ],
+    "field_localisation_accuracy": 1.0,
+    "graphdb_ruleset": "owl2-rl",
+    "graphdb_unavailability_control": {
+      "applicability_status": "unavailable",
+      "complete": true,
+      "container": "arrow_mapper_validation_test_graphdb",
+      "elapsed_ms": 3988.827,
+      "error": "",
+      "four_layers_present": true,
+      "http_status": 200,
+      "overall_status": "incomplete",
+      "pass": true,
+      "reported_tuples": [],
+      "term_status": "unavailable"
+    },
+    "http_5xx": 0,
+    "invalid_uri_warnings_suppressed": 384,
+    "localisation_deviations": [],
+    "localisation_stage_counts": {
+      "field": 3218,
+      "layer": 3218,
+      "row": 3218,
+      "section": 3218,
+      "severity": 3218
+    },
+    "macro_detection_rate": 1.0,
+    "mention_only_iri_count": 0,
+    "mention_only_iris": [],
+    "merged_detection_groups": [
+      {
+        "detection_set": [
+          [
+            "applicability",
+            "pcaUri"
+          ]
+        ],
+        "operators": [
+          "APP-KIND",
+          "APP-PCA"
+        ]
+      },
+      {
+        "detection_set": [
+          [
+            "applicability",
+            "pcaUri"
+          ],
+          [
+            "term_existence",
+            "pcaUri"
+          ]
+        ],
+        "operators": [
+          "EXI-CLASS",
+          "EXI-NEARMISS",
+          "EXI-PCA"
+        ]
+      },
+      {
+        "detection_set": [
+          [
+            "completeness",
+            "dataType"
+          ]
+        ],
+        "operators": [
+          "CMP-DTYPE"
+        ]
+      },
+      {
+        "detection_set": [
+          [
+            "completeness",
+            "internalName"
+          ]
+        ],
+        "operators": [
+          "CMP-NAME"
+        ]
+      },
+      {
+        "detection_set": [
+          [
+            "completeness",
+            "internalUnit"
+          ]
+        ],
+        "operators": [
+          "CMP-UNIT"
+        ]
+      },
+      {
+        "detection_set": [
+          [
+            "completeness",
+            "internalUri"
+          ]
+        ],
+        "operators": [
+          "CMP-URI"
+        ]
+      },
+      {
+        "detection_set": [
+          [
+            "completeness",
+            "returnType"
+          ]
+        ],
+        "operators": [
+          "CMP-RTYPE"
+        ]
+      },
+      {
+        "detection_set": [
+          [
+            "completeness",
+            "row"
+          ]
+        ],
+        "operators": [
+          "CMP-ROW"
+        ]
+      },
+      {
+        "detection_set": [
+          [
+            "iri_syntax",
+            "internalUri"
+          ],
+          [
+            "iri_syntax",
+            "pcaUri"
+          ]
+        ],
+        "operators": [
+          "IRI-CHAR",
+          "IRI-IPRIVATE-FRAG",
+          "IRI-IPV6",
+          "IRI-NOSCHEME",
+          "IRI-PCT",
+          "IRI-PORT",
+          "IRI-SCHEME"
+        ]
+      },
+      {
+        "detection_set": [
+          [
+            "term_existence",
+            "uom"
+          ]
+        ],
+        "operators": [
+          "EXI-UNIT"
+        ]
+      }
+    ],
+    "merged_detection_rate": 1.0,
+    "mixed_iri_availability_cases": 50,
+    "mixed_iri_availability_failures": 0,
+    "neutral_by_condition": {
+      "C0": {
+        "neutral": 80,
+        "single_fault_cases": 660
+      },
+      "C1": {
+        "neutral": 0,
+        "single_fault_cases": 660
+      },
+      "C2": {
+        "neutral": 80,
+        "single_fault_cases": 660
+      },
+      "C3": {
+        "neutral": 38,
+        "single_fault_cases": 660
+      },
+      "C4": {
+        "neutral": 80,
+        "single_fault_cases": 660
+      }
+    },
+    "neutral_by_tier": {
+      "availability_control": {
+        "cases": 50,
+        "neutral": 0
+      },
+      "availability_down": {
+        "cases": 1,
+        "neutral": 0
+      },
+      "blind_spot": {
+        "cases": 300,
+        "neutral": 300
+      },
+      "boundary": {
+        "cases": 200,
+        "neutral": 181
+      },
+      "clean": {
+        "cases": 11700,
+        "neutral": 0
+      },
+      "positive_control": {
+        "cases": 1150,
+        "neutral": 980
+      },
+      "single_fault": {
+        "cases": 3300,
+        "neutral": 278
+      },
+      "tier_b": {
+        "cases": 4035,
+        "neutral": 8
+      },
+      "tier_c": {
+        "cases": 650,
+        "neutral": 0
+      }
+    },
+    "neutral_cases": 1747,
+    "overall_status_accuracy": 1.0,
+    "overall_status_confusion_matrix": {
+      "error": {
+        "error": 6435,
+        "incomplete": 0,
+        "pass": 0,
+        "unavailable": 0,
+        "warning": 0
+      },
+      "incomplete": {
+        "error": 0,
+        "incomplete": 1,
+        "pass": 0,
+        "unavailable": 0,
+        "warning": 0
+      },
+      "pass": {
+        "error": 0,
+        "incomplete": 0,
+        "pass": 2624,
+        "unavailable": 0,
+        "warning": 0
+      },
+      "warning": {
+        "error": 0,
+        "incomplete": 0,
+        "pass": 0,
+        "unavailable": 0,
+        "warning": 10626
+      }
+    },
+    "parallel_requests_completed": 21385,
+    "parallel_workers": 5,
+    "per_operator_detection": {
+      "APP-KIND": {
+        "detected": 58,
+        "detection_set": [
+          [
+            "applicability",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 58,
+        "neutral": 142,
+        "neutral_share": 0.71,
+        "rate": 1.0
+      },
+      "APP-PCA": {
+        "detected": 64,
+        "detection_set": [
+          [
+            "applicability",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 64,
+        "neutral": 136,
+        "neutral_share": 0.68,
+        "rate": 1.0
+      },
+      "CMP-DTYPE": {
+        "detected": 100,
+        "detection_set": [
+          [
+            "completeness",
+            "dataType"
+          ]
+        ],
+        "eligible": 100,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "CMP-NAME": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "completeness",
+            "internalName"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "CMP-ROW": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "completeness",
+            "row"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "CMP-RTYPE": {
+        "detected": 100,
+        "detection_set": [
+          [
+            "completeness",
+            "returnType"
+          ]
+        ],
+        "eligible": 100,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "CMP-UNIT": {
+        "detected": 100,
+        "detection_set": [
+          [
+            "completeness",
+            "internalUnit"
+          ]
+        ],
+        "eligible": 100,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "CMP-URI": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "completeness",
+            "internalUri"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "EXI-CLASS": {
+        "detected": 100,
+        "detection_set": [
+          [
+            "applicability",
+            "pcaUri"
+          ],
+          [
+            "term_existence",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 100,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "EXI-NEARMISS": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "applicability",
+            "pcaUri"
+          ],
+          [
+            "term_existence",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "EXI-PCA": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "applicability",
+            "pcaUri"
+          ],
+          [
+            "term_existence",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "EXI-UNIT": {
+        "detected": 100,
+        "detection_set": [
+          [
+            "term_existence",
+            "uom"
+          ]
+        ],
+        "eligible": 100,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "IRI-CHAR": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "iri_syntax",
+            "internalUri"
+          ],
+          [
+            "iri_syntax",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "IRI-IPRIVATE-FRAG": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "iri_syntax",
+            "internalUri"
+          ],
+          [
+            "iri_syntax",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "IRI-IPV6": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "iri_syntax",
+            "internalUri"
+          ],
+          [
+            "iri_syntax",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "IRI-NOSCHEME": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "iri_syntax",
+            "internalUri"
+          ],
+          [
+            "iri_syntax",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "IRI-PCT": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "iri_syntax",
+            "internalUri"
+          ],
+          [
+            "iri_syntax",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "IRI-PORT": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "iri_syntax",
+            "internalUri"
+          ],
+          [
+            "iri_syntax",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      },
+      "IRI-SCHEME": {
+        "detected": 200,
+        "detection_set": [
+          [
+            "iri_syntax",
+            "internalUri"
+          ],
+          [
+            "iri_syntax",
+            "pcaUri"
+          ]
+        ],
+        "eligible": 200,
+        "neutral": 0,
+        "neutral_share": 0.0,
+        "rate": 1.0
+      }
+    },
+    "positive_control_cases": 1150,
+    "positive_control_failures": 0,
+    "registered_cases_per_cell": 10,
+    "registered_iri_count": 420,
+    "reported_violations_by_layer": {
+      "applicability": {
+        "error": 0,
+        "warning": 94112
+      },
+      "completeness": {
+        "error": 0,
+        "warning": 4490
+      },
+      "iri_syntax": {
+        "error": 5385,
+        "warning": 0
+      },
+      "term_existence": {
+        "error": 3900,
+        "warning": 0
+      }
+    },
+    "request_failures": 0,
+    "row_localisation_accuracy": 1.0,
+    "save_decision_outcomes": {
+      "C0": {
+        "clean": {
+          "accepted_should_reject": 0,
+          "actual_accepted": 2340,
+          "documents": 2340,
+          "expected_accepted": 2340,
+          "rejected_should_accept": 0
+        },
+        "faulty": {
+          "accepted_should_reject": 0,
+          "actual_accepted": 260,
+          "documents": 660,
+          "expected_accepted": 260,
+          "rejected_should_accept": 0
+        }
+      },
+      "C1": {
+        "clean": {
+          "accepted_should_reject": 0,
+          "actual_accepted": 2340,
+          "documents": 2340,
+          "expected_accepted": 2340,
+          "rejected_should_accept": 0
+        },
+        "faulty": {
+          "accepted_should_reject": 0,
+          "actual_accepted": 260,
+          "documents": 660,
+          "expected_accepted": 260,
+          "rejected_should_accept": 0
+        }
+      },
+      "C2": {
+        "clean": {
+          "accepted_should_reject": 0,
+          "actual_accepted": 2340,
+          "documents": 2340,
+          "expected_accepted": 2340,
+          "rejected_should_accept": 0
+        },
+        "faulty": {
+          "accepted_should_reject": 0,
+          "actual_accepted": 260,
+          "documents": 660,
+          "expected_accepted": 260,
+          "rejected_should_accept": 0
+        }
+      },
+      "C3": {
+        "clean": {
+          "accepted_should_reject": 0,
+          "actual_accepted": 2340,
+          "documents": 2340,
+          "expected_accepted": 2340,
+          "rejected_should_accept": 0
+        },
+        "faulty": {
+          "accepted_should_reject": 0,
+          "actual_accepted": 260,
+          "documents": 660,
+          "expected_accepted": 260,
+          "rejected_should_accept": 0
+        }
+      },
+      "C4": {
+        "clean": {
+          "accepted_should_reject": 0,
+          "actual_accepted": 2340,
+          "documents": 2340,
+          "expected_accepted": 2340,
+          "rejected_should_accept": 0
+        },
+        "faulty": {
+          "accepted_should_reject": 0,
+          "actual_accepted": 260,
+          "documents": 660,
+          "expected_accepted": 260,
+          "rejected_should_accept": 0
+        }
+      }
+    },
+    "section_localisation_accuracy": 1.0,
+    "server_errors_and_timeouts": 0,
+    "severity_accuracy": 1.0,
+    "shortened_run": false,
+    "supplemental_complete": false,
+    "tier_b_complete": true,
+    "tier_b_constraint_exclusions": 32,
+    "tier_b_exclusions_by_constraint": {
+      "c1": 32,
+      "c2": 0,
+      "c3": 32,
+      "c4": 32
+    },
+    "tier_b_raw_combinations": 839,
+    "tier_b_valid_combinations": 807,
+    "tier_c_pairwise_coverage": {
+      "coverage": 1.0,
+      "covered": 67,
+      "required": 67
+    },
+    "tier_c_rows": 130,
+    "tier_c_rows_per_seed": 13,
+    "timeouts": 0,
+    "unclassified_oracle_disagreements": 0,
+    "violation_level_precision": {
+      "C0": {
+        "applicability": {
+          "expected": 26424,
+          "matched": 26386,
+          "precision": 1.0,
+          "reported": 26386,
+          "unexpected": 0
+        },
+        "completeness": {
+          "expected": 898,
+          "matched": 898,
+          "precision": 1.0,
+          "reported": 898,
+          "unexpected": 0
+        },
+        "iri_syntax": {
+          "expected": 1077,
+          "matched": 1077,
+          "precision": 1.0,
+          "reported": 1077,
+          "unexpected": 0
+        },
+        "term_existence": {
+          "expected": 780,
+          "matched": 780,
+          "precision": 1.0,
+          "reported": 780,
+          "unexpected": 0
+        }
+      },
+      "C1": {
+        "applicability": {
+          "expected": 1583,
+          "matched": 1545,
+          "precision": 1.0,
+          "reported": 1545,
+          "unexpected": 0
+        },
+        "completeness": {
+          "expected": 898,
+          "matched": 898,
+          "precision": 1.0,
+          "reported": 898,
+          "unexpected": 0
+        },
+        "iri_syntax": {
+          "expected": 1077,
+          "matched": 1077,
+          "precision": 1.0,
+          "reported": 1077,
+          "unexpected": 0
+        },
+        "term_existence": {
+          "expected": 780,
+          "matched": 780,
+          "precision": 1.0,
+          "reported": 780,
+          "unexpected": 0
+        }
+      },
+      "C2": {
+        "applicability": {
+          "expected": 26424,
+          "matched": 26386,
+          "precision": 1.0,
+          "reported": 26386,
+          "unexpected": 0
+        },
+        "completeness": {
+          "expected": 898,
+          "matched": 898,
+          "precision": 1.0,
+          "reported": 898,
+          "unexpected": 0
+        },
+        "iri_syntax": {
+          "expected": 1077,
+          "matched": 1077,
+          "precision": 1.0,
+          "reported": 1077,
+          "unexpected": 0
+        },
+        "term_existence": {
+          "expected": 780,
+          "matched": 780,
+          "precision": 1.0,
+          "reported": 780,
+          "unexpected": 0
+        }
+      },
+      "C3": {
+        "applicability": {
+          "expected": 13583,
+          "matched": 13543,
+          "precision": 1.0,
+          "reported": 13543,
+          "unexpected": 0
+        },
+        "completeness": {
+          "expected": 898,
+          "matched": 898,
+          "precision": 1.0,
+          "reported": 898,
+          "unexpected": 0
+        },
+        "iri_syntax": {
+          "expected": 1077,
+          "matched": 1077,
+          "precision": 1.0,
+          "reported": 1077,
+          "unexpected": 0
+        },
+        "term_existence": {
+          "expected": 780,
+          "matched": 780,
+          "precision": 1.0,
+          "reported": 780,
+          "unexpected": 0
+        }
+      },
+      "C4": {
+        "applicability": {
+          "expected": 26290,
+          "matched": 26252,
+          "precision": 1.0,
+          "reported": 26252,
+          "unexpected": 0
+        },
+        "completeness": {
+          "expected": 898,
+          "matched": 898,
+          "precision": 1.0,
+          "reported": 898,
+          "unexpected": 0
+        },
+        "iri_syntax": {
+          "expected": 1077,
+          "matched": 1077,
+          "precision": 1.0,
+          "reported": 1077,
+          "unexpected": 0
+        },
+        "term_existence": {
+          "expected": 780,
+          "matched": 780,
+          "precision": 1.0,
+          "reported": 780,
+          "unexpected": 0
+        }
+      }
+    },
+    "wrong_graph_oracle_checks": 100,
+    "wrong_graph_oracle_failures": 0
+  },
+  "observations": {
+    "case_count": 21386,
+    "condition_count": 5
+  },
+  "provenance": {
+    "created_at_utc": "2026-10-07T11:55:33.558353+00:00",
+    "runtime": {
+      "platform": "Windows-10-10.0.26100-SP0",
+      "python": "3.11.15"
+    },
+    "seeds": [
+      2026100101,
+      2026100102,
+      2026100103,
+      2026100104,
+      2026100105,
+      2026100106,
+      2026100107,
+      2026100108,
+      2026100109,
+      2026100110
+    ]
+  },
+  "schema_version": 1,
+  "study_id": "E-RO3",
+  "verdict": "supported"
+}

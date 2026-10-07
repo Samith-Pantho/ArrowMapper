@@ -1,0 +1,867 @@
+{
+  "acceptance": {
+    "field_localisation_accuracy": 1.0,
+    "maximum_clean_false_positive_rate": 0.05,
+    "minimum_detection_rate_per_cell": 0.95,
+    "row_localisation_accuracy": 1.0,
+    "severity_accuracy": 1.0
+  },
+  "blind_spots": [
+    {
+      "id": "SEM-SWAP",
+      "rule": {
+        "rows": [
+          0,
+          1
+        ],
+        "swap": "internalUri"
+      }
+    },
+    {
+      "id": "SEM-UNIT",
+      "rule": {
+        "field": "uom",
+        "source": "a unit entailed for another quality"
+      }
+    },
+    {
+      "id": "SEM-DTYPE",
+      "rule": {
+        "field": "dataType",
+        "value": "definitely-not-a-data-type"
+      }
+    },
+    {
+      "id": "SEM-NAME",
+      "rule": {
+        "field": "internalName",
+        "value": "Contradictory company label"
+      }
+    },
+    {
+      "id": "INT-ABSENT",
+      "rule": {
+        "field": "internalUri",
+        "value": "https://absent.example.test/ro3/internal-absent"
+      }
+    },
+    {
+      "id": "INT-OTHER-CLASS",
+      "rule": {
+        "field": "internalUri",
+        "other_term_internal": true
+      }
+    }
+  ],
+  "boundary_controls": [
+    {
+      "behaviours": [
+        "applicability_unavailable",
+        "matches_oracle"
+      ],
+      "id": "MALFORMED-CLASS",
+      "rule": {
+        "field": "pcaClass.pcaUri",
+        "value": "not a legal class IRI"
+      }
+    },
+    {
+      "behaviours": [
+        "matches_oracle"
+      ],
+      "id": "NO-CLASS",
+      "rule": {
+        "pcaClass": null
+      }
+    },
+    {
+      "behaviours": [
+        "matches_oracle",
+        "http_422"
+      ],
+      "id": "EMPTY-SECTIONS",
+      "rule": {
+        "sections": []
+      }
+    },
+    {
+      "behaviours": [
+        "http_422",
+        "matches_oracle"
+      ],
+      "id": "EMPTY-REQUEST",
+      "rule": {
+        "request": {}
+      }
+    }
+  ],
+  "conditions": {
+    "C0": "no template module installed; PCA terms exist, none is licensed for any class",
+    "C1": "the complete template installed; every selected PCA term is licensed for its class and property",
+    "C2": "the module installed with no restriction; PCA terms are declared but none is licensed",
+    "C3": "a seeded half of the template restrictions installed; the other half is missing",
+    "C4": "every template restriction moved to the wrong class, the wrong property, or both"
+  },
+  "decision_table": {
+    "error_layers": [
+      "iri_syntax",
+      "term_existence"
+    ],
+    "precedence": [
+      "error",
+      "incomplete",
+      "warning",
+      "pass"
+    ],
+    "warning_layers": [
+      "completeness",
+      "applicability"
+    ]
+  },
+  "interaction_model": {
+    "tier_b_constraint_exclusions": 32,
+    "tier_b_exclusions_by_constraint": {
+      "c1": 32,
+      "c2": 0,
+      "c3": 32,
+      "c4": 32
+    },
+    "tier_b_raw_combinations_excluding_all_none": 839,
+    "tier_b_valid_combinations": 807,
+    "tier_c_pairwise_rows": 13,
+    "tier_c_required_pairs": 67
+  },
+  "iri_generation": {
+    "delimiters": [
+      ":",
+      "/",
+      "?",
+      "#",
+      "%",
+      "@",
+      "[",
+      "]",
+      " "
+    ],
+    "hosts": [
+      "example.test",
+      "sub.example.test",
+      "127.0.0.1",
+      "[2001:db8::1]",
+      ""
+    ],
+    "level_one_alphabet": "python:string.printable",
+    "level_one_max_length": 60,
+    "level_seven_source": "every non-sentinel IRI-valued field of the clean documents of the registered ro3 seeds",
+    "level_three_grammar": {
+      "lists": {
+        "hierarchical_schemes": [
+          "http",
+          "https",
+          "file",
+          "custom+v1"
+        ],
+        "hosts": [
+          "example.test",
+          "sub.example.test",
+          "127.0.0.1",
+          "[2001:db8::1]"
+        ],
+        "opaque_schemes": [
+          "urn",
+          "doi"
+        ],
+        "segments": [
+          "alpha",
+          "b%20c",
+          "mått",
+          "x_y",
+          "~user",
+          ""
+        ],
+        "segments_nonempty": [
+          "alpha",
+          "b%20c",
+          "mått",
+          "x_y",
+          "~user"
+        ]
+      },
+      "notation": "symbols: \"'text\" is a literal, \"@list\" picks uniformly from a list, \"#N\" is a random integer below N, anything else is a production",
+      "productions": {
+        "IRI": [
+          {
+            "symbols": [
+              "hierarchical"
+            ],
+            "weight": 4
+          },
+          {
+            "symbols": [
+              "opaque"
+            ],
+            "weight": 2
+          }
+        ],
+        "fragment_opt": [
+          {
+            "symbols": [],
+            "weight": 7
+          },
+          {
+            "symbols": [
+              "'#f",
+              "#100"
+            ],
+            "weight": 3
+          }
+        ],
+        "hierarchical": [
+          {
+            "symbols": [
+              "@hierarchical_schemes",
+              "'://",
+              "@hosts",
+              "'/",
+              "path",
+              "query_opt",
+              "fragment_opt"
+            ],
+            "weight": 1
+          }
+        ],
+        "opaque": [
+          {
+            "symbols": [
+              "@opaque_schemes",
+              "':",
+              "@segments_nonempty",
+              "':",
+              "#1000000"
+            ],
+            "weight": 1
+          }
+        ],
+        "path": [
+          {
+            "symbols": [],
+            "weight": 1
+          },
+          {
+            "symbols": [
+              "@segments"
+            ],
+            "weight": 1
+          },
+          {
+            "symbols": [
+              "@segments",
+              "'/",
+              "@segments"
+            ],
+            "weight": 1
+          },
+          {
+            "symbols": [
+              "@segments",
+              "'/",
+              "@segments",
+              "'/",
+              "@segments"
+            ],
+            "weight": 1
+          },
+          {
+            "symbols": [
+              "@segments",
+              "'/",
+              "@segments",
+              "'/",
+              "@segments",
+              "'/",
+              "@segments"
+            ],
+            "weight": 1
+          }
+        ],
+        "query_opt": [
+          {
+            "symbols": [],
+            "weight": 7
+          },
+          {
+            "symbols": [
+              "'?q=",
+              "@segments"
+            ],
+            "weight": 3
+          }
+        ]
+      },
+      "start": "IRI"
+    },
+    "level_two_max_pieces": 8,
+    "nearby_every": 10,
+    "nearby_mode": "additional strings, one per nearby_every base strings",
+    "nearby_operations": [
+      "delete",
+      "insert",
+      "substitute"
+    ],
+    "schemes": [
+      "http",
+      "https",
+      "urn",
+      "doi",
+      "file",
+      "custom+v1"
+    ],
+    "segments": [
+      "alpha",
+      "b%20c",
+      "mått",
+      "x_y",
+      "~user",
+      ""
+    ]
+  },
+  "limitations": [
+    "The catalogue models generated faults, not field prevalence."
+  ],
+  "metrics": {
+    "condition_count": 5,
+    "operator_count": 19
+  },
+  "operators": [
+    {
+      "fields": [
+        "internalName"
+      ],
+      "id": "CMP-NAME",
+      "layer": "completeness",
+      "mutation": "empty",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "set": ""
+      },
+      "severity": "warning"
+    },
+    {
+      "fields": [
+        "internalUri"
+      ],
+      "id": "CMP-URI",
+      "layer": "completeness",
+      "mutation": "empty",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "set": ""
+      },
+      "severity": "warning"
+    },
+    {
+      "fields": [
+        "internalUnit"
+      ],
+      "id": "CMP-UNIT",
+      "layer": "completeness",
+      "mutation": "empty",
+      "rows": [
+        "quality"
+      ],
+      "rule": {
+        "set": ""
+      },
+      "severity": "warning"
+    },
+    {
+      "fields": [
+        "dataType"
+      ],
+      "id": "CMP-DTYPE",
+      "layer": "completeness",
+      "mutation": "empty",
+      "rows": [
+        "quality"
+      ],
+      "rule": {
+        "set": ""
+      },
+      "severity": "warning"
+    },
+    {
+      "fields": [
+        "returnType"
+      ],
+      "id": "CMP-RTYPE",
+      "layer": "completeness",
+      "mutation": "empty",
+      "rows": [
+        "activity"
+      ],
+      "rule": {
+        "set": ""
+      },
+      "severity": "warning"
+    },
+    {
+      "fields": [
+        "row"
+      ],
+      "id": "CMP-ROW",
+      "layer": "completeness",
+      "mutation": "clear_internal_fields",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "clear": {
+          "activity": [
+            "internalName",
+            "internalUri",
+            "returnType"
+          ],
+          "quality": [
+            "internalName",
+            "internalUri",
+            "internalUnit",
+            "dataType"
+          ]
+        }
+      },
+      "severity": "warning"
+    },
+    {
+      "fields": [
+        "internalUri",
+        "pcaUri"
+      ],
+      "id": "IRI-NOSCHEME",
+      "layer": "iri_syntax",
+      "mutation": "relative_reference",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "value": "relative/no-scheme"
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "internalUri",
+        "pcaUri"
+      ],
+      "id": "IRI-CHAR",
+      "layer": "iri_syntax",
+      "mutation": "forbidden_character",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "characters": [
+          " ",
+          "<",
+          ">",
+          "\"",
+          "{",
+          "}",
+          "|",
+          "\\",
+          "^",
+          "`"
+        ],
+        "template": "https://invalid.example.test/a{c}b"
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "internalUri",
+        "pcaUri"
+      ],
+      "id": "IRI-PCT",
+      "layer": "iri_syntax",
+      "mutation": "malformed_percent",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "values": [
+          "https://invalid.example.test/%G1",
+          "https://invalid.example.test/%2"
+        ]
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "internalUri",
+        "pcaUri"
+      ],
+      "id": "IRI-SCHEME",
+      "layer": "iri_syntax",
+      "mutation": "invalid_scheme",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "values": [
+          "1http://invalid.example.test/x",
+          "hættps://invalid.example.test/x"
+        ]
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "internalUri",
+        "pcaUri"
+      ],
+      "id": "IRI-IPRIVATE-FRAG",
+      "layer": "iri_syntax",
+      "mutation": "private_fragment",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "value": "https://invalid.example.test/path#"
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "internalUri",
+        "pcaUri"
+      ],
+      "id": "IRI-PORT",
+      "layer": "iri_syntax",
+      "mutation": "nonnumeric_port",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "value": "https://invalid.example.test:not-a-port/path"
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "internalUri",
+        "pcaUri"
+      ],
+      "id": "IRI-IPV6",
+      "layer": "iri_syntax",
+      "mutation": "malformed_ipv6",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "value": "https://[2001:db8:::1]/path"
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "pcaUri"
+      ],
+      "id": "EXI-PCA",
+      "layer": "term_existence",
+      "mutation": "absent_pca",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "root": "https://absent.example.test/ro3/",
+        "segment": "exi-pca"
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "uom"
+      ],
+      "id": "EXI-UNIT",
+      "layer": "term_existence",
+      "mutation": "absent_unit",
+      "rows": [
+        "quality"
+      ],
+      "rule": {
+        "root": "https://absent.example.test/ro3/",
+        "segment": "exi-unit"
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "pcaUri"
+      ],
+      "id": "EXI-NEARMISS",
+      "layer": "term_existence",
+      "mutation": "iri_near_miss",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "alphabet": "0123456789",
+        "edit": "replace one character of the existing IRI with a digit",
+        "must_be_absent": true,
+        "scan": "last character first"
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "pcaUri"
+      ],
+      "id": "EXI-CLASS",
+      "layer": "term_existence",
+      "mutation": "absent_class",
+      "rows": [
+        "section"
+      ],
+      "rule": {
+        "root": "https://absent.example.test/ro3/",
+        "segment": "class"
+      },
+      "severity": "error"
+    },
+    {
+      "fields": [
+        "pcaUri"
+      ],
+      "id": "APP-PCA",
+      "layer": "applicability",
+      "mutation": "other_class_term",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "must_be_unlicensed_for_class": true,
+        "source": "term of the same kind, chosen by case index"
+      },
+      "severity": "warning"
+    },
+    {
+      "fields": [
+        "pcaUri"
+      ],
+      "id": "APP-KIND",
+      "layer": "applicability",
+      "mutation": "opposite_kind_term",
+      "rows": [
+        "quality",
+        "activity"
+      ],
+      "rule": {
+        "source": "term of the opposite kind, chosen by case index"
+      },
+      "severity": "warning"
+    }
+  ],
+  "policy_exemptions": [
+    "sentinel_empty_or_dash_skipped_by_layer_two"
+  ],
+  "positive_controls": [
+    {
+      "id": "PC-NONASCII",
+      "rule": {
+        "field": "internalUri",
+        "value": "https://company.example.test/mått"
+      },
+      "silent_layers": [
+        "iri_syntax"
+      ]
+    },
+    {
+      "id": "PC-IPRIVATE-QUERY",
+      "rule": {
+        "field": "internalUri",
+        "value": "https://company.example.test/value?q="
+      },
+      "silent_layers": [
+        "iri_syntax"
+      ]
+    },
+    {
+      "id": "PC-EMPTY-AUTH",
+      "rule": {
+        "field": "internalUri",
+        "value": "file:///company/value"
+      },
+      "silent_layers": [
+        "iri_syntax"
+      ]
+    },
+    {
+      "id": "PC-URN",
+      "rule": {
+        "field": "internalUri",
+        "value": "urn:company:value"
+      },
+      "silent_layers": [
+        "iri_syntax"
+      ]
+    },
+    {
+      "id": "PC-IPV6",
+      "rule": {
+        "field": "internalUri",
+        "value": "https://[2001:db8::1]/value"
+      },
+      "silent_layers": [
+        "iri_syntax"
+      ]
+    },
+    {
+      "id": "PC-PCT",
+      "rule": {
+        "field": "internalUri",
+        "value": "https://company.example.test/a%20b"
+      },
+      "silent_layers": [
+        "iri_syntax"
+      ]
+    },
+    {
+      "id": "PC-UPPER-SCHEME",
+      "rule": {
+        "field": "internalUri",
+        "value": "HTTPS://company.example.test/value"
+      },
+      "silent_layers": [
+        "iri_syntax"
+      ]
+    },
+    {
+      "id": "PC-SENTINEL",
+      "rule": {
+        "field": "uom",
+        "values": [
+          "-",
+          ""
+        ]
+      },
+      "silent_layers": [
+        "iri_syntax",
+        "term_existence"
+      ]
+    },
+    {
+      "id": "PC-HTTPS",
+      "rule": {
+        "field": "pcaUri",
+        "replace": [
+          "http://",
+          "https://"
+        ]
+      },
+      "silent_layers": [
+        "term_existence"
+      ]
+    },
+    {
+      "id": "PC-SLASH",
+      "rule": {
+        "ensure_suffix": "/",
+        "field": "pcaUri"
+      },
+      "silent_layers": [
+        "term_existence"
+      ]
+    },
+    {
+      "id": "PC-INHERITED",
+      "rule": {
+        "field": "pcaUri",
+        "source": "first quality of a mapped named superclass"
+      },
+      "silent_layers": [
+        "applicability"
+      ]
+    },
+    {
+      "id": "PC-DUPLICATE",
+      "rule": {
+        "duplicate_row": true
+      },
+      "silent_layers": [
+        "completeness",
+        "iri_syntax",
+        "term_existence",
+        "applicability"
+      ]
+    }
+  ],
+  "provenance": {
+    "created_at_utc": "2026-10-07T11:20:58.781089+00:00",
+    "runtime": {
+      "platform": "Windows-10-10.0.26100-SP0",
+      "python": "3.11.15"
+    },
+    "seeds": [
+      2026100101,
+      2026100102,
+      2026100103,
+      2026100104,
+      2026100105,
+      2026100106,
+      2026100107,
+      2026100108,
+      2026100109,
+      2026100110
+    ]
+  },
+  "required_fields": {
+    "activity": [
+      "internalName",
+      "internalUri",
+      "returnType"
+    ],
+    "quality": [
+      "internalName",
+      "internalUri",
+      "internalUnit",
+      "dataType"
+    ]
+  },
+  "sampling": {
+    "cases_per_cell": 10,
+    "cases_per_seed_per_cell": 1,
+    "class_stride": 5,
+    "determinism_resends": 100,
+    "document_shapes": [
+      1,
+      10
+    ],
+    "iri_differential_per_level": 10000,
+    "parallel_workers": 5,
+    "registered_seed_count": 10,
+    "sentinel_values": [
+      "-",
+      ""
+    ],
+    "shacl_cases_per_cell_condition": 10
+  },
+  "schema_version": 1,
+  "study_id": "E-RO3",
+  "verdict": "supported"
+}

@@ -1387,6 +1387,151 @@ class ExactFillerApplicabilityTests(unittest.TestCase):
                 )
 
 
+class SeparatedApplicabilityQueryTests(unittest.TestCase):
+    """The licence check asks its cheap condition first; it must give the single-pattern answer."""
+
+    EX = "http://example.test/"
+
+    @staticmethod
+    def single_pattern_answer(graph: Graph, class_uri: str, value: str, row_type: str) -> bool:
+        """The registered reading as one pattern per branch, the way it was first written."""
+        from validation.common.ro1 import PARTICIPANT_IN
+
+        predicate = HAS_QUALITY if row_type == "quality" else PARTICIPANT_IN
+        sub = "<http://www.w3.org/2000/01/rdf-schema#subClassOf>"
+        owl = "http://www.w3.org/2002/07/owl#"
+        head = f"<{class_uri}> {sub}* ?ancestor . ?ancestor {sub} ?restriction . ?restriction a <{owl}Restriction> ; <{owl}onProperty> <{predicate}> ; "
+        if bool(graph.query(f"ASK {{ {head}<{owl}someValuesFrom> <{value}> . }}").askAnswer):
+            return True
+        return bool(graph.query(
+            f"ASK {{ {head}<{owl}someValuesFrom> ?declared . ?declared {sub}* <{value}> . "
+            f"?other a <{owl}Restriction> ; <{owl}onProperty> <{predicate}> ; <{owl}someValuesFrom> <{value}> . }}"
+        ).askAnswer)
+
+    def graph(self) -> Graph:
+        graph = Graph()
+        ex = lambda name: URIRef(self.EX + name)  # noqa: E731
+
+        def restrict(owner: str, filler: str, predicate: str = HAS_QUALITY) -> None:
+            node = BNode()
+            graph.add((ex(owner), RDFS.subClassOf, node))
+            graph.add((node, RDF.type, OWL.Restriction))
+            graph.add((node, OWL.onProperty, URIRef(predicate)))
+            graph.add((node, OWL.someValuesFrom, ex(filler)))
+
+        graph.add((ex("Pump"), RDFS.subClassOf, ex("Machine")))
+        graph.add((ex("Machine"), RDFS.subClassOf, ex("Thing")))
+        graph.add((ex("GaugePressure"), RDFS.subClassOf, ex("Pressure")))
+        graph.add((ex("AbsolutePressure"), RDFS.subClassOf, ex("GaugePressure")))
+        restrict("Machine", "GaugePressure")      # declared on a superclass, narrower than Pressure
+        restrict("Pump", "Voltage")               # declared directly
+        restrict("Tank", "Pressure")              # names Pressure, on another class
+        restrict("Tank", "Temperature")           # names a filler no Pump ancestor reaches
+        restrict("Tank", "Flow", predicate="http://rds.posccaesar.org/ontology/lis14/rdl/participantIn")
+        return graph
+
+    def test_every_class_and_filler_gets_the_single_pattern_answer(self) -> None:
+        graph = self.graph()
+        facts = GraphFacts(graph)
+        classes = ["Pump", "Machine", "Thing", "Tank", "Unknown"]
+        fillers = ["Pressure", "GaugePressure", "AbsolutePressure", "Voltage", "Temperature", "Flow", "Missing"]
+        seen = set()
+        for class_name in classes:
+            for filler in fillers:
+                for row_type in ("quality", "activity"):
+                    with self.subTest(cls=class_name, filler=filler, row_type=row_type):
+                        args = (self.EX + class_name, self.EX + filler, row_type)
+                        expected = self.single_pattern_answer(graph, *args)
+                        self.assertEqual(facts.applicable(*args), expected)
+                        seen.add(expected)
+        self.assertEqual(seen, {True, False})
+
+    def test_the_four_kinds_of_answer_are_all_exercised(self) -> None:
+        facts = GraphFacts(self.graph())
+        ex = self.EX
+        self.assertTrue(facts.applicable(ex + "Pump", ex + "Voltage", "quality"))          # direct
+        self.assertTrue(facts.applicable(ex + "Pump", ex + "Pressure", "quality"))         # via a narrower declared filler
+        self.assertFalse(facts.applicable(ex + "Pump", ex + "Temperature", "quality"))     # named elsewhere, not reachable
+        self.assertFalse(facts.applicable(ex + "Pump", ex + "Missing", "quality"))         # named nowhere
+
+    def test_the_naming_lookup_is_asked_once_per_property_and_filler(self) -> None:
+        facts = GraphFacts(self.graph())
+        calls = []
+        original = facts.graph.query
+        facts.graph.query = lambda text, *a, **k: (calls.append(text), original(text, *a, **k))[1]
+        for _ in range(3):
+            facts.applicable(self.EX + "Pump", self.EX + "Missing", "quality")
+        naming = [text for text in calls if "?other" in text]
+        self.assertEqual(len(naming), 1)
+
+
+class ParallelDifferentialTests(unittest.TestCase):
+    """The pool must change how long the differential takes and nothing it reports."""
+
+    def test_the_workers_are_a_share_of_the_cores_the_machine_has(self) -> None:
+        from validation.ro3_shacl_differential import worker_count
+
+        self.assertEqual(worker_count(50, cores=20), 16)
+        self.assertEqual(worker_count(50, cores=8), 6)
+        self.assertEqual(worker_count(40, cores=64), 40)   # never more than the groups
+        self.assertEqual(worker_count(50, cores=1), 1)
+        self.assertEqual(worker_count(50, cores=2), 1)
+        self.assertEqual(worker_count(3, cores=20), 3)
+
+    def test_the_cores_come_from_the_machine_not_from_a_constant(self) -> None:
+        from validation import ro3_shacl_differential as study
+
+        with mock.patch.object(study.os, "sched_getaffinity", create=True, return_value=set(range(12))):
+            self.assertEqual(study.available_cores(), 12)
+            self.assertEqual(study.worker_count(50), 9)
+
+    def _rows(self, directory: Path) -> list[dict[str, str]]:
+        import dataclasses
+
+        controls = planted_controls(self.catalogue)
+        for seed in ("S1", "S2"):
+            controls[0]["graph"].serialize(directory / f"{seed}-C3.ttl", format="turtle")
+        rows = []
+        for number, control in enumerate(controls):
+            for seed in ("S1", "S2"):
+                expected = [dataclasses.asdict(item) for item in sorted(control["expected"], key=lambda t: t.key())]
+                if number == 1 and seed == "S2":
+                    expected = []          # a deliberate disagreement, so a reduction runs
+                rows.append({
+                    "seed": seed, "condition": "C3", "case_id": f"{seed}-{control['id']}", "tier": "single_fault",
+                    "operator": "op", "document_json": json.dumps(control["document"]),
+                    "expected_tuples": json.dumps(expected), "actual_tuples": json.dumps(expected),
+                    "sampled_for": "sample",
+                })
+        return sorted(rows, key=lambda row: (row["seed"], row["condition"], row["case_id"]))
+
+    def setUp(self) -> None:
+        from validation.ro3_shacl_differential import CATALOGUE_PATH
+
+        self.catalogue = load_catalogue(CATALOGUE_PATH)
+
+    def test_one_process_and_a_pool_give_the_same_records_in_the_same_order(self) -> None:
+        import tempfile
+
+        from validation.ro3_shacl_differential import CATALOGUE_PATH, run_cases
+
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            rows = self._rows(directory)
+            serial = run_cases(rows, workers=1, catalogue_path=CATALOGUE_PATH, repo_root=None,
+                               conditions_root=directory, log=lambda message: None)
+            pooled = run_cases(rows, workers=2, catalogue_path=CATALOGUE_PATH, repo_root=None,
+                               conditions_root=directory, log=lambda message: None)
+        self.assertEqual(len(serial), len(rows))
+        self.assertEqual([record["case_id"] for record in serial], [row["case_id"] for row in rows])
+        # The excerpt is the first 300 characters of pySHACL's text report, whose results come out in a
+        # different order from one process to the next, so it is left out of the comparison.
+        without_excerpt = lambda records: [{k: v for k, v in r.items() if k != "result_excerpt"} for r in records]  # noqa: E731
+        self.assertEqual(without_excerpt(serial), without_excerpt(pooled))
+        reduced = [record for record in serial if record["minimal_reproducer"]]
+        self.assertTrue(reduced, "the deliberate disagreement should have been shrunk")
+
+
 class MetamorphicInstallTests(unittest.TestCase):
     def test_the_condition_graph_is_installed_in_bounded_batches(self) -> None:
         """One request carrying a whole condition graph outlasted the backend's budget."""

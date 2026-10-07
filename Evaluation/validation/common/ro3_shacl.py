@@ -40,6 +40,7 @@ class GraphFacts:
 
     def __init__(self, graph: Graph) -> None:
         self.graph = graph
+        self._named: dict[tuple[str, str], bool] = {}
 
     def mentioned(self, value: str) -> bool:
         for variant in iri_variants(value):
@@ -61,7 +62,12 @@ class GraphFacts:
         if bool(self.graph.query(query).askAnswer):
             return True
         # A declared filler that is a subclass of the submitted one licenses it, provided some
-        # restriction on the same property in the graph names the submitted filler.
+        # restriction on the same property in the graph names the submitted filler. The two
+        # conditions share no variable, so the registered reading is their conjunction; they
+        # are asked separately because the cheap one usually ends the question and, evaluated
+        # inside one pattern, it made each lookup on a graph with many restrictions cost seconds.
+        if not self._some_restriction_names(predicate, value):
+            return False
         query = (
             "ASK { "
             f"<{class_uri}> <http://www.w3.org/2000/01/rdf-schema#subClassOf>* ?ancestor . "
@@ -69,12 +75,21 @@ class GraphFacts:
             "?restriction a <http://www.w3.org/2002/07/owl#Restriction> ; "
             f"<http://www.w3.org/2002/07/owl#onProperty> <{predicate}> ; "
             "<http://www.w3.org/2002/07/owl#someValuesFrom> ?declared . "
-            f"?declared <http://www.w3.org/2000/01/rdf-schema#subClassOf>* <{value}> . "
-            "?other a <http://www.w3.org/2002/07/owl#Restriction> ; "
-            f"<http://www.w3.org/2002/07/owl#onProperty> <{predicate}> ; "
-            f"<http://www.w3.org/2002/07/owl#someValuesFrom> <{value}> . }}"
+            f"?declared <http://www.w3.org/2000/01/rdf-schema#subClassOf>* <{value}> . }}"
         )
         return bool(self.graph.query(query).askAnswer)
+
+    def _some_restriction_names(self, predicate: str, value: str) -> bool:
+        """Whether any restriction on ``predicate`` in the graph has ``value`` as its filler."""
+        key = (predicate, value)
+        if key not in self._named:
+            query = (
+                "ASK { ?other a <http://www.w3.org/2002/07/owl#Restriction> ; "
+                f"<http://www.w3.org/2002/07/owl#onProperty> <{predicate}> ; "
+                f"<http://www.w3.org/2002/07/owl#someValuesFrom> <{value}> . }}"
+            )
+            self._named[key] = bool(self.graph.query(query).askAnswer)
+        return self._named[key]
 
 
 def generated_shapes(catalogue: Mapping[str, Any]) -> Graph:

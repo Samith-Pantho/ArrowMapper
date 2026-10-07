@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import sys
 import time
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Sequence
 
 from rdflib import Graph
 
@@ -46,6 +48,9 @@ MAX_REDUCED_DISAGREEMENTS = 20
 REDUCTION_BUDGET = 150
 PROGRESS_INTERVAL = 100
 REDUCTION_PROGRESS_INTERVAL = 25
+# The share of the cores available to this process that the pool of workers uses. The count is
+# worked out from the machine at run time, so a larger or smaller host needs no change.
+WORKER_CPU_FRACTION = 0.8
 FIELDS = (
     "case_id", "tier", "operator", "condition", "expected_count", "production_count",
     "shacl_count", "missing_count", "unexpected_count", "tuple_agreement",
@@ -197,8 +202,178 @@ def shacl_verdict(rows: list[dict[str, Any]], primary_disagreements: int) -> tup
     }
 
 
-def execute() -> list[dict[str, Any]]:
+def available_cores() -> int:
+    """The cores this process may run on: its affinity mask where the platform has one."""
+    try:
+        return max(1, len(os.sched_getaffinity(0)))
+    except AttributeError:
+        pass
+    counter = getattr(os, "process_cpu_count", None)
+    return max(1, (counter() if counter else None) or os.cpu_count() or 1)
+
+
+def worker_count(groups: int, cores: int | None = None, fraction: float = WORKER_CPU_FRACTION) -> int:
+    """``fraction`` of the available cores, at least one and never more than there are groups."""
+    cores = available_cores() if cores is None else cores
+    return max(1, min(groups, int(cores * fraction)))
+
+
+# State of one worker process. A group of cases shares one condition graph, so a worker keeps the
+# graph it built for the group it is working on and builds another only when the group changes.
+_STATE: dict[str, Any] = {}
+
+
+def _init_worker(catalogue_path: str, repo_root: str | None, conditions_root: str) -> None:
+    catalogue = load_catalogue(catalogue_path)
+    if repo_root is None:
+        source_graph = Graph()
+    else:
+        _, oracle = load_population(repo_root)
+        source_graph = oracle.graph
+    _STATE.clear()
+    _STATE.update(
+        catalogue=catalogue, shapes=generated_shapes(catalogue), source=source_graph,
+        conditions_root=Path(conditions_root), key=None,
+    )
+
+
+def _group_context(seed: str, condition: str) -> tuple[CachedFacts, OracleContext]:
+    key = (seed, condition)
+    if _STATE["key"] != key:
+        condition_graph = Graph()
+        condition_graph.parse(_STATE["conditions_root"] / f"{seed}-{condition}.ttl", format="turtle")
+        union = Graph()
+        for triple in _STATE["source"]:
+            union.add(triple)
+        for triple in condition_graph:
+            union.add(triple)
+        _STATE.update(key=key, facts=CachedFacts(union), context=OracleContext(union),
+                      sizes=(len(condition_graph), len(union)))
+    return _STATE["facts"], _STATE["context"]
+
+
+def _evaluate_group(rows: Sequence[dict[str, str]]) -> tuple[list[dict[str, Any]], tuple[int, int]]:
+    """Check every case of one seed and condition against that condition's graph."""
+    facts, context = _group_context(rows[0]["seed"], rows[0]["condition"])
+    catalogue, shapes = _STATE["catalogue"], _STATE["shapes"]
+    records = []
+    for row in rows:
+        document = json.loads(row["document_json"])
+        expected = _tuples(row["expected_tuples"])
+        production = _tuples(row["actual_tuples"])
+        try:
+            actual, conforms, text = validate_document_shacl(
+                document, facts, catalogue, shapes=shapes, meta_shacl=False
+            )
+            failure = ""
+        except Exception as exc:
+            actual, conforms, text = set(), False, ""
+            failure = f"{type(exc).__name__}: {exc}"
+        if failure:
+            classification = "engine_failure"
+        else:
+            classification = triage_disagreement(expected, production, actual)
+        record = _row(
+            row["case_id"], row["tier"], row["operator"], row["condition"], expected=expected,
+            production=production, actual=actual, conforms=conforms, failure=failure, text=text,
+            classification=classification,
+        )
+        record["sampled_for"] = row["sampled_for"]
+        records.append(record)
+    return records, _STATE["sizes"]
+
+
+def _reduce_case(row: dict[str, str]) -> tuple[str, str, int]:
+    """Shrink one disagreeing document while the disagreement lasts."""
+    facts, context = _group_context(row["seed"], row["condition"])
+    catalogue, shapes = _STATE["catalogue"], _STATE["shapes"]
+    evaluations = 0
+
+    def still_disagrees(candidate: dict[str, Any]) -> bool:
+        nonlocal evaluations
+        evaluations += 1
+        try:
+            found, _, _ = validate_document_shacl(candidate, facts, catalogue, shapes=shapes, meta_shacl=False)
+        except Exception:
+            return False
+        return found != evaluate_document(candidate, context)["tuples"]
+
+    smallest, summary = reduce_to_fixpoint(
+        json.loads(row["document_json"]), document_reductions(), still_disagrees, max_evaluations=REDUCTION_BUDGET
+    )
+    return json.dumps(smallest, sort_keys=True, ensure_ascii=False), json.dumps(summary, sort_keys=True), evaluations
+
+
+def _is_disagreement(record: dict[str, Any]) -> bool:
+    return not record["failure"] and not record["tuple_agreement"]
+
+
+def run_cases(
+    samples: Sequence[dict[str, str]], *, workers: int, catalogue_path: Path | str, repo_root: Path | str | None,
+    conditions_root: Path | str, log: Callable[[str], None] = _log,
+) -> list[dict[str, Any]]:
+    """One record per sample, in sample order, whatever the number of workers.
+
+    The cases are grouped by seed and condition and each group is checked on its own condition graph.
+    A group's answers do not depend on any other group, so the groups can run in separate processes.
+    The first ``MAX_REDUCED_DISAGREEMENTS`` disagreements, in sample order, are then shrunk, so which
+    cases are reduced is the same as when everything runs in one process.
+    """
     started = time.monotonic()
+    groups: dict[tuple[str, str], list[int]] = defaultdict(list)
+    for index, row in enumerate(samples):
+        groups[(row["seed"], row["condition"])].append(index)
+    # The slowest groups (most restrictions installed) go first so the workers finish together.
+    order = sorted(groups, key=lambda key: (key[1], key[0]), reverse=True)
+    arguments = (str(catalogue_path), None if repo_root is None else str(repo_root), str(conditions_root))
+    records: list[dict[str, Any] | None] = [None] * len(samples)
+    counts = {"agree": 0, "disagree": 0, "fail": 0, "done": 0}
+
+    def absorb(key: tuple[str, str], group_records: list[dict[str, Any]], sizes: tuple[int, int]) -> None:
+        for index, record in zip(groups[key], group_records):
+            records[index] = record
+            counts["done"] += 1
+            counts["fail"] += bool(record["failure"])
+            counts["disagree"] += _is_disagreement(record)
+            counts["agree"] += bool(record["tuple_agreement"])
+        log(f"condition graph {key[0]}/{key[1]} checked ({sizes[0]} condition triples; {sizes[1]} union triples)")
+        log(progress_line(counts["done"], len(samples), counts["agree"], counts["disagree"], counts["fail"], 0,
+                          time.monotonic() - started))
+
+    def reduction_targets() -> list[int]:
+        found = [i for i, record in enumerate(records) if record is not None and _is_disagreement(record)]
+        return found[:MAX_REDUCED_DISAGREEMENTS]
+
+    def apply_reduction(index: int, number: int, result: tuple[str, str, int]) -> None:
+        records[index]["minimal_reproducer"], records[index]["reduction"] = result[0], result[1]
+        log(f"reduction {number}/{MAX_REDUCED_DISAGREEMENTS} for {samples[index]['case_id']} "
+            f"complete after {result[2]} evaluations (budget {REDUCTION_BUDGET})")
+
+    if workers <= 1 or len(groups) <= 1:
+        _init_worker(*arguments)
+        for key in order:
+            group_records, sizes = _evaluate_group([dict(samples[i]) for i in groups[key]])
+            absorb(key, group_records, sizes)
+        for number, index in enumerate(reduction_targets(), start=1):
+            apply_reduction(index, number, _reduce_case(samples[index]))
+    else:
+        log(f"checking {len(groups)} condition graphs on {workers} worker processes")
+        with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker, initargs=arguments) as pool:
+            futures = {pool.submit(_evaluate_group, [samples[i] for i in groups[key]]): key for key in order}
+            for future in as_completed(futures):
+                group_records, sizes = future.result()
+                absorb(futures[future], group_records, sizes)
+            targets = reduction_targets()
+            # The targets are submitted grouped by condition graph, so a worker builds as few graphs as it can.
+            by_group = sorted(range(len(targets)), key=lambda n: (samples[targets[n]]["seed"], samples[targets[n]]["condition"]))
+            pending = {pool.submit(_reduce_case, samples[targets[n]]): n for n in by_group}
+            for future in as_completed(pending):
+                number = pending[future]
+                apply_reduction(targets[number], number + 1, future.result())
+    return [record for record in records if record is not None]
+
+
+def execute() -> list[dict[str, Any]]:
     _log("starting; checking the pinned pySHACL engine")
     assert_pinned_engine()
     source = OUTPUT_ROOT / "observations.csv"
@@ -234,116 +409,26 @@ def execute() -> list[dict[str, Any]]:
             reasons[row["case_id"]].add("primary_disagreement")
     samples = sorted(chosen.values(), key=lambda row: (row["seed"], row["condition"], row["case_id"]))
 
-    _log(f"selected {len(samples)} study cases; loading the source ontology")
-    _, source_oracle = load_population(REPO_ROOT)
+    _log(f"selected {len(samples)} study cases")
     controls = planted_controls(catalogue)
     _log(f"running {len(controls)} planted controls")
     output = _run_controls(catalogue, shapes)
     control_failures = sum(bool(row["classification"]) for row in output)
     _log(f"planted controls complete; {control_failures} failures")
-    shapes_checked = False
-    active: tuple[str, str] | None = None
-    facts: CachedFacts | None = None
-    context: OracleContext | None = None
-    reduced = 0
-    agreements = 0
-    disagreements = 0
-    failures = 0
-
-    for completed, row in enumerate(samples, start=1):
-        key = (row["seed"], row["condition"])
-        if key != active:
-            graph_path = OUTPUT_ROOT / "artifacts" / "conditions" / f"{row['seed']}-{row['condition']}.ttl"
-            _log(
-                f"loading condition graph {row['seed']}/{row['condition']} "
-                f"before case {completed}/{len(samples)}"
-            )
-            condition_graph = Graph()
-            condition_graph.parse(graph_path, format="turtle")
-            union = Graph()
-            for triple in source_oracle.graph:
-                union.add(triple)
-            for triple in condition_graph:
-                union.add(triple)
-            facts = CachedFacts(union)
-            context = OracleContext(union)
-            active = key
-            _log(
-                f"condition graph {row['seed']}/{row['condition']} ready "
-                f"({len(condition_graph)} condition triples; {len(union)} union triples)"
-            )
-        assert facts is not None and context is not None
-        document = json.loads(row["document_json"])
-        expected = _tuples(row["expected_tuples"])
-        production = _tuples(row["actual_tuples"])
-        try:
-            actual, conforms, text = validate_document_shacl(
-                document, facts, catalogue, shapes=shapes, meta_shacl=not shapes_checked
-            )
-            shapes_checked = True
-            failure = ""
-        except Exception as exc:
-            actual, conforms, text = set(), False, ""
-            failure = f"{type(exc).__name__}: {exc}"
-        if failure:
-            classification = "engine_failure"
-            failures += 1
-        else:
-            classification = triage_disagreement(expected, production, actual)
-            if actual == expected:
-                agreements += 1
-            else:
-                disagreements += 1
-        record = _row(
-            row["case_id"], row["tier"], row["operator"], row["condition"], expected=expected,
-            production=production, actual=actual, conforms=conforms, failure=failure, text=text,
-            classification=classification,
-        )
-        record["sampled_for"] = "+".join(sorted(reasons[row["case_id"]]))
-        if not failure and actual != expected and reduced < MAX_REDUCED_DISAGREEMENTS:
-            reduction_number = reduced + 1
-            reduction_evaluations = 0
-            _log(
-                f"reducing disagreement {reduction_number}/{MAX_REDUCED_DISAGREEMENTS} "
-                f"for {row['case_id']} (budget {REDUCTION_BUDGET})"
-            )
-
-            def still_disagrees(candidate: dict[str, Any]) -> bool:
-                nonlocal reduction_evaluations
-                reduction_evaluations += 1
-                if (
-                    reduction_evaluations == 1
-                    or reduction_evaluations % REDUCTION_PROGRESS_INTERVAL == 0
-                ):
-                    _log(
-                        f"reduction {reduction_number}/{MAX_REDUCED_DISAGREEMENTS} "
-                        f"for {row['case_id']}: evaluation "
-                        f"{reduction_evaluations}/{REDUCTION_BUDGET}"
-                    )
-                try:
-                    found, _, _ = validate_document_shacl(
-                        candidate, facts, catalogue, shapes=shapes, meta_shacl=False
-                    )
-                except Exception:
-                    return False
-                return found != evaluate_document(candidate, context)["tuples"]
-
-            smallest, summary = reduce_to_fixpoint(
-                document, document_reductions(), still_disagrees, max_evaluations=REDUCTION_BUDGET
-            )
-            record["minimal_reproducer"] = json.dumps(smallest, sort_keys=True, ensure_ascii=False)
-            record["reduction"] = json.dumps(summary, sort_keys=True)
-            reduced += 1
-            _log(
-                f"reduction {reduction_number}/{MAX_REDUCED_DISAGREEMENTS} "
-                f"for {row['case_id']} complete after {reduction_evaluations} evaluations"
-            )
-        output.append(record)
-        if should_report_progress(completed, len(samples)):
-            _log(progress_line(
-                completed, len(samples), agreements, disagreements, failures, reduced,
-                time.monotonic() - started,
-            ))
+    # The generated shapes never change, so they are checked against the SHACL-SHACL shapes once, here,
+    # and the workers validate documents without repeating it. A shape that does not conform stops the run.
+    control = controls[0]
+    validate_document_shacl(
+        control["document"], CachedFacts(control["graph"]), catalogue, shapes=shapes, meta_shacl=True
+    )
+    for row in samples:
+        row["sampled_for"] = "+".join(sorted(reasons[row["case_id"]]))
+    workers = worker_count(len({(row["seed"], row["condition"]) for row in samples}))
+    _log(f"{available_cores()} cores available; using {workers} worker(s) ({WORKER_CPU_FRACTION:.0%} of them)")
+    output.extend(run_cases(
+        samples, workers=workers, catalogue_path=CATALOGUE_PATH, repo_root=REPO_ROOT,
+        conditions_root=OUTPUT_ROOT / "artifacts" / "conditions",
+    ))
 
     _log(f"writing {len(output)} rows to shacl_agreement.csv")
     write_csv_evidence(OUTPUT_ROOT / "shacl_agreement.csv", FIELDS, output)

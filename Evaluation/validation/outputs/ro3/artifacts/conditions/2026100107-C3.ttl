@@ -1,0 +1,1497 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000005> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001002> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003838> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004137> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001004> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004139> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003878> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001005> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004154> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004134> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001006> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004148> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001007> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003572> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003831> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000018> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001009> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003578> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001011> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005184> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003577> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001012> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003821> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004149> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001013> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003863> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005185> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000010> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001014> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005200> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004155> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001015> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005188> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004133> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004057> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005221> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003819> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004150> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004058> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003872> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000003> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004059> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003567> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000002> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000008> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004060> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003599> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004061> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003849> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003768> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004153> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004062> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003571> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004143> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004063> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003850> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000021> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000004> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003580> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003815> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004134> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004065> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003589> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004144> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004066> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003856> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004067> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003605> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004068> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003832> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004147> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004069> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003855> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004070> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003820> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003824> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003641> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004149> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004071> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003582> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004138> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004074> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003842> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004075> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003838> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004076> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003866> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000001> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004077> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005196> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000008> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004078> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000012> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004079> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004153> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004080> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003862> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005222> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003827> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004145> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004081> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003578> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004082> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004152> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004083> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003876> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004141> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004084> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004135> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004085> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003584> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003562> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004086> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003600> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003854> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004087> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000005> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004088> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005187> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004137> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004090> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003853> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003846> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004091> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004154> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004092> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003768> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004148> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004093> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003882> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003857> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004151> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004094> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000019> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004095> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003858> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003815> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000014> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004147> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004096> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003840> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000011> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004097> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003586> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000013> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004098> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003605> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004099> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003568> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003861> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004155> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004100> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004133> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004101> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003641> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000007> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004102> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003865> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003588> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004103> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000002> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000008> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004104> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000006> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004105> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003592> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004146> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004153> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004106> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003866> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004107> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005196> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000004> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004108> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003884> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004109> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004141> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004110> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005222> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003827> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004111> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003825> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004142> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004113> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003876> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004140> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000005> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004114> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004149> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004115> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003562> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004116> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003854> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004117> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003851> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003591> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004118> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003834> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004120> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003563> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005195> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000008> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004122> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003857> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004123> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004145> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004124> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003815> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000004> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004125> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003840> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004152> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004126> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004141> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004127> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003605> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004135> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000003> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004129> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005197> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004136> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000006> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004131> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003641> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005603> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003865> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003588> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005868> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003597> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005198> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004139> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005869> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004134> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005870> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003592> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004148> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005871> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003879> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000018> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004151> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005872> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000019> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005874> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003837> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003606> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005875> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003827> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005876> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000010> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005877> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003871> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003821> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005878> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003876> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004133> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005879> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003859> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004150> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005880> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003593> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005881> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000002> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000008> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005882> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003870> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003591> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005883> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003877> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004153> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005884> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003846> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005885> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005195> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003844> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000021> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000004> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005886> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003860> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003571> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004134> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005887> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003857> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004144> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004141> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005888> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005194> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005889> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004142> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005891> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003603> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004147> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005892> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004140> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000005> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005893> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003830> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003889> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003832> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004149> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005894> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004138> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005895> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003875> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005896> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003573> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005182> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000017> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004148> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005898> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003581> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005899> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003826> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003868> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003838> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005900> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000011> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005901> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003879> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003595> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005902> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003579> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004145> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005903> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000004> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005904> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003881> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004152> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005905> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003847> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003816> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003578> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005906> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005220> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000003> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005907> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003871> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003821> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005908> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003873> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003863> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005185> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004136> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005910> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004137> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004143> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005911> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005221> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003819> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004139> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005912> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003591> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004134> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005913> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003877> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005914> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003836> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000018> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005915> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003844> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000019> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005916> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003571> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005917> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003583> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000011> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005918> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005194> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000013> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005919> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003589> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000010> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005920> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004156> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005921> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005190> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005922> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003832> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004150> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005923> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003598> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003566> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005924> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000008> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005925> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005182> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005926> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003594> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003647> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005928> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003838> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000021> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005929> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003874> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003866> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005931> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003579> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004151> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005932> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003645> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003572> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000009> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005934> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004140> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000005> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005935> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005184> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003577> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005936> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003821> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004138> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005937> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003863> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004155> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005938> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005200> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003584> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000017> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004148> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005939> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000007> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005940> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003819> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000001> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005941> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005187> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003834> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000008> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005942> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000012> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005943> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003841> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003599> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004153> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005944> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003768> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005945> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003571> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000004> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005946> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003850> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003561> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004152> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005947> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003580> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003858> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003815> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005948> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003589> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004135> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000003> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005949> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004142> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005951> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003832> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000005> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005952> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003855> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005953> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003641> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005954> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003582> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005955> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003647> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004148> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005956> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003842> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000018> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004151> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005957> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003838> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000019> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005958> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003878> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003866> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005959> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003575> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003565> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005960> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003587> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000013> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004149> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005962> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003827> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004156> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004155> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005963> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003578> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004133> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005964> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004150> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000007> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005965> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003888> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003869> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005966> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005185> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005967> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003584> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003562> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005968> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004146> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004153> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005969> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003819> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005970> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003834> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000004> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005971> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003852> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003853> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005973> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003817> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003768> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004151> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005974> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003882> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000009> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004142> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005975> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004147> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005976> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003858> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000005> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005977> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003576> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003603> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004149> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005978> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004138> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004139> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005979> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003605> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004155> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005980> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003568> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005981> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003566> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005982> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003641> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005983> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005186> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005985> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004153> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005986> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003592> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005987> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003866> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000004> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005988> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005196> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005989> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003602> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003884> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005990> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003831> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004135> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000003> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005991> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005222> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004142> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005992> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003886> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005220> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004136> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005993> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003577> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005994> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003869> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005995> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003859> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003883> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005996> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004154> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004134> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005997> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003600> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003854> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004148> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005998> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003591> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004151> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006000> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003853> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006001> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003844> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006002> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003768> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000013> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004149> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006003> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003857> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000010> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006004> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003646> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004156> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004155> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006005> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003815> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006006> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003840> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003603> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000007> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006007> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003574> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000003> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006008> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000002> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000008> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006009> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003839> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003861> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006010> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005197> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100005193> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003875> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006011> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003641> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006012> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003865> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000004> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006013> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003597> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004134> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006014> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003590> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004144> ] .
+
+<http://rds.posccaesar.org/ontology/plm/rdl/PCA_100006972> rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003887> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/hasQuality> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100003595> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100000009> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://rds.posccaesar.org/ontology/lis14/rdl/participantIn> ;
+            owl:someValuesFrom <http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004142> ] .
+
