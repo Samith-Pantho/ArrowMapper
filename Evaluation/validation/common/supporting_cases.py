@@ -31,7 +31,7 @@ from validation.common.supporting import (
     SupportingApiClient, body_detail, comparable, count_null_user_audit_rows, database,
     mint_token, update_probe_account, validation_secret,
 )
-from validation.common.supporting_log import event
+from validation.common.supporting_log import current, eta_text, event
 from validation.seed_test_data import load_fixture_config
 
 AUDIT_PAGE = {"skip": 0, "limit": 1000}
@@ -1177,9 +1177,14 @@ def run_registered_cases(fixture: Fixture) -> list[dict[str, Any]]:
     """Run every registered case in its registered order and judge each against its expectation."""
     results: list[dict[str, Any]] = []
     cases = list(fixture.config["cases"])
+    started = time.monotonic()
     for index, spec in enumerate(cases, 1):
         case_id = str(spec["id"])
-        event(f"registered case {case_id}", case=f"{index}/{len(cases)}")
+        current().progress(case=f"{index}/{len(cases)}", disagreeing=sum(not r["agrees"] for r in results))
+        event(
+            f"registered case {case_id}", case=f"{index}/{len(cases)}",
+            eta=eta_text(index - 1, len(cases), started),
+        )
         try:
             outcome = HANDLERS[case_id](fixture)
         except Exception as exc:  # a case that cannot be run is a disagreement, not a crash

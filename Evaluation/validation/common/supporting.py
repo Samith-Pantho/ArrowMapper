@@ -37,7 +37,7 @@ from typing import Any, Callable, Iterator, Mapping, Sequence
 
 from validation.common.evidence import write_evidence
 from validation.common.ro4 import Ro4ApiClient
-from validation.common.supporting_log import event
+from validation.common.supporting_log import Every, current, event
 from validation.common.test_database import assert_connected_test_database, require_test_database
 from validation.seed_test_data import ApiClient, load_fixture_config, seed_validation_fixtures
 
@@ -204,15 +204,28 @@ def compose(stack: Stack, *arguments: str) -> list[str]:
 
 def compose_down(stack: Stack, *, volumes: bool, timeout: float = 300.0) -> "subprocess.CompletedProcess[str]":
     extra = ["--volumes", "--remove-orphans"] if volumes else []
-    return run(compose(stack, "down", *extra), stack=stack, timeout=timeout)
+    started = time.monotonic()
+    result = run(compose(stack, "down", *extra), stack=stack, timeout=timeout)
+    event(
+        "docker compose down", project=stack.project, volumes=volumes,
+        exit_code=result.returncode, seconds=round(time.monotonic() - started, 1),
+    )
+    return result
 
 
 def compose_up(stack: Stack, *, build: bool = False, wait_timeout: int = UP_TIMEOUT_SECONDS) -> "subprocess.CompletedProcess[str]":
     arguments = ["up", "-d"] + (["--build"] if build else []) + ["--wait", "--wait-timeout", str(wait_timeout)]
-    return run(
+    event("docker compose up", project=stack.project, build=build, wait_timeout_s=wait_timeout)
+    started = time.monotonic()
+    result = run(
         compose(stack, *arguments), stack=stack,
         timeout=wait_timeout + (900 if build else 120),
     )
+    event(
+        "docker compose up returned", project=stack.project, exit_code=result.returncode,
+        seconds=round(time.monotonic() - started, 1),
+    )
+    return result
 
 
 def service_health(stack: Stack, runner: Runner = run) -> dict[str, str]:
@@ -247,13 +260,20 @@ def await_provisioning(
     sleep: Callable[[float], None] = time.sleep,
 ) -> str:
     call = runner if runner is not None else (lambda command, timeout=0: run(command, stack=stack, timeout=timeout))
-    deadline = time.monotonic() + timeout
+    started = time.monotonic()
+    deadline = started + timeout
     outcome = "not_seen"
+    waiting = Every(30.0)
     while time.monotonic() < deadline:
         logs = call(["docker", "logs", stack.backend_container], timeout=60)
         outcome = classify_provisioning((logs.stdout or "") + (logs.stderr or ""))
         if outcome != "not_seen":
             return outcome
+        if waiting.due():
+            event(
+                "waiting for the backend to report the ontology provisioned",
+                container=stack.backend_container, waited_s=round(time.monotonic() - started),
+            )
         sleep(3.0)
     return outcome
 
@@ -291,7 +311,7 @@ def started_stack(stack: Stack, *, build: bool = True, seed: bool = True) -> Ite
         event("reusing the stack that is already up", project=stack.project)
         yield {"reused": True, "accounts": seed_fixtures(stack) if seed else [], "provisioning": "not_checked"}
         return
-    event("starting the stack", project=stack.project, api=stack.api_url)
+    current().stage("starting_stack", project=stack.project, api=stack.api_url)
     compose_down(stack, volumes=True)
     started = time.monotonic()
     up = compose_up(stack, build=build)
@@ -303,6 +323,7 @@ def started_stack(stack: Stack, *, build: bool = True, seed: bool = True) -> Ite
         compose_down(stack, volumes=True)
         raise RuntimeError(f"{stack.project} came up without its ontology provisioned: {provisioning}")
     event("stack healthy and provisioned", seconds=round(time.monotonic() - started, 1), provisioning=provisioning)
+    current().progress(stack_ready_s=round(time.monotonic() - started, 1), provisioning=provisioning)
     record = {
         "reused": False,
         "project": stack.project,
@@ -315,14 +336,14 @@ def started_stack(stack: Stack, *, build: bool = True, seed: bool = True) -> Ite
     }
     try:
         if seed:
-            event("seeding the five fixture companies")
+            current().stage("seeding_fixtures", companies=5)
             record["accounts"] = seed_fixtures(stack)
         yield record
     finally:
         if os.environ.get("ARROWMAPPER_VALIDATION_KEEP_STACK") == "1":
             event("leaving the stack up as requested", project=stack.project)
         else:
-            event("removing the stack", project=stack.project)
+            current().stage("removing_stack", project=stack.project)
             compose_down(stack, volumes=True)
 
 

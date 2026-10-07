@@ -43,7 +43,7 @@ from validation.common.supporting import (
     DEPLOYMENT_STACK, await_provisioning, compose_down, compose_up, docker_versions, image_ids,
     require_supporting_environment, service_health, write_supporting,
 )
-from validation.common.supporting_log import event, run_logged
+from validation.common.supporting_log import current, eta_text, event, run_logged
 from validation.seed_test_data import ApiClient, load_fixture_config, login, seed_validation_fixtures
 
 STUDY = "supporting_single_command_deployment"
@@ -70,16 +70,23 @@ def functional_digest() -> dict[str, Any]:
 
 
 def one_cycle(kind: str, number: int, *, build: bool = False) -> dict[str, Any]:
+    event(f"taking the stack down for a {kind} start", volumes_removed=kind == "clean")
     down = compose_down(STACK, volumes=kind == "clean")
     started = time.monotonic()
     up = compose_up(STACK, build=build)
     elapsed = time.monotonic() - started
+    event("reading service health", seconds_to_healthy=round(elapsed, 1))
     health = service_health(STACK)
+    event(
+        "waiting for the ontology to be provisioned",
+        healthy=f"{sum(value == 'healthy' for value in health.values())}/4",
+    )
     provisioning = await_provisioning(STACK) if up.returncode == 0 else "not_attempted"
     functional: dict[str, Any] = {}
     error = ""
     if up.returncode == 0 and provisioning in {"loaded", "already_loaded"}:
         try:
+            event("fingerprinting the class list the application serves", provisioning=provisioning)
             functional = functional_digest()
         except Exception as exc:  # a service that is healthy but unusable is a result, not a crash
             error = f"{type(exc).__name__}: {exc}"
@@ -145,14 +152,28 @@ def main() -> int:
     args = parser.parse_args()
     if args.runs < 1:
         parser.error("--runs must be positive")
+    log = current()
+    log.stage("checking_environment")
     guards = require_supporting_environment(STACK)
     cycles: list[dict[str, Any]] = []
+    total_runs = 2 * args.runs
+    started = time.monotonic()
     try:
         for mode in ("clean", "restart"):
             for number in range(1, args.runs + 1):
-                event(f"{mode} deployment", run=f"{number}/{args.runs}")
+                log.stage(
+                    f"{mode}_deployment", run=f"{number}/{args.runs}", cycles_done=f"{len(cycles)}/{total_runs}",
+                )
                 cycles.append(one_cycle(mode, number, build=(mode == "clean" and number == 1)))
                 latest = cycles[-1]
+                log.progress(
+                    cycles_done=f"{len(cycles)}/{total_runs}",
+                    healthy_and_provisioned=sum(
+                        c["up_exit_code"] == 0 and c["services_healthy"] == 4
+                        and c["provisioning"] in {"loaded", "already_loaded"} for c in cycles
+                    ),
+                    eta=eta_text(len(cycles), total_runs, started),
+                )
                 print(
                     f"Single-command deployment: {mode} {number}/{args.runs}: "
                     f"{latest['seconds_to_healthy']} s, {latest['services_healthy']}/4 healthy, "
@@ -160,7 +181,9 @@ def main() -> int:
                     flush=True,
                 )
     finally:
+        log.stage("removing_stack", project=STACK.project)
         compose_down(STACK, volumes=True)
+    log.stage("judging", cycles=len(cycles))
     verdict, metrics = judge(cycles, args.runs)
     inputs = [
         {"sha256": digest, "path": path}
@@ -179,6 +202,7 @@ def main() -> int:
     ]
     if args.runs < RUNS:
         limitations.append(f"Shortened run: {args.runs} runs per mode instead of {RUNS}.")
+    log.stage("writing_evidence", verdict=verdict)
     write_supporting(
         "single_command_deployment.json",
         observations={"cycles": cycles, "ontology_inputs": inputs},

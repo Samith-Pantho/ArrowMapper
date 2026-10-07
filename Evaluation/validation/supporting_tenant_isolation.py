@@ -60,7 +60,7 @@ from validation.common.supporting_cases import (
     Fixture, build_fixture, check_catalogue, prepare_session_fixtures,
     release_session_fixtures, run_registered_cases, version_chain,
 )
-from validation.common.supporting_log import event, run_logged
+from validation.common.supporting_log import Progress, current, event, run_logged
 
 STUDY = "supporting_tenant_isolation"
 CASES_CONFIG = "supporting_cases.yaml"
@@ -79,6 +79,7 @@ def probe_request(spec: Mapping[str, Any], document_id: str, version_id: str) ->
 def run_seed(
     seed: int, pairs: int, clients: Mapping[str, SupportingApiClient],
     owned: Mapping[str, Mapping[str, str]], config: Mapping[str, Any],
+    progress: Progress | None = None,
 ) -> list[dict[str, Any]]:
     """One seed's attacker-victim pairs, each with one read and one write probe."""
     rng = random.Random(seed)
@@ -114,6 +115,8 @@ def run_seed(
                 "server_error": foreign["status"] >= 500,
                 "rate_limited": foreign["status"] == 429,
             })
+        if progress is not None:
+            progress.step()
     return observations
 
 
@@ -233,6 +236,8 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    log = current()
+    log.stage("checking_environment")
     guards = require_supporting_environment(ISOLATION_STACK, allow_reuse=True)
     config = load_json_config(CASES_CONFIG)
     check_catalogue(config)
@@ -244,7 +249,7 @@ def main() -> int:
     registered_pairs = registered_per_seed * len(seeds)
 
     with started_stack(ISOLATION_STACK, build=not args.no_build) as stack_record:
-        event("building the probe fixtures")
+        log.stage("building_fixtures", companies=5)
         fixture = build_fixture(stack_record["accounts"], config, seeds[0])
         prepare_session_fixtures(fixture)
         clients = {name: tenant.user for name, tenant in fixture.tenants.items()}
@@ -253,14 +258,26 @@ def main() -> int:
             for name, tenant in fixture.tenants.items()
         }
         observations: list[dict[str, Any]] = []
+        pair_progress = Progress("probe pairs", pairs * len(seeds), every=100)
         for index, seed in enumerate(seeds, 1):
-            event(f"randomised probes, seed {seed}", seed=f"{index}/{len(seeds)}", pairs=pairs)
-            observations.extend(run_seed(seed, pairs, clients, owned, config))
-        event("registered cases", cases=len(config["cases"]))
+            log.stage(
+                "randomised_probes", seed=seed, seed_number=f"{index}/{len(seeds)}", pairs=pairs,
+            )
+            observations.extend(run_seed(seed, pairs, clients, owned, config, pair_progress))
+            log.progress(
+                probes=len(observations),
+                leaks=sum(not o["blocked"] and not o["rate_limited"] for o in observations),
+                disclosing=sum(o["discloses_existence"] for o in observations),
+                server_errors=sum(o["server_error"] for o in observations),
+            )
+        log.stage("registered_cases", cases=len(config["cases"]))
         cases = run_registered_cases(fixture)
+        log.stage("availability_checks")
         availability = availability_checks(fixture)
+        log.stage("releasing_session_fixtures")
         release = release_session_fixtures(fixture)
 
+    log.stage("judging", probes=len(observations), cases=len(cases))
     verdict, metrics = judge(
         observations, cases, availability, pairs=pairs, registered_pairs=registered_pairs,
     )
@@ -273,6 +290,7 @@ def main() -> int:
         "seconds_to_provisioned": stack_record.get("seconds_to_provisioned"),
         "images": stack_record.get("images"), "host": stack_record.get("host"),
     }
+    log.stage("writing_evidence", verdict=verdict)
     write_csv_evidence(OBSERVATIONS, OBSERVATION_FIELDS, observations)
 
     limitations = [
