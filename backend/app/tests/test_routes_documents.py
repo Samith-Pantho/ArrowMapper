@@ -103,6 +103,27 @@ class TestDocumentRoutes:
         ).count()
         assert after == before + 1
 
+    def test_save_from_a_version_that_is_no_longer_the_latest_is_refused(self, test_client, test_db, auth_headers):
+        created = test_client.post(
+            "/api/v1/documents", headers=auth_headers, json={"document_name": "Stale Save"}
+        ).json()
+        url = f"/api/v1/documents/{created['document_id']}/versions"
+        validator = AsyncMock(return_value=_validation_result("pass"))
+        with patch.object(ValidationService, "validate_sections", new=validator):
+            first = test_client.put(url, headers=auth_headers, json={"content_json": {"sections": [], "Version": "1.0"}})
+            again = test_client.put(url, headers=auth_headers, json={"content_json": {"sections": [], "Version": "1.0"}})
+            current = test_client.put(
+                url, headers=auth_headers, json={"content_json": {"sections": [], "Version": first.json()["version"]}}
+            )
+
+        assert first.status_code == 200 and first.json()["version"] == "2.0"
+        assert again.status_code == 500
+        assert again.json()["detail"]["message"] == "Only the latest version of a document can be edited."
+        assert (again.json()["detail"]["submitted_version"], again.json()["detail"]["latest_version"]) == ("1.0", "2.0")
+        assert current.status_code == 200 and current.json()["version"] == "3.0"
+        versions = test_db.query(DocumentHistory).filter(DocumentHistory.document_id == created["document_id"]).count()
+        assert versions == 3                          # 1.0 from creation, then 2.0 and 3.0; the refused save wrote none
+
     def test_save_gate_warning_creates_version_and_preserves_status(
         self, test_client, test_db, auth_headers
     ):

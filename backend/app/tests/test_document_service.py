@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.services.document_service import DocumentService
+from app.services.document_service import DocumentService, StaleDocumentVersion
 from app.models.models import Document, DocumentHistory, Company, User
 from app.shared.time_utils import utcnow
 
@@ -89,6 +89,56 @@ class TestDocumentService:
 
         assert v3.previous_history_id == v2.document_history_id
         assert v2.previous_history_id is not None
+
+    def test_a_save_made_from_the_latest_version_is_accepted(self, test_db: Session, test_user, test_company):
+        document = DocumentService.create_document(
+            test_db, "Base Version", test_company.company_id, test_user.user_id
+        )
+        doc_id = document["document_id"]
+
+        v2 = DocumentService.save_document_version(
+            test_db, doc_id, test_company.company_id, test_user.user_id, {"sections": []}, base_version="1.0"
+        )
+        v3 = DocumentService.save_document_version(
+            test_db, doc_id, test_company.company_id, test_user.user_id, {"sections": []},
+            base_version=v2.document_version,
+        )
+
+        assert (v2.document_version, v3.document_version) == ("2.0", "3.0")
+
+    def test_a_save_made_from_an_older_version_is_refused_and_writes_nothing(
+        self, test_db: Session, test_user, test_company
+    ):
+        document = DocumentService.create_document(
+            test_db, "Stale Base", test_company.company_id, test_user.user_id
+        )
+        doc_id = document["document_id"]
+        DocumentService.save_document_version(
+            test_db, doc_id, test_company.company_id, test_user.user_id, {"sections": []}, base_version="1.0"
+        )
+
+        with pytest.raises(StaleDocumentVersion) as refused:
+            DocumentService.save_document_version(
+                test_db, doc_id, test_company.company_id, test_user.user_id, {"sections": []}, base_version="1.0"
+            )
+
+        assert (refused.value.submitted, refused.value.latest) == ("1.0", "2.0")
+        versions = test_db.query(DocumentHistory).filter(DocumentHistory.document_id == doc_id).all()
+        assert sorted(v.document_version for v in versions) == ["1.0", "2.0"]
+
+    def test_a_save_without_a_base_version_is_not_checked(self, test_db: Session, test_user, test_company):
+        document = DocumentService.create_document(
+            test_db, "No Base", test_company.company_id, test_user.user_id
+        )
+        doc_id = document["document_id"]
+
+        for _ in range(2):
+            DocumentService.save_document_version(
+                test_db, doc_id, test_company.company_id, test_user.user_id, {"sections": []}
+            )
+
+        latest = test_db.query(Document).filter(Document.document_id == doc_id).first()
+        assert latest.document_version_latest == "3.0"
 
     def test_get_document_versions(self, test_db: Session, test_user, test_company):
         """Test retrieving document version history."""

@@ -18,6 +18,15 @@ from app.shared.time_utils import utcnow
 logger = logging.getLogger(__name__)
 
 
+class StaleDocumentVersion(Exception):
+    """A save was made from a version that is no longer the document's latest."""
+
+    def __init__(self, submitted: str, latest: str) -> None:
+        super().__init__(f"Version {submitted} was submitted, but the latest version is {latest}.")
+        self.submitted = submitted
+        self.latest = latest
+
+
 class DocumentService:
     """Service for document management."""
 
@@ -566,9 +575,21 @@ class DocumentService:
         validation_result: Optional[Dict[str, Any]] = None,
         commit: bool = True,
         ip_address: Optional[str] = None,
+        base_version: Optional[str] = None,
     ) -> DocumentHistory:
-        """Save a new document version and upsert normalized ontology/mapping tables."""
-        document = db.query(Document).filter(Document.document_id == document_id).first()
+        """Save a new document version and upsert normalized ontology/mapping tables.
+
+        ``base_version`` is the version the caller edited. When it is given, it must still be the latest,
+        so that only the latest version of a document can be edited: a save made from an older version
+        raises ``StaleDocumentVersion`` and writes nothing.
+        """
+        # The document row is locked until this save commits or rolls back. Two saves of one document
+        # then run one after the other: the second reads the version the first wrote, so it can neither
+        # take the same version number nor pass a base-version check made against an older version.
+        document = (
+            db.query(Document).filter(Document.document_id == document_id)
+            .with_for_update().populate_existing().first()
+        )
         if not document:
             raise ValueError(f"Document {document_id} not found")
 
@@ -578,6 +599,9 @@ class DocumentService:
         latest = db.query(DocumentHistory).filter(
             DocumentHistory.document_id == document_id
         ).order_by(desc(DocumentHistory.create_dt), desc(DocumentHistory.document_history_id)).first()
+
+        if base_version and latest is not None and str(base_version) != str(latest.document_version):
+            raise StaleDocumentVersion(str(base_version), str(latest.document_version))
 
         if latest:
             version_parts = latest.document_version.split(".")
