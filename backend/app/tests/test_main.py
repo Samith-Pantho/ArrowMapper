@@ -113,6 +113,21 @@ class TestLifespan:
         # No extra calls happen on the shutdown side; lifespan only logs.
         assert calls == ["setup_logging", "init_db", "seed_admin_user"]
 
+    @pytest.mark.asyncio
+    async def test_lifespan_closes_the_shared_graphdb_client_on_shutdown(self, monkeypatch):
+        from unittest.mock import AsyncMock
+
+        closed = AsyncMock()
+        monkeypatch.setattr("app.main.setup_logging", lambda: None)
+        monkeypatch.setattr("app.main.init_db", lambda: None)
+        monkeypatch.setattr("app.main.seed_admin_user", lambda: None)
+        monkeypatch.setattr("app.main.graphdb_client.aclose", closed)
+
+        async with lifespan(app):
+            closed.assert_not_awaited()
+
+        closed.assert_awaited_once()
+
 
 class TestRootAndHealth:
     """app.main root and health endpoints"""

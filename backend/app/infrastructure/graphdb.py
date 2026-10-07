@@ -1,18 +1,18 @@
 import re
+import asyncio
 import httpx
 import logging
-from typing import Callable, Optional, List, Dict, Any, Set
-from urllib.parse import quote
+from contextlib import asynccontextmanager
+from typing import AsyncIterator, Optional, List, Dict, Any, Set
 from app.infrastructure.settings import settings
 
 logger = logging.getLogger(__name__)
 
-# ``query_sparql`` sends the query in the URL, and GraphDB answers HTTP 400 once
-# the request line passes about 8 KB. A batched ``VALUES`` block grows with the
-# number of rows in a document, so it is split into chunks whose URL-encoded
-# length stays below this budget; the fixed part of each query and the endpoint
-# take roughly another 1.2 KB, which keeps every request well inside the limit.
-MAX_QUERY_VALUES_CHARS = 6000
+# One connection pool is shared by every call. These bound it so a burst of
+# validation requests cannot open an unbounded number of connections to GraphDB.
+GRAPHDB_MAX_CONNECTIONS = 20
+GRAPHDB_MAX_KEEPALIVE_CONNECTIONS = 10
+GRAPHDB_KEEPALIVE_EXPIRY_S = 15.0
 
 
 class GraphDBClient:
@@ -24,6 +24,42 @@ class GraphDBClient:
         self.pca_rdl_repository = settings.PCA_RDL_REPOSITORY
         self.timeout = settings.GRAPHDB_TIMEOUT
         self.auth = settings.graphdb_auth
+        self._http: Optional[httpx.AsyncClient] = None
+        self._http_loop: Optional[asyncio.AbstractEventLoop] = None
+
+    def _get_http(self) -> httpx.AsyncClient:
+        """The shared HTTP client, created on first use.
+
+        Keeping one client keeps its connections to GraphDB open, so a request does
+        not pay for a new connection and authentication each time. An httpx client
+        belongs to the event loop it first ran in; if the running loop is a different
+        one (a script that calls ``asyncio.run`` more than once), a new client is made
+        and the old one is dropped without being awaited.
+        """
+        loop = asyncio.get_running_loop()
+        if self._http is None or self._http.is_closed or self._http_loop is not loop:
+            self._http = httpx.AsyncClient(
+                timeout=self.timeout,
+                auth=self.auth,
+                limits=httpx.Limits(
+                    max_connections=GRAPHDB_MAX_CONNECTIONS,
+                    max_keepalive_connections=GRAPHDB_MAX_KEEPALIVE_CONNECTIONS,
+                    keepalive_expiry=GRAPHDB_KEEPALIVE_EXPIRY_S,
+                ),
+            )
+            self._http_loop = loop
+        return self._http
+
+    @asynccontextmanager
+    async def _session(self) -> AsyncIterator[httpx.AsyncClient]:
+        """Lend the shared client for one call; leaving the block does not close it."""
+        yield self._get_http()
+
+    async def aclose(self) -> None:
+        """Close the shared client; called once when the application shuts down."""
+        client, self._http, self._http_loop = self._http, None, None
+        if client is not None and not client.is_closed:
+            await client.aclose()
     
     def _get_repo_endpoint(self, repository: Optional[str] = None) -> str:
         repo_name = repository or self.repository
@@ -43,16 +79,13 @@ class GraphDBClient:
     ) -> Dict[str, Any]:
         """Execute a SPARQL SELECT/ASK query against a given repository."""
         try:
-            params = {
-                "query": query,
-                "format": "json"
-            }
-            
             endpoint = self._get_repo_endpoint(repository)
-            async with httpx.AsyncClient(timeout=self.timeout, auth=self.auth) as client:
-                response = await client.get(
+            # POST with the query in the body: a GET carries it in the URL, where GraphDB
+            # refuses a request line over about 8 KB.
+            async with self._session() as client:
+                response = await client.post(
                     endpoint,
-                    params=params,
+                    data={"query": query},
                     headers={"Accept": "application/sparql-results+json"}
                 )
                 response.raise_for_status()
@@ -68,7 +101,7 @@ class GraphDBClient:
         """Execute a SPARQL UPDATE query against a given repository."""
         try:
             endpoint = f"{self._get_repo_endpoint(repository)}/statements"
-            async with httpx.AsyncClient(timeout=self.timeout, auth=self.auth) as client:
+            async with self._session() as client:
                 response = await client.post(
                     endpoint,
                     data={"update": query},
@@ -91,7 +124,7 @@ class GraphDBClient:
         in Evaluation/ontology_verification_suite.py's check_graphdb_ready().
         """
         repo_name = repository or self.repository
-        async with httpx.AsyncClient(timeout=self.timeout, auth=self.auth) as client:
+        async with self._session() as client:
             response = await client.get(f"{self.base_url}/rest/repositories")
             response.raise_for_status()
             repo_ids = [r.get("id") for r in response.json()]
@@ -102,7 +135,7 @@ class GraphDBClient:
         document (see backend/app/infrastructure/resources/pca_rdl_repository_config.ttl
         for the OWL2-RL config used to provision pca_rdl)."""
         try:
-            async with httpx.AsyncClient(timeout=self.timeout, auth=self.auth) as client:
+            async with self._session() as client:
                 response = await client.post(
                     f"{self.base_url}/rest/repositories",
                     files={"config": ("repository-config.ttl", config_ttl.encode("utf-8"), "text/turtle")},
@@ -132,7 +165,7 @@ class GraphDBClient:
             content_type = self._content_type_for_filename(filename)
             params = {"context": f"<{named_graph}>"} if named_graph else {}
             # Note: source parameter can be used for tracking provenance; currently passed but not required
-            async with httpx.AsyncClient(timeout=self.timeout, auth=self.auth) as client:
+            async with self._session() as client:
                 response = await client.post(
                     endpoint,
                     content=file_content,
@@ -575,31 +608,6 @@ class GraphDBClient:
             }
 
     @staticmethod
-    def _chunk_by_encoded_length(
-        items: List[Any],
-        render: Callable[[Any], str],
-        limit: int = MAX_QUERY_VALUES_CHARS,
-    ) -> List[List[Any]]:
-        """Split ``items`` into consecutive chunks whose rendered, URL-encoded text fits ``limit``.
-
-        An item that is longer than the limit on its own still gets a chunk of its
-        own, so no item is ever dropped.
-        """
-        chunks: List[List[Any]] = []
-        current: List[Any] = []
-        size = 0
-        for item in items:
-            cost = len(quote(render(item) + " ", safe=""))
-            if current and size + cost > limit:
-                chunks.append(current)
-                current, size = [], 0
-            current.append(item)
-            size += cost
-        if current:
-            chunks.append(current)
-        return chunks
-
-    @staticmethod
     def _uri_variants(uri: str) -> List[str]:
         """Scheme (http/https) and trailing-slash variants of a URI, for tolerant matching."""
         stripped = uri[:-1] if uri.endswith('/') else uri
@@ -626,23 +634,20 @@ class GraphDBClient:
         all_variants = sorted({v for variants in variant_map.values() for v in variants})
 
         try:
-            existing = set()
-            # One query per chunk: the whole list would not fit in the request URL.
-            for chunk in self._chunk_by_encoded_length(all_variants, lambda v: f"<{v}>"):
-                uri_list = " ".join(f"<{v}>" for v in chunk)
-                # Check both subject and object positions — many PCA RDL URIs (e.g. UoM,
-                # quality superclasses) appear only as objects in rdfs:subClassOf triples.
-                query = f"""
-                        SELECT DISTINCT ?uri WHERE {{
-                            VALUES ?uri {{ {uri_list} }}
-                            {{ ?uri ?p ?o }} UNION {{ ?s ?p ?uri }}
-                        }}
-                        """
-                result = await self.query_sparql(query, repository=self.pca_rdl_repository)
-                existing.update(
-                    binding["uri"]["value"]
-                    for binding in result.get("results", {}).get("bindings", [])
-                )
+            uri_list = " ".join(f"<{v}>" for v in all_variants)
+            # Check both subject and object positions — many PCA RDL URIs (e.g. UoM,
+            # quality superclasses) appear only as objects in rdfs:subClassOf triples.
+            query = f"""
+                    SELECT DISTINCT ?uri WHERE {{
+                        VALUES ?uri {{ {uri_list} }}
+                        {{ ?uri ?p ?o }} UNION {{ ?s ?p ?uri }}
+                    }}
+                    """
+            result = await self.query_sparql(query, repository=self.pca_rdl_repository)
+            existing = {
+                binding["uri"]["value"]
+                for binding in result.get("results", {}).get("bindings", [])
+            }
             return {
                 uri: any(v in existing for v in variants)
                 for uri, variants in variant_map.items()
@@ -664,9 +669,8 @@ class GraphDBClient:
         valid_qualities: set = set()
         valid_activities: set = set()
 
-        # One query per chunk of pairs: the whole list would not fit in the request URL.
-        for chunk in self._chunk_by_encoded_length(list(quality_pairs), lambda pair: f"(<{pair[0]}> <{pair[1]}>)"):
-            values_block = " ".join(f"(<{c}> <{q}>)" for c, q in chunk)
+        if quality_pairs:
+            values_block = " ".join(f"(<{c}> <{q}>)" for c, q in quality_pairs)
             query = f"""
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
             PREFIX owl: <http://www.w3.org/2002/07/owl#>
@@ -684,8 +688,8 @@ class GraphDBClient:
             for b in result.get("results", {}).get("bindings", []):
                 valid_qualities.add((b["class"]["value"], b["quality"]["value"]))
 
-        for chunk in self._chunk_by_encoded_length(list(activity_pairs), lambda pair: f"(<{pair[0]}> <{pair[1]}>)"):
-            values_block = " ".join(f"(<{c}> <{a}>)" for c, a in chunk)
+        if activity_pairs:
+            values_block = " ".join(f"(<{c}> <{a}>)" for c, a in activity_pairs)
             query = f"""
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
             PREFIX owl: <http://www.w3.org/2002/07/owl#>

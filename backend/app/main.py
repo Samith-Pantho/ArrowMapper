@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from app.infrastructure.settings import settings
 from app.infrastructure.logging import setup_logging
 from app.infrastructure.database import init_db, get_db
+from app.infrastructure.graphdb import graphdb_client
 from app.infrastructure.graphdb_bootstrap import provision_graphdb
 
 logger = logging.getLogger(__name__)
@@ -70,6 +71,7 @@ async def lifespan(app: FastAPI):
     logger.info("ArrowMapper API started successfully.")
     yield
     # Shutdown
+    await graphdb_client.aclose()
     logger.info("ArrowMapper API shutting down.")
 
 

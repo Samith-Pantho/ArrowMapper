@@ -1,18 +1,9 @@
 import pytest
 import httpx
 from unittest.mock import patch, AsyncMock, MagicMock
-from urllib.parse import quote
 
 from app.infrastructure.graphdb import graphdb_client
 from app.infrastructure.settings import settings
-
-
-def _mock_async_client_ctx(client_mock):
-    """Build a mock that satisfies `async with httpx.AsyncClient(...) as client:`."""
-    ctx = MagicMock()
-    ctx.__aenter__ = AsyncMock(return_value=client_mock)
-    ctx.__aexit__ = AsyncMock(return_value=False)
-    return ctx
 
 
 def _mock_response(json_data=None, raise_error=None):
@@ -32,8 +23,8 @@ class TestGraphDBAuth:
     async def test_credentials_forwarded_to_httpx(self):
         from app.infrastructure.graphdb import GraphDBClient
         client = MagicMock()
-        client.get = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": []}}))
-        with patch("app.infrastructure.graphdb.settings") as s,              patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)) as ctor:
+        client.post = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": []}}))
+        with patch("app.infrastructure.graphdb.settings") as s,              patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=client) as ctor:
             s.GRAPHDB_URL = "http://graphdb:7200"; s.PCA_RDL_REPOSITORY = "pca_rdl"; s.GRAPHDB_TIMEOUT = 30
             s.graphdb_auth = ("admin", "s3cret")
             await GraphDBClient(base_url="http://graphdb:7200", repository="pca_rdl").query_sparql("ASK {}")
@@ -44,8 +35,8 @@ class TestGraphDBAuth:
     async def test_no_credentials_means_no_auth(self):
         from app.infrastructure.graphdb import GraphDBClient
         client = MagicMock()
-        client.get = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": []}}))
-        with patch("app.infrastructure.graphdb.settings") as s,              patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)) as ctor:
+        client.post = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": []}}))
+        with patch("app.infrastructure.graphdb.settings") as s,              patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=client) as ctor:
             s.GRAPHDB_URL = "http://graphdb:7200"; s.PCA_RDL_REPOSITORY = "pca_rdl"; s.GRAPHDB_TIMEOUT = 30
             s.graphdb_auth = None
             await GraphDBClient(base_url="http://graphdb:7200", repository="pca_rdl").query_sparql("ASK {}")
@@ -59,8 +50,8 @@ class TestQuerySparql:
     @pytest.mark.asyncio
     async def test_query_sparql_success(self):
         client = MagicMock()
-        client.get = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": [{"x": {"value": "1"}}]}}))
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        client.post = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": [{"x": {"value": "1"}}]}}))
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             result = await graphdb_client.query_sparql("SELECT * WHERE { ?s ?p ?o }")
 
         assert result == {"results": {"bindings": [{"x": {"value": "1"}}]}}
@@ -69,16 +60,16 @@ class TestQuerySparql:
     async def test_query_sparql_http_error(self):
         client = MagicMock()
         error = httpx.HTTPStatusError("server error", request=MagicMock(), response=MagicMock())
-        client.get = AsyncMock(return_value=_mock_response(raise_error=error))
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        client.post = AsyncMock(return_value=_mock_response(raise_error=error))
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             with pytest.raises(httpx.HTTPStatusError):
                 await graphdb_client.query_sparql("SELECT * WHERE { ?s ?p ?o }")
 
     @pytest.mark.asyncio
     async def test_query_sparql_timeout(self):
         client = MagicMock()
-        client.get = AsyncMock(side_effect=httpx.TimeoutException("timed out"))
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        client.post = AsyncMock(side_effect=httpx.TimeoutException("timed out"))
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             with pytest.raises(httpx.TimeoutException):
                 await graphdb_client.query_sparql("SELECT * WHERE { ?s ?p ?o }")
 
@@ -86,8 +77,8 @@ class TestQuerySparql:
     async def test_query_sparql_unexpected_error(self):
         """Non-httpx exceptions (e.g. from response.json()) hit the generic except branch."""
         client = MagicMock()
-        client.get = AsyncMock(side_effect=ValueError("boom"))
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        client.post = AsyncMock(side_effect=ValueError("boom"))
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             with pytest.raises(ValueError):
                 await graphdb_client.query_sparql("SELECT * WHERE { ?s ?p ?o }")
 
@@ -95,7 +86,7 @@ class TestQuerySparql:
     async def test_update_sparql_success(self):
         client = MagicMock()
         client.post = AsyncMock(return_value=_mock_response())
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             result = await graphdb_client.update_sparql("DELETE WHERE { ?s ?p ?o }")
 
         assert result is True
@@ -105,7 +96,7 @@ class TestQuerySparql:
         client = MagicMock()
         error = httpx.HTTPStatusError("server error", request=MagicMock(), response=MagicMock())
         client.post = AsyncMock(return_value=_mock_response(raise_error=error))
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             with pytest.raises(httpx.HTTPStatusError):
                 await graphdb_client.update_sparql("DELETE WHERE { ?s ?p ?o }")
 
@@ -113,7 +104,7 @@ class TestQuerySparql:
     async def test_update_sparql_unexpected_error(self):
         client = MagicMock()
         client.post = AsyncMock(side_effect=ValueError("boom"))
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             with pytest.raises(ValueError):
                 await graphdb_client.update_sparql("DELETE WHERE { ?s ?p ?o }")
 
@@ -125,7 +116,7 @@ class TestUploadOntologyFile:
     async def test_upload_ontology_file_ttl(self):
         client = MagicMock()
         client.post = AsyncMock(return_value=_mock_response())
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             await graphdb_client.upload_ontology_file(b"data", "pump.ttl", "pca_rdl")
 
         assert client.post.call_args.kwargs["headers"]["Content-Type"] == "text/turtle"
@@ -134,7 +125,7 @@ class TestUploadOntologyFile:
     async def test_upload_ontology_file_rdf(self):
         client = MagicMock()
         client.post = AsyncMock(return_value=_mock_response())
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             await graphdb_client.upload_ontology_file(b"data", "pump.rdf", "pca_rdl")
 
         assert client.post.call_args.kwargs["headers"]["Content-Type"] == "application/rdf+xml"
@@ -143,7 +134,7 @@ class TestUploadOntologyFile:
     async def test_upload_ontology_file_owl(self):
         client = MagicMock()
         client.post = AsyncMock(return_value=_mock_response())
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             await graphdb_client.upload_ontology_file(b"data", "pump.owl", "pca_rdl")
 
         assert client.post.call_args.kwargs["headers"]["Content-Type"] == "application/rdf+xml"
@@ -152,7 +143,7 @@ class TestUploadOntologyFile:
     async def test_upload_ontology_file_with_named_graph_and_source(self):
         client = MagicMock()
         client.post = AsyncMock(return_value=_mock_response())
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             result = await graphdb_client.upload_ontology_file(
                 b"data", "pump.ttl", "pca_rdl", named_graph="http://example.org/g1", source="upload"
             )
@@ -164,7 +155,7 @@ class TestUploadOntologyFile:
     async def test_upload_ontology_file_without_named_graph(self):
         client = MagicMock()
         client.post = AsyncMock(return_value=_mock_response())
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             await graphdb_client.upload_ontology_file(b"data", "pump.ttl", "pca_rdl")
 
         assert client.post.call_args.kwargs["params"] == {}
@@ -174,7 +165,7 @@ class TestUploadOntologyFile:
         client = MagicMock()
         error = httpx.HTTPStatusError("server error", request=MagicMock(), response=MagicMock())
         client.post = AsyncMock(return_value=_mock_response(raise_error=error))
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             with pytest.raises(httpx.HTTPStatusError):
                 await graphdb_client.upload_ontology_file(b"data", "pump.ttl", "pca_rdl")
 
@@ -182,7 +173,7 @@ class TestUploadOntologyFile:
     async def test_upload_ontology_file_unexpected_error(self):
         client = MagicMock()
         client.post = AsyncMock(side_effect=ValueError("boom"))
-        with patch("app.infrastructure.graphdb.httpx.AsyncClient", return_value=_mock_async_client_ctx(client)):
+        with patch.object(graphdb_client, "_get_http", return_value=client):
             with pytest.raises(ValueError):
                 await graphdb_client.upload_ontology_file(b"data", "pump.ttl", "pca_rdl")
 
@@ -224,36 +215,15 @@ class TestVerifyUriExists:
                 await graphdb_client.verify_uri_exists(["http://a.example.org/1"])
 
 
-class TestQueryChunking:
-    """GraphDB refuses a request line over about 8 KB, so long VALUES lists are split."""
-
-    def test_chunks_stay_inside_the_budget_and_keep_every_item_in_order(self):
-        items = [f"http://rds.posccaesar.org/ontology/plm/rdl/PCA_{n:09d}" for n in range(400)]
-        chunks = graphdb_client._chunk_by_encoded_length(items, lambda v: f"<{v}>", limit=2000)
-
-        assert len(chunks) > 1
-        assert [item for chunk in chunks for item in chunk] == items
-        for chunk in chunks:
-            encoded = len(quote(" ".join(f"<{v}>" for v in chunk), safe=""))
-            assert encoded <= 2000
-
-    def test_an_oversized_item_gets_a_chunk_of_its_own(self):
-        items = ["http://a/1", "http://x/" + "z" * 500, "http://a/2"]
-        chunks = graphdb_client._chunk_by_encoded_length(items, lambda v: f"<{v}>", limit=100)
-
-        assert [item for chunk in chunks for item in chunk] == items
-        assert ["http://x/" + "z" * 500] in chunks
-
-    def test_empty_input_gives_no_chunks(self):
-        assert graphdb_client._chunk_by_encoded_length([], lambda v: v) == []
+class TestOneQueryPerLookup:
+    """Every URI or pair of a lookup goes out in a single query."""
 
     @pytest.mark.asyncio
-    async def test_verify_uri_exists_splits_a_long_list_and_merges_the_answers(self):
-        uris = [f"http://rds.posccaesar.org/ontology/plm/rdl/PCA_{n:09d}" for n in range(300)]
+    async def test_verify_uri_exists_sends_every_variant_in_one_query(self):
+        uris = [f"http://rds.posccaesar.org/ontology/plm/rdl/PCA_{n:09d}" for n in range(3000)]
         found = set(uris[::2])
 
         async def answer(query, repository=None):
-            assert len(quote(query, safe="")) < 8000
             return {"results": {"bindings": [
                 {"uri": {"value": u}} for u in uris if f"<{u}>" in query and u in found
             ]}}
@@ -262,17 +232,18 @@ class TestQueryChunking:
         with patch.object(graphdb_client, "query_sparql", new=mock_query):
             result = await graphdb_client.verify_uri_exists(uris)
 
-        assert mock_query.await_count > 1
+        assert mock_query.await_count == 1
+        sent = mock_query.await_args.args[0]
+        assert all(f"<{u}>" in sent for u in uris)
         assert result == {u: (u in found) for u in uris}
 
     @pytest.mark.asyncio
-    async def test_applicability_splits_long_pair_lists_per_kind(self):
+    async def test_applicability_sends_one_query_per_kind_with_every_pair(self):
         class_uri = "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100004064"
-        pairs = [(class_uri, f"http://rds.posccaesar.org/ontology/plm/rdl/PCA_{n:09d}") for n in range(300)]
+        pairs = [(class_uri, f"http://rds.posccaesar.org/ontology/plm/rdl/PCA_{n:09d}") for n in range(2000)]
         valid = set(pairs[::3])
 
         async def answer(query, repository=None):
-            assert len(quote(query, safe="")) < 8000
             key = "quality" if "hasQuality" in query else "activity"
             return {"results": {"bindings": [
                 {"class": {"value": c}, key: {"value": f}}
@@ -283,9 +254,109 @@ class TestQueryChunking:
         with patch.object(graphdb_client, "query_sparql", new=mock_query):
             result = await graphdb_client.check_class_property_applicability(pairs, pairs)
 
-        assert mock_query.await_count > 2
+        assert mock_query.await_count == 2
         assert result["valid_qualities"] == valid
         assert result["valid_activities"] == valid
+
+    @pytest.mark.asyncio
+    async def test_a_kind_with_no_pairs_sends_no_query(self):
+        pairs = [("http://c/1", "http://q/1")]
+        mock_query = AsyncMock(return_value={"results": {"bindings": []}})
+        with patch.object(graphdb_client, "query_sparql", new=mock_query):
+            only_qualities = await graphdb_client.check_class_property_applicability(pairs, [])
+            assert mock_query.await_count == 1
+            mock_query.reset_mock()
+            only_activities = await graphdb_client.check_class_property_applicability([], pairs)
+            assert mock_query.await_count == 1
+            mock_query.reset_mock()
+            nothing = await graphdb_client.check_class_property_applicability([], [])
+            assert mock_query.await_count == 0
+
+        assert only_qualities == {"valid_qualities": set(), "valid_activities": set()}
+        assert only_activities == {"valid_qualities": set(), "valid_activities": set()}
+        assert nothing == {"valid_qualities": set(), "valid_activities": set()}
+
+
+class TestPostedQueriesAndSharedClient:
+    """Queries travel in the request body, and one client serves every call."""
+
+    @pytest.mark.asyncio
+    async def test_query_is_posted_in_the_body_not_the_url(self):
+        client = MagicMock()
+        client.post = AsyncMock(return_value=_mock_response(json_data={"results": {"bindings": []}}))
+        long_query = "SELECT * WHERE { VALUES ?u { " + " ".join(f"<http://a/{n}>" for n in range(2000)) + " } }"
+        with patch.object(graphdb_client, "_get_http", return_value=client):
+            await graphdb_client.query_sparql(long_query)
+
+        args, kwargs = client.post.call_args
+        assert kwargs["data"] == {"query": long_query}
+        assert "params" not in kwargs
+        assert kwargs["headers"]["Accept"] == "application/sparql-results+json"
+        assert args[0].endswith(f"/repositories/{graphdb_client.repository}")
+
+    @pytest.mark.asyncio
+    async def test_the_client_is_created_once_with_a_bounded_pool_and_reused(self):
+        from app.infrastructure.graphdb import (
+            GRAPHDB_KEEPALIVE_EXPIRY_S, GRAPHDB_MAX_CONNECTIONS, GRAPHDB_MAX_KEEPALIVE_CONNECTIONS, GraphDBClient,
+        )
+
+        instance = GraphDBClient(base_url="http://graphdb:7200", repository="pca_rdl")
+        with patch("app.infrastructure.graphdb.httpx.AsyncClient") as ctor:
+            ctor.return_value.is_closed = False
+            first = instance._get_http()
+            second = instance._get_http()
+            async with instance._session() as lent:
+                assert lent is first
+
+        assert first is second
+        assert ctor.call_count == 1
+        limits = ctor.call_args.kwargs["limits"]
+        assert limits.max_connections == GRAPHDB_MAX_CONNECTIONS
+        assert limits.max_keepalive_connections == GRAPHDB_MAX_KEEPALIVE_CONNECTIONS
+        assert limits.keepalive_expiry == GRAPHDB_KEEPALIVE_EXPIRY_S
+
+    @pytest.mark.asyncio
+    async def test_leaving_a_call_does_not_close_the_shared_client(self):
+        from app.infrastructure.graphdb import GraphDBClient
+
+        instance = GraphDBClient(base_url="http://graphdb:7200", repository="pca_rdl")
+        real = instance._get_http()
+        async with instance._session() as lent:
+            assert lent is real
+        assert not real.is_closed
+        await instance.aclose()
+        assert real.is_closed
+        assert instance._http is None
+
+    @pytest.mark.asyncio
+    async def test_a_new_client_is_made_after_close(self):
+        from app.infrastructure.graphdb import GraphDBClient
+
+        instance = GraphDBClient(base_url="http://graphdb:7200", repository="pca_rdl")
+        first = instance._get_http()
+        await instance.aclose()
+        second = instance._get_http()
+        assert second is not first
+        await instance.aclose()
+
+    @pytest.mark.asyncio
+    async def test_closing_with_no_client_is_harmless(self):
+        from app.infrastructure.graphdb import GraphDBClient
+
+        await GraphDBClient(base_url="http://graphdb:7200", repository="pca_rdl").aclose()
+
+    def test_a_client_made_in_another_event_loop_is_replaced(self):
+        import asyncio
+        from app.infrastructure.graphdb import GraphDBClient
+
+        instance = GraphDBClient(base_url="http://graphdb:7200", repository="pca_rdl")
+
+        async def grab():
+            return instance._get_http()
+
+        first = asyncio.run(grab())
+        second = asyncio.run(grab())
+        assert first is not second
 
 
 class TestContentTypeForFilename:
