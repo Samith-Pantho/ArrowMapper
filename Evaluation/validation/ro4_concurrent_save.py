@@ -39,11 +39,12 @@ EVALUATION_ROOT = PACKAGE_ROOT.parent
 REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common import sharding
 from validation.common.evidence import write_json_atomic
 from validation.common.ro1 import build_registered_cases
 from validation.common.ro4 import (
     OUTPUT_ROOT, Ro4ApiClient, backend_worker_configuration, load_json_config, registered_seeds,
-    require_ro4_environment, write_ro4,
+    require_ro4_environment, verify_ro4_config_hashes, write_ro4,
 )
 from validation.common.ro4_db import (
     assert_empty_evaluation_database, connection, document_snapshot, reset_ro4_documents,
@@ -52,6 +53,7 @@ from validation.common.ro4_fixture import install_fixture, load_study_inputs, te
 from validation.common.ro4_log import current, event, run_logged
 from validation.common.ro4_model import check_chain
 
+STUDY = "ro4_concurrent_save"
 PARTIAL_ROOT = OUTPUT_ROOT / "artifacts"
 MODES = {"single": "concurrent_single.json", "multi": "concurrent_multi.json"}
 
@@ -240,70 +242,104 @@ def merge(partials: dict[str, dict[str, Any]], config: Mapping[str, Any]) -> tup
 def main() -> int:
     mode_only = argparse.ArgumentParser(add_help=False)
     mode_only.add_argument("--mode", choices=sorted(MODES))
+    mode_only.add_argument("--merge-from")
     known, _ = mode_only.parse_known_args()
     # One log and status file per configuration, so a single-worker and a multi-worker pass never overwrite each other.
-    return run_logged(f"ro4_concurrent_save_{known.mode or 'unspecified'}", _main)
+    label = "merge" if known.merge_from else (known.mode or "unspecified")
+    return run_logged(f"ro4_concurrent_save_{label}", _main)
 
 
 def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=sorted(MODES), required=True)
+    parser.add_argument("--mode", choices=sorted(MODES), default=None)
     parser.add_argument("--batches", type=int, default=None, help="batches per seed; fewer leaves the verdict pending")
     parser.add_argument("--class-count", type=int, default=None)
+    sharding.add_arguments(parser)
     args = parser.parse_args()
-    require_ro4_environment()
+    if not args.merge_from and not args.mode:
+        parser.error("--mode is required unless --merge-from is given")
     config = load_json_config("ro4_operations.yaml")
     spec = config["concurrency"]
-    wanted_workers = int(spec["single_worker_count"] if args.mode == "single" else spec["multi_worker_count"])
-    configuration = backend_worker_configuration()
-    if configuration["declared_workers"] != wanted_workers:
-        raise SystemExit(
-            f"--mode {args.mode} needs ARROWMAPPER_RO4_BACKEND_WORKERS={wanted_workers}, "
-            f"found {configuration['declared_workers']}; run_validations.sh sets it when it restarts the backend."
-        )
-    batches = args.batches or int(spec["batches_per_seed_per_mode"])
-    width = int(spec["batch_width"])
-    if args.class_count is None:
-        args.class_count = int(spec.get("race_class_count", 3))
     log = current()
-    log.stage("loading_inputs")
-    event("configuration", mode=args.mode, workers=configuration["declared_workers"], batches_per_seed=batches,
-          batch_width=width)
 
-    population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
-    seeds = registered_seeds()
-    cases = build_registered_cases(population, seeds)
-    admin = Ro4ApiClient.from_environment(); admin.login_fixture_admin()
-    api = Ro4ApiClient.from_environment(); api.login_fixture_user()
-    results: list[dict[str, Any]] = []
-    with connection() as conn:
-        assert_empty_evaluation_database(conn)
-        shared = {
-            "config": config, "admin": admin, "api": api, "conn": conn, "population": population,
-            "source_oracle": source_oracle, "catalogue": catalogue, "cases": cases,
-            "class_count": args.class_count, "race_documents": [],
+    if args.merge_from:
+        verify_ro4_config_hashes()
+        partials: dict[str, dict[str, Any]] = {}
+        for mode in MODES:
+            try:
+                shards = sharding.read_shards(args.merge_from, STUDY, suffix=mode)
+            except FileNotFoundError:
+                continue
+            sharding.merged_seeds(shards)
+            first = shards[0]["data"]
+            batches = sharding.order_by_seed(
+                [item for shard in shards for item in shard["data"]["batches"]], registered_seeds()
+            )
+            races = sharding.order_by_seed(
+                [item for shard in shards for item in shard["data"]["race_documents"]], registered_seeds()
+            )
+            partials[mode] = {
+                "mode": mode, "configuration": first["configuration"], "batch_width": first["batch_width"],
+                "batches": batches, "race_documents": races, "base_version_sent": first["base_version_sent"],
+            }
+            event("merging shards", mode=mode, shards=len(shards), batches=len(batches))
+    else:
+        require_ro4_environment()
+        wanted_workers = int(spec["single_worker_count"] if args.mode == "single" else spec["multi_worker_count"])
+        configuration = backend_worker_configuration()
+        if configuration["declared_workers"] != wanted_workers:
+            raise SystemExit(
+                f"--mode {args.mode} needs ARROWMAPPER_RO4_BACKEND_WORKERS={wanted_workers}, "
+                f"found {configuration['declared_workers']}; run_validations.sh sets it when it restarts the backend."
+            )
+        batches = args.batches or int(spec["batches_per_seed_per_mode"])
+        width = int(spec["batch_width"])
+        if args.class_count is None:
+            args.class_count = int(spec.get("race_class_count", 3))
+        log.stage("loading_inputs")
+        event("configuration", mode=args.mode, workers=configuration["declared_workers"], batches_per_seed=batches,
+              batch_width=width)
+
+        population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
+        all_seeds = registered_seeds()
+        cases = build_registered_cases(population, all_seeds)
+        chosen = sharding.select(all_seeds, args.seed_indexes)
+        admin = Ro4ApiClient.from_environment(); admin.login_fixture_admin()
+        api = Ro4ApiClient.from_environment(); api.login_fixture_user()
+        results: list[dict[str, Any]] = []
+        with connection() as conn:
+            assert_empty_evaluation_database(conn)
+            shared = {
+                "config": config, "admin": admin, "api": api, "conn": conn, "population": population,
+                "source_oracle": source_oracle, "catalogue": catalogue, "cases": cases,
+                "class_count": args.class_count, "race_documents": [],
+            }
+            for position, seed in chosen:
+                shared["position"], shared["total_seeds"] = position, len(all_seeds)
+                results.extend(run_batches(seed, batches, width, shared))
+                event("seed finished", seed=seed, seed_number=f"{position}/{len(all_seeds)}", batches_so_far=len(results))
+            log.stage("resetting_documents")
+            reset_ro4_documents(conn)
+
+        partial = {
+            "mode": args.mode, "configuration": configuration, "batch_width": width, "batches": results,
+            "race_documents": shared["race_documents"],
+            "base_version_sent": bool(spec.get("send_base_version", False)),
         }
-        for position, seed in enumerate(seeds, start=1):
-            shared["position"], shared["total_seeds"] = position, len(seeds)
-            results.extend(run_batches(seed, batches, width, shared))
-            event("seed finished", seed=seed, seed_number=f"{position}/{len(seeds)}", batches_so_far=len(results))
-        log.stage("resetting_documents")
-        reset_ro4_documents(conn)
-
-    PARTIAL_ROOT.mkdir(parents=True, exist_ok=True)
-    write_json_atomic(PARTIAL_ROOT / MODES[args.mode], {
-        "mode": args.mode, "configuration": configuration, "batch_width": width, "batches": results,
-        "race_documents": shared["race_documents"],
-        "base_version_sent": bool(spec.get("send_base_version", False)),
-    })
-    partials = {
-        mode: json.loads((PARTIAL_ROOT / name).read_text(encoding="utf-8"))
-        for mode, name in MODES.items() if (PARTIAL_ROOT / name).is_file()
-    }
+        if args.shard_out:
+            sharding.write_shard(args.shard_out, STUDY, partial, seeds=[s for _, s in chosen], suffix=args.mode)
+            event("shard written", mode=args.mode, seeds=len(chosen), directory=args.shard_out)
+            return 0
+        PARTIAL_ROOT.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(PARTIAL_ROOT / MODES[args.mode], partial)
+        partials = {
+            mode: json.loads((PARTIAL_ROOT / name).read_text(encoding="utf-8"))
+            for mode, name in MODES.items() if (PARTIAL_ROOT / name).is_file()
+        }
     metrics, verdict, limitations = merge(partials, config)
     limitations.append(spec["registered_expectation"])
     write_ro4("concurrent_saves.json", {"partials": partials}, metrics, verdict, limitations)
-    event("done", mode=args.mode, batches=len(results), verdict=verdict)
+    event("done", mode=args.mode or "merge", batches=sum(len(p["batches"]) for p in partials.values()), verdict=verdict)
     return 1 if verdict == "not_supported" else 0
 
 

@@ -15,6 +15,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common import sharding
 from validation.common.evidence import write_evidence
 from validation.common.ro1 import build_registered_cases, load_population, registered_seed_book
 from validation.common.ro1_api import Ro1ApiClient, write_download
@@ -28,6 +29,7 @@ from validation.common.ro2 import (
 
 OUTPUT = PACKAGE_ROOT / "outputs" / "ro2" / "selection_correctness.json"
 STUDY_ID = "E-RO2"
+STUDY = "ro2_selection_correctness"
 
 
 def boundary_control(
@@ -73,17 +75,62 @@ def should_report_progress(completed: int, total: int, interval: int = 100) -> b
 
 
 def execute(
-    *, class_limit: int | None = None, seed_limit: int | None = None
-) -> tuple[dict, str]:
+    *, class_limit: int | None = None, seed_limit: int | None = None, seed_indexes: str | None = None,
+    shard_out: str | None = None, merge_from: str | None = None,
+) -> tuple[dict, str] | None:
     population, oracle = load_population(REPO_ROOT)
     population.assert_registered_counts()
     all_seeds = registered_seed_book(PACKAGE_ROOT).for_group("ro2")
-    seeds = all_seeds[:seed_limit] if seed_limit is not None else all_seeds
     classes = (
         population.equipment_classes[:class_limit]
         if class_limit is not None
         else population.equipment_classes
     )
+    if merge_from:
+        shards = sharding.read_shards(merge_from, STUDY)
+        sharding.merged_seeds(shards)
+        rank = {seed: position for position, seed in enumerate(all_seeds)}
+        # The wrong-class control is judged on whichever seed is installed last, so the shard that ran the
+        # last seed is the one whose live control stands in for the whole run.
+        last = max(shards, key=lambda shard: max(rank[seed] for seed in shard["seeds"]))
+        sessions = [shard["data"]["api"] for shard in shards]
+        collected = {
+            "observations": sharding.order_by_seed(
+                [item for shard in shards for item in shard["data"]["observations"]], all_seeds
+            ),
+            "offered_class_results": sharding.order_by_seed(
+                [item for shard in shards for item in shard["data"]["offered_class_results"]], all_seeds
+            ),
+            "boundary_control_results": sharding.order_by_seed(
+                [item for shard in shards for item in shard["data"]["boundary_control_results"]], all_seeds
+            ),
+            "template_load_count": sum(shard["data"]["template_load_count"] for shard in shards),
+            "mismatch_control": last["data"]["mismatch_control"],
+            "api": {
+                role: {key: sum(session[role].get(key, 0) for session in sessions) for key in sessions[0][role]}
+                for role in ("administrator", "engineer")
+            },
+        }
+        seeds = sorted((seed for shard in shards for seed in shard["seeds"]), key=lambda seed: rank[seed])
+        return _aggregate(population, all_seeds, seeds, classes, collected)
+
+    pool = all_seeds[:seed_limit] if seed_limit is not None else all_seeds
+    chosen = [(position, seed) for position, seed in sharding.select(all_seeds, seed_indexes) if seed in pool]
+    if not chosen or not classes:
+        raise ValueError("RO2 selection requires at least one seed and one equipment class")
+    collected = _collect(population, oracle, all_seeds, chosen, classes)
+    if shard_out:
+        sharding.write_shard(shard_out, STUDY, collected, seeds=collected["seeds"])
+        print(f"RO2 selection shard written: {len(collected['seeds'])} seed(s) to {shard_out}")
+        return None
+    return _aggregate(population, all_seeds, [seed for _, seed in chosen], classes, collected)
+
+
+def _collect(
+    population: Any, oracle: Any, all_seeds: list[int], chosen: list[tuple[int, int]], classes: list[Any],
+) -> dict[str, Any]:
+    """Install each chosen seed's template on this stack and compare every class's live response."""
+    seeds = [seed for _, seed in chosen]
     if not seeds or not classes:
         raise ValueError("RO2 selection requires at least one seed and one equipment class")
     # Two sessions, because the application divides these endpoints by role and
@@ -125,33 +172,14 @@ def execute(
     total_scenarios = len(classes) * len(seeds)
     completed_scenarios = 0
     observations = []
-    quality_totals = {"true_positive": 0, "false_positive": 0, "false_negative": 0}
-    activity_totals = {"true_positive": 0, "false_positive": 0, "false_negative": 0}
-    unguided_quality_count = len(population.qualities)
-    unguided_activity_count = len(population.activities)
-    decision_sets_by_class = {
-        term.uri: {
-            "class_uri": term.uri,
-            "class_label": term.label,
-            "without_guidance": {
-                "quality_count": unguided_quality_count,
-                "activity_count": unguided_activity_count,
-                "total": unguided_quality_count + unguided_activity_count,
-            },
-            "with_guidance_by_seed": [],
-        }
-        for term in classes
-    }
-    failures = 0
     offered_class_results: list[dict] = []
-    offered_class_failures = 0
     boundary_control_results: list[dict] = []
-    for seed_index, seed in enumerate(seeds, 1):
+    for seed_index, seed in chosen:
         seed_cases = cases_by_seed[seed]
         seed_batches = batches(seed_cases, template_batch_size)
         for batch_index, batch in enumerate(seed_batches, 1):
             print(
-                f"RO2 template load: seed {seed_index}/{len(seeds)}, "
+                f"RO2 template load: seed {seed_index}/{len(all_seeds)}, "
                 f"batch {batch_index}/{len(seed_batches)}",
                 flush=True,
             )
@@ -184,8 +212,6 @@ def execute(
             offered_classes(template_by_class), engineer.mapped_classes_with_labels()
         )
         offered_class_results.append({"seed": seed, **offered_comparison})
-        if not offered_comparison["pass"]:
-            offered_class_failures += 1
         expected_by_class = {
             term.uri: licensed_properties_with_template(
                 oracle, population, term.uri, template_by_class
@@ -223,20 +249,7 @@ def execute(
         for term in classes:
             response = engineer.class_mappings(term.uri)
             expected_qualities, expected_activities = expected_by_class[term.uri]
-            decision_sets_by_class[term.uri]["with_guidance_by_seed"].append(
-                {
-                    "seed": seed,
-                    "quality_count": len(expected_qualities),
-                    "activity_count": len(expected_activities),
-                    "total": len(expected_qualities) + len(expected_activities),
-                }
-            )
             comparison = compare_selection(expected_qualities, expected_activities, response)
-            for name, totals in (("quality", quality_totals), ("activity", activity_totals)):
-                for metric in totals:
-                    totals[metric] += int(comparison[name][metric])
-            if not comparison["pass"]:
-                failures += 1
             observations.append(
                 {
                     "seed": seed,
@@ -261,7 +274,7 @@ def execute(
     # The last installed seed remains active for the deliberate wrong-class
     # oracle control.
     mismatch_control = {
-        "seed": seeds[-1] if seeds else None,
+        "seed": seeds[-1],
         "detected": False,
         "reason": "no distinct decision sets found",
     }
@@ -281,6 +294,73 @@ def execute(
         if mismatch_control["detected"]:
             break
 
+    return {
+        "seeds": [int(seed) for seed in seeds],
+        "observations": observations,
+        "offered_class_results": offered_class_results,
+        "boundary_control_results": boundary_control_results,
+        "template_load_count": template_load_count,
+        "mismatch_control": mismatch_control,
+        "api": {
+            "administrator": {
+                "login_count": client.login_count, "token_refresh_count": client.token_refresh_count,
+                "reauthentication_count": client.reauthentication_count,
+                "unexpected_401_count": client.unexpected_401_count,
+                "load_count": client.load_count, "load_retry_count": client.load_retry_count,
+            },
+            "engineer": {
+                "login_count": engineer.login_count, "token_refresh_count": engineer.token_refresh_count,
+                "reauthentication_count": engineer.reauthentication_count,
+                "unexpected_401_count": engineer.unexpected_401_count,
+            },
+        },
+    }
+
+
+def _aggregate(
+    population: Any, all_seeds: list[int], seeds: list[int], classes: list[Any], collected: dict[str, Any],
+) -> tuple[dict, str]:
+    observations = collected["observations"]
+    offered_class_results = collected["offered_class_results"]
+    boundary_control_results = collected["boundary_control_results"]
+    template_load_count = collected["template_load_count"]
+    mismatch_control = collected["mismatch_control"]
+    api = collected["api"]
+    template_batch_size = int(os.environ.get("ARROWMAPPER_RO2_TEMPLATE_BATCH_SIZE", "20"))
+    unguided_quality_count = len(population.qualities)
+    unguided_activity_count = len(population.activities)
+    quality_totals = {"true_positive": 0, "false_positive": 0, "false_negative": 0}
+    activity_totals = {"true_positive": 0, "false_positive": 0, "false_negative": 0}
+    decision_sets_by_class = {
+        term.uri: {
+            "class_uri": term.uri,
+            "class_label": term.label,
+            "without_guidance": {
+                "quality_count": unguided_quality_count,
+                "activity_count": unguided_activity_count,
+                "total": unguided_quality_count + unguided_activity_count,
+            },
+            "with_guidance_by_seed": [],
+        }
+        for term in classes
+    }
+    failures = 0
+    for item in observations:
+        for name, totals in (("quality", quality_totals), ("activity", activity_totals)):
+            for metric in totals:
+                totals[metric] += int(item[name][metric])
+        if not item["pass"]:
+            failures += 1
+        decision_sets_by_class[item["class_uri"]]["with_guidance_by_seed"].append(
+            {
+                "seed": item["seed"],
+                "quality_count": item["expected_quality_count"],
+                "activity_count": item["expected_activity_count"],
+                "total": item["expected_quality_count"] + item["expected_activity_count"],
+            }
+        )
+    offered_class_failures = sum(not item["pass"] for item in offered_class_results)
+
     def aggregate(totals: dict[str, int]) -> dict[str, float | int]:
         actual = totals["true_positive"] + totals["false_positive"]
         expected = totals["true_positive"] + totals["false_negative"]
@@ -290,7 +370,7 @@ def execute(
             "recall": totals["true_positive"] / expected if expected else 1.0,
         }
 
-    complete = len(classes) == len(population.equipment_classes) and len(seeds) == len(all_seeds)
+    complete = len(classes) == len(population.equipment_classes) and sharding.is_complete(seeds, all_seeds)
     decision_set_sizes = []
     for item in decision_sets_by_class.values():
         guided = item["with_guidance_by_seed"]
@@ -385,30 +465,18 @@ def execute(
         # Reported per session, since the two roles renew independently and a
         # run that degraded into repeated password logins on either one has to
         # be visible rather than averaged away.
-        "api_token_refresh_count": client.token_refresh_count + engineer.token_refresh_count,
+        "api_token_refresh_count": api["administrator"]["token_refresh_count"] + api["engineer"]["token_refresh_count"],
         "api_reauthentication_count": (
-            client.reauthentication_count + engineer.reauthentication_count
+            api["administrator"]["reauthentication_count"] + api["engineer"]["reauthentication_count"]
         ),
-        "api_unexpected_401_count": client.unexpected_401_count + engineer.unexpected_401_count,
-        "api_load_count": client.load_count + engineer.load_count,
-        "api_load_retry_count": client.load_retry_count + engineer.load_retry_count,
+        "api_unexpected_401_count": (
+            api["administrator"]["unexpected_401_count"] + api["engineer"]["unexpected_401_count"]
+        ),
+        "api_load_count": api["administrator"]["load_count"],
+        "api_load_retry_count": api["administrator"]["load_retry_count"],
         "api_sessions": {
-            "administrator": {
-                "role": "admin",
-                "login_count": client.login_count,
-                "token_refresh_count": client.token_refresh_count,
-                "reauthentication_count": client.reauthentication_count,
-                "unexpected_401_count": client.unexpected_401_count,
-                "load_count": client.load_count,
-                "load_retry_count": client.load_retry_count,
-            },
-            "engineer": {
-                "role": "user",
-                "login_count": engineer.login_count,
-                "token_refresh_count": engineer.token_refresh_count,
-                "reauthentication_count": engineer.reauthentication_count,
-                "unexpected_401_count": engineer.unexpected_401_count,
-            },
+            "administrator": {"role": "admin", **api["administrator"]},
+            "engineer": {"role": "user", **api["engineer"]},
         },
     }
     write_evidence(
@@ -430,8 +498,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--class-limit", type=int)
     parser.add_argument("--seed-limit", type=int)
+    sharding.add_arguments(parser)
     args = parser.parse_args()
-    metrics, verdict = execute(class_limit=args.class_limit, seed_limit=args.seed_limit)
+    result = execute(
+        class_limit=args.class_limit, seed_limit=args.seed_limit, seed_indexes=args.seed_indexes,
+        shard_out=args.shard_out, merge_from=args.merge_from,
+    )
+    if result is None:
+        return 0
+    metrics, verdict = result
     print(
         f"RO2 selection: {metrics['evaluated_scenarios']} scenarios, "
         f"{metrics['failing_scenarios']} failures, "

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import copy
 import json
 import logging
@@ -28,6 +29,7 @@ sys.path.insert(0, str(EVALUATION_ROOT))
 
 from validation.clear_validation_graphs import clear_custom_graphs, custom_graphs
 from validation.common.run_log import event, track
+from validation.common import sharding
 from validation.common.graph_load import (
     RO3_GRAPHDB_OPERATION_TIMEOUT,
     condition_graph_batches,
@@ -46,6 +48,7 @@ from validation.common.ro1 import build_registered_cases, load_population, parse
 from validation.common.ro1_api import Ro1ApiClient
 from validation.common.ro2 import entailed_units
 from validation.common.ro3 import (
+    cap_partial,
     CONDITIONS,
     LAYERS,
     SHAPE_MODEL,
@@ -143,6 +146,7 @@ def progress_line(
     return f"{line}, {unexpected} at an unregistered severity" if unexpected else line
 
 
+STUDY = "ro3_validation_effectiveness"
 OUTPUT_ROOT = PACKAGE_ROOT / "outputs" / "ro3"
 CATALOGUE_PATH = PACKAGE_ROOT / "config" / "ro3_fault_catalogue.yaml"
 OBSERVATION_FIELDS = (
@@ -202,7 +206,8 @@ class ParallelProgress:
 
 
 def planned_case_count(
-    catalogue: Mapping[str, Any], classes_per_seed: Iterable[int], per_seed: int
+    catalogue: Mapping[str, Any], classes_per_seed: Iterable[int], per_seed: int,
+    positions: Iterable[int] | None = None,
 ) -> int:
     """Count the validation requests the loop will send, so progress can show a total.
 
@@ -223,7 +228,9 @@ def planned_case_count(
     )
     first_seed_extra = len(valid_layer_combinations(catalogue))
     total = 0
-    for index, classes in enumerate(classes_per_seed):
+    classes_per_seed = list(classes_per_seed)
+    indexes = list(positions) if positions is not None else list(range(len(classes_per_seed)))
+    for index, classes in zip(indexes, classes_per_seed):
         per_condition = classes + single_fault + repeated_extra
         if index == 0:
             per_condition += first_seed_extra
@@ -460,7 +467,7 @@ def _graphdb_unavailability_control(
 ) -> dict[str, Any]:
     suffix = os.environ.get("ARROWMAPPER_VALIDATION_NAME_SUFFIX", "")
     container = f"arrow_mapper_validation_test_graphdb{suffix}"
-    if not re.fullmatch(r"arrow_mapper_validation_test_graphdb(?:_ro[1-5])?", container):
+    if not re.fullmatch(r"arrow_mapper_validation_test_graphdb(?:_ro[1-5](?:_s[0-9]+)?)?", container):
         raise RuntimeError(f"refusing unsafe GraphDB container target: {container}")
     stopped = False
     try:
@@ -967,7 +974,10 @@ def calculate_metrics(rows: list[dict[str, Any]], catalogue: Mapping[str, Any]) 
     return metrics, coverage_rows, core_verdict
 
 
-def execute() -> tuple[dict[str, Any], str]:
+def execute(
+    *, seed_indexes: str | None = None, shard_out: str | None = None, merge_from: str | None = None,
+    availability: bool | None = None,
+) -> tuple[dict[str, Any], str] | None:
     catalogue = load_catalogue(CATALOGUE_PATH)
     absent_scripts = [
         name for name in SCRIPT_OUTPUTS if name.startswith("ro3_") and not (PACKAGE_ROOT / name).is_file()
@@ -1025,16 +1035,17 @@ def execute() -> tuple[dict[str, Any], str]:
         "limitations": ["The catalogue models generated faults, not field prevalence."],
         "provenance": runtime_metadata(seeds),
     }
-    catalogue_output = write_json_atomic(OUTPUT_ROOT / "fault_catalogue.json", materialised_catalogue)
-    write_text_atomic(
-        catalogue_output.with_suffix(catalogue_output.suffix + ".sha256"),
-        f"{sha256_file(catalogue_output)}  {catalogue_output.name}\n",
-    )
-    drifted = catalogue_differences(
-        catalogue, json.loads(catalogue_output.read_text(encoding="utf-8"))
-    )
-    if drifted:
-        raise RuntimeError(f"fault_catalogue.json differs from the registered catalogue in: {drifted}")
+    if not shard_out:
+        catalogue_output = write_json_atomic(OUTPUT_ROOT / "fault_catalogue.json", materialised_catalogue)
+        write_text_atomic(
+            catalogue_output.with_suffix(catalogue_output.suffix + ".sha256"),
+            f"{sha256_file(catalogue_output)}  {catalogue_output.name}\n",
+        )
+        drifted = catalogue_differences(
+            catalogue, json.loads(catalogue_output.read_text(encoding="utf-8"))
+        )
+        if drifted:
+            raise RuntimeError(f"fault_catalogue.json differs from the registered catalogue in: {drifted}")
 
     parallel_workers = int(catalogue["sampling"].get("parallel_workers", 5))
     
@@ -1044,6 +1055,46 @@ def execute() -> tuple[dict[str, Any], str]:
     shard_sizes = [len(shard) for shard in class_shards_by_seed[seeds[0]]]
     if any([len(shard) for shard in class_shards_by_seed[seed]] != shard_sizes for seed in seeds):
         raise RuntimeError("RO3 class shard sizes differ between registered seeds")
+
+    per_seed = int(catalogue["sampling"]["cases_per_seed_per_cell"])
+    if merge_from:
+        shards = sharding.read_shards(merge_from, STUDY)
+        sharding.merged_seeds(shards)
+        rank = {seed: position for position, seed in enumerate(seeds)}
+        state = {
+            "observations": sharding.order_by_seed(
+                [row for shard in shards for row in shard["data"]["observations"]], seeds
+            ),
+            "condition_batch_size": shards[0]["data"]["condition_batch_size"],
+            "condition_batch_loads": sum(shard["data"]["condition_batch_loads"] for shard in shards),
+            "oracle_sensitivity_checks": sum(shard["data"]["oracle_sensitivity_checks"] for shard in shards),
+            "oracle_sensitivity_failures": sum(shard["data"]["oracle_sensitivity_failures"] for shard in shards),
+            "closure_divergent": sorted({iri for shard in shards for iri in shard["data"]["closure_divergent"]}),
+            "invalid_uri_warnings": sum(shard["data"]["invalid_uri_warnings"] for shard in shards),
+            "availability_control": next(
+                (shard["data"]["availability_control"] for shard in shards if shard["data"]["availability_control"]),
+                {"complete": False, "status": "not_run"},
+            ),
+            "auth": {
+                "administrator": {
+                    key: sum(shard["data"]["auth"]["administrator"][key] for shard in shards)
+                    for key in ("logins", "reauthentications")
+                },
+                "parallel_users": [
+                    {"shard": number, **user}
+                    for number, user in enumerate(
+                        (user for shard in shards for user in shard["data"]["auth"]["parallel_users"]), 1
+                    )
+                ],
+            },
+            "positions": sorted(rank[seed] for shard in shards for seed in shard["seeds"]),
+        }
+        return _finish(
+            state, catalogue=catalogue, population=population, source_oracle=source_oracle, seeds=seeds,
+            cases_by_seed=cases_by_seed, parallel_workers=parallel_workers, shard_sizes=shard_sizes,
+            per_seed=per_seed,
+        )
+    chosen_positions = {position - 1 for position, _ in sharding.select(seeds, seed_indexes)}
 
     admin = Ro1ApiClient.from_environment()
     users = [Ro1ApiClient.from_environment() for _ in range(parallel_workers)]
@@ -1058,7 +1109,6 @@ def execute() -> tuple[dict[str, Any], str]:
     registered_ops = operators(catalogue)
     operators_by_id = {operator.id: operator for operator in registered_ops}
     per_cell = cases_per_cell(catalogue)
-    per_seed = int(catalogue["sampling"]["cases_per_seed_per_cell"])
     if per_seed * len(seeds) != per_cell:
         raise RuntimeError(
             "RO3 cases_per_seed_per_cell multiplied by the registered seed count "
@@ -1066,7 +1116,8 @@ def execute() -> tuple[dict[str, Any], str]:
         )
     layer_severities = layer_severity_map(catalogue)
     total_cases = planned_case_count(
-        catalogue, [len(cases_by_seed[seed]) for seed in seeds], per_seed
+        catalogue, [len(cases_by_seed[seed]) for index, seed in enumerate(seeds) if index in chosen_positions],
+        per_seed, positions=sorted(chosen_positions),
     )
     progress = ParallelProgress(total_cases, layer_severities)
     oracle_sensitivity_checks = 0
@@ -1082,6 +1133,8 @@ def execute() -> tuple[dict[str, Any], str]:
     closure_divergent_all: set[str] = set()
 
     for seed_index, seed in enumerate(seeds):
+        if seed_index not in chosen_positions:
+            continue
         event(f"seed {seed} ({seed_index + 1}/{len(seeds)}): generating the template and starting the five conditions")
         seed_cases = cases_by_seed[seed]
         shard_for_class = {
@@ -1440,8 +1493,67 @@ def execute() -> tuple[dict[str, Any], str]:
             f"RO3 parallel schedule executed {progress.completed} of {total_cases} planned requests"
         )
 
+    # GraphDB is stopped once for the whole study, so a divided run asks exactly one worker to do it.
+    run_availability = availability if availability is not None else not shard_out
+    if run_availability:
+        availability_document = clean_document(cases_by_seed[seeds[0]][0], source_oracle, case_index=60000)
+        availability_control = _graphdb_unavailability_control(users[0], availability_document)
+    else:
+        availability_control = {}
+    state = {
+        "observations": observations,
+        "condition_batch_size": condition_batch_size,
+        "condition_batch_loads": condition_batch_loads,
+        "oracle_sensitivity_checks": oracle_sensitivity_checks,
+        "oracle_sensitivity_failures": oracle_sensitivity_failures,
+        "closure_divergent": sorted(closure_divergent_all),
+        "invalid_uri_warnings": INVALID_URI_WARNINGS.count,
+        "availability_control": availability_control,
+        "auth": {
+            "administrator": {"logins": admin.login_count, "reauthentications": admin.reauthentication_count},
+            "parallel_users": [
+                {"logins": client.login_count, "reauthentications": client.reauthentication_count}
+                for client in users
+            ],
+        },
+        "positions": sorted(chosen_positions),
+    }
+    if shard_out:
+        sharding.write_shard(
+            shard_out, STUDY, state, seeds=[seed for index, seed in enumerate(seeds) if index in chosen_positions]
+        )
+        print(f"RO3 effectiveness shard written: {len(chosen_positions)} seed(s), {len(observations)} rows to {shard_out}")
+        return None
+    return _finish(
+        state, catalogue=catalogue, population=population, source_oracle=source_oracle, seeds=seeds,
+        cases_by_seed=cases_by_seed, parallel_workers=parallel_workers, shard_sizes=shard_sizes, per_seed=per_seed,
+    )
+
+
+def _finish(
+    state: dict[str, Any], *, catalogue: Mapping[str, Any], population: Any, source_oracle: Any,
+    seeds: list[int], cases_by_seed: Mapping[int, Any], parallel_workers: int, shard_sizes: list[int],
+    per_seed: int,
+) -> tuple[dict[str, Any], str]:
+    """Everything after the requests: the availability row, metrics, verdict and evidence files."""
+    observations = list(state["observations"])
+    condition_batch_size = state["condition_batch_size"]
+    condition_batch_loads = state["condition_batch_loads"]
+    oracle_sensitivity_checks = state["oracle_sensitivity_checks"]
+    oracle_sensitivity_failures = state["oracle_sensitivity_failures"]
+    availability_control = state["availability_control"] or {"complete": False, "status": "not_run"}
+    positions = state["positions"]
+    layer_severities = layer_severity_map(catalogue)
+    total_cases = planned_case_count(
+        catalogue, [len(cases_by_seed[seeds[index]]) for index in positions], per_seed, positions=positions,
+    )
+    reported_counter = violation_counter()
+    for row in observations:
+        count_violations(reported_counter, str(row["actual_tuples"]))
+    completed = len(observations)
+    if completed != total_cases:
+        raise RuntimeError(f"RO3 parallel schedule executed {completed} of {total_cases} planned requests")
     availability_document = clean_document(cases_by_seed[seeds[0]][0], source_oracle, case_index=60000)
-    availability_control = _graphdb_unavailability_control(users[0], availability_document)
 
     if availability_control.get("complete"):
         down = {"term_existence": False, "applicability": False}
@@ -1492,27 +1604,20 @@ def execute() -> tuple[dict[str, Any], str]:
     metrics["condition_batch_loads"] = condition_batch_loads
     metrics["parallel_workers"] = parallel_workers
     metrics["class_shard_sizes"] = shard_sizes
-    metrics["parallel_requests_completed"] = progress.completed
-    metrics["reported_violations_by_layer"] = progress.counter
-    metrics["invalid_uri_warnings_suppressed"] = INVALID_URI_WARNINGS.count
-    metrics["closure_divergent_iri_count"] = len(closure_divergent_all)
-    metrics["closure_divergent_iris"] = sorted(closure_divergent_all)
+    metrics["parallel_requests_completed"] = completed
+    metrics["reported_violations_by_layer"] = reported_counter
+    metrics["invalid_uri_warnings_suppressed"] = state["invalid_uri_warnings"]
+    metrics["closure_divergent_iri_count"] = len(state["closure_divergent"])
+    metrics["closure_divergent_iris"] = sorted(state["closure_divergent"])
     metrics["authentication"] = {
-        "administrator": {
-            "logins": admin.login_count,
-            "reauthentications": admin.reauthentication_count,
-        },
+        "administrator": dict(state["auth"]["administrator"]),
         "standard_user": {
-            "logins": sum(client.login_count for client in users),
-            "reauthentications": sum(client.reauthentication_count for client in users),
+            "logins": sum(user["logins"] for user in state["auth"]["parallel_users"]),
+            "reauthentications": sum(user["reauthentications"] for user in state["auth"]["parallel_users"]),
         },
         "parallel_users": [
-            {
-                "shard": index,
-                "logins": client.login_count,
-                "reauthentications": client.reauthentication_count,
-            }
-            for index, client in enumerate(users, 1)
+            {"shard": number, "logins": user["logins"], "reauthentications": user["reauthentications"]}
+            for number, user in enumerate(state["auth"]["parallel_users"], 1)
         ],
     }
     metrics["wrong_graph_oracle_checks"] = oracle_sensitivity_checks
@@ -1525,6 +1630,12 @@ def execute() -> tuple[dict[str, Any], str]:
         claim_verdicts["C-RQ-VALIDATE"] = "not_supported"
     elif not availability_control.get("complete") and claim_verdicts["C-RQ-VALIDATE"] == "supported":
         claim_verdicts["C-RQ-VALIDATE"] = "pending"
+    complete_seed_set = len(positions) == len(seeds)
+    metrics["registered_seed_set_complete"] = complete_seed_set
+    metrics["seeds_run"] = [seeds[index] for index in positions]
+    if not complete_seed_set:
+        for claim in claim_verdicts:
+            claim_verdicts[claim] = cap_partial(claim_verdicts[claim], False)
     core_verdict = (
         "not_supported" if "not_supported" in claim_verdicts.values()
         else "supported" if set(claim_verdicts.values()) == {"supported"}
@@ -1546,13 +1657,28 @@ def execute() -> tuple[dict[str, Any], str]:
         limitations=[
             "Synthetic mutation rates are not field error rates.",
             "Semantic equivalence, unit compatibility, and plausible data types remain outside the four-layer claim.",
-        ],
+        ] + ([] if complete_seed_set else [
+            f"Partial run: {len(positions)} of {len(seeds)} registered seeds, so no claim is reported above pending.",
+        ]),
     )
     return metrics, core_verdict
 
 
 def main() -> int:
-    metrics, verdict = execute()
+    parser = argparse.ArgumentParser()
+    sharding.add_arguments(parser)
+    parser.add_argument(
+        "--availability-control", action="store_true",
+        help="in a divided run, this worker also stops GraphDB for the one unavailability control",
+    )
+    args = parser.parse_args()
+    result = execute(
+        seed_indexes=args.seed_indexes, shard_out=args.shard_out, merge_from=args.merge_from,
+        availability=True if args.availability_control else None,
+    )
+    if result is None:
+        return 0
+    metrics, verdict = result
     print(
         f"RO3 effectiveness: {metrics['detection_cells']} cells, "
         f"{metrics['server_errors_and_timeouts']} server errors, core={verdict}"

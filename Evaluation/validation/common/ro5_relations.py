@@ -223,6 +223,25 @@ class Ledger:
         self.name_tie_variations += other.name_tie_variations
         self.samples.update(other.samples)
 
+    def to_dict(self) -> dict[str, Any]:
+        """What a shard writes: JSON has no tuple keys, so the test counters become triples."""
+        return {
+            "tests": [[relation, surface, count] for (relation, surface), count in self.tests.items()],
+            "violations": list(self.violations),
+            "name_tie_variations": self.name_tie_variations,
+            "samples": dict(self.samples),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "Ledger":
+        ledger = cls()
+        for relation, surface, count in data["tests"]:
+            ledger.tests[(relation, surface)] += count
+        ledger.violations.extend(data["violations"])
+        ledger.name_tie_variations = int(data["name_tie_variations"])
+        ledger.samples.update(data["samples"])
+        return ledger
+
 
 def differing_cells(left: ClassTable, right: ClassTable) -> list[Any]:
     a, b = left.flat(), right.flat()

@@ -927,3 +927,24 @@ def document_reductions() -> tuple[Callable[[dict[str, Any]], Iterator[dict[str,
                             yield candidate
 
     return delete_section, delete_row, shorten_value
+
+
+def seed_set_complete(output_root: "Path | str") -> bool:
+    """Whether ``observations.csv`` was produced over every registered seed.
+
+    A run limited to some seeds (ARROWMAPPER_SEED_INDEXES) writes the same files as a full one, so the
+    studies that read them ask this before reporting more than ``pending``. Evidence written before the
+    key existed counts as complete.
+    """
+    import json
+    from pathlib import Path as _Path
+
+    path = _Path(output_root) / "metrics.json"
+    if not path.is_file():
+        return True
+    return bool((json.loads(path.read_text(encoding="utf-8")).get("metrics") or {}).get("registered_seed_set_complete", True))
+
+
+def cap_partial(verdict: str, complete: bool) -> str:
+    """A verdict that rests on part of the registered design can be no better than pending."""
+    return "pending" if not complete and verdict in {"supported", "partially_supported"} else verdict

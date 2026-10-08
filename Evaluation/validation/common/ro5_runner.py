@@ -317,16 +317,17 @@ def evaluate_follow_up(
 # Seeded fault sensitivity
 # --------------------------------------------------------------------------
 
-def fault_sensitivity(
+def fault_counts(
     fetch: Callable[[str, str], Mapping[str, Any]], book: PlanBook, config: Mapping[str, Any],
     scenarios: Sequence[Scenario], follow_ups: Sequence[tuple[int, int, str, str, str, int]],
     adjacent: Mapping[str, str],
-) -> dict[str, Any]:
-    """Run every relation against each seeded fault of the reference comparator."""
-    from validation.common.ro5_relations import mutation_scores
+) -> tuple[dict[str, dict[str, int]], dict[str, dict[str, int]]]:
+    """Run every relation against each seeded fault; return the kills and the tests per relation.
 
+    The counters are plain sums over scenarios, so shards that each ran part of the sample can be
+    added together before ``fault_scores`` turns them into mutation scores.
+    """
     faults = [item["id"] for item in config["seeded_faults"]]
-    equivalent = [item["id"] for item in config["equivalent_faults"]]
     core = list(config["relations"]["core_comparison"])
     kills: dict[str, dict[str, int]] = {}
     tests: dict[str, dict[str, int]] = {}
@@ -347,10 +348,31 @@ def fault_sensitivity(
         key = fault or "reference"
         kills[key] = {relation: ledger.violation_count(relation) for relation in core}
         tests[key] = {relation: ledger.test_count(relation) for relation in core}
+    return kills, tests
+
+
+def fault_scores(
+    kills: Mapping[str, Mapping[str, int]], tests: Mapping[str, Mapping[str, int]], config: Mapping[str, Any],
+) -> dict[str, Any]:
+    from validation.common.ro5_relations import mutation_scores
+
+    faults = [item["id"] for item in config["seeded_faults"]]
+    equivalent = [item["id"] for item in config["equivalent_faults"]]
+    core = list(config["relations"]["core_comparison"])
     scores = mutation_scores({k: v for k, v in kills.items() if k != "reference"},
                              {k: v for k, v in tests.items() if k != "reference"}, faults, equivalent, core)
-    return {"kills": kills, "tests": tests, "scores": scores,
+    return {"kills": dict(kills), "tests": dict(tests), "scores": scores,
             "reference_violations": sum(kills["reference"].values())}
+
+
+def fault_sensitivity(
+    fetch: Callable[[str, str], Mapping[str, Any]], book: PlanBook, config: Mapping[str, Any],
+    scenarios: Sequence[Scenario], follow_ups: Sequence[tuple[int, int, str, str, str, int]],
+    adjacent: Mapping[str, str],
+) -> dict[str, Any]:
+    """Run every relation against each seeded fault of the reference comparator."""
+    kills, tests = fault_counts(fetch, book, config, scenarios, follow_ups, adjacent)
+    return fault_scores(kills, tests, config)
 
 
 def stratified_sample(items: Sequence[Any], size: int) -> list[Any]:

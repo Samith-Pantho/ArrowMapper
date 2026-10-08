@@ -101,6 +101,23 @@ def run_command(command: Sequence[str], *, cwd: Path, timeout: float = 600.0) ->
         }
 
 
+# Several ROBOT/HermiT processes run side by side once the sampled cases are sharded. With the default
+# JVM each one starts 15 G1 threads and 12 JIT compiler threads, so six of them oversubscribe a
+# 20-core host: `robot report` took 25.7 s with six at once against 6.2 s alone, and the six-case wave
+# took 12.4 min. One serial GC thread and C1-only compilation took the same wave to 5.1 min with
+# identical results. ARROWMAPPER_ROBOT_JVM_FLAGS replaces the flags; an empty value restores the
+# JVM defaults.
+DEFAULT_ROBOT_JVM_FLAGS = ("-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1")
+
+
+def robot_jvm_flags(environment: dict[str, str] | None = None) -> list[str]:
+    values = os.environ if environment is None else environment
+    raw = values.get("ARROWMAPPER_ROBOT_JVM_FLAGS")
+    if raw is None:
+        return list(DEFAULT_ROBOT_JVM_FLAGS)
+    return shlex.split(raw)
+
+
 def robot_command(environment: dict[str, str] | None = None) -> list[str] | None:
     values = os.environ if environment is None else environment
     executable = values.get("ARROWMAPPER_ROBOT_COMMAND")
@@ -112,7 +129,7 @@ def robot_command(environment: dict[str, str] | None = None) -> list[str] | None
     if jar and Path(jar).is_file():
         java = values.get("ARROWMAPPER_JAVA_COMMAND") or shutil.which("java")
         if java:
-            return [str(java), "-jar", str(Path(jar).resolve())]
+            return [str(java), *robot_jvm_flags(values), "-jar", str(Path(jar).resolve())]
     discovered = shutil.which("robot")
     return [discovered] if discovered else None
 

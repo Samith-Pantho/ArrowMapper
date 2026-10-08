@@ -17,7 +17,7 @@ sys.path.insert(0, str(EVALUATION_ROOT))
 from validation.common.run_log import event, track
 from validation.common.evidence import write_csv_evidence, write_evidence
 from validation.common.ro1 import registered_seed_book
-from validation.common.ro3 import CONDITIONS, LAYERS, ViolationTuple, recompute_status
+from validation.common.ro3 import CONDITIONS, LAYERS, ViolationTuple, cap_partial, recompute_status, seed_set_complete
 
 
 OUTPUT_ROOT = PACKAGE_ROOT / "outputs" / "ro3"
@@ -151,6 +151,7 @@ def main() -> int:
         if effectiveness_path.is_file() else {}
     )
     verdict, metrics = ablation_verdict(rows, effectiveness)
+    verdict = cap_partial(verdict, seed_set_complete(OUTPUT_ROOT))
     write_evidence(
         OUTPUT_ROOT / "layer_ablation.json", study_id="E-RO3",
         observations={"records": len(rows)}, metrics=metrics, verdict_value=verdict,

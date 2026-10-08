@@ -24,7 +24,12 @@ OUTPUT_ROOT = PACKAGE_ROOT / "outputs" / "ro5"
 CONFIG_ROOT = PACKAGE_ROOT / "config"
 FIXTURE_DIRECTORY = OUTPUT_ROOT / "artifacts" / "fixtures"
 EXPORT_DIRECTORY = OUTPUT_ROOT / "artifacts" / "exports"
-FIXTURE_RECORD = PACKAGE_ROOT / "outputs" / "supporting" / "test_fixtures.json"
+# The record the seeding step writes. A sharded run seeds one stack per worker, each with its own account
+# ids, so ARROWMAPPER_VALIDATION_FIXTURE_RECORD (the same variable seed_test_data.py writes to) points
+# each worker at its own record.
+FIXTURE_RECORD = Path(
+    os.environ.get("ARROWMAPPER_VALIDATION_FIXTURE_RECORD") or PACKAGE_ROOT / "outputs" / "supporting" / "test_fixtures.json"
+)
 
 COMPANY_NAMES = ("Company A", "Company B", "Company C", "Company D", "Company E")
 COMPANY_LETTERS = {name: name.rsplit(" ", 1)[-1] for name in COMPANY_NAMES}

@@ -71,11 +71,156 @@ def stack_slots(
     return max(1, min(limits))
 
 
+# ---------------------------------------------------------------------------------------------
+# Dynamic worker planning for the sharded studies (shard_runner.py)
+#
+# `stack_slots` above keeps its original figures; the planner below is what the sharded runner
+# uses. It sizes the pool from what the machine has free *now*, takes a larger share of it, and
+# reads every reservation from the environment so a host can be tuned without a code change.
+# ---------------------------------------------------------------------------------------------
+
+PLAN_SHARE = 0.9
+# Resident memory of one stack was measured at about 1.3 GiB in an RO4 run (GraphDB 1.18, Postgres
+# 0.05, backend 0.07); a 234-class template costs GraphDB more, so the reservation leaves headroom.
+# shard_runner.py logs the peak it actually sees so this figure can be tightened from evidence.
+PLAN_STACK_MEMORY_GIB = 2.0
+PLAN_STACK_CORES = 2.0
+# One ROBOT/HermiT JVM with a serial GC. Six at once were measured (5.1 min for the six-case wave);
+# nothing wider has been, so the default core reservation caps a 20-core host at six processes.
+PLAN_PROCESS_CORES = 3.0
+PLAN_PROCESS_MEMORY_GIB = 1.5
+
+
+def _env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    value = float(raw)
+    if value <= 0:
+        raise ValueError(f"{name} must be greater than zero")
+    return value
+
+
+def docker_memory_limit_gib() -> float | None:
+    """The memory Docker may hand to containers: the WSL VM's limit on Windows."""
+    try:
+        result = subprocess.run(
+            ["docker", "info", "--format", "{{.MemTotal}}"], capture_output=True, text=True, timeout=30, check=False
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode == 0 and result.stdout.strip().isdigit():
+        return int(result.stdout.strip()) / (1024 ** 3)
+    return None
+
+
+_UNITS = {"b": 1, "kib": 1024, "mib": 1024 ** 2, "gib": 1024 ** 3, "kb": 1000, "mb": 1000 ** 2, "gb": 1000 ** 3}
+
+
+def docker_memory_used_gib() -> float:
+    """Memory the containers already running (the ordinary application included) are using."""
+    try:
+        result = subprocess.run(
+            ["docker", "stats", "--no-stream", "--format", "{{.MemUsage}}"],
+            capture_output=True, text=True, timeout=60, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return 0.0
+    if result.returncode != 0:
+        return 0.0
+    total = 0.0
+    for line in result.stdout.splitlines():
+        used = line.split("/")[0].strip().lower()
+        for suffix in ("gib", "mib", "kib", "gb", "mb", "kb", "b"):
+            if used.endswith(suffix):
+                try:
+                    total += float(used[: -len(suffix)]) * _UNITS[suffix]
+                except ValueError:
+                    pass
+                break
+    return total / (1024 ** 3)
+
+
+def host_available_memory_gib() -> float | None:
+    """Physical memory the host can still give a process (stack-free work runs on the host)."""
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / (1024 * 1024)
+    except (OSError, ValueError):
+        pass
+    if os.name == "nt":
+        import ctypes
+
+        class _Status(ctypes.Structure):
+            _fields_ = [
+                ("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong),
+                ("avail", ctypes.c_ulonglong), ("total_page", ctypes.c_ulonglong),
+                ("avail_page", ctypes.c_ulonglong), ("total_virtual", ctypes.c_ulonglong),
+                ("avail_virtual", ctypes.c_ulonglong), ("avail_extended", ctypes.c_ulonglong),
+            ]
+
+        status = _Status()
+        status.length = ctypes.sizeof(_Status)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return status.avail / (1024 ** 3)
+    return None
+
+
+def plan_workers(
+    units: int, kind: str = "stack", *, cores: int | None = None, memory_gib: float | None = None,
+    share: float | None = None, max_workers: int | None = None,
+) -> dict:
+    """How many workers to run, and the figures that decided it.
+
+    ``kind`` is ``stack`` (a Postgres + GraphDB + backend of its own; memory usually binds) or
+    ``process`` (a host process such as ROBOT; cores bind). ``memory_gib`` overrides what the
+    machine reports, which is how the tests exercise it.
+    """
+    if kind not in {"stack", "process"}:
+        raise ValueError("kind must be 'stack' or 'process'")
+    share = _env_float("ARROWMAPPER_PARALLEL_SHARE", PLAN_SHARE) if share is None else share
+    cores = available_cores() if cores is None else cores
+    if kind == "stack":
+        per_cores = _env_float("ARROWMAPPER_STACK_CORES", PLAN_STACK_CORES)
+        per_memory = _env_float(
+            "ARROWMAPPER_STACK_MEMORY_GIB", _env_float("ARROWMAPPER_RO4_STACK_MEMORY_GIB", PLAN_STACK_MEMORY_GIB)
+        )
+        if memory_gib is None:
+            limit = docker_memory_limit_gib()
+            memory_gib = None if limit is None else max(0.0, limit - docker_memory_used_gib())
+    else:
+        per_cores = _env_float("ARROWMAPPER_PROCESS_CORES", PLAN_PROCESS_CORES)
+        per_memory = _env_float("ARROWMAPPER_PROCESS_MEMORY_GIB", PLAN_PROCESS_MEMORY_GIB)
+        if memory_gib is None:
+            memory_gib = host_available_memory_gib()
+    by_cores = int(cores * share / per_cores)
+    by_memory = None if memory_gib is None else int(memory_gib * share / per_memory)
+    limits = {"units": max(1, units), "cores": by_cores}
+    if by_memory is not None:
+        limits["memory"] = by_memory
+    if max_workers is not None:
+        limits["max_workers"] = max_workers
+    workers = max(1, min(limits.values()))
+    binding = min(limits, key=lambda name: limits[name])
+    return {
+        "kind": kind, "workers": workers, "binding": binding, "units": units, "cores": cores,
+        "memory_gib": None if memory_gib is None else round(memory_gib, 2), "share": share,
+        "per_worker_cores": per_cores, "per_worker_memory_gib": per_memory, "limits": limits,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--units", type=int, required=True, help="independent units of work to run")
     parser.add_argument("--explain", action="store_true", help="print the figures behind the answer to stderr")
+    parser.add_argument("--plan", choices=("stack", "process"), help="use the dynamic planner and print its JSON")
     args = parser.parse_args()
+    if args.plan:
+        import json
+
+        print(json.dumps(plan_workers(args.units, args.plan)))
+        return 0
     memory_per_stack = float(os.environ.get("ARROWMAPPER_RO4_STACK_MEMORY_GIB", MEMORY_PER_STACK_GIB))
     slots = stack_slots(args.units, memory_per_stack_gib=memory_per_stack)
     if args.explain:

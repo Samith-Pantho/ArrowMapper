@@ -39,10 +39,11 @@ EVALUATION_ROOT = PACKAGE_ROOT.parent
 REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common import sharding
 from validation.common.ro1 import build_registered_cases
 from validation.common.ro4 import (
     Ro4ApiClient, await_store_ready, graphdb_unavailable, load_json_config, registered_seeds,
-    require_ro4_environment, truncate_body, write_ro4,
+    require_ro4_environment, truncate_body, verify_ro4_config_hashes, write_ro4,
 )
 from validation.common.ro4_log import current, event, run_logged
 from validation.common.ro4_db import (
@@ -55,6 +56,7 @@ from validation.common.ro4_fixture import (
 )
 
 
+STUDY = "ro4_validation_gate"
 RECOVERY_CONTROL = "post_outage_recovery_control"
 
 
@@ -212,8 +214,8 @@ def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--attempts", type=int, default=None, help="attempts per class per seed; fewer leaves the verdict pending")
     parser.add_argument("--class-count", type=int, default=None)
+    sharding.add_arguments(parser)
     args = parser.parse_args()
-    require_ro4_environment()
     config = load_json_config("ro4_operations.yaml")
     table = load_json_config("ro4_decision_table.yaml")
     registered_attempts = int(config["gate"]["attempts_per_class_per_seed"])
@@ -222,32 +224,51 @@ def _main() -> int:
         parser.error("--attempts must be positive")
     minimum = int(config["gate"]["minimum_attempts_per_class_over_all_seeds"])
     log = current()
-    log.stage("loading_inputs")
-    event("configuration", attempts_per_class_per_seed=attempts, registered=registered_attempts,
-          minimum_per_class=minimum)
 
-    population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
-    seeds = registered_seeds()
-    cases = build_registered_cases(population, seeds)
-    log.stage("logging_in")
-    admin = Ro4ApiClient.from_environment(); admin.login_fixture_admin()
-    api = Ro4ApiClient.from_environment(); api.login_fixture_user()
-    observations: list[dict[str, Any]] = []
-    with connection() as conn:
-        assert_empty_evaluation_database(conn)
-        shared = {
-            "config": config, "table": table, "api": api, "admin": admin, "conn": conn,
-            "population": population, "source_oracle": source_oracle, "catalogue": catalogue,
-            "cases": cases, "class_count": args.class_count,
-        }
-        for position, seed in enumerate(seeds, start=1):
-            shared["position"], shared["total_seeds"] = position, len(seeds)
-            observations.extend(run_seed(seed, attempts, shared))
-            event("seed finished", seed=seed, seed_number=f"{position}/{len(seeds)}",
-                  observations=len(observations))
-        log.stage("resetting_documents")
-        reset_ro4_documents(conn)
+    if args.merge_from:
+        verify_ro4_config_hashes()
+        shards = sharding.read_shards(args.merge_from, STUDY)
+        sharding.merged_seeds(shards)
+        observations = sharding.order_by_seed(
+            [item for shard in shards for item in shard["data"]["observations"]], registered_seeds()
+        )
+        event("merging shards", shards=len(shards), observations=len(observations))
+    else:
+        require_ro4_environment()
+        log.stage("loading_inputs")
+        event("configuration", attempts_per_class_per_seed=attempts, registered=registered_attempts,
+              minimum_per_class=minimum)
 
+        population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
+        all_seeds = registered_seeds()
+        cases = build_registered_cases(population, all_seeds)
+        chosen = sharding.select(all_seeds, args.seed_indexes)
+        log.stage("logging_in")
+        admin = Ro4ApiClient.from_environment(); admin.login_fixture_admin()
+        api = Ro4ApiClient.from_environment(); api.login_fixture_user()
+        observations = []
+        with connection() as conn:
+            assert_empty_evaluation_database(conn)
+            shared = {
+                "config": config, "table": table, "api": api, "admin": admin, "conn": conn,
+                "population": population, "source_oracle": source_oracle, "catalogue": catalogue,
+                "cases": cases, "class_count": args.class_count,
+            }
+            for position, seed in chosen:
+                shared["position"], shared["total_seeds"] = position, len(all_seeds)
+                observations.extend(run_seed(seed, attempts, shared))
+                event("seed finished", seed=seed, seed_number=f"{position}/{len(all_seeds)}",
+                      observations=len(observations))
+            log.stage("resetting_documents")
+            reset_ro4_documents(conn)
+        if args.shard_out:
+            sharding.write_shard(args.shard_out, STUDY, {"observations": observations}, seeds=[s for _, s in chosen])
+            event("shard written", seeds=len(chosen), directory=args.shard_out)
+            return 0
+    return _aggregate(observations, table, minimum)
+
+
+def _aggregate(observations: list[dict[str, Any]], table: Mapping[str, Any], minimum: int) -> int:
     graded = [item for item in observations if item["class"] != "harness"]
     mismatches = [item for item in graded if not item["matches"] and not item["class"].endswith("_control")]
     class_counts = Counter(item["class"] for item in graded if not item["class"].endswith("_control"))

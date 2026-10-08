@@ -42,10 +42,11 @@ REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
 from validation.common.evidence import sha256_file, write_text_atomic
+from validation.common import sharding
 from validation.common.ro1 import build_registered_cases
 from validation.common.ro4 import (
     OUTPUT_ROOT, Ro4ApiClient, await_store_ready, backend_worker_configuration, graphdb_unavailable,
-    load_json_config, registered_seeds, require_ro4_environment, write_ro4,
+    load_json_config, registered_seeds, require_ro4_environment, verify_ro4_config_hashes, write_ro4,
 )
 from validation.common.ro4_db import (
     assert_empty_evaluation_database, audit_rows, connection, document_snapshot, global_row_counts,
@@ -62,6 +63,7 @@ from validation.common.ro4_model import (
     stored_view,
 )
 
+STUDY = "ro4_state_machine"
 STEP_DIRECTORY = OUTPUT_ROOT / "artifacts" / "steps"
 TENANT_PROBES = ("versions", "latest", "document", "export")
 SLOW_STEP_SECONDS = 30.0
@@ -589,48 +591,74 @@ def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--steps", type=int, default=None, help="shorten the run; the verdict stays pending")
     parser.add_argument("--class-count", type=int, default=None)
+    sharding.add_arguments(parser)
     args = parser.parse_args()
-    require_ro4_environment()
     config = load_json_config("ro4_operations.yaml")
     registered_steps = int(config["sequence"]["steps_per_seed"])
     steps = args.steps or registered_steps
     if steps < 1:
         parser.error("--steps must be positive")
-    workers = int(os.environ.get("ARROWMAPPER_RO4_BACKEND_WORKERS", "1"))
-    flags = {"multi_worker": workers > 1, "graphdb_control": True}
     log = current()
-    log.stage("loading_inputs")
-    event("configuration", steps_per_seed=steps, registered_steps=registered_steps, workers=workers,
-          audit_probe_every=config["sequence"].get("audit_probe_every", 0))
 
-    population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
-    seeds = registered_seeds()
-    cases = build_registered_cases(population, seeds)
-    log.stage("logging_in")
-    admin = Ro4ApiClient.from_environment(); admin.login_fixture_admin()
-    api = Ro4ApiClient.from_environment(); api.login_fixture_user()
-    other = Ro4ApiClient.from_environment(); other.login_fixture_company("Company B", "user")
-    runs: list[dict[str, Any]] = []
-    with connection() as conn:
-        assert_empty_evaluation_database(conn)
-        shared = {
-            "config": config, "flags": flags, "admin": admin, "api": api, "other": other, "conn": conn,
-            "population": population, "source_oracle": source_oracle, "catalogue": catalogue, "cases": cases,
-        }
-        try:
-            for position, seed in enumerate(seeds, start=1):
-                shared["position"], shared["total_seeds"] = position, len(seeds)
-                runs.append(run_seed(seed, steps, args, shared))
-        finally:
-            # A crashed run must not leave its documents behind: the studies after it start from an empty store.
+    if args.merge_from:
+        verify_ro4_config_hashes()
+        shards = sharding.read_shards(args.merge_from, STUDY)
+        sharding.merged_seeds(shards)
+        runs = sharding.order_by_seed(
+            [run for shard in shards for run in shard["data"]["runs"]], registered_seeds()
+        )
+        backend = shards[0]["data"]["backend"]
+        event("merging shards", shards=len(shards), seeds=len(runs))
+    else:
+        require_ro4_environment()
+        workers = int(os.environ.get("ARROWMAPPER_RO4_BACKEND_WORKERS", "1"))
+        flags = {"multi_worker": workers > 1, "graphdb_control": True}
+        log.stage("loading_inputs")
+        event("configuration", steps_per_seed=steps, registered_steps=registered_steps, workers=workers,
+              audit_probe_every=config["sequence"].get("audit_probe_every", 0))
+
+        population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
+        all_seeds = registered_seeds()
+        cases = build_registered_cases(population, all_seeds)
+        chosen = sharding.select(all_seeds, args.seed_indexes)
+        log.stage("logging_in")
+        admin = Ro4ApiClient.from_environment(); admin.login_fixture_admin()
+        api = Ro4ApiClient.from_environment(); api.login_fixture_user()
+        other = Ro4ApiClient.from_environment(); other.login_fixture_company("Company B", "user")
+        runs: list[dict[str, Any]] = []
+        with connection() as conn:
+            assert_empty_evaluation_database(conn)
+            shared = {
+                "config": config, "flags": flags, "admin": admin, "api": api, "other": other, "conn": conn,
+                "population": population, "source_oracle": source_oracle, "catalogue": catalogue, "cases": cases,
+            }
             try:
-                conn.rollback()
-                reset_ro4_documents(conn)
-            except Exception as error:  # noqa: BLE001 - the original failure is the one to report
-                event("could not clear the documents after the run", error=error)
+                for position, seed in chosen:
+                    shared["position"], shared["total_seeds"] = position, len(all_seeds)
+                    runs.append(run_seed(seed, steps, args, shared))
+            finally:
+                # A crashed run must not leave its documents behind: the studies after it start from an empty store.
+                try:
+                    conn.rollback()
+                    reset_ro4_documents(conn)
+                except Exception as error:  # noqa: BLE001 - the original failure is the one to report
+                    event("could not clear the documents after the run", error=error)
+        backend = backend_worker_configuration()
+        if args.shard_out:
+            sharding.write_shard(args.shard_out, STUDY, {"runs": runs, "backend": backend}, seeds=[r["seed"] for r in runs])
+            event("shard written", seeds=len(runs), directory=args.shard_out)
+            return 0
+    return _aggregate(runs, backend, steps, registered_steps, config)
 
+
+def _aggregate(
+    runs: list[dict[str, Any]], backend: Mapping[str, Any], steps: int, registered_steps: int,
+    config: Mapping[str, Any],
+) -> int:
     transitions = sum(run["steps"] for run in runs)
-    shortened = steps < registered_steps
+    seeds_run = [run["seed"] for run in runs]
+    partial_seeds = not sharding.is_complete(seeds_run, registered_seeds())
+    shortened = steps < registered_steps or partial_seeds
     floors_missed = [
         f"{run['seed']}:{name}" for run in runs for name, item in run["floors"].items() if item["met"] is False
     ]
@@ -649,8 +677,10 @@ def _main() -> int:
         name for run in runs for name, item in run["floors"].items() if not item["applicable"]
     })
     limitations = []
-    if shortened:
+    if steps < registered_steps:
         limitations.append(f"Shortened run: {steps} steps per seed instead of {registered_steps}.")
+    if partial_seeds:
+        limitations.append(f"Partial run: {len(runs)} of {len(registered_seeds())} registered seeds.")
     if floors_missed:
         limitations.append(f"Operation floors missed: {floors_missed[:10]}")
     if not_applicable:
@@ -672,7 +702,7 @@ def _main() -> int:
         )
     write_ro4(
         "state_machine_runs.json",
-        {"runs": runs, "backend": backend_worker_configuration()},
+        {"runs": runs, "backend": dict(backend)},
         {
             "transitions": transitions, "seeds": len(runs), "steps_per_seed": steps,
             "registered_steps_per_seed": registered_steps, "shortened": shortened,

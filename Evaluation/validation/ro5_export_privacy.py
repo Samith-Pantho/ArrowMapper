@@ -57,7 +57,8 @@ def analyse(
         export = json.loads(text)
         found = search_export(
             text, owner=entry["owner"], owner_letter=entry["letter"], version=entry["label"],
-            directory=directory, author=entry["author"], known_ids=known_ids, expected_tokens=entry["custom_tokens"],
+            directory=entry.get("directory", directory), author=entry["author"], known_ids=known_ids,
+            expected_tokens=entry["custom_tokens"],
         )
         unknown = unknown_paths(export, contract)
         classes = len(export.get("Ontologydata", []) or [])
@@ -139,7 +140,7 @@ def _main() -> int:
     sample_export = json.loads((EXPORT_DIRECTORY / sample["file"]).read_text(encoding="utf-8"))
     controls = detector_controls(
         sample_export, owner=sample["owner"], owner_letter=sample["letter"], version=sample["label"],
-        directory=directory, author=sample["author"], expected_tokens=sample["custom_tokens"],
+        directory=sample.get("directory", directory), author=sample["author"], expected_tokens=sample["custom_tokens"],
     )
     log.stage("searching_exports", exports=len(entries))
     searched = Progress("exports searched", len(entries))

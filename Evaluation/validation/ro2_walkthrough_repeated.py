@@ -16,6 +16,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common import sharding
 from validation.common.evidence import write_csv_evidence
 from validation.common.ro1 import build_registered_cases, load_population, registered_seed_book
 from validation.common.ro1_api import Ro1ApiClient
@@ -24,6 +25,7 @@ from validation.ro2_selection_correctness import batches, should_report_progress
 from validation.seed_test_data import load_fixture_config
 
 
+STUDY = "ro2_walkthrough_repeated"
 OUTPUT = PACKAGE_ROOT / "outputs" / "ro2" / "walkthrough_runs.csv"
 FIELDS = [
     "case_id", "seed", "class_uri", "class_label", "target_type", "target_uri",
@@ -230,7 +232,17 @@ def _run_case(page, case, target, decision_size: int, control: str, start_captur
     }
 
 
-def execute(*, class_limit: int | None = None, seed_limit: int | None = None) -> list[dict]:
+def execute(
+    *, class_limit: int | None = None, seed_limit: int | None = None, seed_indexes: str | None = None,
+    shard_out: str | None = None, merge_from: str | None = None,
+) -> list[dict]:
+    if merge_from:
+        registered = registered_seed_book(PACKAGE_ROOT).for_group("ro2")
+        shards = sharding.read_shards(merge_from, STUDY)
+        sharding.merged_seeds(shards)
+        merged = sharding.order_by_seed([row for shard in shards for row in shard["data"]["rows"]], registered)
+        write_csv_evidence(OUTPUT, FIELDS, merged)
+        return merged
     try:
         from playwright.sync_api import sync_playwright
     except ImportError as exc:
@@ -238,7 +250,8 @@ def execute(*, class_limit: int | None = None, seed_limit: int | None = None) ->
     population, oracle = load_population(REPO_ROOT)
     population.assert_registered_counts()
     all_seeds = registered_seed_book(PACKAGE_ROOT).for_group("ro2")
-    seeds = all_seeds[:seed_limit] if seed_limit is not None else all_seeds
+    pool = all_seeds[:seed_limit] if seed_limit is not None else all_seeds
+    seeds = [seed for _, seed in sharding.select(all_seeds, seed_indexes) if seed in pool]
     classes = population.equipment_classes[:class_limit] if class_limit is not None else population.equipment_classes
     all_cases = build_registered_cases(population, all_seeds)
     by_seed = {seed: [case for case in all_cases if case.seed == seed] for seed in all_seeds}
@@ -294,6 +307,10 @@ def execute(*, class_limit: int | None = None, seed_limit: int | None = None) ->
                 if should_report_progress(len(rows), total):
                     print(f"RO2 guided walkthrough: {len(rows)}/{total}", flush=True)
         browser.close()
+    if shard_out:
+        sharding.write_shard(shard_out, STUDY, {"rows": rows}, seeds=seeds)
+        print(f"RO2 walkthrough shard written: {len(seeds)} seed(s), {len(rows)} runs to {shard_out}")
+        return rows
     write_csv_evidence(OUTPUT, FIELDS, rows)
     return rows
 
@@ -302,11 +319,16 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--class-limit", type=int)
     parser.add_argument("--seed-limit", type=int)
+    sharding.add_arguments(parser)
     args = parser.parse_args()
-    rows = execute(class_limit=args.class_limit, seed_limit=args.seed_limit)
+    rows = execute(
+        class_limit=args.class_limit, seed_limit=args.seed_limit, seed_indexes=args.seed_indexes,
+        shard_out=args.shard_out, merge_from=args.merge_from,
+    )
     failures = sum(row["pass"] != "true" for row in rows)
     print(f"RO2 walkthrough: {len(rows)} runs, {failures} failures")
-    return 1 if failures else 0
+    # A shard only collects; its failing runs are reported when the shards are merged.
+    return 0 if args.shard_out else (1 if failures else 0)
 
 
 if __name__ == "__main__":

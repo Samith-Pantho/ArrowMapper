@@ -72,6 +72,20 @@ a study that has to wait starts when a stack is free. ARROWMAPPER_RO4_PARALLEL=0
 after another on the shared stack, as before; ARROWMAPPER_RO4_STACK_MEMORY_GIB changes the memory
 one stack is taken to need (default 3).
 
+Sharded objectives. Unless ARROWMAPPER_PARALLEL=0, each objective RO1 to RO5 runs as a pipeline of
+sequential workers (validation/shard_runner.py). A worker is a stack of its own (database, GraphDB and
+backend) that runs the studies of its share of the ten registered seeds one after another. How many
+workers there are is worked out from the machine each time: 90% of its cores and of the memory Docker
+has free, and never more than there are seeds (ARROWMAPPER_STACK_MEMORY_GIB changes the memory one stack
+is taken to need, default 2; ARROWMAPPER_MAX_WORKERS caps the pool). When the workers have all finished
+the objective merges their results into the evidence files an undivided run writes, and only then does
+the next objective start. The ROBOT checks of RO1 are divided over host processes instead, and run with
+a serial GC and C1-only JIT (ARROWMAPPER_ROBOT_JVM_FLAGS changes them). Every seed is measured on a store
+holding only its own uploads, so the result does not depend on the number of workers. The log of each
+objective, logs/roN/roN_scheduler.log, says when every worker started and finished, and what the pool
+was sized from. ARROWMAPPER_SEED_INDEXES=0,1,2 runs only those seeds (the evidence stays pending), and
+ARROWMAPPER_PARALLEL=0 returns to one shared stack and one study after another.
+
 RO4 runs its concurrency study twice. The backend is restarted with
 docker-compose.validation.ro4-workers.yml between the two passes, so the same
 study is measured under one uvicorn worker (the deployed behaviour) and under four
@@ -602,10 +616,42 @@ fi
 "$PYTHON" -c \
   "from validation.common.test_database import require_test_database; require_test_database()"
 
+# Objectives that run as a pipeline of sequential workers (validation/shard_runner.py). Each is divided by
+# seed over as many isolated stacks as the machine can hold (90% of its free cores and Docker memory, never
+# more than there are seeds), merged into the usual evidence files when its workers finish, and only then does
+# the next objective start. The log of each says when its workers started and when they finished.
+# ARROWMAPPER_PARALLEL=0 restores the original behaviour: one shared stack, one study after another.
+# ARROWMAPPER_MAX_WORKERS caps the pool and ARROWMAPPER_SEED_INDEXES (for example 0,1,2) runs only those seeds,
+# which leaves the evidence pending, as any shortened run does.
+SHARDED_FAILED=0
+if [[ "${ARROWMAPPER_PARALLEL:-1}" != "0" ]]; then
+  for sharded_ro in ro1 ro2 ro3 ro4 ro5; do
+    has_studies=false
+    for study in "${STUDIES[@]+"${STUDIES[@]}"}"; do
+      [[ "$(basename "$study")" =~ ^${sharded_ro}_ ]] && has_studies=true
+    done
+    [[ "$has_studies" == true ]] || continue
+    # A resumed objective (--from a later step) keeps the original order: its earlier steps are not rerun.
+    if [[ -n "$FROM_STEP" && "$sharded_ro" == "$RESUME_RO" ]] && (( FROM_INDEX > 1 )); then
+      continue
+    fi
+    echo "Running ${sharded_ro^^} as a pipeline of sequential workers..."
+    shard_args=(--ro "$sharded_ro")
+    [[ -n "${ARROWMAPPER_SEED_INDEXES:-}" ]] && shard_args+=(--seed-indexes "$ARROWMAPPER_SEED_INDEXES")
+    [[ -n "${ARROWMAPPER_MAX_WORKERS:-}" ]] && shard_args+=(--max-workers "$ARROWMAPPER_MAX_WORKERS")
+    "$PYTHON" "$PACKAGE_DIR/shard_runner.py" "${shard_args[@]}" || SHARDED_FAILED=1
+    remaining=()
+    for study in "${STUDIES[@]+"${STUDIES[@]}"}"; do
+      [[ "$(basename "$study")" =~ ^${sharded_ro}_ ]] || remaining+=("$study")
+    done
+    STUDIES=("${remaining[@]+"${remaining[@]}"}")
+  done
+fi
+
 # Both supporting studies manage a Compose project of their own, so a run made of
 # nothing but those must not start the shared stack at all.
 NEEDS_STACK=false
-for study in "${STUDIES[@]}"; do
+for study in "${STUDIES[@]+"${STUDIES[@]}"}"; do
   owns_its_stack "$(basename "$study")" || NEEDS_STACK=true
 done
 
@@ -749,11 +795,11 @@ run_ro4_parallel() {
 # the evaluation's own graphs are dropped when the run moves from one objective
 # to the next. The stack itself is wiped only once, before the loop, and the
 # pinned reference graphs are never touched.
-failed=0
+failed="$SHARDED_FAILED"
 current_ro=""
 DEFERRED=()
 RO4_STUDIES=()
-for study in "${STUDIES[@]}"; do
+for study in "${STUDIES[@]+"${STUDIES[@]}"}"; do
   name="$(basename "$study")"
   study_ro=""
   [[ "$name" =~ ^(ro[1-5]|supporting)_ ]] && study_ro="${BASH_REMATCH[1]}"

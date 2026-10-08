@@ -21,6 +21,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common import sharding
 from validation.common.evidence import sha256_file, write_evidence
 from validation.common.rdl_oracle import DEFAULT_SOURCE_PATHS
 from validation.common.ro1 import (
@@ -260,6 +261,7 @@ def write_mutation_coverage_csv(path: Path) -> dict[str, Any]:
 # n=30 (two cases per registered seed), raised from the plan's default of one
 # per seed after measuring real per-case runtime on the pinned jar.
 SAMPLE_CASES_PER_SEED = 2
+STUDY = "ro1_external_tool_checks"
 
 
 def _sample_by_seed(cases, sample_limit: int | None = None, *, per_seed: int = SAMPLE_CASES_PER_SEED):
@@ -553,16 +555,44 @@ def _evaluate_mutation(
     return record
 
 
-def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
+def execute(
+    sample_limit: int | None = None, *, sample_positions: str | None = None, shard_out: str | None = None,
+    merge_from: str | None = None, prepare: bool = False,
+) -> tuple[dict[str, Any], str] | None:
     population, _ = load_population(REPO_ROOT)
     population.assert_registered_counts()
     seeds = registered_seed_book(PACKAGE_ROOT).for_group("ro1")
     cases = load_case_manifest(CASE_MANIFEST)
-    samples = _sample_by_seed(cases, sample_limit)
+    all_samples = _sample_by_seed(cases, sample_limit)
+    # Positions in the sampled list: a divided run gives each worker some of them. Without the option every
+    # sampled case is run, exactly as before.
+    if sample_positions is None:
+        selected = list(enumerate(all_samples))
+    else:
+        wanted = sorted({int(part) for part in sample_positions.split(",") if part.strip() != ""})
+        bad = [position for position in wanted if not 0 <= position < len(all_samples)]
+        if bad:
+            raise ValueError(f"--sample-positions {bad} outside 0..{len(all_samples) - 1}")
+        selected = [(position, all_samples[position]) for position in wanted]
+    samples = [case for _, case in selected]
     pinned_inputs = [REPO_ROOT / relative for relative in DEFAULT_SOURCE_PATHS]
-    offline_inputs, offline_input_records = materialize_offline_inputs(
-        pinned_inputs, TOOL_ROOT / "pinned_inputs"
-    )
+    prepared_directory = TOOL_ROOT / "pinned_inputs"
+    if shard_out and not prepare or merge_from:
+        # The copies are shared by every worker, so one step makes them (--prepare) and the rest only read them.
+        offline_inputs = [
+            prepared_directory / f"{number:02d}-{Path(source).resolve().name}"
+            for number, source in enumerate(pinned_inputs, 1)
+        ]
+        offline_input_records = []
+        if shard_out and not all(path.is_file() for path in offline_inputs):
+            raise Ro1Error("the pinned inputs are not prepared; run this study with --prepare first")
+    else:
+        offline_inputs, offline_input_records = materialize_offline_inputs(pinned_inputs, prepared_directory)
+        if prepare:
+            sharding.write_shard(shard_out or ".", STUDY, {"offline_input_records": offline_input_records},
+                                 seeds=[], suffix="prepare")
+            print(f"RO1 external tools: pinned inputs prepared in {prepared_directory}")
+            return None
     rules = sorted(RULE_ROOT.glob("ro1_*.rq"))
     available = {path.stem for path in rules}
     missing = [name for name in REQUIRED_RULES if name not in available]
@@ -571,10 +601,27 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
 
     report_classification = load_report_classification()
     oops_dispositions = load_oops_dispositions()
-    mutation_coverage_metrics = write_mutation_coverage_csv(OUTPUT_ROOT / "mutation_coverage.csv")
+    mutation_coverage_metrics = (
+        {} if shard_out else write_mutation_coverage_csv(OUTPUT_ROOT / "mutation_coverage.csv")
+    )
 
     observations: list[dict[str, Any]] = []
-    for index, case in enumerate(samples, 1):
+    positions = [position for position, _ in selected]
+    if merge_from:
+        shards = sharding.read_shards(merge_from, STUDY)
+        pairs = sorted(
+            (position, record)
+            for shard in shards for position, record in zip(shard["data"]["positions"], shard["data"]["cases"])
+        )
+        if len({position for position, _ in pairs}) != len(pairs):
+            raise RuntimeError("shards ran the same sampled case twice")
+        observations = [record for _, record in pairs]
+        samples = [all_samples[position] for position, _ in pairs]
+        try:
+            offline_input_records = sharding.read_shards(merge_from, STUDY, suffix="prepare")[0]["data"]["offline_input_records"]
+        except FileNotFoundError:
+            offline_input_records = []
+    for index, case in enumerate([] if merge_from else samples, 1):
         generated = GENERATED_ROOT / f"{case.case_id}.ttl"
         case_root = TOOL_ROOT / case.case_id
         record: dict[str, Any] = {
@@ -658,6 +705,12 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
         )
         observations.append(record)
         print(f"RO1 external tools: {index}/{len(samples)}")
+
+    if shard_out:
+        sharding.write_shard(shard_out, STUDY, {"positions": positions, "cases": observations},
+                             seeds=sorted({case.seed for case in samples}))
+        print(f"RO1 external tools shard written: {len(observations)} case(s) to {shard_out}")
+        return None
 
     def count(predicate) -> int:
         return sum(1 for item in observations if predicate(item))
@@ -932,8 +985,17 @@ def execute(sample_limit: int | None = None) -> tuple[dict[str, Any], str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--sample-limit", type=int, default=None)
+    parser.add_argument("--sample-positions", default=None, help="comma-separated positions in the sampled list")
+    parser.add_argument("--prepare", action="store_true", help="copy the pinned inputs once, for the workers to share")
+    sharding.add_arguments(parser)
     args = parser.parse_args()
-    metrics, verdict = execute(args.sample_limit)
+    result = execute(
+        args.sample_limit, sample_positions=args.sample_positions, shard_out=args.shard_out,
+        merge_from=args.merge_from, prepare=args.prepare,
+    )
+    if result is None:
+        return 0
+    metrics, verdict = result
     print(f"RO1 external tools: {verdict}; sample={metrics['executed_sample']}")
     return 0 if verdict in {"supported", "pending"} else 1
 

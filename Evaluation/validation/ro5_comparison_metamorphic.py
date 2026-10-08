@@ -39,6 +39,7 @@ REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
 from validation.clear_validation_graphs import clear_custom_graphs, custom_graphs
+from validation.common import sharding
 from validation.common.evidence import write_csv_evidence
 from validation.common.graph_load import load_condition_graph
 from validation.common.ro1 import build_registered_cases, load_population, parse_turtle
@@ -58,9 +59,10 @@ from validation.common.ro5_relations import Comparator, Ledger, S1Comparator, S2
 from validation.common.ro5_runner import (
     PlanBook, Scenario, aggregate_alignment, base_scenarios, compare_verdict, determinism_groups, evaluate_base_scenario,
     evaluate_determinism, prime_s2, s2_priming_plan,
-    evaluate_follow_up, fault_sensitivity, follow_up_sample, relation_table, stratified_sample,
+    evaluate_follow_up, fault_counts, fault_scores, follow_up_sample, relation_table, stratified_sample,
 )
 
+STUDY = "ro5_comparison_metamorphic"
 CORE = ("MR1", "MR2", "MR3", "MR4", "MR5", "MR6", "MR7", "MR8")
 REGISTERED_SCENARIOS = 37_440
 OBSERVATION_FIELDS = [
@@ -246,10 +248,40 @@ class DataCache:
         return self.data[key]
 
 
+def edge_ec08(wide: str, narrow: str, per_class_equal: Mapping[str, bool]) -> dict[str, Any]:
+    """EC08 narrow and wide classes in the main run."""
+    checked = {uri: per_class_equal.get(uri) for uri in (narrow, wide)}
+    return {"id": "EC08", "name": "narrowest_and_widest_class", "expectation": "alignment_correct",
+            "status": "observed",
+            "holds": all(value is True for value in checked.values()) if all(v is not None for v in checked.values()) else None,
+            "observed": {"classes_checked": checked}}
+
+
+def edge_ec09(records: Mapping[Any, Mapping[str, Any]]) -> dict[str, Any]:
+    """EC09 different ontology versions."""
+    versions_seen = sorted({str(r["documents"][co][label].get("ontology_version"))
+                            for r in records.values() for co in COMPANIES for label in ("v1", "v2")})
+    return {"id": "EC09", "name": "different_ontology_versions", "expectation": "aligned_without_warning",
+            "status": "not_observable" if len(versions_seen) < 2 else "observed",
+            "holds": None if len(versions_seen) < 2 else True,
+            "observed": {"distinct_ontology_versions": versions_seen}}
+
+
+def edge_ec10(universe: Mapping[str, ClassUniverse], name_tie_variations: int, mr9_violations: int) -> dict[str, Any]:
+    """EC10 equal PCA names."""
+    ties = sum(
+        1 for info in universe.values() for kind in KINDS
+        if len({term.label for term in info.terms(kind)}) < len(info.terms(kind))
+    )
+    return {"id": "EC10", "name": "equal_pca_names", "expectation": "order_may_vary_content_equal",
+            "status": "observed", "holds": mr9_violations == 0,
+            "observed": {"classes_with_equal_names": ties, "order_variations_with_equal_content": name_tie_variations}}
+
+
 def evaluate_edge_cases(
     pool: ClientPool, cache: DataCache, book: PlanBook, edge: Mapping[str, Any], plans: Mapping[str, Any],
-    universe: Mapping[str, ClassUniverse], config: Mapping[str, Any], per_class_equal: Mapping[str, bool],
-    name_tie_variations: int, mr9_violations: int,
+    universe: Mapping[str, ClassUniverse], config: Mapping[str, Any], per_class_equal: Mapping[str, bool] | None,
+    name_tie_variations: int, mr9_violations: int, *, defer_global: bool = False,
 ) -> list[dict[str, Any]]:
     """Observe the thirteen registered behaviours of plan section 10.8."""
     reader = pool.client()
@@ -348,27 +380,15 @@ def evaluate_edge_cases(
            bool(csv_special) and csv_special[0] == special and data_special == special,
            {"csv": csv_special[0] if csv_special else None, "data": data_special})
 
-    # EC08 narrow and wide classes in the main run
-    checked = {uri: per_class_equal.get(uri) for uri in (narrow, wide)}
-    record("EC08", "narrowest_and_widest_class", "alignment_correct",
-           all(value is True for value in checked.values()) if all(v is not None for v in checked.values()) else None,
-           {"classes_checked": checked})
-
-    # EC09 different ontology versions
-    versions_seen = sorted({str(r["documents"][co][label].get("ontology_version"))
-                            for r in book.records.values() for co in COMPANIES for label in ("v1", "v2")})
-    record("EC09", "different_ontology_versions", "aligned_without_warning",
-           None if len(versions_seen) < 2 else True,
-           {"distinct_ontology_versions": versions_seen},
-           status="not_observable" if len(versions_seen) < 2 else "observed")
-
-    # EC10 equal PCA names
-    ties = sum(
-        1 for info in universe.values() for kind in KINDS
-        if len({term.label for term in info.terms(kind)}) < len(info.terms(kind))
-    )
-    record("EC10", "equal_pca_names", "order_may_vary_content_equal", mr9_violations == 0,
-           {"classes_with_equal_names": ties, "order_variations_with_equal_content": name_tie_variations})
+    # EC08, EC09 and EC10 read what every seed produced, so a shard defers them to the merge.
+    if defer_global:
+        results.extend({"id": name, "status": "deferred"} for name in ("EC08", "EC09", "EC10"))
+    else:
+        results.extend([
+            edge_ec08(wide, narrow, per_class_equal),
+            edge_ec09(book.records),
+            edge_ec10(universe, name_tie_variations, mr9_violations),
+        ])
 
     # EC11, EC12 and EC13 custom rows
     export_a = reader.export_raw(docs["Company A"]["document_id"], docs["Company A"].get("history_id"))
@@ -421,30 +441,82 @@ def main() -> int:
     return run_logged("ro5_comparison_metamorphic", _main)
 
 
-def _main() -> int:
+def _arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed-limit", type=int, default=None)
     parser.add_argument("--overlap-limit", type=int, default=None)
     parser.add_argument("--class-limit", type=int, default=None)
     parser.add_argument("--follow-up-per-stratum", type=int, default=None)
     parser.add_argument("--workers", type=int, default=5)
-    args = parser.parse_args()
-    log = current()
-    log.stage("checking_environment")
-    require_ro5_environment()
+    parser.add_argument(
+        "--edge-fixture", action="store_true",
+        help="in a divided run, this worker also builds and observes the edge-case fixture (the first seed's)",
+    )
+    sharding.add_arguments(parser)
+    return parser.parse_args()
+
+
+def _structure(
+    seeds_all: Sequence[int], all_cases: Sequence[Any], oracle: Any, population: Any, units: Any,
+    config: Mapping[str, Any], overlaps: Sequence[float],
+) -> tuple[dict[int, dict[str, ClassUniverse]], dict[tuple[int, int], Any]]:
+    """The universe and the fixture plan of every registered seed. Needs no stack."""
+    universes: dict[int, dict[str, ClassUniverse]] = {}
+    plans: dict[tuple[int, int], Any] = {}
+    for seed in seeds_all:
+        universes[seed] = universe_for_seed([case for case in all_cases if case.seed == seed], oracle, population)
+        for overlap_index, overlap in enumerate(overlaps):
+            plans[(seed, overlap_index)] = build_fixture_plan(
+                seed, overlap_index, overlap, universes[seed], units, config, config["canary"]["uri_root"]
+            )
+    return universes, plans
+
+
+def _adjacent(
+    universes: Mapping[int, Mapping[str, ClassUniverse]], seeds_all: Sequence[int], sampling: Mapping[str, Any],
+) -> tuple[dict[tuple[int, str], str], int]:
+    """MR8's class pairs: adjacent classes at a fixed stride, so each seed contributes the registered number."""
+    pair_every = max(1, len(universes[seeds_all[0]]) // int(sampling["class_additivity_pairs_per_cell"]))
+    adjacent: dict[tuple[int, str], str] = {}
+    for seed in universes:
+        classes = list(universes[seed])
+        for index in range(0, len(classes) - 1, pair_every):
+            adjacent[(seed, classes[index])] = classes[index + 1]
+    return adjacent, pair_every
+
+
+def _prepare(args: argparse.Namespace) -> dict[str, Any]:
     config = load_json_config("ro5_relations.yaml")
     scenarios_config = config["scenarios"]
     overlaps = list(scenarios_config["overlap_levels"])[: args.overlap_limit or None]
-    counts = list(scenarios_config["company_counts"])
-    per_stratum = args.follow_up_per_stratum or int(scenarios_config["follow_up"]["classes_sampled_per_stratum_company_and_overlap"])
-    seeds = registered_seeds()[: args.seed_limit or None]
-    batch_size = int(os.environ.get("ARROWMAPPER_RO3_CONDITION_BATCH_SIZE", "500"))
-
-    log.stage("loading_population")
+    seeds_all = registered_seeds()
     population, source_oracle = load_population(REPO_ROOT)
     population.assert_registered_counts()
-    all_cases = build_registered_cases(population, registered_seeds())
+    all_cases = build_registered_cases(population, seeds_all)
     units = make_units(source_oracle)
+    universes, plans = _structure(seeds_all, all_cases, source_oracle, population, units, config, overlaps)
+    return {
+        "config": config, "overlaps": overlaps, "counts": list(scenarios_config["company_counts"]),
+        "per_stratum": args.follow_up_per_stratum or int(
+            scenarios_config["follow_up"]["classes_sampled_per_stratum_company_and_overlap"]),
+        "seeds_all": seeds_all, "population": population, "source_oracle": source_oracle,
+        "all_cases": all_cases, "units": units, "universes": universes, "plans": plans,
+    }
+
+
+def _collect(args: argparse.Namespace, ctx: dict[str, Any]) -> dict[str, Any]:
+    """Build the fixtures of the chosen seeds on this stack, then run every phase over them."""
+    log = current()
+    config, overlaps, counts = ctx["config"], ctx["overlaps"], ctx["counts"]
+    seeds_all, per_stratum = ctx["seeds_all"], ctx["per_stratum"]
+    sampling = config["sampling"]
+    batch_size = int(os.environ.get("ARROWMAPPER_RO3_CONDITION_BATCH_SIZE", "500"))
+    chosen = sharding.select(seeds_all, args.seed_indexes)
+    if args.seed_limit:
+        chosen = [(position, seed) for position, seed in chosen if position <= args.seed_limit]
+    own = {seed for _, seed in chosen}
+    log.stage("checking_environment")
+    require_ro5_environment()
     directory = company_directory()
     admin = Ro5ApiClient.from_environment(); admin.login_fixture_admin()
     clients: dict[str, Ro5ApiClient] = {}
@@ -458,23 +530,31 @@ def _main() -> int:
     first_universe: dict[str, ClassUniverse] = {}
     with connection() as conn:
         assert_empty_evaluation_database(conn)
-    for seed_index, seed in enumerate(seeds):
-        log.stage("building_fixtures", seed=seed, seed_number=f"{seed_index + 1}/{len(seeds)}", overlaps=len(overlaps))
-        seed_cases = [case for case in all_cases if case.seed == seed]
-        universe = universe_for_seed(seed_cases, source_oracle, population)
+    for order, (position, seed) in enumerate(chosen):
+        log.stage("building_fixtures", seed=seed, seed_number=f"{position}/{len(seeds_all)}", overlaps=len(overlaps))
+        seed_cases = [case for case in ctx["all_cases"] if case.seed == seed]
+        universe = ctx["universes"][seed]
         event(f"installing the template graph of seed {seed}")
-        install_template(admin, seed, seed_cases, source_oracle, batch_size)
+        install_template(admin, seed, seed_cases, ctx["source_oracle"], batch_size)
         try:
             for overlap_index, overlap in enumerate(overlaps):
                 log.progress(overlap=overlap, overlap_number=f"{overlap_index + 1}/{len(overlaps)}")
-                plan, record = save_fixture(seed, overlap_index, overlap, universe, units, config, clients, directory)
+                plan, record = save_fixture(
+                    seed, overlap_index, overlap, universe, ctx["units"], config, clients, directory
+                )
+                for company in COMPANIES:
+                    built = ctx["plans"][(seed, overlap_index)]
+                    if plan.v1[company].fingerprint() != built.v1[company].fingerprint() \
+                            or plan.v2[company].fingerprint() != built.v2[company].fingerprint():
+                        raise RuntimeError(f"RO5 plan of {seed} overlap {overlap_index} is not reproducible")
                 write_fixture_record(seed, overlap_index, record)
                 book.add(plan, record, universe)
                 event(f"fixture {seed} overlap {overlap}: 5 documents, 10 versions saved")
-            if seed_index == 0:
+            wants_edge = order == 0 and (args.edge_fixture or not args.shard_out)
+            if wants_edge:
                 first_universe = universe
                 event("building the edge-case fixture")
-                edge_plan = edge_plans(universe, units, seed=seed, uri_root=config["canary"]["uri_root"],
+                edge_plan = edge_plans(universe, ctx["units"], seed=seed, uri_root=config["canary"]["uri_root"],
                                        special=config["special_characters"])
                 edge_record = save_edge_fixture(edge_plan, universe, clients, directory, seed)
         finally:
@@ -490,20 +570,17 @@ def _main() -> int:
 
     s2 = S2Comparator(export, class_by_label)
 
-    sampling = config["sampling"]
-    scenarios = list(base_scenarios(book, company_counts=counts, class_limit=args.class_limit))
-    # MR8 is registered in ro5_relations.yaml (sampling) as: adjacent class pairs taken at a fixed stride so that
-    # each seed contributes class_additivity_pairs_per_cell pairs, run only on scenarios with
-    # class_additivity_company_count companies.
+    # The samples are drawn over the whole registered design, then each worker keeps its own seeds' share.
+    # The design needs plans and universes only, so every worker can reconstruct it without the other stacks.
+    structural = PlanBook(plans=dict(ctx["plans"]), universes=dict(ctx["universes"]),
+                          records={key: value for key, value in book.records.items()})
+    scenarios_all = list(base_scenarios(structural, company_counts=counts, class_limit=args.class_limit))
+    follow_all = list(follow_up_sample(structural, per_stratum=per_stratum, class_limit=args.class_limit))
+    scenarios = [item for item in scenarios_all if item.seed in own]
+    follow_items = [item for item in follow_all if item[0] in own]
     mr8_company_count = int(sampling["class_additivity_company_count"])
-    pair_every = max(1, len(book.universes[seeds[0]]) // int(sampling["class_additivity_pairs_per_cell"]))
-    adjacent: dict[tuple[int, str], str] = {}
-    for seed in book.universes:
-        classes = list(book.universes[seed])
-        for index in range(0, len(classes) - 1, pair_every):
-            adjacent[(seed, classes[index])] = classes[index + 1]
+    adjacent, _pair_every = _adjacent(ctx["universes"], seeds_all, sampling)
 
-    follow_items = list(follow_up_sample(book, per_stratum=per_stratum, class_limit=args.class_limit))
     log.stage("priming_csv_surface", scenarios=len(scenarios), follow_ups=len(follow_items))
     priming = prime_s2(s2, s2_priming_plan(book, scenarios, follow_items), int(sampling["s2_classes_per_request"]),
                        lambda chunks, worker: parallel(chunks, worker, args.workers, "S2 batches"))
@@ -516,47 +593,104 @@ def _main() -> int:
 
     log.stage("evaluating_scenarios", scenarios=len(scenarios))
     evaluated = parallel(scenarios, work, args.workers, "scenarios")
-    ledger = Ledger()
-    rows, per_surface = [], []
-    for row, scenario_ledger, results in evaluated:
-        rows.append(row)
-        per_surface.append(results)
-        ledger.merge(scenario_ledger)
+    by_seed: dict[int, dict[str, Any]] = {
+        seed: {"rows": [], "per_surface": [], "base": Ledger(), "determinism": Ledger(), "follow": Ledger(),
+               "follow_items": 0}
+        for seed in own
+    }
+    for scenario, (row, scenario_ledger, results) in zip(scenarios, evaluated):
+        entry = by_seed[scenario.seed]
+        entry["rows"].append(row)
+        entry["per_surface"].append(results)
+        entry["base"].merge(scenario_ledger)
 
     log.stage("determinism_relation")
     groups = determinism_groups(book, scenarios, int(sampling["determinism_every"]))
-    for item in parallel(groups, lambda group: evaluate_determinism([s1, s2], group), args.workers, "determinism"):
-        ledger.merge(item)
+    for group, item in zip(groups, parallel(groups, lambda group: evaluate_determinism([s1, s2], group), args.workers, "determinism")):
+        by_seed[group[0][0].key[0]]["determinism"].merge(item)
     log.stage("follow_up_relations", follow_ups=len(follow_items))
     follow_ledgers = parallel(follow_items, lambda item: evaluate_follow_up([s1, s2], book, item), args.workers, "follow-ups")
-    for item in follow_ledgers:
-        ledger.merge(item)
+    for item, follow_ledger in zip(follow_items, follow_ledgers):
+        by_seed[item[0]]["follow"].merge(follow_ledger)
+        by_seed[item[0]]["follow_items"] += 1
 
     log.stage("seeded_fault_sensitivity")
-    sample = stratified_sample(scenarios, int(sampling["fault_sensitivity_scenarios"]))
-    follow_sample = stratified_sample(follow_items, int(sampling["fault_sensitivity_follow_ups"]))
+    sample = [item for item in stratified_sample(scenarios_all, int(sampling["fault_sensitivity_scenarios"])) if item.seed in own]
+    follow_sample = [
+        item for item in stratified_sample(follow_all, int(sampling["fault_sensitivity_follow_ups"])) if item[0] in own
+    ]
     adjacent_by_class = {class_uri: other for (_seed, class_uri), other in adjacent.items()}
-    sensitivity = fault_sensitivity(cache.fetch, book, config, sample, follow_sample, adjacent_by_class)
+    kills, tests = fault_counts(cache.fetch, book, config, sample, follow_sample, adjacent_by_class)
 
-    log.stage("edge_cases")
-    per_class_equal: dict[str, bool] = {}
-    for row in rows:
-        per_class_equal[row["class_uri"]] = per_class_equal.get(row["class_uri"], True) and bool(row["s1_equal"] and row["s2_equal"])
-    edge_results = evaluate_edge_cases(
-        pool, cache, book, edge_record, edge_plan, first_universe, config, per_class_equal,
-        ledger.name_tie_variations, ledger.violation_count("MR9"),
-    )
+    edge_results: list[dict[str, Any]] = []
+    if edge_record:
+        log.stage("edge_cases")
+        edge_results = evaluate_edge_cases(
+            pool, cache, book, edge_record, edge_plan, first_universe, config, None, 0, 0, defer_global=True,
+        )
+    return {
+        "seeds": sorted(own),
+        "by_seed": {
+            str(seed): {key: (value.to_dict() if isinstance(value, Ledger) else value) for key, value in entry.items()}
+            for seed, entry in by_seed.items()
+        },
+        "kills": kills, "tests": tests,
+        "records": {f"{seed}-o{overlap}": record for (seed, overlap), record in book.records.items()},
+        "edge_results": edge_results, "edge": {"wide": edge_record.get("wide"), "narrow": edge_record.get("narrow")},
+        "requests": {"s1_data_requests": cache.calls, "s2_export_requests": s2.requests, "s2_priming_batches": priming},
+    }
+
+
+def _finish(
+    args: argparse.Namespace, ctx: dict[str, Any], seeds_run: Sequence[int], by_seed: Mapping[int, Mapping[str, Any]],
+    kills: Mapping[str, Mapping[str, int]], tests: Mapping[str, Mapping[str, int]],
+    records: Mapping[tuple[int, int], Mapping[str, Any]], edge_results: list[dict[str, Any]],
+    edge: Mapping[str, Any], requests: Mapping[str, int],
+) -> int:
+    """Everything after the requests, shared by an undivided run and a merge of shards."""
+    log = current()
+    config, seeds_all = ctx["config"], ctx["seeds_all"]
+    sampling = config["sampling"]
+    order = [seed for seed in seeds_all if seed in by_seed]
+    rows = [row for seed in order for row in by_seed[seed]["rows"]]
+    per_surface = [item for seed in order for item in by_seed[seed]["per_surface"]]
+    ledger = Ledger()
+    for part in ("base", "determinism", "follow"):
+        for seed in order:
+            ledger.merge(by_seed[seed][part])
+    follow_up_scenarios = sum(by_seed[seed]["follow_items"] for seed in order)
+    sensitivity = fault_scores(kills, tests, config)
+
+    first_seed = order[0] if order else None
+    if edge_results and first_seed is not None:
+        per_class_equal: dict[str, bool] = {}
+        for row in rows:
+            per_class_equal[row["class_uri"]] = per_class_equal.get(row["class_uri"], True) and bool(row["s1_equal"] and row["s2_equal"])
+        finals = {
+            "EC08": edge_ec08(edge["wide"], edge["narrow"], per_class_equal),
+            "EC09": edge_ec09(records),
+            "EC10": edge_ec10(ctx["universes"][first_seed], ledger.name_tie_variations, ledger.violation_count("MR9")),
+        }
+        edge_results = [finals.get(item["id"], item) if item.get("status") == "deferred" else item for item in edge_results]
 
     log.stage("writing_evidence")
-    shortened = bool(args.seed_limit or args.overlap_limit or args.class_limit or args.follow_up_per_stratum)
-    metrics = summarise(rows, per_surface, ledger, sensitivity, edge_results, book, config, shortened, len(follow_items), cache)
-    metrics["requests"] = {"s1_data_requests": cache.calls, "s2_export_requests": s2.requests, "s2_priming_batches": priming}
+    shortened = bool(
+        args.seed_limit or args.overlap_limit or args.class_limit or args.follow_up_per_stratum
+        or not sharding.is_complete(list(seeds_run), seeds_all)
+    )
+    book_like = PlanBook(records=dict(records))
+    cache_like = type("Calls", (), {"calls": requests["s1_data_requests"]})()
+    metrics = summarise(rows, per_surface, ledger, sensitivity, edge_results, book_like, config, shortened,
+                        follow_up_scenarios, cache_like)
+    metrics["requests"] = dict(requests)
+    mr8_company_count = int(sampling["class_additivity_company_count"])
+    adjacent, pair_every = _adjacent(ctx["universes"], seeds_all, sampling)
     metrics["sampling"] = {
-        "mr8": {"company_count": mr8_company_count, "class_pairs_per_seed": len(adjacent) // max(1, len(book.universes)),
+        "mr8": {"company_count": mr8_company_count, "class_pairs_per_seed": len(adjacent) // max(1, len(ctx["universes"])),
                 "stride": pair_every, "tests_s1": ledger.test_count("MR8", "S1"), "tests_s2": ledger.test_count("MR8", "S2")},
         "mr9": {"every": int(sampling["determinism_every"]), "tests_s1": ledger.test_count("MR9", "S1"),
                 "tests_s2": ledger.test_count("MR9", "S2")},
-        "follow_up_classes_per_stratum": per_stratum,
+        "follow_up_classes_per_stratum": ctx["per_stratum"],
         "s2_classes_per_request": int(sampling["s2_classes_per_request"]),
     }
     verdict = compare_verdict(metrics)
@@ -565,7 +699,7 @@ def _main() -> int:
         "The browser join of the comparison screen (buildProperties) is not checked: S1 is this evaluation's own join over the data endpoints and S2 is the server's CSV, so the alignment the screen shows has no evidence (decision D9, a registered known exclusion).",
         "A successful comparison shows a technical precondition for interoperability, not interoperability.",
         f"MR8 ran on {metrics['sampling']['mr8']['tests_s1']} adjacent class pairs of {mr8_company_count}-company scenarios, MR9 on every "
-        f"{metrics['sampling']['mr9']['every']}th class, and the follow-up relations on {per_stratum} classes per stratum, company and overlap; "
+        f"{metrics['sampling']['mr9']['every']}th class, and the follow-up relations on {ctx['per_stratum']} classes per stratum, company and overlap; "
         "none ran on the whole population.",
         "MR2 observes whether the order a document is saved in changes a comparison table. The data endpoint reads the normalised tables without an order, so a seeded comparator fault cannot depend on that order and MR2 kills none of them; it is not required to.",
     ]
@@ -577,6 +711,59 @@ def _main() -> int:
               metrics, verdict, limitations)
     event(f"comparison: {len(rows)} scenarios, {metrics['core_relation_violations']} relation violations, verdict {verdict}")
     return 1 if verdict == "not_supported" else 0
+
+
+def _from_payload(payload: Mapping[str, Any]) -> dict[int, dict[str, Any]]:
+    result: dict[int, dict[str, Any]] = {}
+    for seed, entry in payload["by_seed"].items():
+        result[int(seed)] = {
+            "rows": entry["rows"], "per_surface": entry["per_surface"], "follow_items": entry["follow_items"],
+            **{part: Ledger.from_dict(entry[part]) for part in ("base", "determinism", "follow")},
+        }
+    return result
+
+
+def _main() -> int:
+    args = _arguments()
+    ctx = _prepare(args)
+    if args.merge_from:
+        shards = sharding.read_shards(args.merge_from, STUDY)
+        sharding.merged_seeds(shards)
+        by_seed: dict[int, dict[str, Any]] = {}
+        kills: dict[str, dict[str, int]] = {}
+        tests: dict[str, dict[str, int]] = {}
+        records: dict[tuple[int, int], Mapping[str, Any]] = {}
+        requests: Counter = Counter()
+        edge_results: list[dict[str, Any]] = []
+        edge: Mapping[str, Any] = {}
+        for shard in shards:
+            data = shard["data"]
+            by_seed.update(_from_payload(data))
+            for fault, relations in data["kills"].items():
+                target = kills.setdefault(fault, {})
+                for relation, count in relations.items():
+                    target[relation] = target.get(relation, 0) + count
+            for fault, relations in data["tests"].items():
+                target = tests.setdefault(fault, {})
+                for relation, count in relations.items():
+                    target[relation] = target.get(relation, 0) + count
+            for key, record in data["records"].items():
+                seed, overlap = key.split("-o")
+                records[(int(seed), int(overlap))] = record
+            requests.update(data["requests"])
+            if data["edge_results"]:
+                edge_results, edge = data["edge_results"], data["edge"]
+        event("merging shards", shards=len(shards), seeds=len(by_seed))
+        return _finish(args, ctx, sorted(by_seed), by_seed, kills, tests, records, edge_results, edge, dict(requests))
+
+    collected = _collect(args, ctx)
+    if args.shard_out:
+        sharding.write_shard(args.shard_out, STUDY, collected, seeds=collected["seeds"])
+        event("shard written", seeds=len(collected["seeds"]), directory=args.shard_out)
+        return 0
+    records = {tuple(map(int, key.split("-o"))): record for key, record in collected["records"].items()}
+    return _finish(args, ctx, collected["seeds"], _from_payload(collected), collected["kills"], collected["tests"],
+                   records, collected["edge_results"], collected["edge"], collected["requests"])
 
 
 def summarise(

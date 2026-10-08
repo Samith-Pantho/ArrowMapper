@@ -24,9 +24,11 @@ from validation.common.evidence import write_csv_evidence, write_evidence
 from validation.common.ro1 import load_population, registered_seed_book
 from validation.common.ro3 import (
     ViolationTuple,
+    cap_partial,
     document_reductions,
     load_catalogue,
     reduce_to_fixpoint,
+    seed_set_complete,
     triage_disagreement,
 )
 from validation.common.ro3_oracle import OracleContext, evaluate_document
@@ -438,6 +440,7 @@ def execute() -> list[dict[str, Any]]:
         for row in observations
     )
     verdict, metrics = shacl_verdict(output, primary)
+    verdict = cap_partial(verdict, seed_set_complete(OUTPUT_ROOT))
     write_evidence(
         OUTPUT_ROOT / "shacl_differential.json", study_id="E-RO3",
         observations={"cases": len(output)}, metrics=metrics, verdict_value=verdict,

@@ -39,10 +39,11 @@ EVALUATION_ROOT = PACKAGE_ROOT.parent
 REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common import sharding
 from validation.common.ro1 import build_registered_cases
 from validation.common.ro4 import (
     Ro4ApiClient, await_store_ready, kill_backend, load_json_config, registered_seeds,
-    require_ro4_environment, restart_backend, write_ro4,
+    require_ro4_environment, restart_backend, verify_ro4_config_hashes, write_ro4,
 )
 from validation.common.ro4_db import (
     assert_empty_evaluation_database, connection, document_snapshot, global_row_counts,
@@ -55,6 +56,7 @@ from validation.common.ro4_fixture import (
 )
 from validation.common.ro4_model import check_chain
 
+STUDY = "ro4_transaction_failure"
 ERROR_AUDIT = "DOCUMENT_UPDATE|error"
 SUCCESS_AUDIT = "DOCUMENT_UPDATE|success"
 
@@ -192,8 +194,8 @@ def _main() -> int:
     parser.add_argument("--injections", type=int, default=None, help="duplicate-URI injections per seed")
     parser.add_argument("--class-count", type=int, default=None)
     parser.add_argument("--skip-crash-probe", action="store_true")
+    sharding.add_arguments(parser)
     args = parser.parse_args()
-    require_ro4_environment()
     config = load_json_config("ro4_operations.yaml")
     spec = config["transaction_failure"]
     registered = int(spec["duplicate_uri_injections_per_seed"])
@@ -201,30 +203,51 @@ def _main() -> int:
     overlong = int(spec["overlong_unit_injections_per_seed"])
     probes = 0 if args.skip_crash_probe else int(spec["crash_probe_attempts_per_seed"])
     log = current()
-    log.stage("loading_inputs")
-    event("configuration", duplicate_uri_injections_per_seed=injections, registered=registered,
-          overlong_unit_injections_per_seed=overlong, crash_probes_per_seed=probes)
 
-    population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
-    seeds = registered_seeds()
-    cases_all = build_registered_cases(population, seeds)
-    log.stage("logging_in")
-    admin = Ro4ApiClient.from_environment(); admin.login_fixture_admin()
-    api = Ro4ApiClient.from_environment(); api.login_fixture_user()
-    per_seed: dict[int, dict[str, Any]] = {}
-    with connection() as conn:
-        assert_empty_evaluation_database(conn)
-        shared = {
-            "config": config, "api": api, "admin": admin, "conn": conn, "population": population,
-            "source_oracle": source_oracle, "catalogue": catalogue, "cases": cases_all,
-            "class_count": args.class_count,
+    if args.merge_from:
+        verify_ro4_config_hashes()
+        shards = sharding.read_shards(args.merge_from, STUDY)
+        sharding.merged_seeds(shards)
+        merged = {
+            int(seed): result for shard in shards for seed, result in shard["data"]["per_seed"].items()
         }
-        for position, seed in enumerate(seeds, start=1):
-            shared["position"], shared["total_seeds"] = position, len(seeds)
-            per_seed[seed] = run_seed(seed, injections, overlong, probes, shared)
-        log.stage("resetting_documents")
-        reset_ro4_documents(conn)
+        per_seed = {seed: merged[seed] for seed in registered_seeds() if seed in merged}
+        event("merging shards", shards=len(shards), seeds=len(per_seed))
+    else:
+        require_ro4_environment()
+        log.stage("loading_inputs")
+        event("configuration", duplicate_uri_injections_per_seed=injections, registered=registered,
+              overlong_unit_injections_per_seed=overlong, crash_probes_per_seed=probes)
 
+        population, source_oracle, catalogue = load_study_inputs(REPO_ROOT, PACKAGE_ROOT)
+        all_seeds = registered_seeds()
+        cases_all = build_registered_cases(population, all_seeds)
+        chosen = sharding.select(all_seeds, args.seed_indexes)
+        log.stage("logging_in")
+        admin = Ro4ApiClient.from_environment(); admin.login_fixture_admin()
+        api = Ro4ApiClient.from_environment(); api.login_fixture_user()
+        per_seed: dict[int, dict[str, Any]] = {}
+        with connection() as conn:
+            assert_empty_evaluation_database(conn)
+            shared = {
+                "config": config, "api": api, "admin": admin, "conn": conn, "population": population,
+                "source_oracle": source_oracle, "catalogue": catalogue, "cases": cases_all,
+                "class_count": args.class_count,
+            }
+            for position, seed in chosen:
+                shared["position"], shared["total_seeds"] = position, len(all_seeds)
+                per_seed[seed] = run_seed(seed, injections, overlong, probes, shared)
+            log.stage("resetting_documents")
+            reset_ro4_documents(conn)
+        if args.shard_out:
+            sharding.write_shard(args.shard_out, STUDY, {"per_seed": per_seed}, seeds=[s for _, s in chosen])
+            event("shard written", seeds=len(chosen), directory=args.shard_out)
+            return 0
+    return _aggregate(per_seed, registered, probes)
+
+
+def _aggregate(per_seed: dict[int, dict[str, Any]], registered: int, probes: int) -> int:
+    partial_seeds = not sharding.is_complete(list(per_seed), registered_seeds())
     cases = [case for result in per_seed.values() for case in result["cases"]]
     crashes = [probe for result in per_seed.values() for probe in result["crash_probes"]]
     failures = [case for case in cases if not case["rolled_back_cleanly"]]
@@ -237,7 +260,7 @@ def _main() -> int:
     chain_defects = sum(len(c["chain_defects"]) for c in crashes)
     if failures or orphans or not follow_ups_ok or chain_defects:
         verdict = "not_supported"
-    elif short:
+    elif short or partial_seeds:
         verdict = "pending"
     else:
         verdict = "supported"
@@ -257,6 +280,8 @@ def _main() -> int:
         limitations.append("The crash probe was skipped.")
     if short:
         limitations.append(f"Seeds below the registered {registered} duplicate-URI injections: {short}")
+    if partial_seeds:
+        limitations.append(f"Partial run: {len(per_seed)} of {len(registered_seeds())} registered seeds.")
     write_ro4(
         "transaction_failures.json",
         {"per_seed": per_seed},

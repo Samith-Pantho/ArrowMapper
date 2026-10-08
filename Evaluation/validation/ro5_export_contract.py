@@ -33,11 +33,12 @@ EVALUATION_ROOT = PACKAGE_ROOT.parent
 REPO_ROOT = EVALUATION_ROOT.parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.common import sharding
 from validation.common.ro1 import build_registered_cases, load_population
 from validation.common.ro4_db import connection, reset_ro4_documents
 from validation.common.ro5 import (
     EXPORT_DIRECTORY, Ro5ApiClient, company_directory, load_fixture_records, load_json_config,
-    require_ro5_environment, sha256_bytes, write_ro5,
+    registered_seeds, require_ro5_environment, sha256_bytes, write_ro5,
 )
 from validation.common.ro5_log import Progress, current, event, eta_text, run_logged
 from validation.common.ro5_model import ACTIVITY, COMPANIES, KINDS, QUALITY, build_fixture_plan
@@ -274,11 +275,17 @@ def main() -> int:
     return run_logged("ro5_export_contract", _main)
 
 
+STUDY = "ro5_export_contract"
+
+
 def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--keep-database", action="store_true", help="leave the saved documents in place")
+    sharding.add_arguments(parser)
     args = parser.parse_args()
     log = current()
+    if args.merge_from:
+        return _merge(args, log)
     log.stage("checking_environment")
     require_ro5_environment()  # before the try: a refused environment must never reach the cleanup below
     try:
@@ -299,11 +306,14 @@ def _study(args: argparse.Namespace, log: Any) -> int:
     config = load_json_config("ro5_relations.yaml")
     contract = load_json_config("ro5_export_contract.yaml")
     records = load_fixture_records()
-    seeds_present = sorted({record["seed"] for record in records})
-    log.stage("loading_population", fixtures=len(records))
+    registered = registered_seeds()
+    chosen = {seed for _, seed in sharding.select(registered, args.seed_indexes)}
+    mine = [record for record in records if record["seed"] in chosen]
+    log.stage("loading_population", fixtures=len(mine))
     population, source_oracle = load_population(REPO_ROOT)
     population.assert_registered_counts()
-    cases = build_registered_cases(population, seeds_present)
+    # Cases are numbered by a seed's place in the registered list, so they are built over all of it.
+    cases = build_registered_cases(population, registered)
     units = make_units(source_oracle)
     directory = company_directory()
     clients = {}
@@ -312,34 +322,85 @@ def _study(args: argparse.Namespace, log: Any) -> int:
         clients[company].login_fixture_company(company, "user")
 
     EXPORT_DIRECTORY.mkdir(parents=True, exist_ok=True)
-    ledger = Ledger()
-    rows: list[dict[str, Any]] = []
-    index: list[dict[str, Any]] = []
-    oracle: dict[str, Any] = {}
+    per_seed: dict[int, dict[str, Any]] = {}
     universes: dict[int, dict[str, Any]] = {}
     started = time.monotonic()
-    exported = Progress("exports checked", len(records) * len(COMPANIES) * 2)
-    for position, record in enumerate(records, 1):
+    exported = Progress("exports checked", len(mine) * len(COMPANIES) * 2)
+    for position, record in enumerate(mine, 1):
         seed, overlap_index = record["seed"], record["overlap_index"]
-        log.stage("exporting_versions", seed=seed, overlap_index=overlap_index, fixture=f"{position}/{len(records)}")
+        log.stage("exporting_versions", seed=seed, overlap_index=overlap_index, fixture=f"{position}/{len(mine)}")
         if seed not in universes:
             universes[seed] = universe_for_seed([case for case in cases if case.seed == seed], source_oracle, population)
         plan = build_fixture_plan(seed, overlap_index, record["overlap"], universes[seed], units, config,
                                   config["canary"]["uri_root"])
+        entry = per_seed.setdefault(seed, {"rows": [], "index": [], "oracle": {}, "ledger": Ledger()})
         for company in COMPANIES:
             expected = record["plan_fingerprints"][company]
             if plan.v1[company].fingerprint() != expected["v1"] or plan.v2[company].fingerprint() != expected["v2"]:
                 raise RuntimeError(f"RO5 plan for {seed} overlap {overlap_index} {company} no longer matches the saved fixture")
             company_rows, entries, answers = export_company(
-                clients[company], plan, record, company, universes[seed], directory, ledger, EXPORT_DIRECTORY,
+                clients[company], plan, record, company, universes[seed], directory, entry["ledger"], EXPORT_DIRECTORY,
                 seed, overlap_index, contract,
             )
-            rows.extend(company_rows)
+            entry["rows"].extend(company_rows)
             exported.step(len(company_rows))
-            index.extend(entries)
-            oracle.update(answers)
-        log.progress(exports=len(rows), violations=sum(ledger.violation_count(name) for name in EXPORT_FIELD))
-        event(f"exports {seed} overlap {overlap_index}: {len(rows)} so far", eta=eta_text(position, len(records), started))
+            for item in entries:
+                # Each stack has accounts of its own, so an export is searched for the identities of its own stack.
+                item["directory"] = directory
+            entry["index"].extend(entries)
+            entry["oracle"].update(answers)
+        done = sum(len(item["rows"]) for item in per_seed.values())
+        log.progress(exports=done, violations=sum(
+            item["ledger"].violation_count(name) for item in per_seed.values() for name in EXPORT_FIELD))
+        event(f"exports {seed} overlap {overlap_index}: {done} so far", eta=eta_text(position, len(mine), started))
+
+    payload = {
+        "per_seed": {
+            str(seed): {"rows": entry["rows"], "index": entry["index"], "oracle": entry["oracle"],
+                        "ledger": entry["ledger"].to_dict()}
+            for seed, entry in per_seed.items()
+        },
+    }
+    if args.shard_out:
+        sharding.write_shard(args.shard_out, STUDY, payload, seeds=sorted(per_seed))
+        event("shard written", seeds=len(per_seed), directory=args.shard_out)
+        return 0
+    return _finish(log, config, per_seed, records, directory)
+
+
+def _merge(args: argparse.Namespace, log: Any) -> int:
+    config = load_json_config("ro5_relations.yaml")
+    shards = sharding.read_shards(args.merge_from, STUDY)
+    sharding.merged_seeds(shards)
+    per_seed: dict[int, dict[str, Any]] = {}
+    for shard in shards:
+        for seed, entry in shard["data"]["per_seed"].items():
+            per_seed[int(seed)] = {
+                "rows": entry["rows"], "index": entry["index"], "oracle": entry["oracle"],
+                "ledger": Ledger.from_dict(entry["ledger"]),
+            }
+    event("merging shards", shards=len(shards), seeds=len(per_seed))
+    first = next(iter(per_seed.values()))["index"][0]["directory"]
+    return _finish(log, config, per_seed, load_fixture_records(), first)
+
+
+def _finish(
+    log: Any, config: Mapping[str, Any], per_seed: Mapping[int, Mapping[str, Any]],
+    records: list[Mapping[str, Any]], directory: Mapping[str, Any],
+) -> int:
+    """Index, oracle, metrics and evidence; shared by an undivided run and a merge of shards."""
+    order = sorted(per_seed)
+    ledger = Ledger()
+    rows: list[dict[str, Any]] = []
+    index: list[dict[str, Any]] = []
+    oracle: dict[str, Any] = {}
+    for seed in order:
+        entry = per_seed[seed]
+        ledger.merge(entry["ledger"])
+        rows.extend(entry["rows"])
+        index.extend(entry["index"])
+        oracle.update(entry["oracle"])
+    seeds_present = sorted({record["seed"] for record in records})
 
     log.stage("writing_export_index", exports=len(rows))
     known_ids = sorted({

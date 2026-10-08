@@ -13,6 +13,8 @@ REPO_ROOT = EVALUATION_ROOT.parent
 PACKAGE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALUATION_ROOT))
 
+from validation.clear_validation_graphs import clear_custom_graphs
+from validation.common import sharding
 from validation.common.run_log import event, track
 from validation.common.evidence import write_evidence
 from validation.common.ro1 import (
@@ -34,6 +36,7 @@ from validation.common.ro1_api import Ro1ApiClient
 OUTPUT_ROOT = PACKAGE_ROOT / "outputs" / "ro1"
 CASE_MANIFEST = OUTPUT_ROOT / "case_manifest.json"
 ARTIFACT_ROOT = OUTPUT_ROOT / "artifacts" / "generated"
+STUDY = "ro1_all_class_roundtrip"
 
 
 def _api_restrictions(response: dict[str, Any]) -> set[tuple[str, str]]:
@@ -44,12 +47,49 @@ def _api_restrictions(response: dict[str, Any]) -> set[tuple[str, str]]:
     return values
 
 
-def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
+def execute(
+    limit: int | None = None, *, seed_indexes: str | None = None, shard_out: str | None = None,
+    merge_from: str | None = None,
+) -> tuple[dict[str, Any], str] | None:
     population, oracle = load_population(REPO_ROOT)
     population.assert_registered_counts()
     seeds = registered_seed_book(PACKAGE_ROOT).for_group("ro1")
     all_cases = load_case_manifest(CASE_MANIFEST)
     cases = all_cases[:limit] if limit is not None else all_cases
+    if seed_indexes is not None:
+        wanted = {seed for _, seed in sharding.select(seeds, seed_indexes)}
+        cases = [case for case in cases if case.seed in wanted]
+    if merge_from:
+        shards = sharding.read_shards(merge_from, STUDY)
+        sharding.merged_seeds(shards)
+        rank = {seed: position for position, seed in enumerate(seeds)}
+        merged_counters: dict[str, int] = {}
+        for shard in shards:
+            for key, value in shard["data"]["counters"].items():
+                merged_counters[key] = merged_counters.get(key, 0) + value
+        first = shards[0]["data"]
+        collected = {
+            "observations": sharding.order_by_seed(
+                [item for shard in shards for item in shard["data"]["observations"]], seeds
+            ),
+            "core_before": first["core_before"],
+            "core_after": first["core_after"],
+            "changed_core_graphs": sorted({g for shard in shards for g in shard["data"]["changed_core_graphs"]}),
+            "counters": merged_counters,
+        }
+        return _aggregate(collected, all_cases, seeds)
+    collected = _collect(population, oracle, cases, all_cases, isolate=bool(shard_out))
+    if shard_out:
+        sharding.write_shard(shard_out, STUDY, collected, seeds=sorted({case.seed for case in cases}))
+        print(f"RO1 round trip shard written: {len(cases)} cases to {shard_out}")
+        return None
+    return _aggregate(collected, all_cases, seeds)
+
+
+def _collect(
+    population: Any, oracle: Any, cases: list[Any], all_cases: list[Any], isolate: bool,
+) -> dict[str, Any]:
+    """Round-trip every case on this stack; the aggregate needs only what this returns."""
     client = Ro1ApiClient.from_environment()
     client.login_fixture_admin()
 
@@ -99,8 +139,16 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
         }
     observations: list[dict[str, Any]] = []
     sentinels: dict[str, tuple[str, str]] = {}
+    previous_seed = None
 
     for index, case in enumerate(track(cases, "GraphDB/API round trip cases"), 1):
+        if isolate and previous_seed is not None and case.seed != previous_seed:
+            # A divided run measures every seed on a store holding only that seed's uploads, so the result
+            # does not depend on how many workers share the seeds.
+            event("clearing the previous seed's uploads", seed=previous_seed)
+            clear_custom_graphs(client)
+            sentinels.clear()
+        previous_seed = case.seed
         artifact = ARTIFACT_ROOT / f"{case.case_id}.ttl"
         graph_uri = f"urn:arrowmapper:validation:ro1:seed:{case.seed}"
         record: dict[str, Any] = {
@@ -203,8 +251,33 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
     changed_core_graphs = sorted(
         graph for graph in core_graphs if core_before.get(graph) != core_after.get(graph)
     )
+    return {
+        "observations": observations,
+        "core_before": core_before,
+        "core_after": core_after,
+        "changed_core_graphs": changed_core_graphs,
+        "counters": {
+            "login_count": client.login_count,
+            "token_refresh_count": client.token_refresh_count,
+            "reauthentication_count": client.reauthentication_count,
+            "failed_token_refresh_count": client.failed_token_refresh_count,
+            "unexpected_401_count": client.unexpected_401_count,
+            "load_count": client.load_count,
+            "load_retry_count": client.load_retry_count,
+        },
+    }
+
+
+def _aggregate(
+    collected: dict[str, Any], all_cases: list[Any], seeds: list[int],
+) -> tuple[dict[str, Any], str]:
+    observations = collected["observations"]
+    core_before, core_after = collected["core_before"], collected["core_after"]
+    changed_core_graphs = collected["changed_core_graphs"]
+    counters = collected["counters"]
+    cases = observations
     passed = sum(1 for item in observations if item["pass"])
-    completed_full = len(cases) == len(all_cases)
+    completed_full = len(observations) == len(all_cases)
     metrics = {
         "registered_cases": len(all_cases),
         "executed_cases": len(cases),
@@ -238,13 +311,13 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
             for item in observations
             if item.get("api", {}).get("asserted_source_is_baseline_subset") is False
         ),
-        "api_login_count": client.login_count,
-        "api_token_refresh_count": client.token_refresh_count,
-        "api_reauthentication_count": client.reauthentication_count,
-        "api_failed_token_refresh_count": client.failed_token_refresh_count,
-        "api_unexpected_401_count": client.unexpected_401_count,
-        "api_load_count": client.load_count,
-        "api_load_retry_count": client.load_retry_count,
+        "api_login_count": counters["login_count"],
+        "api_token_refresh_count": counters["token_refresh_count"],
+        "api_reauthentication_count": counters["reauthentication_count"],
+        "api_failed_token_refresh_count": counters["failed_token_refresh_count"],
+        "api_unexpected_401_count": counters["unexpected_401_count"],
+        "api_load_count": counters["load_count"],
+        "api_load_retry_count": counters["load_retry_count"],
     }
     # An observed failure outranks an incomplete run: shortening the evidence
     # with --limit must not turn a real round-trip failure into "pending".
@@ -285,11 +358,17 @@ def execute(limit: int | None = None) -> tuple[dict[str, Any], str]:
     return metrics, verdict
 
 
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=None)
+    sharding.add_arguments(parser)
     args = parser.parse_args()
-    metrics, verdict = execute(args.limit)
+    result = execute(args.limit, seed_indexes=args.seed_indexes, shard_out=args.shard_out, merge_from=args.merge_from)
+    if result is None:
+        return 0
+    metrics, verdict = result
     print(f"RO1 all-class round trip: {verdict}; {metrics['passed_cases']}/{metrics['executed_cases']}")
     return 0 if verdict in {"supported", "pending"} else 1
 

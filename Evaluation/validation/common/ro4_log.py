@@ -121,6 +121,11 @@ class StudyLog:
         self, study: str, *, root: Path | None = None, heartbeat_seconds: float = HEARTBEAT_SECONDS,
         stream: TextIO | None = None, clock: Callable[[], datetime] = _now,
     ) -> None:
+        # A sharded study runs once per worker, side by side. Each worker passes its number in the
+        # environment so it gets a log and a status file of its own instead of overwriting the others.
+        shard = os.environ.get("ARROWMAPPER_SHARD_ID", "").strip()
+        if shard:
+            study = f"{study}__w{shard}"
         self.study = study
         self.ro = ro_label(study)
         self.root = Path(root) if root is not None else LOG_BASE / ro_directory(study)
