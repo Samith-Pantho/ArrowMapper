@@ -3,8 +3,8 @@
 <text x="12" y="24" font-size="15" font-weight="bold">Single-command deployment: time from `up -d` to every service healthy</text>
 <text x="292" y="63" text-anchor="end">clean run, median seconds to healthy</text>
 <rect x="300" y="50" width="470.0" height="18" fill="#1565c0"/>
-<text x="776.0" y="63">48.1 s</text>
+<text x="776.0" y="63">58 s</text>
 <text x="292" y="89" text-anchor="end">restart run, median seconds to healthy</text>
-<rect x="300" y="76" width="371.3" height="18" fill="#1565c0"/>
-<text x="677.3097713097713" y="89">38 s</text>
+<rect x="300" y="76" width="308.3" height="18" fill="#1565c0"/>
+<text x="614.3362068965516" y="89">38.05 s</text>
 </svg>

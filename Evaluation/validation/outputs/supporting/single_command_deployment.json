@@ -17,7 +17,7 @@
     },
     "image_ids_per_service": {
       "FastAPI backend": [
-        "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb"
+        "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e"
       ],
       "GraphDB": [
         "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619"
@@ -26,7 +26,7 @@
         "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81"
       ],
       "React frontend": [
-        "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+        "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
       ]
     },
     "ontology_input_files": 5,
@@ -44,20 +44,20 @@
     "runs_per_mode": 10,
     "seconds_to_healthy_clean": {
       "count": 9,
-      "iqr": 10.0,
-      "median": 48.1,
-      "q1": 48.0,
-      "q3": 58.0
+      "iqr": 0.10000000000000142,
+      "median": 58.0,
+      "q1": 58.0,
+      "q3": 58.1
     },
     "seconds_to_healthy_including_build": [
-      63.2
+      63.6
     ],
     "seconds_to_healthy_restart": {
       "count": 10,
-      "iqr": 7.5,
-      "median": 38.0,
-      "q1": 30.5,
-      "q3": 38.0
+      "iqr": 0.10000000000000142,
+      "median": 38.05,
+      "q1": 38.0,
+      "q3": 38.1
     },
     "services_healthy_every_run": true,
     "stack": {
@@ -83,15 +83,15 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "clean",
         "provisioning": "loaded",
         "run": 1,
-        "seconds_to_healthy": 63.2,
+        "seconds_to_healthy": 63.6,
         "service_health": {
           "FastAPI backend": "healthy",
           "GraphDB": "healthy",
@@ -110,176 +110,14 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "clean",
         "provisioning": "loaded",
         "run": 2,
-        "seconds_to_healthy": 48.0,
-        "service_health": {
-          "FastAPI backend": "healthy",
-          "GraphDB": "healthy",
-          "PostgreSQL": "healthy",
-          "React frontend": "healthy"
-        },
-        "services_healthy": 4,
-        "up_exit_code": 0
-      },
-      {
-        "built": false,
-        "down_exit_code": 0,
-        "error": "",
-        "functional": {
-          "class_count": 234,
-          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
-        },
-        "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
-          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
-          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
-        },
-        "kind": "clean",
-        "provisioning": "loaded",
-        "run": 3,
-        "seconds_to_healthy": 47.8,
-        "service_health": {
-          "FastAPI backend": "healthy",
-          "GraphDB": "healthy",
-          "PostgreSQL": "healthy",
-          "React frontend": "healthy"
-        },
-        "services_healthy": 4,
-        "up_exit_code": 0
-      },
-      {
-        "built": false,
-        "down_exit_code": 0,
-        "error": "",
-        "functional": {
-          "class_count": 234,
-          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
-        },
-        "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
-          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
-          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
-        },
-        "kind": "clean",
-        "provisioning": "loaded",
-        "run": 4,
-        "seconds_to_healthy": 79.8,
-        "service_health": {
-          "FastAPI backend": "healthy",
-          "GraphDB": "healthy",
-          "PostgreSQL": "healthy",
-          "React frontend": "healthy"
-        },
-        "services_healthy": 4,
-        "up_exit_code": 0
-      },
-      {
-        "built": false,
-        "down_exit_code": 0,
-        "error": "",
-        "functional": {
-          "class_count": 234,
-          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
-        },
-        "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
-          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
-          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
-        },
-        "kind": "clean",
-        "provisioning": "loaded",
-        "run": 5,
-        "seconds_to_healthy": 48.1,
-        "service_health": {
-          "FastAPI backend": "healthy",
-          "GraphDB": "healthy",
-          "PostgreSQL": "healthy",
-          "React frontend": "healthy"
-        },
-        "services_healthy": 4,
-        "up_exit_code": 0
-      },
-      {
-        "built": false,
-        "down_exit_code": 0,
-        "error": "",
-        "functional": {
-          "class_count": 234,
-          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
-        },
-        "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
-          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
-          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
-        },
-        "kind": "clean",
-        "provisioning": "loaded",
-        "run": 6,
-        "seconds_to_healthy": 47.9,
-        "service_health": {
-          "FastAPI backend": "healthy",
-          "GraphDB": "healthy",
-          "PostgreSQL": "healthy",
-          "React frontend": "healthy"
-        },
-        "services_healthy": 4,
-        "up_exit_code": 0
-      },
-      {
-        "built": false,
-        "down_exit_code": 0,
-        "error": "",
-        "functional": {
-          "class_count": 234,
-          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
-        },
-        "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
-          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
-          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
-        },
-        "kind": "clean",
-        "provisioning": "loaded",
-        "run": 7,
-        "seconds_to_healthy": 48.2,
-        "service_health": {
-          "FastAPI backend": "healthy",
-          "GraphDB": "healthy",
-          "PostgreSQL": "healthy",
-          "React frontend": "healthy"
-        },
-        "services_healthy": 4,
-        "up_exit_code": 0
-      },
-      {
-        "built": false,
-        "down_exit_code": 0,
-        "error": "",
-        "functional": {
-          "class_count": 234,
-          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
-        },
-        "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
-          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
-          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
-        },
-        "kind": "clean",
-        "provisioning": "loaded",
-        "run": 8,
         "seconds_to_healthy": 58.0,
         "service_health": {
           "FastAPI backend": "healthy",
@@ -299,15 +137,177 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
+        },
+        "kind": "clean",
+        "provisioning": "loaded",
+        "run": 3,
+        "seconds_to_healthy": 58.0,
+        "service_health": {
+          "FastAPI backend": "healthy",
+          "GraphDB": "healthy",
+          "PostgreSQL": "healthy",
+          "React frontend": "healthy"
+        },
+        "services_healthy": 4,
+        "up_exit_code": 0
+      },
+      {
+        "built": false,
+        "down_exit_code": 0,
+        "error": "",
+        "functional": {
+          "class_count": 234,
+          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
+        },
+        "images": {
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
+          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
+          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
+        },
+        "kind": "clean",
+        "provisioning": "loaded",
+        "run": 4,
+        "seconds_to_healthy": 58.1,
+        "service_health": {
+          "FastAPI backend": "healthy",
+          "GraphDB": "healthy",
+          "PostgreSQL": "healthy",
+          "React frontend": "healthy"
+        },
+        "services_healthy": 4,
+        "up_exit_code": 0
+      },
+      {
+        "built": false,
+        "down_exit_code": 0,
+        "error": "",
+        "functional": {
+          "class_count": 234,
+          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
+        },
+        "images": {
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
+          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
+          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
+        },
+        "kind": "clean",
+        "provisioning": "loaded",
+        "run": 5,
+        "seconds_to_healthy": 58.0,
+        "service_health": {
+          "FastAPI backend": "healthy",
+          "GraphDB": "healthy",
+          "PostgreSQL": "healthy",
+          "React frontend": "healthy"
+        },
+        "services_healthy": 4,
+        "up_exit_code": 0
+      },
+      {
+        "built": false,
+        "down_exit_code": 0,
+        "error": "",
+        "functional": {
+          "class_count": 234,
+          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
+        },
+        "images": {
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
+          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
+          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
+        },
+        "kind": "clean",
+        "provisioning": "loaded",
+        "run": 6,
+        "seconds_to_healthy": 48.1,
+        "service_health": {
+          "FastAPI backend": "healthy",
+          "GraphDB": "healthy",
+          "PostgreSQL": "healthy",
+          "React frontend": "healthy"
+        },
+        "services_healthy": 4,
+        "up_exit_code": 0
+      },
+      {
+        "built": false,
+        "down_exit_code": 0,
+        "error": "",
+        "functional": {
+          "class_count": 234,
+          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
+        },
+        "images": {
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
+          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
+          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
+        },
+        "kind": "clean",
+        "provisioning": "loaded",
+        "run": 7,
+        "seconds_to_healthy": 58.1,
+        "service_health": {
+          "FastAPI backend": "healthy",
+          "GraphDB": "healthy",
+          "PostgreSQL": "healthy",
+          "React frontend": "healthy"
+        },
+        "services_healthy": 4,
+        "up_exit_code": 0
+      },
+      {
+        "built": false,
+        "down_exit_code": 0,
+        "error": "",
+        "functional": {
+          "class_count": 234,
+          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
+        },
+        "images": {
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
+          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
+          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
+        },
+        "kind": "clean",
+        "provisioning": "loaded",
+        "run": 8,
+        "seconds_to_healthy": 58.1,
+        "service_health": {
+          "FastAPI backend": "healthy",
+          "GraphDB": "healthy",
+          "PostgreSQL": "healthy",
+          "React frontend": "healthy"
+        },
+        "services_healthy": 4,
+        "up_exit_code": 0
+      },
+      {
+        "built": false,
+        "down_exit_code": 0,
+        "error": "",
+        "functional": {
+          "class_count": 234,
+          "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
+        },
+        "images": {
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
+          "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
+          "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "clean",
         "provisioning": "loaded",
         "run": 9,
-        "seconds_to_healthy": 69.9,
+        "seconds_to_healthy": 48.1,
         "service_health": {
           "FastAPI backend": "healthy",
           "GraphDB": "healthy",
@@ -326,15 +326,15 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "clean",
         "provisioning": "loaded",
         "run": 10,
-        "seconds_to_healthy": 48.0,
+        "seconds_to_healthy": 58.2,
         "service_health": {
           "FastAPI backend": "healthy",
           "GraphDB": "healthy",
@@ -353,15 +353,15 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "restart",
         "provisioning": "already_loaded",
         "run": 1,
-        "seconds_to_healthy": 38.1,
+        "seconds_to_healthy": 37.9,
         "service_health": {
           "FastAPI backend": "healthy",
           "GraphDB": "healthy",
@@ -380,10 +380,10 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "restart",
         "provisioning": "already_loaded",
@@ -407,15 +407,15 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "restart",
         "provisioning": "already_loaded",
         "run": 3,
-        "seconds_to_healthy": 28.0,
+        "seconds_to_healthy": 38.1,
         "service_health": {
           "FastAPI backend": "healthy",
           "GraphDB": "healthy",
@@ -434,10 +434,10 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "restart",
         "provisioning": "already_loaded",
@@ -461,15 +461,15 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "restart",
         "provisioning": "already_loaded",
         "run": 5,
-        "seconds_to_healthy": 28.0,
+        "seconds_to_healthy": 38.1,
         "service_health": {
           "FastAPI backend": "healthy",
           "GraphDB": "healthy",
@@ -488,10 +488,10 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "restart",
         "provisioning": "already_loaded",
@@ -515,15 +515,15 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "restart",
         "provisioning": "already_loaded",
         "run": 7,
-        "seconds_to_healthy": 38.0,
+        "seconds_to_healthy": 38.1,
         "service_health": {
           "FastAPI backend": "healthy",
           "GraphDB": "healthy",
@@ -542,15 +542,15 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "restart",
         "provisioning": "already_loaded",
         "run": 8,
-        "seconds_to_healthy": 27.9,
+        "seconds_to_healthy": 38.1,
         "service_health": {
           "FastAPI backend": "healthy",
           "GraphDB": "healthy",
@@ -569,10 +569,10 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "restart",
         "provisioning": "already_loaded",
@@ -596,15 +596,15 @@
           "classes_sha256": "6d1417c96afe738d11a908a00bad2fb6ff079bf621e00c05fb03757100809326"
         },
         "images": {
-          "FastAPI backend": "sha256:44d97f857c1e0dbf60b4b9463732b707c6c3ca184e1e0fda2d38dac57b833acb",
+          "FastAPI backend": "sha256:d8ca1b72faee08b85fc6ae5b72edc972e48c543f9156985fa975074690464e1e",
           "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
           "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-          "React frontend": "sha256:865fe5cc7893128b63534e68a834015501ea34393687883eccb667f915cad141"
+          "React frontend": "sha256:f1db2578407d288a85b8037242382372433bfb8f27cd5542916ce6dc900e17ad"
         },
         "kind": "restart",
         "provisioning": "already_loaded",
         "run": 10,
-        "seconds_to_healthy": 38.0,
+        "seconds_to_healthy": 38.1,
         "service_health": {
           "FastAPI backend": "healthy",
           "GraphDB": "healthy",
@@ -639,7 +639,7 @@
     ]
   },
   "provenance": {
-    "created_at_utc": "2026-10-07T21:21:04.210460+00:00",
+    "created_at_utc": "2026-10-08T13:19:19.084714+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.26100-SP0",
       "python": "3.11.15"

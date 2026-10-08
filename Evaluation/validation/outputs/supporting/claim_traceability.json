@@ -15,37 +15,37 @@
         {
           "exists": true,
           "path": "ro1/builder_workflow.json",
-          "sha256": "fac89dbf3a30a5ae3c6526bbd098b5a333606ad21da8630d39538d572cf5bbee",
+          "sha256": "8e3099ad181a309ac6ffc387973e101bc18cf7195866d857143eba3e56ed0a9a",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/selection_fidelity.json",
-          "sha256": "960c7535242917d30e655820d07ee094275dadbcd6b9ef6ea82bcf84dcab1f15",
+          "sha256": "7176464d2dfff767eee07091ea9d4a27e3ca1b938cd6c17a79ea8cdd0e175242",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/competency_questions.json",
-          "sha256": "12da54b36301e66f81003dc13d69bf27cc880de53b54f68a88f64f7ba39a3fa9",
+          "sha256": "200b310504e4cd89929fac128634b84e37d514b11ce5fedfafea164bf026246a",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/conformance_reasoning.json",
-          "sha256": "5ef2837b9447379fa2686a424266c478401e366373e42d774efcc0f5a045565a",
+          "sha256": "d35fd39013773751dee313411a985322cc43cf7b219d7618f1407b6a1e509042",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/external_tools.json",
-          "sha256": "3094c49beffce8160b81a45592036fe663bf957ad9b7553d7006934b9d53b450",
+          "sha256": "210e7ba9a6e810b0f6b4b42a792fd6fbea788c60454736a7623ae76f98000316",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/template_oracle.json",
-          "sha256": "3c7f4ea7164fd8b3ffaf37e6a45b45e92a70d22a02055700fab7fd9743120559",
+          "sha256": "68741c7b98fb628cf07580d9f68fe67b5816fdeb23e186a99f80c38a1cb4584b",
           "verdict": "supported"
         },
         {
@@ -102,25 +102,25 @@
         {
           "exists": true,
           "path": "ro1/builder_workflow.json",
-          "sha256": "fac89dbf3a30a5ae3c6526bbd098b5a333606ad21da8630d39538d572cf5bbee",
+          "sha256": "8e3099ad181a309ac6ffc387973e101bc18cf7195866d857143eba3e56ed0a9a",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/selection_fidelity.json",
-          "sha256": "960c7535242917d30e655820d07ee094275dadbcd6b9ef6ea82bcf84dcab1f15",
+          "sha256": "7176464d2dfff767eee07091ea9d4a27e3ca1b938cd6c17a79ea8cdd0e175242",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/all_class_roundtrip.json",
-          "sha256": "4395703a2ec972ea42102fca8adf002908fe24853ad6e4bd2fa08d37583572d8",
+          "sha256": "724c7502b78d8e0c00b4b21b11a75410613f4408dae323251685334b2e428a76",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/external_tools.json",
-          "sha256": "3094c49beffce8160b81a45592036fe663bf957ad9b7553d7006934b9d53b450",
+          "sha256": "210e7ba9a6e810b0f6b4b42a792fd6fbea788c60454736a7623ae76f98000316",
           "verdict": "supported"
         }
       ],
@@ -168,13 +168,13 @@
         {
           "exists": true,
           "path": "ro1/all_class_roundtrip.json",
-          "sha256": "4395703a2ec972ea42102fca8adf002908fe24853ad6e4bd2fa08d37583572d8",
+          "sha256": "724c7502b78d8e0c00b4b21b11a75410613f4408dae323251685334b2e428a76",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro1/external_tools.json",
-          "sha256": "3094c49beffce8160b81a45592036fe663bf957ad9b7553d7006934b9d53b450",
+          "sha256": "210e7ba9a6e810b0f6b4b42a792fd6fbea788c60454736a7623ae76f98000316",
           "verdict": "supported"
         }
       ],
@@ -221,13 +221,13 @@
         {
           "exists": true,
           "path": "ro2/selection_correctness.json",
-          "sha256": "c9f725ec4b26ab2a98d6c2a919eb6872012bb5253edaf005db7f987d531117e1",
+          "sha256": "fbf74e1d20e51b52d0140564fe0f4eb764cc30831ca491b4aab546ce6dd0c163",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro2/unit_entailment.json",
-          "sha256": "05cacd210b2e909b6e11c64c7d76b7bcd83d1b8dcac8f1736ce201299afbd4a1",
+          "sha256": "91ca052a36cda6c0ee3638fc5935f3c832718dbef17d410d3a7ee011f16ef49e",
           "verdict": "supported"
         }
       ],
@@ -274,13 +274,13 @@
         {
           "exists": true,
           "path": "ro2/selection_correctness.json",
-          "sha256": "c9f725ec4b26ab2a98d6c2a919eb6872012bb5253edaf005db7f987d531117e1",
+          "sha256": "fbf74e1d20e51b52d0140564fe0f4eb764cc30831ca491b4aab546ce6dd0c163",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro2/unit_entailment.json",
-          "sha256": "05cacd210b2e909b6e11c64c7d76b7bcd83d1b8dcac8f1736ce201299afbd4a1",
+          "sha256": "91ca052a36cda6c0ee3638fc5935f3c832718dbef17d410d3a7ee011f16ef49e",
           "verdict": "supported"
         }
       ],
@@ -328,7 +328,7 @@
         {
           "exists": true,
           "path": "ro2/cost_summary.json",
-          "sha256": "d6b3adda863eec08f88416e0a6b8bd4387ba433486f17d37d7cab4473a6ec9ab",
+          "sha256": "38b40d64d32d707eb49de00db62f71a71a991620beb0ec28a722eaed585ca42e",
           "verdict": "supported"
         }
       ],
@@ -375,25 +375,25 @@
         {
           "exists": true,
           "path": "ro3/metrics.json",
-          "sha256": "7b63d96350fa73b2b23f87c0313b2fbd7b1637f4bbc2f388b643b3682d80a536",
+          "sha256": "7bc78bcbe5abd102fc5e5945739cedfaa000d3fa701f55bd23a7140a6e187b00",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro3/shacl_agreement.csv",
-          "sha256": "2aa9ef1472c421ce73e419b9d30802890686a9d517f4000656cc23fc6ce39cc6",
+          "sha256": "2fbb57b736452277cebdd0fe1191e3c77c186916361b7630b15a3f2f426707eb",
           "verdict": null
         },
         {
           "exists": true,
           "path": "ro3/shacl_differential.json",
-          "sha256": "cea5ecbfaa60e607b66faabd83143b15cbc918af1fdd112e83ebced84a8606de",
+          "sha256": "a2849dcd70e6e8a8b8e546e44476e596b30b0f619fba7f66d836f7f4bcd35eba",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro3/iri_differential.json",
-          "sha256": "04dc227edce8156b470cf296bb1b123656c827b3723e1ea5a3c170d08d8b6bcd",
+          "sha256": "5f1025a21703e275cf2a495cd013c09eb97ef029ead7fd6731d74760fb3c20eb",
           "verdict": "supported"
         },
         {
@@ -405,7 +405,7 @@
         {
           "exists": true,
           "path": "ro3/metamorphic.json",
-          "sha256": "84bdf4410372c96db8b6bdb57e5bd2bd9f1762fbbcf2005792b018af364ee76c",
+          "sha256": "f30c9cc0bf2bd72f0d68ca08d593757e446ba097b38f985ced2ca2b34154ee3b",
           "verdict": "supported"
         }
       ],
@@ -455,19 +455,19 @@
         {
           "exists": true,
           "path": "ro3/fault_catalogue.json",
-          "sha256": "99e266f34fe720ad0d941550381f2078eac5c65c4948e90b327151aa65c7c221",
+          "sha256": "529be2678898eb0b7cd95009a1b59c03e32a0ecd6be533639e8b3a60523f100d",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro3/observations.csv",
-          "sha256": "d9efb5eca008da71f6cc3cdd6963ca96ea82d3abb07ab6263dca7d06a540c727",
+          "sha256": "92497eca4843ba632a5c9f83b26fccdf715314a63f5fcc6582c70dac9e80e8a8",
           "verdict": null
         },
         {
           "exists": true,
           "path": "ro3/metrics.json",
-          "sha256": "7b63d96350fa73b2b23f87c0313b2fbd7b1637f4bbc2f388b643b3682d80a536",
+          "sha256": "7bc78bcbe5abd102fc5e5945739cedfaa000d3fa701f55bd23a7140a6e187b00",
           "verdict": "supported"
         }
       ],
@@ -521,7 +521,7 @@
         {
           "exists": true,
           "path": "ro3/layer_ablation.json",
-          "sha256": "f826003eb56428c9e5385340704cb47cc8ef1a86556a438910e2a7b8960d4da8",
+          "sha256": "69a0e77fff0db771044d83cfc1ebb9f55cefb32cd4e205d6b7f2e4d428598efd",
           "verdict": "supported"
         }
       ],
@@ -570,25 +570,25 @@
         {
           "exists": true,
           "path": "ro3/metrics.json",
-          "sha256": "7b63d96350fa73b2b23f87c0313b2fbd7b1637f4bbc2f388b643b3682d80a536",
+          "sha256": "7bc78bcbe5abd102fc5e5945739cedfaa000d3fa701f55bd23a7140a6e187b00",
           "verdict": null
         },
         {
           "exists": true,
           "path": "ro4/validation_gate.json",
-          "sha256": "08c51cbd05602e1b24f1bd55476adf103c9f96724da0ff8f7b4acdb4dca1c991",
+          "sha256": "dba62810f1ab7d0b072ba53c913138766adb2f6fed6311bd7067a64b8b41b5cd",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro4/invariants.csv",
-          "sha256": "769b7c110bd03c1a97d574c912d0d49d0a13b700770963666efab65adbae0a82",
+          "sha256": "913c5eaec932004a4a4bb55d86bfe251b480148a5873f088014c9c6aef207d4a",
           "verdict": null
         },
         {
           "exists": true,
           "path": "ro4/invariant_checks.json",
-          "sha256": "583085bfcf6c2cde9f4d86fb5b6af79bc1133265841136be433eb86a13613c2d",
+          "sha256": "1779356db3aeeada28b63f2d8c67e08a3f165c05ab5096c31ce9ac9aae4c2d85",
           "verdict": "supported"
         }
       ],
@@ -641,19 +641,19 @@
         {
           "exists": true,
           "path": "ro4/state_machine_runs.json",
-          "sha256": "77fccbe4cefce13bbe3034e6cdd82ccef43ab186aeda663b14f1fdea610dd041",
+          "sha256": "4d1deb6810dc51ef5a44c57d416647796ee1dda27dc81ff33511d071f0b8a6e0",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro4/invariants.csv",
-          "sha256": "769b7c110bd03c1a97d574c912d0d49d0a13b700770963666efab65adbae0a82",
+          "sha256": "913c5eaec932004a4a4bb55d86bfe251b480148a5873f088014c9c6aef207d4a",
           "verdict": null
         },
         {
           "exists": true,
           "path": "ro4/invariant_checks.json",
-          "sha256": "583085bfcf6c2cde9f4d86fb5b6af79bc1133265841136be433eb86a13613c2d",
+          "sha256": "1779356db3aeeada28b63f2d8c67e08a3f165c05ab5096c31ce9ac9aae4c2d85",
           "verdict": "supported"
         }
       ],
@@ -704,25 +704,25 @@
         {
           "exists": true,
           "path": "ro4/invariants.csv",
-          "sha256": "769b7c110bd03c1a97d574c912d0d49d0a13b700770963666efab65adbae0a82",
+          "sha256": "913c5eaec932004a4a4bb55d86bfe251b480148a5873f088014c9c6aef207d4a",
           "verdict": null
         },
         {
           "exists": true,
           "path": "ro4/invariant_checks.json",
-          "sha256": "583085bfcf6c2cde9f4d86fb5b6af79bc1133265841136be433eb86a13613c2d",
+          "sha256": "1779356db3aeeada28b63f2d8c67e08a3f165c05ab5096c31ce9ac9aae4c2d85",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro4/transaction_failures.json",
-          "sha256": "7cca64cdea6fa936bfe3508fbcc6eeb9339adc032b67a35aff5736bfa7d35268",
+          "sha256": "0536d1fb93aab9683a70aa6175e2679079c5206486607f5b50ce7b75b5b11041",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro4/concurrent_saves.json",
-          "sha256": "1455a8f46f92b548762e57e33734a82e8d3e1709a549e1233dbe27a303a37ed7",
+          "sha256": "c518000801f790bdd604d569d20286564454a5511b809997855ff76b26ac7de5",
           "verdict": "supported"
         }
       ],
@@ -771,7 +771,7 @@
         {
           "exists": true,
           "path": "ro5/comparison_metamorphic.json",
-          "sha256": "7afdaf060f6d5d940fd8809ab6bc16fe30e0858ff308a19790553096e7b76a6e",
+          "sha256": "afb1fde117af6ad6aafc73a794f2e6a6052f37585d6dca836e1bf0f887fbf147",
           "verdict": "supported"
         }
       ],
@@ -815,13 +815,13 @@
         {
           "exists": true,
           "path": "ro5/export_contract.json",
-          "sha256": "8e81ff4c0904f18d351a6e7ef16f14c1b0d4ed0c1a40914cb805f05aac08f711",
+          "sha256": "1e53e78f60a6e8443a8d10c4eedf50dfb50535cfed73cea09b9a8e146e95fc84",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro5/independent_consumer.json",
-          "sha256": "4def4b4524714a43b8bd2f735dabddc19aeb173d1c69a6e38c6010a556c819c5",
+          "sha256": "96fc1366a558a0ce65575116d995d277d26129258507bf394ba1b8a22f07952a",
           "verdict": "supported"
         }
       ],
@@ -865,7 +865,7 @@
         {
           "exists": true,
           "path": "ro5/export_privacy.json",
-          "sha256": "1343f5d413a9b6e4a56cc888ff21e2ddd2515f536abf1e3d2cee71a9de0bd623",
+          "sha256": "462e1b91917d884fcc1341dda0c48365826a54d6ab64691aab8003a80b26355e",
           "verdict": "supported"
         }
       ],
@@ -912,13 +912,13 @@
         {
           "exists": true,
           "path": "supporting/tenant_isolation.json",
-          "sha256": "14ed1bb84ae65b3115b442156ec7663defb714a9dc6fb970621178d8446730a8",
+          "sha256": "375ec3890ebad655dccb3fc5d0879091bf024bbdcb38da09d3865fb4c2c46ae7",
           "verdict": "supported"
         },
         {
           "exists": true,
           "path": "ro4/invariants.csv",
-          "sha256": "769b7c110bd03c1a97d574c912d0d49d0a13b700770963666efab65adbae0a82",
+          "sha256": "913c5eaec932004a4a4bb55d86bfe251b480148a5873f088014c9c6aef207d4a",
           "verdict": null
         }
       ],
@@ -963,7 +963,7 @@
         {
           "exists": true,
           "path": "supporting/single_command_deployment.json",
-          "sha256": "40d25a8ce07675d8ed7bed7e465070bc8bbfe45dbf58b8f152634096b5e0362d",
+          "sha256": "6880dd95c538f9a8d0b509b0e356cdc521daf93d1afc10453b48c6c5cdee177e",
           "verdict": "supported"
         }
       ],
@@ -1009,16 +1009,29 @@
   "strict_scope": {
     "claims": null,
     "counts": {
-      "claims": 2,
+      "claims": 17,
       "incomplete_evidence": 0,
       "missing_planned_outputs": 0,
       "unresolved": 0,
       "without_machine_readable_verdict": 0
     },
-    "objectives": [
-      "SUPPORTING"
-    ],
+    "objectives": null,
     "scoped_claim_ids": [
+      "C-RQ-DEFINE",
+      "C-RO1-ROUNDTRIP",
+      "C-RO1-ISOLATION",
+      "C-RQ-CREATE",
+      "C-RO2-SELECTION",
+      "C-RO2-COST",
+      "C-RQ-VALIDATE",
+      "C-RQ-SEVERITY",
+      "C-RO3-LAYERS",
+      "C-RQ-SAVE-GATE",
+      "C-RQ-VERSION-AUDIT",
+      "C-RO4-RECOVERY",
+      "C-RQ-COMPARE",
+      "C-RO5-EXPORT",
+      "C-RO5-PRIVACY",
       "C-TENANT-ISOLATION",
       "C-SINGLE-COMMAND"
     ]

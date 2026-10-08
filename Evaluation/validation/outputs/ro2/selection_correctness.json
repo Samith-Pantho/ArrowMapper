@@ -18,14 +18,14 @@
       "administrator": {
         "load_count": 120,
         "load_retry_count": 0,
-        "login_count": 1,
+        "login_count": 5,
         "reauthentication_count": 0,
         "role": "admin",
         "token_refresh_count": 0,
         "unexpected_401_count": 0
       },
       "engineer": {
-        "login_count": 1,
+        "login_count": 5,
         "reauthentication_count": 0,
         "role": "user",
         "token_refresh_count": 0,
@@ -80925,7 +80925,7 @@
     }
   ],
   "provenance": {
-    "created_at_utc": "2026-10-07T10:13:05.829059+00:00",
+    "created_at_utc": "2026-10-08T10:17:56.696993+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.26100-SP0",
       "python": "3.11.15"

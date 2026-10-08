@@ -2,9 +2,9 @@
 
 | File | Study | Verdict | Limitations | Schema | Checksum | SHA-256 |
 |---|---|---|---|---|---|---|
-| `ro3/iri_differential.json` | E-RO3 | supported | 3 | valid | ok | `04dc227edce8156b` |
-| `ro3/layer_ablation.json` | E-RO3 | supported | 1 | valid | ok | `f826003eb56428c9` |
-| `ro3/metamorphic.json` | E-RO3 | supported | 1 | valid | ok | `84bdf4410372c96d` |
-| `ro3/metrics.json` | E-RO3 | supported | 2 | valid | ok | `7b63d96350fa73b2` |
-| `ro3/shacl_differential.json` | E-RO3 | supported | 1 | valid | ok | `cea5ecbfaa60e607` |
+| `ro3/iri_differential.json` | E-RO3 | supported | 3 | valid | ok | `5f1025a21703e275` |
+| `ro3/layer_ablation.json` | E-RO3 | supported | 1 | valid | ok | `69a0e77fff0db771` |
+| `ro3/metamorphic.json` | E-RO3 | supported | 1 | valid | ok | `f30c9cc0bf2bd72f` |
+| `ro3/metrics.json` | E-RO3 | supported | 2 | valid | ok | `7bc78bcbe5abd102` |
+| `ro3/shacl_differential.json` | E-RO3 | supported | 1 | valid | ok | `a2849dcd70e6e8a8` |
 

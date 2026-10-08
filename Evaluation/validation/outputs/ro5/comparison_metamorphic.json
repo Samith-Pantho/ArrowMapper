@@ -291,7 +291,7 @@
       "MR9:S2": 0
     },
     "requests": {
-      "s1_data_requests": 54186,
+      "s1_data_requests": 54182,
       "s2_export_requests": 5240,
       "s2_priming_batches": 4200
     },
@@ -431,7 +431,7 @@
         "scenarios_equal": 37440
       }
     },
-    "version_data_calls": 54186
+    "version_data_calls": 54182
   },
   "observations": {
     "edge_cases": [
@@ -798,7 +798,7 @@
           "MR1": 400,
           "MR2": 0,
           "MR3": 0,
-          "MR4": 43,
+          "MR4": 44,
           "MR5": 80,
           "MR6": 190,
           "MR7": 0,
@@ -907,7 +907,7 @@
               "F4": 1.0,
               "F6": 0.0,
               "F7": 1.0,
-              "F8": 0.5375,
+              "F8": 0.55,
               "F9": 1.0
             },
             "killed": [
@@ -1126,7 +1126,7 @@
     "violations": []
   },
   "provenance": {
-    "created_at_utc": "2026-10-07T20:18:53.839266+00:00",
+    "created_at_utc": "2026-10-08T12:59:01.777183+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.26100-SP0",
       "python": "3.11.15"

@@ -87,8 +87,15 @@ PLAN_STACK_MEMORY_GIB = 2.0
 PLAN_STACK_CORES = 2.0
 # One ROBOT/HermiT JVM with a serial GC. Six at once were measured (5.1 min for the six-case wave);
 # nothing wider has been, so the default core reservation caps a 20-core host at six processes.
+# A running JVM peaked at 0.25 GiB working set (the case's Python and file cache add a little), so
+# 0.75 GiB leaves threefold headroom; 1.5 GiB was a guess that, read against a host still holding
+# the memory of just-removed stacks, sized the RO1 pool at 2 instead of 5.
 PLAN_PROCESS_CORES = 3.0
-PLAN_PROCESS_MEMORY_GIB = 1.5
+PLAN_PROCESS_MEMORY_GIB = 0.75
+# Docker's WSL VM keeps the memory of containers just removed for a while, so the first reading after
+# a stage of stacks is too low. The pool is sized on the best of a few readings.
+SETTLE_READINGS = 4
+SETTLE_SECONDS = 4.0
 
 
 def _env_float(name: str, default: float) -> float:
@@ -167,15 +174,34 @@ def host_available_memory_gib() -> float | None:
     return None
 
 
+def settled_host_memory_gib(
+    readings: int = SETTLE_READINGS, seconds: float = SETTLE_SECONDS, sleep=None, read=None,
+) -> float | None:
+    """The largest of several host readings, taken a few seconds apart (see SETTLE_READINGS)."""
+    import time
+
+    sleep = time.sleep if sleep is None else sleep
+    read = host_available_memory_gib if read is None else read
+    best = None
+    for number in range(max(1, readings)):
+        if number:
+            sleep(seconds)
+        value = read()
+        if value is not None and (best is None or value > best):
+            best = value
+    return best
+
+
 def plan_workers(
     units: int, kind: str = "stack", *, cores: int | None = None, memory_gib: float | None = None,
-    share: float | None = None, max_workers: int | None = None,
+    share: float | None = None, max_workers: int | None = None, reserved_cores: float = 0.0,
 ) -> dict:
     """How many workers to run, and the figures that decided it.
 
     ``kind`` is ``stack`` (a Postgres + GraphDB + backend of its own; memory usually binds) or
     ``process`` (a host process such as ROBOT; cores bind). ``memory_gib`` overrides what the
-    machine reports, which is how the tests exercise it.
+    machine reports, which is how the tests exercise it. ``reserved_cores`` are cores other work (stacks
+    already running) holds, taken off before the share is applied.
     """
     if kind not in {"stack", "process"}:
         raise ValueError("kind must be 'stack' or 'process'")
@@ -193,8 +219,8 @@ def plan_workers(
         per_cores = _env_float("ARROWMAPPER_PROCESS_CORES", PLAN_PROCESS_CORES)
         per_memory = _env_float("ARROWMAPPER_PROCESS_MEMORY_GIB", PLAN_PROCESS_MEMORY_GIB)
         if memory_gib is None:
-            memory_gib = host_available_memory_gib()
-    by_cores = int(cores * share / per_cores)
+            memory_gib = settled_host_memory_gib()
+    by_cores = int(max(0.0, cores * share - reserved_cores) / per_cores)
     by_memory = None if memory_gib is None else int(memory_gib * share / per_memory)
     limits = {"units": max(1, units), "cores": by_cores}
     if by_memory is not None:

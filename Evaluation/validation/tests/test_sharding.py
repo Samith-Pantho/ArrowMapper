@@ -32,6 +32,25 @@ class PlanWorkersTests(unittest.TestCase):
         plan = parallel_slots.plan_workers(20, "process", cores=20, memory_gib=64.0)
         self.assertEqual((plan["workers"], plan["binding"]), (6, "cores"))   # 20 * 0.9 / 3.0
 
+    def test_memory_does_not_bind_a_process_pool_on_a_normal_reading(self) -> None:
+        # the figure that once gave two processes: 4.91 GiB free right after the stacks were removed
+        plan = parallel_slots.plan_workers(20, "process", cores=20, memory_gib=4.91)
+        self.assertEqual((plan["workers"], plan["binding"]), (5, "memory"))
+        self.assertEqual(shard_runner.process_groups(range(20), -(-20 // -(-20 // plan["workers"])))[0], [0, 5, 10, 15])
+
+    def test_cores_held_by_running_stacks_are_not_offered_twice(self) -> None:
+        free = parallel_slots.plan_workers(20, "process", cores=20, memory_gib=64.0)
+        beside = parallel_slots.plan_workers(20, "process", cores=20, memory_gib=64.0, reserved_cores=6.0)
+        self.assertEqual((free["workers"], beside["workers"]), (6, 4))     # (18 - 6) / 3
+        self.assertEqual(parallel_slots.plan_workers(20, "process", cores=20, memory_gib=64.0, reserved_cores=40.0)["workers"], 1)
+
+    def test_the_best_of_several_host_readings_is_used(self) -> None:
+        readings = iter([4.9, 7.0, 6.2, None])
+        pauses = []
+        best = parallel_slots.settled_host_memory_gib(4, 2.0, sleep=pauses.append, read=lambda: next(readings))
+        self.assertEqual((best, pauses), (7.0, [2.0, 2.0, 2.0]))
+        self.assertIsNone(parallel_slots.settled_host_memory_gib(2, 0.0, sleep=lambda _: None, read=lambda: None))
+
     def test_always_at_least_one_and_a_cap_is_honoured(self) -> None:
         self.assertEqual(parallel_slots.plan_workers(10, "stack", cores=1, memory_gib=0.5)["workers"], 1)
         self.assertEqual(parallel_slots.plan_workers(10, "stack", cores=64, memory_gib=256.0, max_workers=4)["workers"], 4)
@@ -179,21 +198,20 @@ class SchedulerLockTests(unittest.TestCase):
     def test_a_second_scheduler_for_the_same_objective_is_refused(self) -> None:
         import os
 
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(shard_runner, "LOG_BASE", Path(folder)):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(shard_runner, "LOCK_BASE", Path(folder)):
             with shard_runner.SchedulerLock("ro9"):
-                lock = Path(folder) / "ro9" / ".scheduler.lock"
+                lock = Path(folder) / "arrowmapper-validation-ro9.scheduler.lock"
                 self.assertEqual(lock.read_text(encoding="utf-8"), str(os.getpid()))
                 lock.write_text(str(os.getppid()), encoding="utf-8")          # a live process that is not this one
                 with self.assertRaises(RuntimeError):
                     with shard_runner.SchedulerLock("ro9"):
                         pass
                 lock.write_text(str(os.getpid()), encoding="utf-8")
-            self.assertFalse((Path(folder) / "ro9" / ".scheduler.lock").exists())
+            self.assertFalse((Path(folder) / "arrowmapper-validation-ro9.scheduler.lock").exists())
 
     def test_a_lock_left_by_a_dead_process_is_taken_over(self) -> None:
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(shard_runner, "LOG_BASE", Path(folder)):
-            lock = Path(folder) / "ro9" / ".scheduler.lock"
-            lock.parent.mkdir()
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(shard_runner, "LOCK_BASE", Path(folder)):
+            lock = Path(folder) / "arrowmapper-validation-ro9.scheduler.lock"
             lock.write_text("999999", encoding="utf-8")
             with shard_runner.SchedulerLock("ro9"):
                 pass

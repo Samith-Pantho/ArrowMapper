@@ -86,22 +86,22 @@
         "absent_company_status": 404
       },
       "T35": {
-        "company_id": "0bd475b4-d1cc-4044-9a49-3f08c569809c",
-        "name_after": "Supporting throwaway 968674a1 renamed"
+        "company_id": "2995909d-8876-4326-b1c3-2ba4e5e9a023",
+        "name_after": "Supporting throwaway bcc2685c renamed"
       },
       "T36": {
-        "company_id": "0bd475b4-d1cc-4044-9a49-3f08c569809c",
+        "company_id": "2995909d-8876-4326-b1c3-2ba4e5e9a023",
         "public_companies": 7
       },
       "T37": {
         "companies_listed": 7
       },
       "T38": {
-        "company_id": "48b75196-43db-44bf-a271-17890f58dd18",
+        "company_id": "b70bb568-fa87-4f2d-9feb-edc36278c03d",
         "read_status": 200
       },
       "T39": {
-        "company_id": "0bd475b4-d1cc-4044-9a49-3f08c569809c",
+        "company_id": "2995909d-8876-4326-b1c3-2ba4e5e9a023",
         "detail": null
       },
       "T43": {
@@ -143,16 +143,16 @@
         "platform": "Windows-10-10.0.26100-SP0"
       },
       "images": {
-        "FastAPI backend": "sha256:4d6c021aefb7b546edcbd4b5fc83ce6da435f36e24c9faef29fdaeb6dde17b39",
+        "FastAPI backend": "sha256:07607acb2a6b5b87d09b4c3367bc58b624a8f4395be80ee88a0e9652280800a9",
         "GraphDB": "sha256:1449c6b830f211d49b2bf186497d3d7a093f8eef88951ed60d13bfbfc27ff619",
         "PostgreSQL": "sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81",
-        "React frontend": "sha256:b71c5735f88cc3baa50e5f8c4c1a359cabc454ac47576ad1bb3e8332d558d16b"
+        "React frontend": "sha256:e63f45356fafbc9a595e22697f3109051cc2b98301dcfe666dee9428fc64cf2a"
       },
       "name_suffix": "_isolation",
       "project": "arrowmapper-validation-isolation",
       "provisioning": "loaded",
       "reused": false,
-      "seconds_to_provisioned": 53.6
+      "seconds_to_provisioned": 75.0
     },
     "unexpected_server_errors": 0,
     "victim_state_unchanged_after_refused_writes": true
@@ -186,43 +186,43 @@
       },
       "companies": {
         "Company A": {
-          "company_id": "5b298c9e-8136-43a9-8f81-b6ddf76285ed",
-          "document_id": "58b18ac6-2b22-4af5-8682-1a105e9976bb",
-          "user_id": "afb18b02-c219-4f3d-a187-5d5b714e28fa",
-          "version_id": "669379c1-d7ad-4731-912e-c7637b507c5f"
+          "company_id": "9430840e-72a4-41b8-92bd-a616aa4bd604",
+          "document_id": "a5ff7cb7-3b0c-46fb-b1ff-e03e38a68f3f",
+          "user_id": "3b7f50f9-0fd9-4e9d-b0e4-ce9599253d70",
+          "version_id": "30b7bb13-0034-41da-8ca8-808e5feb84dd"
         },
         "Company B": {
-          "company_id": "48b75196-43db-44bf-a271-17890f58dd18",
-          "document_id": "9b88220d-19cd-44ba-996c-2eff4f11d114",
-          "user_id": "2f05ba13-2afc-4c7e-b99d-2232a4639c1c",
-          "version_id": "a463cb2b-b0be-477b-a3d9-80c3dd8b4976"
+          "company_id": "b70bb568-fa87-4f2d-9feb-edc36278c03d",
+          "document_id": "6b0230ea-5b66-49a4-ac5e-3f16ce9b7410",
+          "user_id": "5e2c8cc8-367b-4c15-97ea-bf02ec1003de",
+          "version_id": "29a836ee-a9fe-48c5-9c69-9f863269b262"
         },
         "Company C": {
-          "company_id": "49c5ccfb-3825-4bb6-8d48-795424efd556",
-          "document_id": "f8ee02a2-fa54-4109-94cf-4087682766ab",
-          "user_id": "bd789cde-0540-46d8-872d-51844d2acbeb",
-          "version_id": "a7820e82-50cf-465c-8437-8f90f763aad6"
+          "company_id": "aee9b4ed-0c35-4f37-862f-5927bb4bc190",
+          "document_id": "10f98045-0975-487a-aba0-696acd85d471",
+          "user_id": "745fbcc1-e8ed-494c-a8d7-f7e835c0e30f",
+          "version_id": "26a8602a-e164-4ebd-9c11-d7d5483ea516"
         },
         "Company D": {
-          "company_id": "ad1cd0d0-6cea-42ed-8060-f30651c872a5",
-          "document_id": "daba835e-5814-4794-8b07-e2a320e84383",
-          "user_id": "fadb2f5e-16f7-43cf-8795-42060ea186e2",
-          "version_id": "19fff291-e4d0-497e-9eb5-af4513b69495"
+          "company_id": "7772bd86-ec77-49d5-afd5-455b214a70a9",
+          "document_id": "02a178f5-4cd2-46a5-a461-5719282c5966",
+          "user_id": "0775c52d-1e2f-40c0-a9e7-6843dfb62582",
+          "version_id": "1ca63279-aa3d-4a83-8c48-f211a4e33fcc"
         },
         "Company E": {
-          "company_id": "d88372cb-f310-439d-9b3e-a8303a305dd5",
-          "document_id": "e9c2b416-0789-4773-aea4-41fe2773577c",
-          "user_id": "f1271f0b-d2c6-4064-a534-0e784af59985",
-          "version_id": "476e8109-b069-46b2-8456-ac72afb860d9"
+          "company_id": "f3f0ce64-ef6e-4fae-b4c0-a7ee170ce0ab",
+          "document_id": "e544e46f-6f02-42e2-a0a9-ff6fd8102b48",
+          "user_id": "2ea800d0-0a0a-4a6d-9da0-352687cefb8b",
+          "version_id": "276289aa-8420-4dba-b3ab-6b34363b5fc2"
         }
       },
       "probe_company": {
-        "company_id": "79884e1a-3a30-46ce-bdc4-42cb7943e935",
-        "company_name": "Supporting probe company a34785e7"
+        "company_id": "c0e05a4a-83d4-4f4a-80e4-8c9d499551d0",
+        "company_name": "Supporting probe company 76c30b45"
       },
       "throwaway_company": {
-        "company_id": "0bd475b4-d1cc-4044-9a49-3f08c569809c",
-        "original_name": "Supporting throwaway 968674a1"
+        "company_id": "2995909d-8876-4326-b1c3-2ba4e5e9a023",
+        "original_name": "Supporting throwaway bcc2685c"
       }
     },
     "probes": [
@@ -31069,8 +31069,8 @@
         "facts_not_observed": [],
         "group": "companies",
         "observed": {
-          "company_id": "0bd475b4-d1cc-4044-9a49-3f08c569809c",
-          "name_after": "Supporting throwaway 968674a1 renamed"
+          "company_id": "2995909d-8876-4326-b1c3-2ba4e5e9a023",
+          "name_after": "Supporting throwaway bcc2685c renamed"
         },
         "order": 35,
         "probe": "PUT /api/v1/companies/{throwaway company created for this case}",
@@ -31094,7 +31094,7 @@
         "facts_not_observed": [],
         "group": "companies",
         "observed": {
-          "company_id": "0bd475b4-d1cc-4044-9a49-3f08c569809c",
+          "company_id": "2995909d-8876-4326-b1c3-2ba4e5e9a023",
           "public_companies": 7
         },
         "order": 36,
@@ -31143,7 +31143,7 @@
         "facts_not_observed": [],
         "group": "membership",
         "observed": {
-          "company_id": "48b75196-43db-44bf-a271-17890f58dd18",
+          "company_id": "b70bb568-fa87-4f2d-9feb-edc36278c03d",
           "read_status": 200
         },
         "order": 38,
@@ -31167,7 +31167,7 @@
         "facts_not_observed": [],
         "group": "membership",
         "observed": {
-          "company_id": "0bd475b4-d1cc-4044-9a49-3f08c569809c",
+          "company_id": "2995909d-8876-4326-b1c3-2ba4e5e9a023",
           "detail": null
         },
         "order": 39,
@@ -31537,7 +31537,7 @@
     ]
   },
   "provenance": {
-    "created_at_utc": "2026-10-07T21:03:54.041077+00:00",
+    "created_at_utc": "2026-10-08T13:01:31.403466+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.26100-SP0",
       "python": "3.11.15"

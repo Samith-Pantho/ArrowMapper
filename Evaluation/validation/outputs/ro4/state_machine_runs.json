@@ -58,7 +58,7 @@
       "declared_workers": 1,
       "process_listing": [
         "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD",
-        "1000                53135               53065               13                  18:02               ?                   00:08:49            /usr/local/bin/python3.11 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000"
+        "1000                89431               89362               15                  11:15               ?                   00:05:37            /usr/local/bin/python3.11 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000"
       ]
     },
     "runs": [
@@ -75,7 +75,7 @@
           "probes": 99,
           "unreadable": 0
         },
-        "elapsed_seconds": 372.7,
+        "elapsed_seconds": 868.6,
         "fixture": {
           "classes": [
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
@@ -322,22 +322,42 @@
         "slow_operations": [
           {
             "operation": "attempt_unavailable",
-            "seconds": 34.2,
+            "seconds": 61.2,
+            "step": 346
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 61.5,
+            "step": 525
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 61.4,
+            "step": 539
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 67.2,
+            "step": 591
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 54.8,
             "step": 604
           },
           {
             "operation": "attempt_unavailable",
-            "seconds": 31.7,
+            "seconds": 68.1,
             "step": 930
           },
           {
             "operation": "attempt_unavailable",
-            "seconds": 30.7,
+            "seconds": 67.7,
             "step": 999
           }
         ],
         "step_file": "artifacts\\steps\\2026100201.jsonl.gz",
-        "step_file_sha256": "53f1aeb71fb3f24c1bcb56f9ebb669374718f0b48355c94af2aa6a649404ab2d",
+        "step_file_sha256": "efcd767f63818e11f9b36dc66e2f3358451b67861901cac73e822a1551d2733a",
         "steps": 1000,
         "tenant_isolation_control": {
           "document_still_active": true,
@@ -369,7 +389,7 @@
           "probes": 100,
           "unreadable": 0
         },
-        "elapsed_seconds": 667.8,
+        "elapsed_seconds": 1231.5,
         "fixture": {
           "classes": [
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
@@ -616,42 +636,47 @@
         "slow_operations": [
           {
             "operation": "attempt_unavailable",
-            "seconds": 36.0,
+            "seconds": 66.7,
             "step": 22
           },
           {
             "operation": "attempt_unavailable",
-            "seconds": 33.4,
+            "seconds": 78.1,
             "step": 251
           },
           {
             "operation": "attempt_unavailable",
-            "seconds": 33.2,
+            "seconds": 60.8,
             "step": 375
           },
           {
             "operation": "attempt_unavailable",
-            "seconds": 36.4,
+            "seconds": 63.8,
             "step": 553
           },
           {
             "operation": "attempt_unavailable",
-            "seconds": 57.4,
+            "seconds": 56.0,
+            "step": 600
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 64.0,
             "step": 689
           },
           {
             "operation": "attempt_unavailable",
-            "seconds": 44.9,
+            "seconds": 87.7,
             "step": 777
           },
           {
             "operation": "attempt_unavailable",
-            "seconds": 35.2,
+            "seconds": 65.2,
             "step": 876
           }
         ],
         "step_file": "artifacts\\steps\\2026100202.jsonl.gz",
-        "step_file_sha256": "754eebbc5c66afa0c1e77ac9c139566841262aabe5d50178f228c9faf1636cad",
+        "step_file_sha256": "9990a866485b73606bea05a400abfcb0632959c7251856f718127240855449d1",
         "steps": 1000,
         "tenant_isolation_control": {
           "document_still_active": true,
@@ -683,7 +708,7 @@
           "probes": 99,
           "unreadable": 0
         },
-        "elapsed_seconds": 287.4,
+        "elapsed_seconds": 582.9,
         "fixture": {
           "classes": [
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
@@ -927,9 +952,15 @@
         "orphan_rows_at_end": 0,
         "reduced_counterexamples": [],
         "seed": 2026100203,
-        "slow_operations": [],
+        "slow_operations": [
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 73.3,
+            "step": 71
+          }
+        ],
         "step_file": "artifacts\\steps\\2026100203.jsonl.gz",
-        "step_file_sha256": "bb0ceed751bbd5a59631c6b22a65f67343b7002aca362077ec330427a90817c7",
+        "step_file_sha256": "3ac38393a6d1a46f2851709f2ee2e783b0c21213ca3f72022559a6cbe66674cf",
         "steps": 1000,
         "tenant_isolation_control": {
           "document_still_active": true,
@@ -961,7 +992,7 @@
           "probes": 99,
           "unreadable": 0
         },
-        "elapsed_seconds": 439.8,
+        "elapsed_seconds": 1155.3,
         "fixture": {
           "classes": [
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
@@ -1208,17 +1239,32 @@
         "slow_operations": [
           {
             "operation": "attempt_unavailable",
-            "seconds": 31.1,
+            "seconds": 69.2,
+            "step": 37
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 73.8,
+            "step": 192
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 60.2,
             "step": 244
           },
           {
             "operation": "attempt_unavailable",
-            "seconds": 33.1,
+            "seconds": 62.8,
+            "step": 331
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 69.7,
             "step": 340
           }
         ],
         "step_file": "artifacts\\steps\\2026100204.jsonl.gz",
-        "step_file_sha256": "7d69e0d4233bbc05f8c8f29dd2cff1402677ca8413fa56449c43ff7dcd2bf032",
+        "step_file_sha256": "faf67fe76d7fcbfd04a7c780a19a3a15c929e98b159c2458995cc4b3588f053d",
         "steps": 1000,
         "tenant_isolation_control": {
           "document_still_active": true,
@@ -1250,7 +1296,7 @@
           "probes": 98,
           "unreadable": 0
         },
-        "elapsed_seconds": 347.2,
+        "elapsed_seconds": 1022.1,
         "fixture": {
           "classes": [
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
@@ -1494,9 +1540,25 @@
         "orphan_rows_at_end": 0,
         "reduced_counterexamples": [],
         "seed": 2026100205,
-        "slow_operations": [],
+        "slow_operations": [
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 70.3,
+            "step": 70
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 73.3,
+            "step": 194
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 61.5,
+            "step": 254
+          }
+        ],
         "step_file": "artifacts\\steps\\2026100205.jsonl.gz",
-        "step_file_sha256": "29a9e1f231dc3d88ae634ea2649583cb4e70d38e9c9904dc676cd5c218c185d6",
+        "step_file_sha256": "74c5124a57f35a9c81edfbea5aeba7b5155159189a4944c6393a5253aa032a61",
         "steps": 1000,
         "tenant_isolation_control": {
           "document_still_active": true,
@@ -1528,7 +1590,7 @@
           "probes": 99,
           "unreadable": 0
         },
-        "elapsed_seconds": 344.5,
+        "elapsed_seconds": 1101.6,
         "fixture": {
           "classes": [
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
@@ -1772,9 +1834,30 @@
         "orphan_rows_at_end": 0,
         "reduced_counterexamples": [],
         "seed": 2026100206,
-        "slow_operations": [],
+        "slow_operations": [
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 80.2,
+            "step": 119
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 68.9,
+            "step": 259
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 69.0,
+            "step": 268
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 76.1,
+            "step": 699
+          }
+        ],
         "step_file": "artifacts\\steps\\2026100206.jsonl.gz",
-        "step_file_sha256": "48b2e75c08f1d2483ffea1ea297f3e32991fd4c38cd8be8b022ea4c013d086f2",
+        "step_file_sha256": "b838cdab51e7a9fb3060c2b2a2734e0fd71e0a8dcc69c21878f362110a3ef96f",
         "steps": 1000,
         "tenant_isolation_control": {
           "document_still_active": true,
@@ -1806,7 +1889,7 @@
           "probes": 99,
           "unreadable": 0
         },
-        "elapsed_seconds": 368.9,
+        "elapsed_seconds": 1141.2,
         "fixture": {
           "classes": [
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
@@ -2050,9 +2133,35 @@
         "orphan_rows_at_end": 0,
         "reduced_counterexamples": [],
         "seed": 2026100207,
-        "slow_operations": [],
+        "slow_operations": [
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 65.5,
+            "step": 48
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 64.5,
+            "step": 107
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 70.1,
+            "step": 299
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 73.3,
+            "step": 780
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 69.6,
+            "step": 999
+          }
+        ],
         "step_file": "artifacts\\steps\\2026100207.jsonl.gz",
-        "step_file_sha256": "c3f1ba1d5fd0c43aab79640e49abe2fd516cf57418c28e49fccc136d9fa6a4e4",
+        "step_file_sha256": "88c24bf3c65a12132ecc7ac632d096710c4a7e51a3c69dda8e78829a6fb7bfd6",
         "steps": 1000,
         "tenant_isolation_control": {
           "document_still_active": true,
@@ -2084,7 +2193,7 @@
           "probes": 99,
           "unreadable": 0
         },
-        "elapsed_seconds": 241.7,
+        "elapsed_seconds": 832.3,
         "fixture": {
           "classes": [
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
@@ -2328,9 +2437,30 @@
         "orphan_rows_at_end": 0,
         "reduced_counterexamples": [],
         "seed": 2026100208,
-        "slow_operations": [],
+        "slow_operations": [
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 70.8,
+            "step": 66
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 67.0,
+            "step": 822
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 61.5,
+            "step": 925
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 70.6,
+            "step": 990
+          }
+        ],
         "step_file": "artifacts\\steps\\2026100208.jsonl.gz",
-        "step_file_sha256": "fec6ca75254ea1ae3168e5ea20c69d5be08ca658c113aa9c4c69c6e23108cf23",
+        "step_file_sha256": "c78992a393363daee5e675b70f1a2827dae6d88abb244ba98aa6aa0ce3b8f418",
         "steps": 1000,
         "tenant_isolation_control": {
           "document_still_active": true,
@@ -2362,7 +2492,7 @@
           "probes": 97,
           "unreadable": 0
         },
-        "elapsed_seconds": 270.9,
+        "elapsed_seconds": 878.2,
         "fixture": {
           "classes": [
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
@@ -2606,9 +2736,35 @@
         "orphan_rows_at_end": 0,
         "reduced_counterexamples": [],
         "seed": 2026100209,
-        "slow_operations": [],
+        "slow_operations": [
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 58.9,
+            "step": 203
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 80.8,
+            "step": 309
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 59.0,
+            "step": 438
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 80.5,
+            "step": 499
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 76.3,
+            "step": 860
+          }
+        ],
         "step_file": "artifacts\\steps\\2026100209.jsonl.gz",
-        "step_file_sha256": "557e19473a2ac30a6ae917ac0be3361e594e0296a07a195eb0298aa60a67f574",
+        "step_file_sha256": "4b94f0c83a20dd240c6468a26d12e1d1fe8dce09f5e9ce48f298b0d553509724",
         "steps": 1000,
         "tenant_isolation_control": {
           "document_still_active": true,
@@ -2640,7 +2796,7 @@
           "probes": 99,
           "unreadable": 0
         },
-        "elapsed_seconds": 415.7,
+        "elapsed_seconds": 1286.4,
         "fixture": {
           "classes": [
             "http://rds.posccaesar.org/ontology/plm/rdl/PCA_100001001",
@@ -2884,9 +3040,45 @@
         "orphan_rows_at_end": 0,
         "reduced_counterexamples": [],
         "seed": 2026100210,
-        "slow_operations": [],
+        "slow_operations": [
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 73.5,
+            "step": 48
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 70.8,
+            "step": 91
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 64.8,
+            "step": 284
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 61.1,
+            "step": 395
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 77.1,
+            "step": 643
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 57.3,
+            "step": 754
+          },
+          {
+            "operation": "attempt_unavailable",
+            "seconds": 76.9,
+            "step": 859
+          }
+        ],
         "step_file": "artifacts\\steps\\2026100210.jsonl.gz",
-        "step_file_sha256": "c9efff97157e6fe06b10cc89a2cd7f68691c6327e3153d3aa5b32dd6cb2c688a",
+        "step_file_sha256": "9ad4ed656e4ee5544eb58dec6237ea2b4108e763964112c7b14ced49ed12a3f7",
         "steps": 1000,
         "tenant_isolation_control": {
           "document_still_active": true,
@@ -2908,7 +3100,7 @@
     ]
   },
   "provenance": {
-    "created_at_utc": "2026-10-07T19:06:25.812249+00:00",
+    "created_at_utc": "2026-10-08T12:15:19.372614+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.26100-SP0",
       "python": "3.11.15"

@@ -32,6 +32,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -54,6 +55,9 @@ COMPOSE_MULTI_OVERRIDE = Path(
     os.environ.get("ARROWMAPPER_VALIDATION_COMPOSE_OVERRIDE") or EVALUATION_ROOT / "docker-compose.validation.ro4-workers.yml"
 )
 LOG_BASE = PACKAGE_ROOT / "logs"
+# Compose project names and container names are the same in every copy of the package, so the lock that
+# keeps two schedulers of one objective apart is held in the host's temporary folder, not beside the logs.
+LOCK_BASE = Path(tempfile.gettempdir())
 # Host ports of worker i are the stack's base ports plus this block plus i; the block moves on when a
 # port in it is taken, so a stack of the ordinary application or another run is never disturbed.
 FIRST_PORT_BLOCK = 100
@@ -361,11 +365,12 @@ class SchedulerLock:
     """One scheduler per objective at a time.
 
     Two pipelines of the same objective would use the same Compose projects and ports, and the second
-    one's `down` would remove the first one's stacks from under it.
+    one's `down` would remove the first one's stacks from under it. That holds for a second copy of the
+    package too (a trial run in another folder), so the lock is host-wide.
     """
 
     def __init__(self, ro: str) -> None:
-        self.path = LOG_BASE / ro / ".scheduler.lock"
+        self.path = LOCK_BASE / f"arrowmapper-validation-{ro}.scheduler.lock"
 
     def __enter__(self) -> "SchedulerLock":
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -411,13 +416,17 @@ class Pipeline:
 
     # ----- sizing -----------------------------------------------------------------------------
 
-    def size(self, units: int, kind: str) -> dict[str, Any]:
+    def reserved_cores(self) -> float:
+        return len(self.workers) * parallel_slots._env_float("ARROWMAPPER_STACK_CORES", parallel_slots.PLAN_STACK_CORES)
+
+    def size(self, units: int, kind: str, reserved_cores: float = 0.0) -> dict[str, Any]:
         cap = self.args.max_workers
-        plan = parallel_slots.plan_workers(units, kind, max_workers=cap)
+        plan = parallel_slots.plan_workers(units, kind, max_workers=cap, reserved_cores=reserved_cores)
         event(
             f"sizing the {kind} pool", workers=plan["workers"], limited_by=plan["binding"], units=units,
             cores=plan["cores"], memory_gib=plan["memory_gib"], share=f"{plan['share']:.0%}",
             per_worker_cores=plan["per_worker_cores"], per_worker_memory_gib=plan["per_worker_memory_gib"],
+            **({"reserved_by_stacks": reserved_cores} if reserved_cores else {}),
         )
         return plan
 
@@ -477,20 +486,24 @@ class Pipeline:
         try:
             if any(needs_stack(stage) for stage in self.stages):
                 self.start_workers()
+            overlapped: threading.Thread | None = None
             for position, stage in enumerate(self.stages):
                 if self.failed:
                     break
+                if self.overlaps(position):
+                    # Stack-free work (ROBOT) takes the cores the stacks leave free while they work.
+                    overlapped = threading.Thread(target=self._overlapped, args=(self.stages[position + 1],))
+                    overlapped.start()
                 if isinstance(stage, Single):
                     self.run_single(stage)
                 elif isinstance(stage, Shards):
                     self.run_shards(stage)
                 elif isinstance(stage, Processes):
-                    self.run_processes(stage)
-                # The stacks hold memory the stack-free studies (ROBOT) could use, so they go as soon as
-                # nothing later needs one.
-                if self.workers and not any(needs_stack(later) for later in self.stages[position + 1:]):
-                    event("no later stage needs a stack: releasing the workers")
-                    self.stop_workers()
+                    if overlapped is not None:
+                        overlapped.join()
+                        overlapped = None
+                    else:
+                        self.run_processes(stage)
         finally:
             self.stop_workers()
         wall = round(time.monotonic() - began)
@@ -499,6 +512,21 @@ class Pipeline:
             wall_s=wall,
         )
         return 1 if self.failed else 0
+
+    def overlaps(self, position: int) -> bool:
+        """Whether the stack-free stage that follows this one runs beside it (ARROWMAPPER_OVERLAP_PROCESSES=1)."""
+        return (
+            os.environ.get("ARROWMAPPER_OVERLAP_PROCESSES") == "1" and bool(self.workers)
+            and isinstance(self.stages[position], Shards)
+            and position + 1 < len(self.stages) and isinstance(self.stages[position + 1], Processes)
+        )
+
+    def _overlapped(self, stage: Processes) -> None:
+        try:
+            self.run_processes(stage, overlap=True)
+        except Exception as error:  # a thread's exception would otherwise vanish
+            event(f"{stage.study} failed beside the workers: {error}")
+            self.failed = True
 
     def _clean(self) -> None:
         """Studies that measure what the store offers need a store with nothing but their own uploads."""
@@ -602,12 +630,12 @@ class Pipeline:
         if code != 0:
             self.failed = True
 
-    def run_processes(self, stage: Processes) -> None:
+    def run_processes(self, stage: Processes, overlap: bool = False) -> None:
         positions = [
             index * stage.samples_per_seed + offset
             for index in sorted(self.seed_indexes) for offset in range(stage.samples_per_seed)
         ]
-        plan = self.size(len(positions), "process")
+        plan = self.size(len(positions), "process", reserved_cores=self.reserved_cores() if overlap else 0.0)
         # Six cases take two rounds on three processes and on five alike, so the extra two would only hold memory.
         rounds = -(-len(positions) // plan["workers"])
         groups = process_groups(positions, -(-len(positions) // rounds))

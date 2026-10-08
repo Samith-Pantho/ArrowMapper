@@ -7,7 +7,7 @@
     "all_detection_cells_met": true,
     "authentication": {
       "administrator": {
-        "logins": 1,
+        "logins": 6,
         "reauthentications": 0
       },
       "parallel_users": [
@@ -35,10 +35,135 @@
           "logins": 1,
           "reauthentications": 0,
           "shard": 5
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 6
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 7
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 8
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 9
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 10
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 11
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 12
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 13
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 14
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 15
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 16
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 17
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 18
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 19
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 20
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 21
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 22
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 23
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 24
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 25
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 26
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 27
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 28
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 29
+        },
+        {
+          "logins": 1,
+          "reauthentications": 0,
+          "shard": 30
         }
       ],
       "standard_user": {
-        "logins": 5,
+        "logins": 30,
         "reauthentications": 0
       }
     },
@@ -270,8 +395,8 @@
     "graphdb_unavailability_control": {
       "applicability_status": "unavailable",
       "complete": true,
-      "container": "arrow_mapper_validation_test_graphdb",
-      "elapsed_ms": 3988.827,
+      "container": "arrow_mapper_validation_test_graphdb_ro3_s0",
+      "elapsed_ms": 3574.357,
       "error": "",
       "four_layers_present": true,
       "http_status": 200,
@@ -812,6 +937,7 @@
     "positive_control_failures": 0,
     "registered_cases_per_cell": 10,
     "registered_iri_count": 420,
+    "registered_seed_set_complete": true,
     "reported_violations_by_layer": {
       "applicability": {
         "error": 0,
@@ -915,6 +1041,18 @@
       }
     },
     "section_localisation_accuracy": 1.0,
+    "seeds_run": [
+      2026100101,
+      2026100102,
+      2026100103,
+      2026100104,
+      2026100105,
+      2026100106,
+      2026100107,
+      2026100108,
+      2026100109,
+      2026100110
+    ],
     "server_errors_and_timeouts": 0,
     "severity_accuracy": 1.0,
     "shortened_run": false,
@@ -1098,7 +1236,7 @@
     "condition_count": 5
   },
   "provenance": {
-    "created_at_utc": "2026-10-07T11:55:33.558353+00:00",
+    "created_at_utc": "2026-10-08T10:42:28.774257+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.26100-SP0",
       "python": "3.11.15"

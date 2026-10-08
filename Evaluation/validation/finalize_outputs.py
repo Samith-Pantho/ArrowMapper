@@ -285,6 +285,55 @@ def summary_markdown(objective: str, rows: Sequence[Mapping[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+CLAIMS_FILE = "claims.yaml"
+# The registered hash of claims.yaml as it stands once every claim is supported. It lives beside the
+# package, not in config/, because the pipeline's own verdict write-back is what makes claims.yaml
+# change during a run and so cannot be judged by its modification time.
+CLAIMS_REFERENCE = PACKAGE_ROOT / "claims_criteria.sha256"
+_VERDICT_VALUE = re.compile(r'("verdict":\s*")[a-z_]*(")')
+
+
+def claims_reference_sha256(text: str) -> str:
+    """Hash of ``claims.yaml`` with every verdict value set to ``supported``.
+
+    The verdicts are results the pipeline writes back (pending, then supported), so this form is the same
+    before, during and after a run as long as the criteria text is. After a run in which every claim is
+    supported the file itself has exactly this content.
+    """
+    normalised = _VERDICT_VALUE.sub(r"\1supported\2", text.replace("\r\n", "\n"))
+    return hashlib.sha256(normalised.encode("utf-8")).hexdigest()
+
+
+def registered_claims_hash() -> str | None:
+    if not CLAIMS_REFERENCE.is_file():
+        return None
+    words = CLAIMS_REFERENCE.read_text(encoding="utf-8").split()
+    return words[0] if words else None
+
+
+def claims_criteria_check() -> dict[str, Any]:
+    """Whether the criteria text of ``claims.yaml`` is the registered one, judged by content."""
+    path = CONFIG_ROOT / CLAIMS_FILE
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    registered = registered_claims_hash()
+    current = claims_reference_sha256(text)
+    plain = hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()
+    return {
+        "sha256_with_verdicts_supported": current,
+        "registered_sha256": registered,
+        "criteria_match_registered": registered is not None and current == registered,
+        # True once every claim has moved from pending to supported: the file then equals the reference.
+        "file_equals_registered": registered is not None and plain == registered,
+    }
+
+
+def register_claims_criteria() -> str:
+    """Write the reference hash from the present ``claims.yaml`` (a deliberate step, then committed)."""
+    digest = claims_reference_sha256((CONFIG_ROOT / CLAIMS_FILE).read_text(encoding="utf-8"))
+    write_text_atomic(CLAIMS_REFERENCE, f"{digest}  {CLAIMS_FILE} (verdict values set to supported)\n")
+    return digest
+
+
 def configuration_record() -> list[dict[str, Any]]:
     return [
         {
@@ -328,7 +377,9 @@ def final_manifest(
 
     created = sorted(row["created_at_utc"] for row in evidence if row["created_at_utc"])
     configuration = configuration_record()
-    latest_config = max((item["modified_utc"] for item in configuration), default="")
+    # claims.yaml is judged by content (below): the pipeline writes verdicts into it, which moves its time.
+    latest_config = max((item["modified_utc"] for item in configuration if item["path"] != f"config/{CLAIMS_FILE}"), default="")
+    claims_check = claims_criteria_check()
     inputs = verify_manifest(PACKAGE_ROOT / "inputs" / "manifest.sha256", REPO_ROOT)
     ruleset = None
     ro3 = OUTPUTS_ROOT / "ro3" / "metrics.json"
@@ -350,7 +401,8 @@ def final_manifest(
         },
         "pinned_inputs": inputs,
         "registered_configuration": configuration,
-        "criteria_fixed_before_run": bool(created) and latest_config <= created[0],
+        "criteria_fixed_before_run": bool(created) and latest_config <= created[0] and claims_check["criteria_match_registered"],
+        "claims_criteria": claims_check,
         "earliest_evidence_utc": created[0] if created else None,
         "latest_configuration_change_utc": latest_config or None,
         "seeds": json.loads((CONFIG_ROOT / "seeds.yaml").read_text(encoding="utf-8")).get("groups"),
@@ -421,7 +473,14 @@ def run(outputs_root: Path = OUTPUTS_ROOT, *, write: bool = True) -> tuple[int, 
 
 
 def main() -> int:
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--register-claims-criteria", action="store_true",
+        help="record the reference hash of config/claims.yaml (verdict values set to 'supported'); commit the file",
+    )
+    if parser.parse_args().register_claims_criteria:
+        print(f"Registered claims criteria hash {register_claims_criteria()} in {CLAIMS_REFERENCE.name}.")
+        return 0
     status, manifest = run()
     verdicts: dict[str, int] = {}
     for study in manifest["studies"]:

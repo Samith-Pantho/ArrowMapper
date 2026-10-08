@@ -14,12 +14,12 @@
           "declared_workers": 4,
           "process_listing": [
             "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD",
-            "1000                85187               85163               2                   18:13               ?                   00:00:00            /usr/local/bin/python3.11 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4",
-            "1000                85218               85187               0                   18:13               ?                   00:00:00            /usr/local/bin/python3.11 -B -c from multiprocessing.resource_tracker import main;main(4)",
-            "1000                85219               85187               12                  18:13               ?                   00:00:01            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=7) --multiprocessing-fork",
-            "1000                85220               85187               12                  18:13               ?                   00:00:01            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=9) --multiprocessing-fork",
-            "1000                85221               85187               12                  18:13               ?                   00:00:01            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=11) --multiprocessing-fork",
-            "1000                85222               85187               12                  18:13               ?                   00:00:01            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=13) --multiprocessing-fork"
+            "1000                77536               77513               2                   12:09               ?                   00:00:00            /usr/local/bin/python3.11 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4",
+            "1000                77586               77536               0                   12:09               ?                   00:00:00            /usr/local/bin/python3.11 -B -c from multiprocessing.resource_tracker import main;main(4)",
+            "1000                77587               77536               17                  12:09               ?                   00:00:02            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=7) --multiprocessing-fork",
+            "1000                77588               77536               18                  12:09               ?                   00:00:02            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=9) --multiprocessing-fork",
+            "1000                77589               77536               18                  12:09               ?                   00:00:02            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=11) --multiprocessing-fork",
+            "1000                77590               77536               19                  12:09               ?                   00:00:02            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=13) --multiprocessing-fork"
           ]
         },
         "outcomes": {
@@ -39,7 +39,7 @@
           "declared_workers": 1,
           "process_listing": [
             "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD",
-            "1000                55424               55400               6                   18:02               ?                   00:00:00            /usr/local/bin/python3.11 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000"
+            "1000                63708               63680               13                  12:05               ?                   00:00:04            /usr/local/bin/python3.11 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000"
           ]
         },
         "outcomes": {
@@ -15065,12 +15065,12 @@
           "declared_workers": 4,
           "process_listing": [
             "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD",
-            "1000                85187               85163               2                   18:13               ?                   00:00:00            /usr/local/bin/python3.11 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4",
-            "1000                85218               85187               0                   18:13               ?                   00:00:00            /usr/local/bin/python3.11 -B -c from multiprocessing.resource_tracker import main;main(4)",
-            "1000                85219               85187               12                  18:13               ?                   00:00:01            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=7) --multiprocessing-fork",
-            "1000                85220               85187               12                  18:13               ?                   00:00:01            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=9) --multiprocessing-fork",
-            "1000                85221               85187               12                  18:13               ?                   00:00:01            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=11) --multiprocessing-fork",
-            "1000                85222               85187               12                  18:13               ?                   00:00:01            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=13) --multiprocessing-fork"
+            "1000                77536               77513               2                   12:09               ?                   00:00:00            /usr/local/bin/python3.11 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4",
+            "1000                77586               77536               0                   12:09               ?                   00:00:00            /usr/local/bin/python3.11 -B -c from multiprocessing.resource_tracker import main;main(4)",
+            "1000                77587               77536               17                  12:09               ?                   00:00:02            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=7) --multiprocessing-fork",
+            "1000                77588               77536               18                  12:09               ?                   00:00:02            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=9) --multiprocessing-fork",
+            "1000                77589               77536               18                  12:09               ?                   00:00:02            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=11) --multiprocessing-fork",
+            "1000                77590               77536               19                  12:09               ?                   00:00:02            /usr/local/bin/python3.11 -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=13) --multiprocessing-fork"
           ]
         },
         "mode": "multi",
@@ -30158,7 +30158,7 @@
           "declared_workers": 1,
           "process_listing": [
             "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD",
-            "1000                55424               55400               6                   18:02               ?                   00:00:00            /usr/local/bin/python3.11 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000"
+            "1000                63708               63680               13                  12:05               ?                   00:00:04            /usr/local/bin/python3.11 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000"
           ]
         },
         "mode": "single",
@@ -30238,7 +30238,7 @@
     }
   },
   "provenance": {
-    "created_at_utc": "2026-10-07T18:24:56.273928+00:00",
+    "created_at_utc": "2026-10-08T12:15:27.081170+00:00",
     "runtime": {
       "platform": "Windows-10-10.0.26100-SP0",
       "python": "3.11.15"
