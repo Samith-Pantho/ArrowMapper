@@ -56,6 +56,7 @@ class TestTokenCreationAndDecoding:
 
         assert payload["sub"] == "user-1"
         assert payload["foo"] == "bar"
+        assert payload["type"] == "access"
 
     def test_create_refresh_token_contains_type(self):
         token = create_refresh_token({"sub": "user-1"})

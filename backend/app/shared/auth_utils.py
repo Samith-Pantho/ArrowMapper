@@ -35,8 +35,8 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
         expire = utcnow() + expires_delta
     else:
         expire = utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    
-    to_encode.update({"exp": expire})
+
+    to_encode.update({"exp": expire, "type": "access"})
     
     encoded_jwt = jwt.encode(
         to_encode,
@@ -81,8 +81,7 @@ def generate_tokens(user_id: str, company_id: str, role: str) -> dict:
     access_token_data = {
         "sub": user_id,
         "company_id": company_id,
-        "role": role,
-        "type": "access"
+        "role": role
     }
     
     refresh_token_data = {

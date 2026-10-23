@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, get_admin_user, get_system_admin_user, get_db
 from app.infrastructure.settings import settings
 from app.models.models import Company, User
-from app.shared.auth_utils import create_access_token, hash_password
+from app.shared.auth_utils import create_access_token, create_refresh_token, hash_password
 
 PASSWORD = "test_password_123"
 
@@ -59,6 +59,29 @@ class TestGetCurrentUser:
         """A token that decodes successfully but carries no 'sub' claim must be
         rejected explicitly (as opposed to failing JWTError decoding)."""
         token = jwt.encode({"foo": "bar"}, settings.secret_key, algorithm=settings.algorithm)
+
+        with pytest.raises(HTTPException) as exc_info:
+            await get_current_user(db=test_db, token=token)
+        assert exc_info.value.status_code == 401
+
+    @pytest.mark.asyncio
+    async def test_get_current_user_rejects_refresh_token(self, test_db: Session):
+        """A valid refresh token for an active user must not authorise ordinary
+        requests; only /auth/refresh accepts it."""
+        company = _make_company(test_db, "Company A")
+        user = _make_user(test_db, company)
+        token = create_refresh_token({"sub": user.user_id})
+
+        with pytest.raises(HTTPException) as exc_info:
+            await get_current_user(db=test_db, token=token)
+        assert exc_info.value.status_code == 401
+
+    @pytest.mark.asyncio
+    async def test_get_current_user_rejects_untyped_token(self, test_db: Session):
+        """A correctly signed token without type='access' is rejected."""
+        company = _make_company(test_db, "Company A")
+        user = _make_user(test_db, company)
+        token = jwt.encode({"sub": user.user_id}, settings.secret_key, algorithm=settings.algorithm)
 
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(db=test_db, token=token)

@@ -29,7 +29,8 @@ async def get_current_user(
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
         user_id: str = payload.get("sub")
-        if user_id is None:
+        # Only access tokens may authorise requests; refresh tokens are accepted solely by /auth/refresh
+        if user_id is None or payload.get("type") != "access":
             raise credentials_exception
     except JWTError:
         raise credentials_exception
