@@ -1,4 +1,4 @@
-import { get, set, del, createStore } from 'idb-keyval';
+import { get, set, del, keys, delMany, createStore } from 'idb-keyval';
 
 // Dedicated IDB database/store, rather than idb-keyval's default 'keyval-store' —
 // keeps our keys out of any shared database another library on the origin might use.
@@ -32,5 +32,20 @@ export const idbStorage = {
     clearTimeout(pendingTimers.get(name));
     pendingTimers.delete(name);
     await del(name, store);
+  },
+  // Deletes `baseKey` and every `baseKey::…` key under it (one user's base draft plus
+  // all of their per-(document, version) drafts), cancelling any debounced write to
+  // them first so a pending write can't recreate a key after it has been deleted.
+  // Matching on the `::` separator keeps user "u1" from also matching user "u12".
+  removeByKeyPrefix: async (baseKey) => {
+    const matches = (name) => name === baseKey || String(name).startsWith(`${baseKey}::`);
+    for (const name of [...pendingTimers.keys()]) {
+      if (matches(name)) {
+        clearTimeout(pendingTimers.get(name));
+        pendingTimers.delete(name);
+      }
+    }
+    const toDelete = (await keys(store)).filter(matches);
+    if (toDelete.length) await delMany(toDelete, store);
   },
 };

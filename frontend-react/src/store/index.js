@@ -186,12 +186,18 @@ export const useAuthStore = create((set, get) => ({
     } catch (e) {
       console.error('Logout API failed', e);
     }
-    // Wipe the draft from IndexedDB while persist.name still points at this user's
-    // key, then retarget to anonymous so nothing of theirs lingers in memory.
-    useDocumentStore.persist.clearStorage();
-    useDocumentStore.getState().clearDraft();
+    const userDraftKey = getDraftStorageKey(); // capture before the session is cleared
     sessionStorage.removeItem('refresh_token');
     sessionStorage.removeItem('user'); // clear before retargeting so the key resolves to anonymous
+    // Retarget to anonymous before clearDraft() so its persist write lands there rather
+    // than recreating one of this user's keys, then wipe every draft key this user owns.
+    useDocumentStore.persist.setOptions({ name: getDraftStorageKey() });
+    useDocumentStore.getState().clearDraft();
+    try {
+      await idbStorage.removeByKeyPrefix(userDraftKey);
+    } catch (e) {
+      console.error('Failed to clear document drafts', e);
+    }
     retargetDocumentDraft();
 
     set({ user: null, accessToken: null, isAuthenticated: false, isAdmin: false, isSystemAdmin: false });

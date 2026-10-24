@@ -46,7 +46,8 @@ apiClient.interceptors.response.use(
         apiClient.defaults.headers.Authorization = `Bearer ${access_token}`;
         return apiClient(originalRequest);
       } catch (refreshError) {
-        useAuthStore.getState().logout();
+        // Await so the IndexedDB draft wipe finishes before the page navigates away
+        await useAuthStore.getState().logout();
         window.location.href = '/login';
         return Promise.reject(refreshError);
       }

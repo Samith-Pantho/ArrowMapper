@@ -356,6 +356,40 @@ describe('useDocumentStore IndexedDB persistence', () => {
     expect(parsed.state.lastKnownVersion).toBe('2.0');
     expect(parsed.state.sections).toEqual([{ id: 's1', qualities: [], activities: [] }]);
   }, 10000);
+
+  test('logout deletes every draft key of the user, and only that user', async () => {
+    const { set: idbSet, keys: idbKeys, createStore } = require('idb-keyval');
+    const idbStore = createStore('arrowmapper', 'zustand');
+    authAPI.logout.mockResolvedValue({});
+
+    const ownKeys = [
+      'document-draft::u1',
+      'document-draft::u1::doc-a::h1',
+      'document-draft::u1::doc-b::h2',
+    ];
+    const otherKeys = [
+      'document-draft::u12', // shares the "u1" prefix but is a different user
+      'document-draft::u2::doc-a::h1',
+    ];
+    for (const key of [...ownKeys, ...otherKeys]) {
+      await idbSet(key, '{"state":{},"version":1}', idbStore);
+    }
+
+    sessionStorage.setItem('user', JSON.stringify({ user_id: 'u1' }));
+    sessionStorage.setItem('refresh_token', 'r');
+    // Leave a debounced write pending on one of the user's keys — logout must cancel it
+    useDocumentStore.persist.setOptions({ name: 'document-draft::u1::doc-a::h1' });
+    useDocumentStore.getState().openDocument('doc-a', [{ id: 's1', qualities: [], activities: [] }], '1.0');
+
+    await useAuthStore.getState().logout();
+    // Outlast idbStorage's 800ms write debounce so a surviving pending write would show up
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    const remaining = await idbKeys(idbStore);
+    ownKeys.forEach((key) => expect(remaining).not.toContain(key));
+    otherKeys.forEach((key) => expect(remaining).toContain(key));
+    expect(useDocumentStore.persist.getOptions().name).toBe('document-draft::anonymous');
+  }, 10000);
 });
 
 describe('pointDraftAtVersion', () => {
