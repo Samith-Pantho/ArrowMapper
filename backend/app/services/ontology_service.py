@@ -153,8 +153,8 @@ class OntologyService:
         """Load a Turtle ontology file into GraphDB.
 
         Flow:
-        1. Check whether the file uses the custom-mapping mechanism (OWL restriction
-           triples) rather than being a core PCA RDL ontology file.
+        1. Check whether the file is a custom-mapping file (OWL restriction triples and
+           no owl:Ontology declaration) rather than a core PCA RDL ontology module.
         2. If it does: extract the class URIs it maps and delete any existing mappings
            for those same classes from all custom named graphs, so re-uploading a
            company's updated mappings replaces the old ones instead of accumulating

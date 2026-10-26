@@ -1028,6 +1028,75 @@ class TestContainsCustomMappings:
         content = b"# uses owl:Restriction for mappings\nplm:RDLxxx a owl:Class .\n"
         assert graphdb_client._contains_custom_mappings(content) is False
 
+    def test_core_module_with_restrictions_and_rdf_type_ontology_is_false(self):
+        """PLM Equipment / PLM Uom use restrictions in their own axioms but declare
+        owl:Ontology with `rdf:type` — they are core modules, not custom mappings."""
+        content = (
+            b"@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+            b"@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n"
+            b"<http://rds.posccaesar.org/ontology/plm/ont/uom> rdf:type owl:Ontology ;\n"
+            b"    owl:versionInfo \"1\" .\n"
+            b"<http://x/Pump> rdfs:subClassOf [ rdf:type owl:Restriction ] .\n"
+        )
+        assert graphdb_client._contains_custom_mappings(content) is False
+
+    def test_restrictions_with_a_ontology_declaration_is_false(self):
+        content = (
+            b"@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+            b"<http://x/ont> a owl:Ontology .\n"
+            b"<http://x/Pump> rdfs:subClassOf [ a owl:Restriction ] .\n"
+        )
+        assert graphdb_client._contains_custom_mappings(content) is False
+
+    def test_restrictions_with_full_iri_ontology_declaration_is_false(self):
+        content = (
+            b"<http://x/ont> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> "
+            b"<http://www.w3.org/2002/07/owl#Ontology> .\n"
+            b"<http://x/Pump> rdfs:subClassOf [ a <http://www.w3.org/2002/07/owl#Restriction> ] .\n"
+        )
+        assert graphdb_client._contains_custom_mappings(content) is False
+
+    def test_ontology_declaration_only_in_a_comment_still_custom(self):
+        content = (
+            b"@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+            b"# <http://x/ont> a owl:Ontology .\n"
+            b"<http://x/Pump> rdfs:subClassOf [ a owl:Restriction ] .\n"
+        )
+        assert graphdb_client._contains_custom_mappings(content) is True
+
+    @pytest.mark.parametrize("file_name, expected", [
+        ("PLM Core.ttl", False),
+        ("PLM Equipment.ttl", False),
+        ("PLM Process.ttl", False),
+        ("PLM Uom.ttl", False),
+    ])
+    def test_real_seed_modules_are_core(self, file_name, expected):
+        from pathlib import Path
+        seed = Path(__file__).resolve().parents[3] / "IDO-PCA RDL" / file_name
+        if not seed.is_file():
+            pytest.skip(f"seed file not available: {seed}")
+        assert graphdb_client._contains_custom_mappings(seed.read_bytes()) is expected
+
+    def test_builder_generated_file_is_custom(self, tmp_path, monkeypatch):
+        """A file produced by OntologyService.generate_ontology_file is detected as custom."""
+        from unittest.mock import MagicMock
+        from app.services.ontology_service import OntologyService
+        from app.infrastructure.settings import settings
+        monkeypatch.setattr(settings, "ontology_files_dir", str(tmp_path), raising=False)
+        db = MagicMock()
+
+        result = OntologyService.generate_ontology_file(
+            "Pump mappings",
+            [{"classUri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_1",
+              "classLabel": "pump",
+              "qualities": [{"uri": "http://rds.posccaesar.org/ontology/plm/rdl/PCA_2", "label": "q"}],
+              "activities": []}],
+            "user-1", "User One", db,
+        )
+
+        content = (tmp_path / result["file_name"]).read_bytes()
+        assert graphdb_client._contains_custom_mappings(content) is True
+
 
 class TestDeleteClassMappingsFromCustomGraphs:
     """GraphDBClient.delete_class_mappings_from_custom_graphs"""

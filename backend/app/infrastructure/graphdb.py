@@ -742,12 +742,16 @@ class GraphDBClient:
 
     @staticmethod
     def _contains_custom_mappings(content: bytes) -> bool:
-        """Whether this Turtle file uses the custom-mapping mechanism (OWL restriction
-        triples, e.g. `<class> rdfs:subClassOf [ a owl:Restriction ; ... ]`), as opposed
-        to a core PCA RDL ontology file that only defines classes/qualities/activities
-        without restricting them onto anything. Only custom-mapping files should trigger
-        the pre-upload cleanup of matching classes in existing custom named graphs — a
-        core ontology reload must never touch other companies' custom mappings.
+        """Whether this Turtle file is a custom-mapping file: it uses OWL restriction
+        triples (e.g. `<class> rdfs:subClassOf [ a owl:Restriction ; ... ]`) AND carries
+        no `owl:Ontology` declaration. Core PCA RDL modules always declare one, and some
+        of them (PLM Equipment, PLM Uom) use restrictions in their own axioms, so
+        restrictions alone don't identify a custom file; the builder's generated files
+        never declare one. This is the same `owl:Ontology` test get_named_graphs() and
+        delete_class_mappings_from_custom_graphs() use to tell core graphs from custom
+        ones. Only custom-mapping files should trigger the pre-upload cleanup of matching
+        classes in existing custom named graphs — a core ontology reload must never
+        touch other companies' custom mappings.
         """
         text = content.decode("utf-8", errors="replace")
         # A '#' only starts a Turtle comment at the start of a line or after
@@ -756,19 +760,37 @@ class GraphDBClient:
         # cruder stripping) this must not treat that '#' as a comment marker.
         text_no_comments = re.sub(r'(?<!\S)#[^\n]*', '', text)
 
-        if re.search(r'<http://www\.w3\.org/2002/07/owl#Restriction>', text_no_comments):
-            return True
+        def prefixes_for(namespace: str, conventional: str) -> Set[str]:
+            found = {
+                m.group(1)
+                for m in re.finditer(rf'@prefix\s+(\w*):\s*<{re.escape(namespace)}>\s*\.', text_no_comments)
+            }
+            found.add(conventional)  # conventional alias, used even without an explicit @prefix line
+            return found
 
-        owl_prefixes = {
-            m.group(1)
-            for m in re.finditer(r'@prefix\s+(\w*):\s*<http://www\.w3\.org/2002/07/owl#>\s*\.', text_no_comments)
-        }
-        owl_prefixes.add('owl')  # conventional alias, used even without an explicit @prefix line
+        owl_ns = "http://www.w3.org/2002/07/owl#"
+        rdf_ns = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+        owl_prefixes = prefixes_for(owl_ns, "owl")
+        rdf_prefixes = prefixes_for(rdf_ns, "rdf")
 
-        return any(
-            re.search(rf'\b{re.escape(prefix)}:Restriction\b', text_no_comments)
-            for prefix in owl_prefixes
-        )
+        def owl_term(local: str) -> str:
+            alternatives = [re.escape(f"<{owl_ns}{local}>")]
+            alternatives += [rf'\b{re.escape(p)}:{local}\b' for p in owl_prefixes]
+            return "(?:" + "|".join(alternatives) + ")"
+
+        has_restriction = re.search(owl_term("Restriction"), text_no_comments) is not None
+
+        # `<x> a owl:Ontology`, `<x> rdf:type owl:Ontology` (the form the PLM seed modules
+        # use), or either with full IRIs.
+        type_predicate = "(?:" + "|".join(
+            [r'(?<![\w:])a', re.escape(f"<{rdf_ns}type>")]
+            + [rf'\b{re.escape(p)}:type' for p in rdf_prefixes]
+        ) + ")"
+        declares_ontology = re.search(
+            rf'{type_predicate}\s+{owl_term("Ontology")}', text_no_comments
+        ) is not None
+
+        return has_restriction and not declares_ontology
 
     async def delete_class_mappings_from_custom_graphs(self, class_uris: List[str]) -> Dict[str, Any]:
         """Delete OWL restriction triples for the given class URIs from all custom named graphs.
