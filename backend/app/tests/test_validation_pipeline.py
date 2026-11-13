@@ -2,8 +2,8 @@
 
     1. Completeness                 validate_completeness
     2. IRI Syntax                   validate_iri_format
-    3. Term Existence               verify_uris
-    4. Class–Property Applicability validate_domain_range
+    3. Term Existence               validate_term_existence
+    4. Class–Property Applicability validate_class_property_applicability
 
 The per-row inline helpers (validate_uri_format, validate_row_completeness,
 validate_mapping_row, validate_inline_mappings) are covered in
@@ -188,7 +188,7 @@ class TestValidateIriFormat:
 
 
 class TestVerifyUris:
-    """ValidationService.verify_uris (Layer 3: Term Existence)"""
+    """ValidationService.validate_term_existence (Layer 3: Term Existence)"""
 
     @pytest.mark.asyncio
     async def test_all_uris_found_no_violations(self):
@@ -198,7 +198,7 @@ class TestVerifyUris:
             INTERNAL_PRESSURE_URI: True, INTERNAL_PUMPING_URI: True,
         })
         with patch.object(OntologyService, "verify_uris", new=mock_verify):
-            violations, available = await ValidationService.verify_uris(sections)
+            violations, available = await ValidationService.validate_term_existence(sections)
 
         assert violations == []
         assert available is True
@@ -215,7 +215,7 @@ class TestVerifyUris:
         )]
         mock_verify = AsyncMock(return_value={PUMP_URI: True, PRESSURE_URI: True, PUMPING_URI: True})
         with patch.object(OntologyService, "verify_uris", new=mock_verify):
-            violations, available = await ValidationService.verify_uris(sections)
+            violations, available = await ValidationService.validate_term_existence(sections)
 
         sent = set(mock_verify.call_args.args[0])
         assert INTERNAL_PRESSURE_URI not in sent
@@ -230,7 +230,7 @@ class TestVerifyUris:
         with patch.object(OntologyService, "verify_uris", new=AsyncMock(return_value={
             PUMP_URI: True, PRESSURE_URI: False, PUMPING_URI: False,
         })):
-            violations, _ = await ValidationService.verify_uris(sections)
+            violations, _ = await ValidationService.validate_term_existence(sections)
 
         assert {(v["field"], v["row_type"], v["severity"]) for v in violations} == {
             ("pcaUri", "quality", "error"), ("pcaUri", "activity", "error"),
@@ -248,7 +248,7 @@ class TestVerifyUris:
         with patch.object(OntologyService, "verify_uris", new=AsyncMock(return_value={
             "http://example.org/fake/class": False,
         })):
-            violations, _ = await ValidationService.verify_uris([section])
+            violations, _ = await ValidationService.validate_term_existence([section])
 
         assert len(violations) == 1
         assert violations[0]["row_type"] == "section"
@@ -260,7 +260,7 @@ class TestVerifyUris:
         with patch.object(OntologyService, "verify_uris", new=AsyncMock(return_value={
             PUMP_URI: True, PRESSURE_URI: False,
         })):
-            violations, available = await ValidationService.verify_uris(sections)
+            violations, available = await ValidationService.validate_term_existence(sections)
 
         assert available is True
         pca_violations = [v for v in violations if v["field"] == "pcaUri" and v["row_type"] == "quality"]
@@ -273,7 +273,7 @@ class TestVerifyUris:
         with patch.object(OntologyService, "verify_uris", new=AsyncMock(return_value={
             PUMP_URI: True, PRESSURE_URI: True, FAKE_UOM_URI: False,
         })):
-            violations, available = await ValidationService.verify_uris(sections)
+            violations, available = await ValidationService.validate_term_existence(sections)
 
         assert available is True
         uom_violations = [v for v in violations if v["field"] == "uom"]
@@ -290,7 +290,7 @@ class TestVerifyUris:
         )]
         mock_verify = AsyncMock(return_value={PUMP_URI: True})
         with patch.object(OntologyService, "verify_uris", new=mock_verify):
-            await ValidationService.verify_uris(sections)
+            await ValidationService.validate_term_existence(sections)
 
         called_uris = mock_verify.call_args.args[0]
         assert "not a uri" not in called_uris
@@ -300,14 +300,14 @@ class TestVerifyUris:
     async def test_uri_verification_graphdb_unavailable(self):
         sections = [_section(qualities=[_quality()])]
         with patch.object(OntologyService, "verify_uris", new=AsyncMock(side_effect=Exception("GraphDB down"))):
-            violations, available = await ValidationService.verify_uris(sections)
+            violations, available = await ValidationService.validate_term_existence(sections)
 
         assert violations == []
         assert available is False
 
 
 class TestValidateDomainRange:
-    """ValidationService.validate_domain_range (Layer 4: Class–Property Applicability)"""
+    """ValidationService.validate_class_property_applicability (Layer 4: Class–Property Applicability)"""
 
     @pytest.mark.asyncio
     async def test_applicable_quality_no_violation(self):
@@ -318,7 +318,7 @@ class TestValidateDomainRange:
         }
         mock_check = AsyncMock(return_value=applicability)
         with patch.object(OntologyService, "check_class_property_applicability", new=mock_check):
-            violations, available = await ValidationService.validate_domain_range(sections)
+            violations, available = await ValidationService.validate_class_property_applicability(sections)
 
         assert violations == []
         assert available is True
@@ -330,7 +330,7 @@ class TestValidateDomainRange:
         sections = [_section(qualities=[_quality()])]
         applicability = {"valid_qualities": {(PUMP_URI, INTERNAL_PRESSURE_URI)}, "valid_activities": set()}
         with patch.object(OntologyService, "check_class_property_applicability", new=AsyncMock(return_value=applicability)):
-            violations, available = await ValidationService.validate_domain_range(sections)
+            violations, available = await ValidationService.validate_class_property_applicability(sections)
 
         assert available is True
         assert len(violations) == 1
@@ -349,7 +349,7 @@ class TestValidateDomainRange:
         }
         mock_check = AsyncMock(return_value=applicability)
         with patch.object(OntologyService, "check_class_property_applicability", new=mock_check):
-            violations, _ = await ValidationService.validate_domain_range(sections)
+            violations, _ = await ValidationService.validate_class_property_applicability(sections)
 
         assert violations == []
         quality_pairs, activity_pairs = mock_check.call_args.args
@@ -364,7 +364,7 @@ class TestValidateDomainRange:
             "valid_activities": {(PUMP_URI, PUMPING_URI), (PUMP_URI, INTERNAL_PUMPING_URI)},
         }
         with patch.object(OntologyService, "check_class_property_applicability", new=AsyncMock(return_value=applicability)):
-            violations, available = await ValidationService.validate_domain_range(sections)
+            violations, available = await ValidationService.validate_class_property_applicability(sections)
 
         assert violations == []
         assert available is True
@@ -374,7 +374,7 @@ class TestValidateDomainRange:
         sections = [_section(activities=[_activity()])]
         applicability = {"valid_qualities": set(), "valid_activities": set()}
         with patch.object(OntologyService, "check_class_property_applicability", new=AsyncMock(return_value=applicability)):
-            violations, available = await ValidationService.validate_domain_range(sections)
+            violations, available = await ValidationService.validate_class_property_applicability(sections)
 
         assert available is True
         assert {(v["field"], v["severity"], v["row_type"]) for v in violations} == {
@@ -386,7 +386,7 @@ class TestValidateDomainRange:
         sections = [_section(qualities=[_quality(pcaUri="not a uri")])]
         mock_check = AsyncMock(return_value={"valid_qualities": set(), "valid_activities": set()})
         with patch.object(OntologyService, "check_class_property_applicability", new=mock_check):
-            violations, available = await ValidationService.validate_domain_range(sections)
+            violations, available = await ValidationService.validate_class_property_applicability(sections)
 
         mock_check.assert_not_called()
         assert violations == []
@@ -403,7 +403,7 @@ class TestValidateDomainRange:
         applicability = {"valid_qualities": {(PUMP_URI, INTERNAL_PRESSURE_URI)}, "valid_activities": set()}
         mock_check = AsyncMock(return_value=applicability)
         with patch.object(OntologyService, "check_class_property_applicability", new=mock_check):
-            violations, _ = await ValidationService.validate_domain_range([section])
+            violations, _ = await ValidationService.validate_class_property_applicability([section])
 
         assert mock_check.called
         assert len(violations) == 1
@@ -415,7 +415,7 @@ class TestValidateDomainRange:
         no GraphDB call is made and no violations are produced."""
         sections = [_section(qualities=[_quality()], class_uri=None)]
 
-        violations, available = await ValidationService.validate_domain_range(sections)
+        violations, available = await ValidationService.validate_class_property_applicability(sections)
 
         assert violations == []
         assert available is True
@@ -424,7 +424,7 @@ class TestValidateDomainRange:
     async def test_domain_range_graphdb_unavailable(self):
         sections = [_section(qualities=[_quality()])]
         with patch.object(OntologyService, "check_class_property_applicability", new=AsyncMock(side_effect=Exception("GraphDB down"))):
-            violations, available = await ValidationService.validate_domain_range(sections)
+            violations, available = await ValidationService.validate_class_property_applicability(sections)
 
         assert violations == []
         assert available is False

@@ -27,8 +27,8 @@ class ValidationService:
 
         1. Completeness                 ``validate_completeness``
         2. IRI Syntax                   ``validate_iri_format``
-        3. Term Existence               ``verify_uris``
-        4. Class–Property Applicability ``validate_domain_range``
+        3. Term Existence               ``validate_term_existence``
+        4. Class–Property Applicability ``validate_class_property_applicability``
 
     The pipeline methods take the parsed ``SectionData`` list from the
     request model; they only rely on attribute access, so any object with
@@ -285,12 +285,12 @@ class ValidationService:
         """Run the authoritative four-layer pipeline for validation and saving."""
         completeness_violations = ValidationService.validate_completeness(sections)
         iri_violations = ValidationService.validate_iri_format(sections)
-        term_violations, term_available = await ValidationService.verify_uris(sections)
+        term_violations, term_available = await ValidationService.validate_term_existence(sections)
 
         applicability_available = term_available
         if applicability_available:
             applicability_violations, applicability_available = (
-                await ValidationService.validate_domain_range(sections)
+                await ValidationService.validate_class_property_applicability(sections)
             )
         else:
             applicability_violations = []
@@ -516,7 +516,7 @@ class ValidationService:
     # ── Layer 3: Term Existence ───────────────────────────────────────
 
     @staticmethod
-    async def verify_uris(sections) -> tuple[List[Dict], bool]:
+    async def validate_term_existence(sections) -> tuple[List[Dict], bool]:
         """
         Verify that every PCA URI in the document exists in the knowledge graph
         via SPARQL: the section class URI, ``pcaUri`` and ``uom`` on
@@ -594,7 +594,7 @@ class ValidationService:
     # ── Layer 4: Class–Property Applicability ─────────────────────────
 
     @staticmethod
-    async def validate_domain_range(sections) -> tuple[List[Dict], bool]:
+    async def validate_class_property_applicability(sections) -> tuple[List[Dict], bool]:
         """
         For each (class, property) pair, verify that the property is defined
         as applicable to the class via an ``owl:someValuesFrom`` restriction
